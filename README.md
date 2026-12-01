@@ -17,7 +17,7 @@ You can also try it out at [the live demo](https://www.readbartleby.com/demo).
 
 ![Bartleby benchmark](bartleby_schedule_benchmark.svg)
 
-Bartleby uses efficient greedy algorithms to quickly create daily reading schedules. In benchmarks, Bartleby can create 10 years of daily reading schedules for 2,600 books in under a single second. For 1,600 books, it only takes 295 milliseconds. Bartleby can use this speed to update your schedule whenever you make a change like adding a book, changing how difficult a book is, changing the priority of a book, removing a book, or adding blockers to a book.
+Bartleby uses efficient greedy algorithms to quickly create daily reading schedules. In benchmarks, Bartleby can create 10 years of daily reading schedules for 31,200 books in under a single second. For 1,600 books, it only takes 54 milliseconds. Bartleby can use this speed to update your schedule whenever you make a change like adding a book, changing how difficult a book is, changing the priority of a book, removing a book, or adding blockers to a book.
 
 ## Why Bartleby?
 
