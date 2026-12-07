@@ -1,18 +1,32 @@
+//! Remembers the last few planner results so repeated requests skip the solver.
+//!
+//! Each entry keeps a hash of its request next to the request itself. A lookup
+//! hashes the incoming request once and compares full requests only when the
+//! hashes match, instead of deep-comparing it with every entry: requests are
+//! ordered `books` before `settings`, so a settings-only change used to compare
+//! the entire book list against each entry before finding the difference.
+//! Results are stored behind an `Arc` and shared with responses, so a cache hit
+//! never copies the schedule.
+
+use std::collections::hash_map::DefaultHasher;
 use std::collections::VecDeque;
+use std::hash::{Hash, Hasher};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
 
 use serde_json::Value;
 
 use crate::native_planner;
+use crate::plan_response::PlanResponse;
 
 const PLAN_CACHE_LIMIT: usize = 5;
 
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 struct CachedPlan {
+    key: u64,
     payload: Value,
-    result: Value,
+    result: Arc<Value>,
 }
 
 #[derive(Debug, Default)]
@@ -20,27 +34,41 @@ pub(crate) struct RecentPlanCache {
     entries: VecDeque<CachedPlan>,
 }
 
+impl CachedPlan {
+    fn matches(&self, key: u64, payload: &Value) -> bool {
+        self.key == key && self.payload == *payload
+    }
+}
+
 impl RecentPlanCache {
-    fn cached_result(&mut self, payload: &Value) -> Option<Value> {
+    fn cached_result(&mut self, key: u64, payload: &Value) -> Option<Arc<Value>> {
         let index = self
             .entries
             .iter()
-            .position(|entry| entry.payload == *payload)?;
+            .position(|entry| entry.matches(key, payload))?;
         let entry = self.entries.remove(index)?;
-        let result = entry.result.clone();
+        let result = Arc::clone(&entry.result);
         self.entries.push_front(entry);
         Some(result)
     }
 
-    fn insert(&mut self, payload: Value, result: Value) {
-        self.entries.retain(|entry| entry.payload != payload);
-        self.entries.push_front(CachedPlan { payload, result });
+    fn insert(&mut self, plan: CachedPlan) {
+        self.entries
+            .retain(|entry| !entry.matches(plan.key, &plan.payload));
+        self.entries.push_front(plan);
         self.trim_to_limit();
     }
 
     fn trim_to_limit(&mut self) {
         self.entries.truncate(PLAN_CACHE_LIMIT);
     }
+}
+
+/// Hash of a planner request; equal requests always share a key.
+fn payload_key(payload: &Value) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    payload.hash(&mut hasher);
+    hasher.finish()
 }
 
 #[derive(Clone, Debug, Default)]
@@ -88,134 +116,78 @@ impl PlanRequest<'_> {
     }
 }
 
+fn locked(
+    shared_cache: &Arc<Mutex<RecentPlanCache>>,
+) -> Result<MutexGuard<'_, RecentPlanCache>, String> {
+    shared_cache
+        .lock()
+        .map_err(|_| "Plan cache lock poisoned".to_string())
+}
+
+fn cache_hit_response(
+    shared: Arc<Value>,
+    lookup_started_at: Instant,
+    total_started_at: Instant,
+) -> PlanResponse {
+    let mut response = PlanResponse::new(shared);
+    let overlay = response.overlay_mut();
+    native_planner::set_summary_timing(
+        overlay,
+        "cache_lookup_ms",
+        lookup_started_at.elapsed().as_millis(),
+    );
+    native_planner::set_summary_timing(
+        overlay,
+        "cache_total_ms",
+        total_started_at.elapsed().as_millis(),
+    );
+    native_planner::set_summary_timing_flag(overlay, "cache_hit", true);
+    response
+}
+
 pub(crate) fn generate_plan(
     shared_cache: &Arc<Mutex<RecentPlanCache>>,
     request: PlanRequest<'_>,
     payload: Value,
-) -> Result<Value, String> {
+) -> Result<PlanResponse, String> {
     let total_started_at = Instant::now();
     request.ensure_current()?;
     let lookup_started_at = Instant::now();
-    if let Some(mut result) = shared_cache
-        .lock()
-        .map_err(|_| "Plan cache lock poisoned".to_string())?
-        .cached_result(&payload)
-    {
-        native_planner::set_summary_timing(
-            &mut result,
-            "cache_lookup_ms",
-            lookup_started_at.elapsed().as_millis(),
-        );
-        native_planner::set_summary_timing(
-            &mut result,
-            "cache_total_ms",
-            total_started_at.elapsed().as_millis(),
-        );
-        native_planner::set_summary_timing_flag(&mut result, "cache_hit", true);
+    let key = payload_key(&payload);
+    if let Some(shared) = locked(shared_cache)?.cached_result(key, &payload) {
+        let response = cache_hit_response(shared, lookup_started_at, total_started_at);
         request.ensure_current()?;
-        return Ok(result);
+        return Ok(response);
     }
     let cache_lookup_ms = lookup_started_at.elapsed().as_millis();
-    let mut result =
-        native_planner::generate_plan_with_cancel(payload.clone(), &|| request.is_superseded())?;
+    let result = Arc::new(native_planner::generate_plan_with_cancel(
+        &payload,
+        &|| request.is_superseded(),
+    )?);
     request.ensure_current()?;
     let insert_started_at = Instant::now();
-    shared_cache
-        .lock()
-        .map_err(|_| "Plan cache lock poisoned".to_string())?
-        .insert(payload, result.clone());
-    native_planner::set_summary_timing(&mut result, "cache_lookup_ms", cache_lookup_ms);
+    locked(shared_cache)?.insert(CachedPlan {
+        key,
+        payload,
+        result: Arc::clone(&result),
+    });
+    let mut response = PlanResponse::new(result);
+    let overlay = response.overlay_mut();
+    native_planner::set_summary_timing(overlay, "cache_lookup_ms", cache_lookup_ms);
     native_planner::set_summary_timing(
-        &mut result,
+        overlay,
         "cache_insert_ms",
         insert_started_at.elapsed().as_millis(),
     );
     native_planner::set_summary_timing(
-        &mut result,
+        overlay,
         "cache_total_ms",
         total_started_at.elapsed().as_millis(),
     );
-    native_planner::set_summary_timing_flag(&mut result, "cache_hit", false);
-    Ok(result)
+    native_planner::set_summary_timing_flag(overlay, "cache_hit", false);
+    Ok(response)
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{generate_plan, PlanRequest, RecentPlanCache, PLAN_CACHE_LIMIT};
-    use crate::native_planner;
-    use serde_json::json;
-    use std::sync::atomic::AtomicU64;
-    use std::sync::{Arc, Mutex};
-
-    const CURRENT_REQUEST_ID: u64 = 1;
-
-    fn current_request_id() -> Arc<AtomicU64> {
-        Arc::new(AtomicU64::new(CURRENT_REQUEST_ID))
-    }
-
-    #[test]
-    fn generate_plan_returns_cached_result_for_matching_payload() {
-        let cache = Arc::new(Mutex::new(RecentPlanCache::default()));
-        let payload = native_planner::sample_payload().expect("expected sample payload");
-        let expected = json!({
-            "schedule": [],
-            "summary": {
-                "note": "cached",
-                "planner": "cached",
-                "status": "cached",
-            },
-        });
-        cache
-            .lock()
-            .expect("expected cache lock")
-            .insert(payload.clone(), expected.clone());
-        let latest_request_id = current_request_id();
-        let request = PlanRequest::new(&latest_request_id, CURRENT_REQUEST_ID);
-        let actual = generate_plan(&cache, request, payload).expect("expected cached result");
-        assert_eq!(actual["schedule"], expected["schedule"]);
-        assert_eq!(actual["summary"]["note"], expected["summary"]["note"]);
-        assert_eq!(actual["summary"]["planner"], expected["summary"]["planner"]);
-        assert_eq!(actual["summary"]["status"], expected["summary"]["status"]);
-        assert_eq!(actual["summary"]["timings_ms"]["cache_hit"], true);
-    }
-
-    #[test]
-    fn generate_plan_returns_superseded_error_for_stale_request() {
-        let cache = Arc::new(Mutex::new(RecentPlanCache::default()));
-        let latest_request_id = Arc::new(AtomicU64::new(CURRENT_REQUEST_ID + 1));
-        let payload = native_planner::sample_payload().expect("expected sample payload");
-        let request = PlanRequest::new(&latest_request_id, CURRENT_REQUEST_ID);
-        let error =
-            generate_plan(&cache, request, payload).expect_err("expected superseded planner error");
-
-        assert_eq!(error, native_planner::PLANNER_SUPERSEDED_MESSAGE);
-        assert!(cache
-            .lock()
-            .expect("expected cache lock")
-            .entries
-            .is_empty());
-    }
-
-    #[test]
-    fn recent_plan_cache_evicts_oldest_entry_after_limit() {
-        let mut cache = RecentPlanCache::default();
-        for index in 0..=PLAN_CACHE_LIMIT {
-            cache.insert(
-                json!({
-                    "request": index,
-                }),
-                json!({
-                    "result": index,
-                }),
-            );
-        }
-        assert_eq!(cache.entries.len(), PLAN_CACHE_LIMIT);
-        assert!(cache.cached_result(&json!({ "request": 0 })).is_none());
-        assert_eq!(
-            cache.cached_result(&json!({ "request": PLAN_CACHE_LIMIT })),
-            Some(json!({
-                "result": PLAN_CACHE_LIMIT,
-            }))
-        );
-    }
-}
+#[path = "plan_cache_tests.rs"]
+mod tests;

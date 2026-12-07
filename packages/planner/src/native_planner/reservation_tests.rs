@@ -1,5 +1,8 @@
 use serde_json::{json, Value};
 
+const WEDNESDAY_DATE: &str = "2026-05-20";
+const THURSDAY_DATE: &str = "2026-05-21";
+
 use super::generate_plan;
 use super::test_support::{
     book, planner_settings, HIGHEST_PRIORITY, LOWEST_PRIORITY, MINUTES_FOR_ONE_BLOCK, MONDAY_DATE,
@@ -84,6 +87,23 @@ fn reserved_words_are_not_planned_again() {
 
     assert_eq!(rows.len(), 1);
     assert_row(&rows[0], "partly", MONDAY_DATE, 1);
+}
+
+#[test]
+fn a_book_kept_off_several_days_starts_on_the_first_free_day() {
+    let mut settings = planner_settings(MONDAY_DATE, THURSDAY_DATE, MINUTES_FOR_ONE_BLOCK);
+    settings["excluded_book_ids_by_date"] = json!({
+        (MONDAY_DATE): ["kept-off", "not-in-library"],
+        (WEDNESDAY_DATE): ["kept-off"],
+    });
+    settings["reserved_book_ids_by_date"] = json!({ (TUESDAY_DATE): ["kept-off"] });
+    let rows = schedule_rows(json!({
+        "books": [book("kept-off", "Kept Off", HIGHEST_PRIORITY, WORDS_FOR_ONE_BLOCK)],
+        "settings": settings,
+    }));
+
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["date"], THURSDAY_DATE);
 }
 
 fn schedule_rows(payload: Value) -> Vec<Value> {

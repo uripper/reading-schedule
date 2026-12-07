@@ -5,9 +5,9 @@
 //! compared by a consonant skeleton that ignores the vowel and digraph choices
 //! transliteration schemes disagree on (`Dostoevsky`, `Dostoyevsky`,
 //! `Dostojewski` and `Достоевский` all share the skeleton `dstvsk`).
+//! Comparing two tokens with these pieces lives in `token_match`.
 
-const MAX_EDIT_DISTANCE_DIVISOR: usize = 3;
-const MIN_SKELETON_LENGTH: usize = 4;
+pub const MIN_SKELETON_LENGTH: usize = 4;
 const SKELETON_VOWELS: &str = "aeiouyj";
 const SKELETON_REWRITES: &[(&str, &str)] = &[
     ("tz", "ts"),
@@ -88,10 +88,14 @@ pub fn folded_token(token: &str) -> String {
 
 /// Builds the consonant skeleton used for loose transliteration matching.
 pub fn transliteration_key(token: &str) -> String {
-    let mut folded = folded_token(token);
-    for (from, to) in SKELETON_REWRITES {
-        folded = folded.replace(from, to);
-    }
+    // The rewrites run in order and later ones see earlier output (`tzch`
+    // becomes `tsch`, then `tsh`), so they stay separate passes; a pass is
+    // skipped when its pattern is absent, which most are for any one name.
+    let folded = SKELETON_REWRITES
+        .iter()
+        .fold(folded_token(token), |text, (from, to)| {
+            rewrite(text, from, to)
+        });
     let mut characters = folded.chars();
     let Some(first) = characters.next() else {
         return String::new();
@@ -103,41 +107,18 @@ pub fn transliteration_key(token: &str) -> String {
     key
 }
 
+/// Replaces every `from` with `to`, reusing the text when there is none.
+fn rewrite(text: String, from: &str, to: &str) -> String {
+    if text.contains(from) {
+        return text.replace(from, to);
+    }
+    text
+}
+
 fn push_distinct(key: &mut String, character: char) {
     if !key.ends_with(character) {
         key.push(character);
     }
-}
-
-/// Returns whether two name tokens are spellings of the same name.
-///
-/// Tokens that still differ after folding must share a consonant skeleton and
-/// be close spellings: short skeletons collide (`markham` and `murakamy` both
-/// reduce to `mrkm`), so the edit distance may be at most a third of the longer
-/// folded spelling.
-pub fn tokens_match(left: &str, right: &str) -> bool {
-    if left == right {
-        return true;
-    }
-    let left_folded = folded_token(left);
-    let right_folded = folded_token(right);
-    if left_folded.is_empty() || right_folded.is_empty() {
-        return false;
-    }
-    if left_folded == right_folded {
-        return true;
-    }
-    skeletons_match(&left_folded, &right_folded) && is_close_spelling(&left_folded, &right_folded)
-}
-
-fn skeletons_match(left_folded: &str, right_folded: &str) -> bool {
-    let left_key = transliteration_key(left_folded);
-    left_key.len() >= MIN_SKELETON_LENGTH && left_key == transliteration_key(right_folded)
-}
-
-fn is_close_spelling(left_folded: &str, right_folded: &str) -> bool {
-    let longest = left_folded.len().max(right_folded.len());
-    edit_distance(left_folded, right_folded) <= longest.div_ceil(MAX_EDIT_DISTANCE_DIVISOR)
 }
 
 /// Returns whether a skeleton is long enough to be trusted for matching.
@@ -145,25 +126,44 @@ pub fn has_reliable_key(token: &str) -> bool {
     transliteration_key(token).len() >= MIN_SKELETON_LENGTH
 }
 
-fn edit_distance(left: &str, right: &str) -> usize {
-    let right_chars = right.chars().collect::<Vec<_>>();
-    let mut previous = (0..=right_chars.len()).collect::<Vec<_>>();
-    for left_entry in left.chars().enumerate() {
-        previous = next_distance_row(&previous, left_entry, &right_chars);
-    }
-    previous[right_chars.len()]
+/// Edit distance rows, reused across the whole comparison instead of one
+/// allocation per row.
+struct DistanceRows {
+    current: Vec<usize>,
+    previous: Vec<usize>,
 }
 
-fn next_distance_row(previous: &[usize], left: (usize, char), right_chars: &[char]) -> Vec<usize> {
-    let (left_index, left_char) = left;
-    let mut current = vec![left_index + 1];
-    for (right_index, right_char) in right_chars.iter().enumerate() {
-        let substitution = previous[right_index] + usize::from(left_char != *right_char);
-        let insertion = current[right_index] + 1;
-        let deletion = previous[right_index + 1] + 1;
-        current.push(substitution.min(insertion).min(deletion));
+/// Returns whether two strings are at most `max_distance` single-character
+/// edits apart. It answers early: strings whose lengths differ by more than
+/// the limit can never be close, and once every entry in a row exceeds the
+/// limit, no later row can come back under it.
+pub fn within_edit_distance(left: &str, right: &str, max_distance: usize) -> bool {
+    let right_chars = right.chars().collect::<Vec<_>>();
+    if left.chars().count().abs_diff(right_chars.len()) > max_distance {
+        return false;
     }
-    current
+    let mut rows = DistanceRows {
+        current: vec![0; right_chars.len() + 1],
+        previous: (0..=right_chars.len()).collect(),
+    };
+    left.chars()
+        .enumerate()
+        .all(|left_entry| next_distance_row(&mut rows, left_entry, &right_chars) <= max_distance)
+        && rows.previous[right_chars.len()] <= max_distance
+}
+
+/// Fills the next row into `rows.previous` and returns its smallest entry.
+fn next_distance_row(rows: &mut DistanceRows, left: (usize, char), right_chars: &[char]) -> usize {
+    let (left_index, left_char) = left;
+    rows.current[0] = left_index + 1;
+    for (right_index, right_char) in right_chars.iter().enumerate() {
+        let substitution = rows.previous[right_index] + usize::from(left_char != *right_char);
+        let insertion = rows.current[right_index] + 1;
+        let deletion = rows.previous[right_index + 1] + 1;
+        rows.current[right_index + 1] = substitution.min(insertion).min(deletion);
+    }
+    std::mem::swap(&mut rows.previous, &mut rows.current);
+    rows.previous.iter().copied().min().unwrap_or_default()
 }
 
 fn push_folded_character(folded: &mut String, character: char) {
@@ -187,60 +187,5 @@ fn folded_replacement(character: char) -> Option<&'static str> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{edit_distance, folded_token, tokens_match, transliteration_key};
-
-    #[test]
-    fn folded_token_strips_diacritics_and_modifier_marks() {
-        assert_eq!(folded_token("Gogolʹ"), "gogol");
-        assert_eq!(folded_token("Søren"), "soren");
-        assert_eq!(folded_token("Dostoïeffsky"), "dostoieffsky");
-    }
-
-    #[test]
-    fn folded_token_romanizes_cyrillic() {
-        assert_eq!(folded_token("Чехов"), "chekhov");
-        assert_eq!(folded_token("Пушкин"), "pushkin");
-    }
-
-    #[test]
-    fn transliteration_variants_share_a_skeleton() {
-        let expected = transliteration_key("Dostoevsky");
-        for variant in ["Doestoevsky", "Dostoyevsky", "Dostojewski", "Достоевский"] {
-            assert_eq!(transliteration_key(variant), expected, "{variant}");
-        }
-    }
-
-    #[test]
-    fn tokens_match_accepts_known_alias_pairs() {
-        assert!(tokens_match("dostoevsky", "doestoevsky"));
-        assert!(tokens_match("tolstoy", "tolstoi"));
-        assert!(tokens_match("chekhov", "Чехов"));
-        assert!(tokens_match("nietzsche", "nietzche"));
-        assert!(tokens_match("kierkegaard", "kirkegaard"));
-        assert!(tokens_match("dostoevsky", "Dostojewski"));
-        assert!(tokens_match("dostoevsky", "Достоевский"));
-        assert!(tokens_match("dostoevsky", "Dostoïeffsky"));
-        assert!(tokens_match("solzenitsin", "Solzhenitsyn"));
-    }
-
-    #[test]
-    fn tokens_match_rejects_distant_spellings_with_shared_skeletons() {
-        assert!(tokens_match("doestoevsky", "Dostoievski"));
-        assert!(!tokens_match("murakamy", "Markham"));
-    }
-
-    #[test]
-    fn edit_distance_counts_single_character_edits() {
-        assert_eq!(edit_distance("doestoevsky", "dostoevsky"), 1);
-        assert_eq!(edit_distance("tolstoy", "tolstoy"), 0);
-        assert_eq!(edit_distance("", "abc"), 3);
-    }
-
-    #[test]
-    fn tokens_match_rejects_short_or_unrelated_skeletons() {
-        assert!(!tokens_match("gail", "gogol"));
-        assert!(!tokens_match("orwell", "tolstoy"));
-        assert!(!tokens_match("", "tolstoy"));
-    }
-}
+#[path = "transliteration_tests.rs"]
+mod tests;

@@ -11,7 +11,8 @@
 use super::{
     models::{author_names, SearchDoc},
     scoring::normalize_search_text,
-    transliteration::{folded_token, has_reliable_key, tokens_match},
+    token_match::tokens_match,
+    transliteration::{folded_token, has_reliable_key},
 };
 
 const FALLBACK_TOKEN_LIMIT: usize = 2;

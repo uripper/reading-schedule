@@ -3,7 +3,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use serde_json::{Map, Value};
 use uuid::Uuid;
 
-use crate::native_planner::calendar::{parse_date, today_local};
+use crate::native_planner::calendar::{parse_date, today_local, weekday_minutes};
 use crate::native_planner::coerce::{
     as_array, as_object, optional_i64_field, optional_string_field, parse_f64_value,
     parse_i64_value, required_string_field, string_list_or_csv_field,
@@ -27,8 +27,8 @@ const DEFAULT_W_PRIORITY: f64 = 5.0;
 const DEFAULT_W_SMOOTH: f64 = 0.0;
 const DEFAULT_W_SWITCH: f64 = 0.0;
 
-pub fn planner_input(payload: Value) -> Result<PlannerInput, String> {
-    let payload = as_object(&payload, "payload")?;
+pub fn planner_input(payload: &Value) -> Result<PlannerInput, String> {
+    let payload = as_object(payload, "payload")?;
     let books_raw = payload
         .get("books")
         .ok_or_else(|| "payload requires books[] and settings object".to_string())?;
@@ -96,7 +96,6 @@ fn parse_settings(data: &Map<String, Value>) -> Result<Settings, String> {
             "max_sessions_per_day",
             DEFAULT_MAX_SESSIONS_PER_DAY,
         )?,
-        minutes_by_weekday,
         minutes_per_day: Some(minutes_per_day),
         plan_mode: plan_mode(data),
         reserved_book_ids_by_date: reservations::reserved_book_ids_by_date(data)?,
@@ -114,7 +113,9 @@ fn parse_settings(data: &Map<String, Value>) -> Result<Settings, String> {
         w_priority: float_with_default(data, "w_priority", DEFAULT_W_PRIORITY)?,
         w_smooth: float_with_default(data, "w_smooth", DEFAULT_W_SMOOTH)?,
         w_switch: float_with_default(data, "w_switch", DEFAULT_W_SWITCH)?,
+        weekday_minutes: weekday_minutes(&minutes_by_weekday, Some(minutes_per_day)),
         wpm_base: required_int_field(data, "wpm_base")?,
+        minutes_by_weekday,
     };
     validate_settings(&settings)?;
     Ok(settings)

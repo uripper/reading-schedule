@@ -7,15 +7,19 @@ import type {
 } from "@reading-schedule/contracts";
 import { syncReadTime } from "@reading-schedule/contracts";
 import { completionDateAssessment, finishDateConflict } from "./completion.ts";
+import { syncLibraryIndex } from "./library-index.ts";
 import { linkedSyncRecord } from "./links.ts";
-import { matchSyncRecord } from "./matching.ts";
+import { matchIndexedSyncRecord } from "./matching.ts";
 
 /** Builds review rows without choosing among duplicate titles. */
 export function syncReviewEntries(
     records: readonly SyncRecord[],
     books: readonly Book[],
 ): SyncReviewEntry[] {
-    const ENTRIES = records.map((record) => matchSyncRecord(record, books));
+    const INDEX = syncLibraryIndex(books);
+    const ENTRIES = records.map((record) =>
+        matchIndexedSyncRecord(record, INDEX),
+    );
     const TARGETS = targetRecords(ENTRIES);
     return ENTRIES.map((entry) => {
         const OTHERS = (TARGETS.get(entry.suggestedBookId ?? "") ?? []).filter(

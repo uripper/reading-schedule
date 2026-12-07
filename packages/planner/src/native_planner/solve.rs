@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 use chrono::NaiveDate;
 
 use crate::native_planner::book_order::BookOrder;
@@ -9,18 +7,16 @@ use crate::native_planner::greedy_support::{
     reset_day_state, start_blocks_for_book, GreedyBookState,
 };
 use crate::native_planner::horizon::Horizon;
-use crate::native_planner::models::{Assignments, Book, Settings};
+use crate::native_planner::models::{Assignment, Assignments, Book, Settings};
+use crate::native_planner::unavailable_books::{set_unavailable, UnavailableBooks};
 use crate::native_planner::{fail_if_cancelled, CancellationCheck};
 
 const MAX_FILL_DAY_ITERATIONS: i64 = 10000;
 
 pub struct DayState<'books, 'state> {
-    pub assignments: &'state mut Assignments,
     pub books: &'state mut [GreedyBookState<'books>],
     pub cap: i64,
     pub daily_book_cap: i64,
-    pub day: NaiveDate,
-    pub reserved_book_ids: HashSet<String>,
     pub unfinished_count: &'state mut usize,
     pub used: Vec<usize>,
     pub weekday_bit: u8,
@@ -48,15 +44,15 @@ pub fn plan_greedy(
     let mut horizon = Horizon::new(settings);
     let mut last_day = settings.start_date;
     let mut next_day = Some(settings.start_date);
+    let unavailable = UnavailableBooks::new(books, settings);
     while let Some(day) = next_day.filter(|day| unfinished_count > 0 && horizon.includes(*day)) {
         fail_if_cancelled(should_cancel)?;
+        let unavailable_today = unavailable.on(day);
+        set_unavailable(&mut book_states, unavailable_today, true);
         let mut state = DayState {
-            assignments: &mut assignments,
             books: &mut book_states,
             cap: day_capacity_blocks(settings, day).max(0),
             daily_book_cap: available_book_slots(settings, day),
-            day,
-            reserved_book_ids: unavailable_book_ids(settings, day),
             unfinished_count: &mut unfinished_count,
             used: Vec::new(),
             weekday_bit: day_weekday_bit(day),
@@ -67,32 +63,45 @@ pub fn plan_greedy(
             .iter()
             .any(|index| book_states[*index].assigned_today > 0);
         horizon.record_day(day, progressed);
+        assignments.extend(day_assignments(&book_states, day, &read_today));
         order.update(&book_states, &read_today);
         reset_day_state(&mut book_states, &read_today);
+        set_unavailable(&mut book_states, unavailable_today, false);
         last_day = day;
         next_day = day.succ_opt();
     }
     Ok(GreedyPlan {
-        assignments: assignments
-            .into_iter()
-            .filter(|(_, blocks)| *blocks > 0)
-            .collect(),
+        assignments,
         last_day,
     })
 }
 
-/// Books the planner must not start on a day: those already reserved by
-/// kept sessions and those the user removed from that day.
-fn unavailable_book_ids(settings: &Settings, day: NaiveDate) -> HashSet<String> {
-    let mut book_ids = settings
-        .reserved_book_ids_by_date
-        .get(&day)
-        .cloned()
-        .unwrap_or_default();
-    if let Some(excluded) = settings.excluded_book_ids_by_date.get(&day) {
-        book_ids.extend(excluded.iter().cloned());
-    }
-    book_ids
+/// The day's assignments in session order. Every book given blocks today is
+/// in `read_today`, and the day's few entries sort in negligible time, so the
+/// whole plan comes out in order without a global sort.
+fn day_assignments(
+    books: &[GreedyBookState<'_>],
+    day: NaiveDate,
+    read_today: &[usize],
+) -> Vec<Assignment> {
+    let mut assignments = read_today
+        .iter()
+        .filter(|index| books[**index].assigned_today > 0)
+        .map(|index| Assignment {
+            blocks: books[*index].assigned_today,
+            book_index: *index,
+            day,
+        })
+        .collect::<Vec<_>>();
+    assignments.sort_unstable_by(|left, right| {
+        let left_book = books[left.book_index].book;
+        let right_book = books[right.book_index].book;
+        left_book
+            .priority
+            .cmp(&right_book.priority)
+            .then_with(|| left_book.book_id.cmp(&right_book.book_id))
+    });
+    assignments
 }
 
 fn available_book_slots(settings: &Settings, day: NaiveDate) -> i64 {

@@ -49,6 +49,10 @@ export function bindWorkspaceSelector(
 
 /**
  * Replaces the options of a select with workspace names.
+ *
+ * The selected workspace is also the default option, so a form reset (the book
+ * dialog resets its form for every book it shows) keeps it instead of falling back
+ * to the first workspace, which would then read as a request to move the book.
  * @param select - Select element to fill.
  * @param workspaces - Workspaces to list, in order.
  * @param selectedId - Workspace id to select.
@@ -62,6 +66,7 @@ export function fillWorkspaceOptions(
         const OPTION = document.createElement("option");
         OPTION.value = workspace.id;
         OPTION.textContent = workspace.name;
+        OPTION.defaultSelected = workspace.id === selectedId;
         return OPTION;
     });
     select.replaceChildren(...OPTIONS);

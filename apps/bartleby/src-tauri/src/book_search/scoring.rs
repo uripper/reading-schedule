@@ -1,6 +1,13 @@
+//! Scores a search result against the query by title, authors and metadata.
+//!
+//! The query is prepared once per search (`PreparedQuery`) and each result's
+//! author text once per result (`DocAuthors`), so scoring a result only
+//! compares prepared pieces.
+
 use super::{
-    models::{author_names, primary_author, SearchDoc},
-    transliteration::tokens_match,
+    doc_text::{AuthorName, DocAuthors, DocView},
+    models::SearchDoc,
+    token_match::{folded_tokens, folded_tokens_match, FoldedToken},
 };
 
 const OPEN_LIBRARY_LANGUAGE_ENGLISH: &str = "eng";
@@ -38,11 +45,20 @@ fn apply_normalized_character(out: &mut String, last_was_space: &mut bool, chara
     }
 }
 
-fn query_tokens(query: &str) -> Vec<String> {
-    normalize_search_text(query)
-        .split_whitespace()
-        .map(str::to_string)
-        .collect()
+/// The query normalized once, with its words folded once.
+pub struct PreparedQuery {
+    pub(super) norm: String,
+    pub(super) tokens: Vec<FoldedToken>,
+}
+
+impl PreparedQuery {
+    pub fn new(query: &str) -> Self {
+        let norm = normalize_search_text(query);
+        Self {
+            tokens: folded_tokens(&norm),
+            norm,
+        }
+    }
 }
 
 fn has_english_language(doc: &SearchDoc) -> bool {
@@ -69,54 +85,33 @@ fn base_title_score(title_norm: &str, query_norm: &str) -> i64 {
     score
 }
 
-struct DocAuthorText {
-    primary_norm: String,
-    tokens: Vec<String>,
-}
-
-fn doc_author_text(doc: &SearchDoc) -> DocAuthorText {
-    let tokens = author_names(doc)
-        .flat_map(|name| {
-            normalize_search_text(name)
-                .split_whitespace()
-                .map(str::to_string)
-                .collect::<Vec<_>>()
-        })
-        .collect();
-    DocAuthorText {
-        primary_norm: normalize_search_text(&primary_author(doc)),
-        tokens,
-    }
-}
-
-fn author_contains_token(author: &DocAuthorText, token: &str) -> bool {
-    if author.primary_norm.contains(token) {
+fn author_contains_token(authors: &DocAuthors, token: &FoldedToken) -> bool {
+    if authors.primary_norm.contains(token.raw()) {
         return true;
     }
-    author
-        .tokens
-        .iter()
-        .any(|author_token| tokens_match(author_token, token))
+    authors
+        .tokens()
+        .any(|author_token| folded_tokens_match(author_token, token))
 }
 
-fn token_match_score(title_norm: &str, author: &DocAuthorText, token: &str) -> i64 {
-    if title_norm.starts_with(token) {
+fn token_match_score(view: DocView<'_>, token: &FoldedToken) -> i64 {
+    if view.title_norm.starts_with(token.raw()) {
         return SCORE_TOKEN_PREFIX;
     }
     let mut score = 0;
-    if title_norm.contains(token) {
+    if view.title_norm.contains(token.raw()) {
         score += SCORE_TOKEN_CONTAINS;
     }
-    if author_contains_token(author, token) {
+    if author_contains_token(view.authors, token) {
         score += SCORE_TOKEN_AUTHOR;
     }
     score
 }
 
-fn token_score(title_norm: &str, author: &DocAuthorText, tokens: &[String]) -> i64 {
-    tokens.iter().fold(0, |score, token| {
-        score + token_match_score(title_norm, author, token)
-    })
+fn token_score(view: DocView<'_>, tokens: &[FoldedToken]) -> i64 {
+    tokens
+        .iter()
+        .fold(0, |score, token| score + token_match_score(view, token))
 }
 
 fn score_matched_tokens(matched_count: usize, token_count: usize) -> i64 {
@@ -126,25 +121,18 @@ fn score_matched_tokens(matched_count: usize, token_count: usize) -> i64 {
     matched_count as i64 * SCORE_AUTHOR_PARTIAL_TOKEN
 }
 
-fn author_match_score(author_norm: &str, query_norm: &str, tokens: &[String]) -> i64 {
-    if author_norm.is_empty() || query_norm.is_empty() || tokens.is_empty() {
+fn author_match_score(name: &AuthorName, query: &PreparedQuery) -> i64 {
+    let tokens = &query.tokens;
+    if name.norm.is_empty() || query.norm.is_empty() || tokens.is_empty() {
         return 0;
     }
-    if author_norm == query_norm {
+    if name.norm == query.norm {
         return SCORE_AUTHOR_EXACT;
     }
-    let author_tokens: Vec<&str> = author_norm.split_whitespace().collect();
-    if author_tokens.is_empty() {
+    if name.tokens.is_empty() {
         return 0;
     }
-    let matched_count = tokens
-        .iter()
-        .filter(|token| {
-            author_tokens
-                .iter()
-                .any(|author_token| tokens_match(author_token, token))
-        })
-        .count();
+    let matched_count = tokens.iter().filter(|token| name.has_token(token)).count();
     let minimum_matches = if tokens.len() >= 2 { 2 } else { 1 };
     if matched_count < minimum_matches {
         return 0;
@@ -167,35 +155,33 @@ fn metadata_score(doc: &SearchDoc) -> i64 {
     score
 }
 
-fn best_author_match_score(doc: &SearchDoc, query_norm: &str, tokens: &[String]) -> i64 {
-    author_names(doc)
-        .map(|name| author_match_score(&normalize_search_text(name), query_norm, tokens))
+fn best_author_match_score(authors: &DocAuthors, query: &PreparedQuery) -> i64 {
+    authors
+        .names
+        .iter()
+        .map(|name| author_match_score(name, query))
         .max()
         .unwrap_or_default()
 }
 
-fn author_only_score(doc: &SearchDoc, query_norm: &str, tokens: &[String]) -> i64 {
-    let author_score = best_author_match_score(doc, query_norm, tokens);
+fn author_only_score(view: DocView<'_>, query: &PreparedQuery) -> i64 {
+    let author_score = best_author_match_score(view.authors, query);
     if author_score <= 0 {
         return 0;
     }
-    author_score + metadata_score(doc)
+    author_score + metadata_score(view.doc)
 }
 
-pub fn score_doc(doc: &SearchDoc, query: &str, author_only: bool) -> i64 {
-    let query_norm = normalize_search_text(query);
-    let tokens = query_tokens(query);
+pub fn score_view(view: DocView<'_>, query: &PreparedQuery, author_only: bool) -> i64 {
     if author_only {
-        return author_only_score(doc, &query_norm, &tokens);
+        return author_only_score(view, query);
     }
-    let title_norm = normalize_search_text(doc.title.as_deref().unwrap_or_default());
-    let author = doc_author_text(doc);
     let text_score =
-        base_title_score(&title_norm, &query_norm) + token_score(&title_norm, &author, &tokens);
-    if title_norm.is_empty() && text_score <= 0 {
+        base_title_score(view.title_norm, &query.norm) + token_score(view, &query.tokens);
+    if view.title_norm.is_empty() && text_score <= 0 {
         return 0;
     }
-    text_score + metadata_score(doc)
+    text_score + metadata_score(view.doc)
 }
 
 #[cfg(test)]

@@ -198,7 +198,7 @@ fn incomplete_plan_reports_incomplete_status() {
 fn greedy_stops_when_all_words_are_scheduled_before_end_date() {
     let cancellation_checks = Cell::new(0);
     let generated = generate_plan_with_cancel(
-        json!({
+        &json!({
             "books": [
                 book("short-book", "Short Book", HIGHEST_PRIORITY, WORDS_FOR_ONE_BLOCK),
             ],

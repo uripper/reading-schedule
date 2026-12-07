@@ -1,10 +1,15 @@
 /** Compares source and library authors, tolerating name order, initials, and separators. */
 import type {
     Book,
+    PreparedSyncText,
     SyncAuthorAgreement,
     SyncRecord,
 } from "@reading-schedule/contracts";
-import { normalizeSyncTitle, syncTitleSimilarity } from "./match-score.ts";
+import {
+    normalizeSyncTitle,
+    prepareSyncText,
+    preparedSyncSimilarity,
+} from "./match-score.ts";
 
 /** Sources such as Kobo join co-authors with `&`; commas are kept because they also invert names. */
 const AUTHOR_SEPARATOR = /\s*(?:&|;|\/|\band\b)\s*/iu;
@@ -25,20 +30,36 @@ function authorNames(value: string | undefined): string[] {
         .filter((name) => name !== "");
 }
 
+/** Normalized, scoring-ready credited names; empty when the author is unknown. */
+export function preparedAuthorNames(
+    value: string | undefined,
+): PreparedSyncText[] {
+    return authorNames(value).map((name) => prepareSyncText(name));
+}
+
+/** Scores the closest pair of prepared credited names, or null when either side is unknown. */
+export function preparedAuthorSimilarity(
+    source: readonly PreparedSyncText[],
+    library: readonly PreparedSyncText[],
+): number | null {
+    if (source.length === 0 || library.length === 0) {
+        return null;
+    }
+    return Math.max(
+        ...source.flatMap((name) =>
+            library.map((candidate) => preparedSyncSimilarity(name, candidate)),
+        ),
+    );
+}
+
 /** Scores the closest pair of credited names, or null when either side is unknown. */
 export function syncAuthorSimilarity(
     source: string | undefined,
     library: string | undefined,
 ): number | null {
-    const SOURCE = authorNames(source);
-    const LIBRARY = authorNames(library);
-    if (SOURCE.length === 0 || LIBRARY.length === 0) {
-        return null;
-    }
-    return Math.max(
-        ...SOURCE.flatMap((name) =>
-            LIBRARY.map((candidate) => syncTitleSimilarity(name, candidate)),
-        ),
+    return preparedAuthorSimilarity(
+        preparedAuthorNames(source),
+        preparedAuthorNames(library),
     );
 }
 
@@ -58,16 +79,14 @@ export function syncAuthorAgreement(
 }
 
 /** Blends author similarity into a title score, keeping title-only scores without authors. */
-export function withAuthorScore(
+export function blendAuthorScore(
     titleScore: number,
-    sourceAuthor: string | undefined,
-    libraryAuthor: string | undefined,
+    authorScore: number | null,
 ): number {
-    const AUTHOR = syncAuthorSimilarity(sourceAuthor, libraryAuthor);
-    if (AUTHOR === null) {
+    if (authorScore === null) {
         return titleScore;
     }
-    return TITLE_WEIGHT * titleScore + AUTHOR_WEIGHT * AUTHOR;
+    return TITLE_WEIGHT * titleScore + AUTHOR_WEIGHT * authorScore;
 }
 
 /** Orders same-title books so matching authors come first and mismatches last. */

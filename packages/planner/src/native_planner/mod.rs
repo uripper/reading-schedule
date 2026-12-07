@@ -6,6 +6,8 @@ mod book_order;
 #[cfg(test)]
 mod book_order_tests;
 mod calendar;
+#[cfg(test)]
+mod calendar_tests;
 mod coerce;
 mod greedy_support;
 mod horizon;
@@ -32,6 +34,7 @@ mod test_support;
 #[cfg(test)]
 mod tests;
 mod timings;
+mod unavailable_books;
 mod validate;
 mod word_stats;
 
@@ -59,11 +62,12 @@ pub(crate) fn fail_if_cancelled(should_cancel: &CancellationCheck<'_>) -> Result
 }
 
 pub fn generate_plan(payload: Value) -> Result<Value, String> {
-    generate_plan_with_cancel(payload, &never_cancel)
+    generate_plan_with_cancel(&payload, &never_cancel)
 }
 
+/// Borrows the request so callers that keep it (such as a cache) need not copy it.
 pub fn generate_plan_with_cancel(
-    payload: Value,
+    payload: &Value,
     should_cancel: &CancellationCheck<'_>,
 ) -> Result<Value, String> {
     let total_started_at = Instant::now();

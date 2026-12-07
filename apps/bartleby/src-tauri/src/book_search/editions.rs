@@ -34,18 +34,36 @@ pub fn first_edition(work: &serde_json::Map<String, Value>) -> Option<SearchEdit
     serde_json::from_value::<SearchEdition>(edition.clone()).ok()
 }
 
-/// Returns the doc as seen through its matched edition, when that differs.
-pub fn edition_view(doc: &SearchDoc) -> Option<SearchDoc> {
-    let edition = doc.edition.as_ref()?;
-    let title = display_title(edition.title.as_deref()?);
+/// Returns the matched edition's title when it differs from the work's.
+///
+/// Ranking scores this title first and only builds the edition view, with
+/// `into_edition_view`, when it wins, so losing editions copy nothing.
+pub fn edition_title(doc: &SearchDoc) -> Option<String> {
+    let title = display_title(doc.edition.as_ref()?.title.as_deref()?);
     if title.is_empty() || Some(title.as_str()) == doc.title.as_deref() {
         return None;
     }
-    Some(SearchDoc {
-        cover_i: edition.cover_i.or(doc.cover_i),
+    Some(title)
+}
+
+/// Turns a doc into its edition view: the edition's title and, when it has one, cover.
+pub fn into_edition_view(doc: SearchDoc, title: String) -> SearchDoc {
+    let cover_i = doc
+        .edition
+        .as_ref()
+        .and_then(|edition| edition.cover_i)
+        .or(doc.cover_i);
+    SearchDoc {
+        cover_i,
         title: Some(title),
-        ..doc.clone()
-    })
+        ..doc
+    }
+}
+
+/// Returns the doc as seen through its matched edition, when that differs.
+#[cfg(test)]
+fn edition_view(doc: &SearchDoc) -> Option<SearchDoc> {
+    edition_title(doc).map(|title| into_edition_view(doc.clone(), title))
 }
 
 /// Returns the first language code recorded for an edition.

@@ -1,7 +1,7 @@
 //! Tauri command handlers for the Bartleby migration foundation.
 use crate::{
-    app_paths, book_search, cover_store, data_archive, native_planner, plan_cache, state_store,
-    window_zoom,
+    app_paths, book_search, cover_store, data_archive, native_planner, plan_cache,
+    plan_response::PlanResponse, state_store, window_zoom,
 };
 use serde_json::Value;
 use std::time::Instant;
@@ -71,7 +71,7 @@ pub async fn state_run_maintenance(
 pub async fn plan_generate(
     payload: Value,
     plan_cache_state: tauri::State<'_, plan_cache::PlanCacheState>,
-) -> Result<Value, String> {
+) -> Result<PlanResponse, String> {
     let command_started_at = Instant::now();
     let shared_cache = plan_cache_state.shared();
     let latest_request_id = plan_cache_state.latest_request_id();
@@ -83,7 +83,7 @@ pub async fn plan_generate(
     .await
     .map_err(|error| format!("Planner task join error: {error}"))??;
     native_planner::set_summary_timing(
-        &mut result,
+        result.overlay_mut(),
         "command_total_ms",
         command_started_at.elapsed().as_millis(),
     );

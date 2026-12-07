@@ -17,6 +17,8 @@ pub struct GreedyBookState<'a> {
     pub book: &'a Book,
     pub day_limit: i64,
     pub remaining: f64,
+    /// Set only for the day being planned when a kept session or the user keeps the book off it.
+    pub unavailable_today: bool,
     pub used_today: bool,
     pub weekday_mask: u8,
     pub words_per_block: i64,
@@ -43,9 +45,6 @@ pub fn active_book_chunk(state: &DayState<'_, '_>, book_index: usize) -> i64 {
 pub fn assign_blocks(state: &mut DayState<'_, '_>, book_index: usize, blocks: i64) {
     let state_book = &mut state.books[book_index];
     let was_unfinished = state_book.remaining > 0.0;
-    let book_id = state_book.book.book_id.clone();
-    let key = (book_id, state.day);
-    *state.assignments.entry(key).or_insert(0) += blocks;
     state_book.remaining =
         (state_book.remaining - blocks as f64 * state_book.words_per_block as f64).max(0.0);
     state_book.assigned_today += blocks;
@@ -65,6 +64,7 @@ pub fn indexed_books<'a>(books: &'a [Book], settings: &Settings) -> Vec<GreedyBo
             book,
             day_limit: book_day_block_limit(book, settings),
             remaining: book.remaining_words as f64,
+            unavailable_today: false,
             used_today: false,
             weekday_mask: weekday_mask(book),
             words_per_block: words_per_block(book, settings),
@@ -117,10 +117,7 @@ fn is_active_book(state: &DayState<'_, '_>, book_index: usize) -> bool {
 }
 
 fn book_already_used(state: &DayState<'_, '_>, book_index: usize) -> bool {
-    state.books[book_index].used_today
-        || state
-            .reserved_book_ids
-            .contains(&state.books[book_index].book.book_id)
+    state.books[book_index].used_today || state.books[book_index].unavailable_today
 }
 
 fn book_is_scheduled_for_day(state: &DayState<'_, '_>, book_index: usize) -> bool {

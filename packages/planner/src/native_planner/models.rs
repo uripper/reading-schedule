@@ -3,7 +3,6 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 
 use chrono::NaiveDate;
 
-pub type Assignments = HashMap<(String, NaiveDate), i64>;
 pub type DifficultyMultiplier = HashMap<i64, f64>;
 pub type MinutesByWeekday = HashMap<String, i64>;
 pub type ReservedBookIdsByDate = HashMap<NaiveDate, HashSet<String>>;
@@ -19,6 +18,18 @@ pub const INCOMPLETE_STATUS_NAME: &str = "INCOMPLETE";
 pub const PLAN_MODE_FINISH_SOON: &str = "finish_soon";
 pub const PLAN_MODE_SPREAD_OUT: &str = "spread_out";
 pub const WEEKDAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/// Reading blocks one book receives on one day.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Assignment {
+    pub blocks: i64,
+    pub book_index: usize,
+    pub day: NaiveDate,
+}
+
+/// Greedy assignments in session order: by day, then book priority, then
+/// book ID. Each book appears at most once per day, always with blocks.
+pub type Assignments = Vec<Assignment>;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum SolverProfile {
@@ -65,6 +76,9 @@ pub struct Settings {
     pub w_priority: f64,
     pub w_smooth: f64,
     pub w_switch: f64,
+    /// Minutes for each weekday, Monday first; derived from `minutes_by_weekday`
+    /// and `minutes_per_day` when settings are parsed.
+    pub weekday_minutes: [i64; WEEKDAYS.len()],
     pub wpm_base: i64,
 }
 
