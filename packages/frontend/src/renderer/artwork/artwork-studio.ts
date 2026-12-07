@@ -7,6 +7,7 @@ import type {
     PixelFrame,
 } from "./artwork-layer.ts";
 import { paintArtwork, paintThumbnail } from "./artwork-painter.ts";
+import type { ArtworkPalette } from "./artwork-palettes.ts";
 import { artworkWork, planBytes, reliefWork } from "./artwork-plan.ts";
 import type { ArtworkPlan } from "./artwork-plan.ts";
 import { artworkKey } from "./artwork-seed.ts";
@@ -21,6 +22,7 @@ import type { Work, WorkClock } from "./work-queue.ts";
 export interface Drawing {
     readonly identity: ArtworkIdentity | null;
     readonly frame: PixelFrame;
+    readonly palette: ArtworkPalette | null;
     /** Whether it grows over the last landscape or replaces it at once. */
     readonly isAnimated: boolean;
 }
@@ -133,7 +135,11 @@ export class ArtworkStudio {
     }
 
     *#drawWork(stage: Stage, key: string, drawing: Drawing): Work {
-        const plan = yield* this.#planWork(drawing.identity, drawing.frame);
+        const geometry = yield* this.#planWork(drawing.identity, drawing.frame);
+        const plan =
+            drawing.palette === null
+                ? geometry
+                : { ...geometry, palette: drawing.palette };
         if (drawing.isAnimated) {
             yield* this.#animateWork(stage, key, { drawing, plan });
         } else {

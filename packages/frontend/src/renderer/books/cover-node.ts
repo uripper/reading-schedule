@@ -1,7 +1,9 @@
+import { rememberCoverImage } from "../artwork/artwork-cover-colors.ts";
 /** Builds the shared book cover: its image, or its landscape and title. */
 import { createArtworkCover } from "../artwork/artwork-cover.ts";
 import type { ArtworkIdentity } from "../artwork/artwork-seed.ts";
 import { reserveImageShape, takeImageShape } from "./cover-shapes.ts";
+import { isLocalAssetSource } from "./cover-source.ts";
 
 interface CoverOptions {
     /** The book whose landscape stands in for a missing image. */
@@ -49,6 +51,9 @@ function coverImage(
         IMAGE.decoding = "sync";
     }
     IMAGE.alt = `Cover of ${options.title}`;
+    if (isLocalAssetSource(options.src)) {
+        IMAGE.crossOrigin = "anonymous";
+    }
     IMAGE.addEventListener("error", listeners.onError);
     IMAGE.addEventListener("load", () => {
         listeners.onLoad(IMAGE);
@@ -71,6 +76,13 @@ export function createCover(options: CoverOptions): HTMLElement {
         },
         onLoad: (image) => {
             takeImageShape(COVER, image);
+            const identity = options.artwork;
+            if (identity !== undefined) {
+                setTimeout(
+                    () => rememberCoverImage(identity, options.src, image),
+                    0,
+                );
+            }
         },
     });
     reserveImageShape(COVER, IMAGE);

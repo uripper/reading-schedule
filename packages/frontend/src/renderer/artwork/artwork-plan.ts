@@ -1,5 +1,6 @@
 /** Works out everything an artwork draws before any canvas is touched. */
-import { BOTANICAL, paletteForSeed } from "./artwork-palettes.ts";
+import { fallbackColor, paletteForColor } from "./artwork-cover-palette.ts";
+import { BOTANICAL } from "./artwork-palettes.ts";
 import type { ArtworkPalette } from "./artwork-palettes.ts";
 import { artworkSeed, hashText } from "./artwork-seed.ts";
 import type { ArtworkIdentity } from "./artwork-seed.ts";
@@ -49,7 +50,10 @@ export function* reliefWork(
         contours,
         grain: grainTile(seed),
         grid,
-        palette: identity === null ? BOTANICAL : paletteForSeed(seed),
+        palette:
+            identity === null
+                ? BOTANICAL
+                : paletteForColor(fallbackColor(identity)),
         seed,
         shade,
     };

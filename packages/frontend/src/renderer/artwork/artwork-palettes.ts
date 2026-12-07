@@ -1,7 +1,7 @@
 /** Holds the colour bands an artwork is printed in, lowest ground first. */
 
 export interface ArtworkPalette {
-    readonly name: "Botanical" | "Oceanic" | "Violet" | "Verdant";
+    readonly name: "Botanical" | "Oceanic" | "Violet" | "Verdant" | "Cover";
     readonly bands: readonly [string, ...string[]];
     /** Engraves minor contours, hachures, and dots on light ground. */
     readonly ink: string;

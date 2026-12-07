@@ -2,7 +2,7 @@ import type { BookFormRefs, BookStatus } from "@reading-schedule/contracts";
 import { setDateInputValue, syncDateInputDisabled } from "../date_control.ts";
 import { WORDS_PER_PAGE } from "./constants.ts";
 import { reserveImageShape } from "./cover-shapes.ts";
-import { resolveCoverSource } from "./cover-source.ts";
+import { isLocalAssetSource, resolveCoverSource } from "./cover-source.ts";
 import { pagesFromPercent, percentFromPages } from "./progress-rounding.ts";
 import { SHELF_SELECT_CREATE_NEW } from "./shelf.ts";
 import {
@@ -30,6 +30,7 @@ const PROGRESS_MAX = 100;
 export function setCoverPreview(refs: BookFormRefs, src: string): void {
     const PREVIEW = refs.coverPreview;
     const RESOLVED_SRC = resolveCoverSource(src);
+    PREVIEW.crossOrigin = isLocalAssetSource(RESOLVED_SRC) ? "anonymous" : null;
     PREVIEW.src = RESOLVED_SRC;
     const PANEL = PREVIEW.parentElement;
     if (RESOLVED_SRC !== "" && PANEL) {

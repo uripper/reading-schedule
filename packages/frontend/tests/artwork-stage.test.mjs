@@ -1,7 +1,7 @@
 /** Exercises the artwork stage's drawing, animation, and resize behavior. */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { RecentCache } from "../dist/renderer/artwork/artwork-cache.js";
+import { rememberCoverImage } from "../dist/renderer/artwork/artwork-cover-colors.js";
 import { createBookArtwork } from "../dist/renderer/artwork/book-artwork.js";
 
 const ULYSSES = { author: "James Joyce", pagesTotal: 730, title: "Ulysses" };
@@ -57,22 +57,21 @@ function installGlobals(context, globals) {
     }
 }
 
-function stageHarness(context, { reduced = false, setting = "false" } = {}) {
-    const STATE = { frames: new Map(), disconnected: false, nextFrame: 1 };
-    const GLOBALS = {
+function stageGlobals(state, reduced, setting) {
+    return {
         ImageData: class {},
         ResizeObserver: class {
             constructor(callback) {
-                STATE.resize = callback;
+                state.resize = callback;
             }
             observe() {
                 return undefined;
             }
             disconnect() {
-                STATE.disconnected = true;
+                state.disconnected = true;
             }
         },
-        cancelAnimationFrame: (id) => STATE.frames.delete(id),
+        cancelAnimationFrame: (id) => state.frames.delete(id),
         devicePixelRatio: 1,
         document: {
             createElement: () => fakeCanvas(),
@@ -80,12 +79,16 @@ function stageHarness(context, { reduced = false, setting = "false" } = {}) {
         },
         matchMedia: () => ({ matches: reduced }),
         requestAnimationFrame: (callback) => {
-            STATE.frames.set(STATE.nextFrame, callback);
-            STATE.nextFrame += 1;
-            return STATE.nextFrame - 1;
+            state.frames.set(state.nextFrame, callback);
+            state.nextFrame += 1;
+            return state.nextFrame - 1;
         },
     };
-    installGlobals(context, GLOBALS);
+}
+
+function stageHarness(context, { reduced = false, setting = "false" } = {}) {
+    const STATE = { frames: new Map(), disconnected: false, nextFrame: 1 };
+    installGlobals(context, stageGlobals(STATE, reduced, setting));
     context.mock.timers.enable({ apis: ["setTimeout"] });
     /** Lets sliced drawing run to its end. */
     STATE.finishDrawing = () => {
@@ -136,6 +139,39 @@ test("showing the same book again changes nothing", (context) => {
     ARTWORK.show({ ...ULYSSES });
     STAGE.finishDrawing();
     assert.equal(STAGE.nextFrame, BEFORE);
+});
+
+test("a late cover recolors the selected book and an old cover cannot replace it", (context) => {
+    const STAGE = stageHarness(context, { reduced: true });
+    const CANVAS = fakeCanvas(120, 100);
+    const ARTWORK = createBookArtwork(CANVAS);
+    ARTWORK.show(ULYSSES, "new-cover");
+    STAGE.finishDrawing();
+    const originalCreate = globalThis.document.createElement.bind(
+        globalThis.document,
+    );
+    globalThis.document.createElement = () => ({
+        getContext: () => ({
+            drawImage: () => undefined,
+            getImageData: () => ({
+                data: new Uint8ClampedArray([115, 40, 155, 255]),
+            }),
+        }),
+    });
+    rememberCoverImage(ULYSSES, "old-cover", {
+        naturalHeight: 1,
+        naturalWidth: 1,
+    });
+    STAGE.finishDrawing();
+    assert.equal(CANVAS.draws(), 1);
+    rememberCoverImage(ULYSSES, "new-cover", {
+        naturalHeight: 1,
+        naturalWidth: 1,
+    });
+    globalThis.document.createElement = originalCreate;
+    STAGE.finishDrawing();
+    assert.equal(CANVAS.draws(), 2);
+    ARTWORK.destroy();
 });
 
 test("switching before a landscape is ready draws only the last one", (context) => {
@@ -275,17 +311,4 @@ test("a canvas without a 2D context is left alone", (context) => {
     ARTWORK.show(null);
     ARTWORK.prewarm([DUBLINERS]);
     ARTWORK.destroy();
-});
-
-test("the cache forgets the artwork used longest ago", () => {
-    const CACHE = new RecentCache(10, (value) => value.length);
-    CACHE.put("a", "aaaa");
-    CACHE.put("b", "bbbb");
-    CACHE.get("a");
-    CACHE.put("c", "cccc");
-    assert.equal(CACHE.get("b"), undefined);
-    assert.equal(CACHE.get("a"), "aaaa");
-    CACHE.put("big", "larger than the limit");
-    assert.equal(CACHE.get("big"), "larger than the limit");
-    assert.equal(CACHE.get("a"), undefined);
 });

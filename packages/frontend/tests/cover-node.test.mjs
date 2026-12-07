@@ -40,6 +40,18 @@ test("a loaded cover takes the shape of its image", (context) => {
     assert.equal(STYLE.get("--cover-natural-width"), "300px");
 });
 
+test("local Tauri covers request pixels without tainting the sampling canvas", (context) => {
+    const COVER = cover(context, "http://asset.localhost/book.png");
+    const [IMAGE] = COVER.children;
+    assert.equal(IMAGE.crossOrigin, "anonymous");
+});
+
+test("ordinary remote covers keep their existing display behavior", (context) => {
+    const COVER = cover(context, "https://example.org/book.png");
+    const [IMAGE] = COVER.children;
+    assert.notEqual(IMAGE.crossOrigin, "anonymous");
+});
+
 test("an image seen before gives a new cover its shape at once", (context) => {
     const [IMAGE] = cover(context, "seen.jpg").children;
     IMAGE.naturalWidth = 300;

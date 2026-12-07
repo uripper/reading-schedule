@@ -36,11 +36,14 @@ function showArtwork(active: TodayCarouselActiveItem | null): void {
         stageArtwork()?.show(null);
         return;
     }
-    stageArtwork()?.show({
-        author: active.book.author,
-        pagesTotal: active.pagesTotal,
-        title: active.book.title,
-    });
+    stageArtwork()?.show(
+        {
+            author: active.book.author,
+            pagesTotal: active.pagesTotal,
+            title: active.book.title,
+        },
+        active.book.coverSrc,
+    );
 }
 
 /** Lets a settled cover play its exit; one still arriving goes at once. */

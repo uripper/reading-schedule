@@ -1,5 +1,6 @@
 /** Sets the book being edited on its own landscape, as Today does with its session. */
 import type { Book, BookFormRefs } from "../../types/types.ts";
+import { rememberCoverImage } from "../artwork/artwork-cover-colors.ts";
 import { createArtworkCover } from "../artwork/artwork-cover.ts";
 import { createBookArtwork } from "../artwork/book-artwork.ts";
 import type { ArtworkIdentity, BookArtwork } from "../artwork/book-artwork.ts";
@@ -87,13 +88,34 @@ export function renderBookDialogStage(refs: BookFormRefs): void {
     printCoverTitle(refs);
     dressCover(refs);
     fanCovers([]);
-    stageArtwork()?.show(formIdentity(refs));
+    stageArtwork()?.show(formIdentity(refs), coverPreviewSource(refs));
+}
+
+function coverPreviewSource(refs: BookFormRefs): string {
+    if (refs.coverPreview.classList.contains("is-empty")) {
+        return "";
+    }
+    return refs.coverPreview.currentSrc || refs.coverPreview.src || "";
 }
 
 /** Draws the stage for books edited together: their covers on open ground. */
 export function renderBulkDialogStage(books: readonly Book[]): void {
     fanCovers(books);
     stageArtwork()?.show(null);
+}
+
+function onCoverPreviewLoad(refs: BookFormRefs): void {
+    const { coverPreview } = refs;
+    const panel = document.getElementById(COVER_PANEL_ID);
+    if (panel !== null) {
+        takeImageShape(panel, coverPreview);
+    }
+    const identity = formIdentity(refs);
+    const source = coverPreviewSource(refs);
+    if (identity !== null && source !== "") {
+        setTimeout(() => rememberCoverImage(identity, source, coverPreview), 0);
+        stageArtwork()?.show(identity, source);
+    }
 }
 
 /** Lets the cover and landscape follow the form while a book is described. */
@@ -110,10 +132,7 @@ export function bindBookDialogStage(refs: BookFormRefs): void {
         });
     }
     coverPreview.addEventListener("load", () => {
-        const PANEL = document.getElementById(COVER_PANEL_ID);
-        if (PANEL !== null) {
-            takeImageShape(PANEL, coverPreview);
-        }
+        onCoverPreviewLoad(refs);
     });
     coverPreview.addEventListener("error", () => {
         coverPreview.classList.add("is-empty");

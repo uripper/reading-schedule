@@ -1,6 +1,12 @@
+import {
+    cachedCoverPalette,
+    coverPaletteKey,
+    onCoverPalette,
+} from "./artwork-cover-colors.ts";
 /** Keeps a canvas showing the landscape drawn from the current book's metadata. */
 import { artworkPixelFrame } from "./artwork-frame.ts";
 import type { PixelFrame } from "./artwork-layer.ts";
+import type { ArtworkPalette } from "./artwork-palettes.ts";
 import { artworkKey } from "./artwork-seed.ts";
 import type { ArtworkIdentity } from "./artwork-seed.ts";
 import { connectSurface } from "./artwork-surface.ts";
@@ -9,7 +15,7 @@ import type { ArtworkSurface } from "./artwork-surface.ts";
 export type { ArtworkIdentity } from "./artwork-seed.ts";
 
 export interface BookArtwork {
-    show(identity: ArtworkIdentity | null): void;
+    show(identity: ArtworkIdentity | null, coverSource?: string): void;
     /** Plans landscapes that may be shown next, most likely first. */
     prewarm(identities: readonly ArtworkIdentity[]): void;
     destroy(): void;
@@ -18,6 +24,8 @@ export interface BookArtwork {
 interface Landscape {
     readonly key: string;
     readonly identity: ArtworkIdentity | null;
+    readonly coverSource: string;
+    readonly palette: ArtworkPalette | null;
 }
 
 /** What a stage was last asked to draw. */
@@ -48,18 +56,46 @@ class ArtworkStage implements BookArtwork {
     #upcoming: readonly ArtworkIdentity[] = [];
     #settleTimer: ReturnType<typeof setTimeout> | undefined = undefined;
     #isDestroyed = false;
+    readonly #stopPalette: () => void;
 
     public constructor(canvas: HTMLCanvasElement) {
         this.#canvas = canvas;
         this.#observer = new ResizeObserver(() => this.#handleResize());
+        this.#stopPalette = onCoverPalette((key) => this.#handlePalette(key));
         this.#observer.observe(canvas);
         this.#connect();
     }
 
-    public show(identity: ArtworkIdentity | null): void {
-        const key = identity === null ? "bookless" : artworkKey(identity);
+    public show(identity: ArtworkIdentity | null, coverSource = ""): void {
+        const palette =
+            identity === null
+                ? null
+                : cachedCoverPalette(identity, coverSource);
+        const key =
+            identity === null
+                ? "bookless"
+                : `${artworkKey(identity)}|${coverSource}`;
         if (key !== this.#landscape?.key) {
-            this.#landscape = { identity, key };
+            this.#landscape = { coverSource, identity, key, palette };
+            this.#draw(this.#landscape, true);
+        }
+    }
+
+    #handlePalette(key: string): void {
+        const landscape = this.#landscape;
+        if (
+            landscape?.identity === null ||
+            landscape === null ||
+            coverPaletteKey(landscape.identity, landscape.coverSource) !== key
+        ) {
+            return;
+        }
+        const palette = cachedCoverPalette(
+            landscape.identity,
+            landscape.coverSource,
+        );
+        if (palette !== null && palette !== landscape.palette) {
+            this.#landscape = { ...landscape, palette };
             this.#draw(this.#landscape, true);
         }
     }
@@ -76,6 +112,7 @@ class ArtworkStage implements BookArtwork {
         this.#isDestroyed = true;
         clearTimeout(this.#settleTimer);
         this.#observer.disconnect();
+        this.#stopPalette();
         this.#surface?.close();
         this.#surface = null;
     }
@@ -157,7 +194,7 @@ class ArtworkStage implements BookArtwork {
     }
 
     /** A stage that is hidden, or still connecting, draws later. */
-    #draw({ identity, key }: Landscape, mayAnimate: boolean): void {
+    #draw({ identity, key, palette }: Landscape, mayAnimate: boolean): void {
         const frame = artworkPixelFrame(this.#canvas);
         if (frame === null || this.#surface === null) {
             return;
@@ -166,7 +203,7 @@ class ArtworkStage implements BookArtwork {
         const opensEmpty = identity === null && this.#drawn === null;
         const isAnimated = mayAnimate && !opensEmpty && !prefersStillness();
         this.#drawn = { frame, key };
-        this.#surface.draw({ frame, identity, isAnimated });
+        this.#surface.draw({ frame, identity, isAnimated, palette });
         this.#surface.prewarm(this.#upcoming, frame);
     }
 }
