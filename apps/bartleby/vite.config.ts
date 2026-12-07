@@ -18,16 +18,13 @@ function hmrConfig(host: string | undefined) {
 
 const TAURI_DEV_HOST = tauriDevHost();
 
-// https://vite.dev/config/
 export default defineConfig(() => ({
     base: "./",
 
-    // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
-    //
-    // 1. prevent Vite from obscuring rust errors
+    // Keeps Vite from obscuring Rust errors.
     clearScreen: false,
     publicDir: "../../packages/frontend/public",
-    // 2. tauri expects a fixed port, fail if that port is not available
+    // Tauri expects a fixed port, so fail if it is not available.
     server: {
         fs: {
             allow: ["../.."],
@@ -37,7 +34,6 @@ export default defineConfig(() => ({
         port: 1420,
         strictPort: true,
         watch: {
-            // 3. tell Vite to ignore watching `src-tauri`
             ignored: ["**/src-tauri/**"],
         },
     },

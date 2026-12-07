@@ -1,10 +1,8 @@
 //! Name-token comparison with each token folded once.
 //!
 //! Ranking compares every query token with every author token of every
-//! search result. Folding both tokens (and building both consonant skeletons)
-//! inside each comparison repeated the same work many times over, so a
-//! `FoldedToken` folds once when it is created and builds its skeleton only
-//! the first time a comparison gets that far.
+//! search result, so a `FoldedToken` folds once when it is created and builds
+//! its skeleton only the first time a comparison gets that far.
 
 use std::cell::OnceCell;
 

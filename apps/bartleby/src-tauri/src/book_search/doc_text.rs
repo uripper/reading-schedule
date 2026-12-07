@@ -1,9 +1,8 @@
 //! Normalized text of one search result, prepared once for scoring.
 //!
 //! A result is scored by the query scorer and by every title/author
-//! candidate, and once more through its edition view. Each of those used to
-//! normalize the title and every author name again. Authors are now prepared
-//! once per result and shared, since an edition view changes only the title.
+//! candidate, and once more through its edition view. Authors are prepared once
+//! per result and shared, since an edition view changes only the title.
 
 use super::{
     models::{author_names, primary_author, SearchDoc},

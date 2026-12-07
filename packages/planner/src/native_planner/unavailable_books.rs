@@ -1,10 +1,9 @@
 //! Books kept off particular days, resolved to book indexes once per plan.
 //!
 //! Kept sessions reserve a book on a date and the user can remove a book from
-//! a date; either way the planner must not start that book there. The planner
-//! used to copy each such day's set of book IDs and hash an ID string for every
-//! book it considered. This resolves the IDs to indexes once, and each day sets
-//! and then clears a flag on just the affected books.
+//! a date; either way the planner must not start that book there. IDs resolve
+//! to indexes once, and each day sets and then clears a flag on just the
+//! affected books.
 
 use std::collections::HashMap;
 

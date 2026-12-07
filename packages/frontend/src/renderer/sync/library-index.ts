@@ -2,9 +2,8 @@
  * Library text prepared once for sync matching.
  *
  * Matching normalizes titles and authors (Unicode folding plus several regex
- * passes) and builds similarity sets. Doing that per record and per book made
- * an import of R records against B books normalize every book R times. The
- * index does it once per book, and answers the linked-source and exact-title
+ * passes) and builds similarity sets. The index does that once per book, not
+ * once per record and book, and answers the linked-source and exact-title
  * checks with map lookups instead of scanning the library for each record.
  * It is built per import or search, never kept, so it cannot go stale when
  * the library changes.

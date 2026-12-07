@@ -2,9 +2,8 @@
 //!
 //! Each entry keeps a hash of its request next to the request itself. A lookup
 //! hashes the incoming request once and compares full requests only when the
-//! hashes match, instead of deep-comparing it with every entry: requests are
-//! ordered `books` before `settings`, so a settings-only change used to compare
-//! the entire book list against each entry before finding the difference.
+//! hashes match. Requests are ordered `books` before `settings`, so comparing
+//! requests that differ only in settings walks the entire book list first.
 //! Results are stored behind an `Arc` and shared with responses, so a cache hit
 //! never copies the schedule.
 
