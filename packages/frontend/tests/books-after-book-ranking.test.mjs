@@ -50,15 +50,18 @@ test("books that already come after the edited book are cycle-makers", () => {
         book({ blocked_by: "b", book_id: "c" }),
         book({ book_id: "d" }),
     ];
-    assert.deepEqual([...blockedDescendantIds(BOOKS, "a")].toSorted(), [
-        "b",
-        "c",
-    ]);
-    assert.deepEqual([...excludedAfterBookIds(BOOKS, "a")].toSorted(), [
-        "a",
-        "b",
-        "c",
-    ]);
+    assert.deepEqual(
+        [...blockedDescendantIds(BOOKS, "a")].toSorted((left, right) =>
+            left.localeCompare(right),
+        ),
+        ["b", "c"],
+    );
+    assert.deepEqual(
+        [...excludedAfterBookIds(BOOKS, "a")].toSorted((left, right) =>
+            left.localeCompare(right),
+        ),
+        ["a", "b", "c"],
+    );
     assert.deepEqual([...excludedAfterBookIds(BOOKS, "")], []);
 });
 

@@ -2,6 +2,13 @@ import type { DayStyleFlags, DayStyleFlagsArgs } from "../../types/types.ts";
 import { WEEKDAY_LABELS } from "./constants.ts";
 import { appendDayButtonSummary } from "./month_day_button_chips.ts";
 
+const FULL_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+});
+
 /**
  * Derives visual state flags for a calendar day button.
  * @param args - Day-style input values for one calendar cell.
@@ -96,10 +103,14 @@ export function createDayButton(args: DayStyleFlagsArgs): HTMLButtonElement {
         "aria-selected",
         ariaSelectedValue(FLAGS.isSelected),
     );
+    const FULL_DATE = document.createElement("span");
+    FULL_DATE.className = "visually-hidden";
+    FULL_DATE.textContent = FULL_DATE_FORMATTER.format(args.date);
     const DAY_DATE = document.createElement("span");
     DAY_DATE.className = "day-date";
     DAY_DATE.textContent = String(args.date.getDate());
-    DAY_BUTTON.append(DAY_DATE);
+    DAY_DATE.setAttribute("aria-hidden", "true");
+    DAY_BUTTON.append(FULL_DATE, DAY_DATE);
     appendDayButtonSummary(DAY_BUTTON, args.rows);
     return DAY_BUTTON;
 }

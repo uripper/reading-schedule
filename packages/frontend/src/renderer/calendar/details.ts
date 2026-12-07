@@ -125,7 +125,7 @@ function renderHintOnly(
 ): void {
     const HINT = document.createElement("p");
     HINT.className = "hint-text";
-    HINT.textContent = "Select a day in the schedule grid to view details.";
+    HINT.textContent = "Select a day in the calendar to view details.";
     details.replaceChildren(title, HINT);
     clearExpectedFinishHighlight(state);
 }

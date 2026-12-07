@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { dayStyleFlags } from "../dist/renderer/calendar/month_day_button.js";
+import {
+    createDayButton,
+    dayStyleFlags,
+} from "../dist/renderer/calendar/month_day_button.js";
+import { installFakeDom } from "./helpers/fake-dom.mjs";
 
 /**
  * Creates local-midnight date fixture from `YYYY-MM-DD` text.
@@ -68,4 +72,33 @@ test("dayStyleFlags ignores completed-only rows in month grid", () => {
     });
 
     assert.equal(FLAGS.hasFinishRow, false);
+});
+
+test("calendar day announces its full date and session count", () => {
+    const DOM = installFakeDom();
+    try {
+        const BUTTON = createDayButton({
+            date: day("2026-12-07"),
+            firstDate: day("2026-12-01"),
+            keyForDay: "2026-12-07",
+            rows: [{ title: "Earthsea", minutes: 30 }],
+            selectedDate: "2026-12-07",
+            todayKey: "2026-12-07",
+        });
+
+        assert.equal(
+            BUTTON.querySelector(".visually-hidden")?.textContent,
+            "Monday, December 7, 2026",
+        );
+        assert.equal(
+            BUTTON.querySelector(".day-date")?.getAttribute("aria-hidden"),
+            "true",
+        );
+        assert.equal(
+            BUTTON.querySelector(".day-event-count")?.textContent,
+            "1 planned",
+        );
+    } finally {
+        DOM.restore();
+    }
 });

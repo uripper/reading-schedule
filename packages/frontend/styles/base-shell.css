@@ -92,7 +92,8 @@
 }
 
 .tab.is-active {
-    color: var(--neo-active-color);
+    color: var(--color-black);
+    background: var(--color-yellow);
     text-decoration: none;
 }
 
@@ -160,8 +161,11 @@ main {
     }
 
     .mobile-tab {
+        min-width: 0;
+        min-height: 48px;
         padding: var(--token-space-2) var(--token-space-1);
         font-size: var(--token-typography-size-md);
+        color: var(--color-white);
         border-radius: var(--token-radius-sm);
     }
 }

@@ -227,8 +227,9 @@ function replaceToolbarChildren(
     wrap: HTMLElement,
     controls: ReturnType<typeof toolbarControls>,
 ): void {
-    wrap.replaceChildren(
-        controls.titleFilter.label,
+    const SECONDARY = document.createElement("div");
+    SECONDARY.className = "books-secondary-controls";
+    SECONDARY.append(
         controls.shelf.label,
         controls.collection.label,
         controls.status.label,
@@ -236,6 +237,7 @@ function replaceToolbarChildren(
         controls.groupBy.label,
         controls.sortDirectionBtn,
     );
+    wrap.replaceChildren(controls.titleFilter.label, SECONDARY);
 }
 
 /**

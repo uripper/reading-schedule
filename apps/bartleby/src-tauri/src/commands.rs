@@ -1,12 +1,15 @@
 //! Tauri command handlers for the Bartleby migration foundation.
+#[cfg(desktop)]
+use crate::window_zoom;
 use crate::{
     app_paths, book_search, cover_store, data_archive, native_planner, plan_cache,
-    plan_response::PlanResponse, state_store, window_zoom,
+    plan_response::PlanResponse, state_store,
 };
 use serde_json::Value;
 use std::time::Instant;
 
 /// Reads mounted Kobo progress off the UI thread; no device writes are performed.
+#[cfg(desktop)]
 #[tauri::command]
 pub async fn kobo_read_progress(
     database_path: String,
@@ -95,6 +98,7 @@ pub fn plan_sample() -> Result<Value, String> {
     native_planner::sample_payload()
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 pub fn window_zoom_in(
     app: tauri::AppHandle,
@@ -104,6 +108,7 @@ pub fn window_zoom_in(
     window_zoom::zoom_in(app, zoom_state, window)
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 pub fn window_zoom_out(
     app: tauri::AppHandle,
@@ -113,6 +118,7 @@ pub fn window_zoom_out(
     window_zoom::zoom_out(app, zoom_state, window)
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 pub fn window_zoom_reset(
     app: tauri::AppHandle,

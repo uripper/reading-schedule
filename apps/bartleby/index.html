@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="color-scheme" content="dark" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Bartleby</title>
     <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
     <script type="module" src="/src/main.ts"></script>
@@ -517,7 +517,7 @@
             <aside id="calendarDayDetails" class="day-details" aria-live="polite">
               <h2>Selected Day</h2>
               <p class="hint-text">
-                Select a day in the schedule grid to view details.
+                Select a day in the calendar to view details.
               </p>
             </aside>
           </div>
@@ -526,20 +526,20 @@
     </main>
 
     <nav class="mobile-nav" aria-label="Primary">
-      <button class="tab mobile-tab is-active" data-tab="today" type="button">
+      <button class="tab mobile-tab is-active" data-tab="today" type="button" aria-current="page">
         Today
+      </button>
+      <button class="tab mobile-tab" data-tab="books" type="button">
+        Library
+      </button>
+      <button class="tab mobile-tab" data-tab="schedule" type="button">
+        Schedule
       </button>
       <button class="tab mobile-tab" data-tab="stats" type="button">
         Stats
       </button>
       <button class="tab mobile-tab" data-tab="settings" type="button">
         Settings
-      </button>
-      <button class="tab mobile-tab" data-tab="books" type="button">
-        Books
-      </button>
-      <button class="tab mobile-tab" data-tab="schedule" type="button">
-        Schedule
       </button>
     </nav>
 

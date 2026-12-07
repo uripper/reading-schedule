@@ -1,0 +1,251 @@
+/* Compact shell: keep navigation readable and clear of system bars on phones. */
+@media (width <= 920px) {
+    :root {
+        --token-size-target-minimum: 48px;
+        --button-height: 48px;
+        --button-compact-height: 48px;
+        --mobile-nav-height: 64px;
+    }
+
+    html {
+        scroll-padding-block: 12px
+            calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
+    }
+
+    body::before {
+        animation: none;
+    }
+
+    .app-header {
+        gap: 8px;
+        padding: calc(8px + env(safe-area-inset-top))
+            max(12px, env(safe-area-inset-right)) 10px
+            max(12px, env(safe-area-inset-left));
+        box-shadow: none;
+    }
+
+    .neo-brand-wrap {
+        gap: 8px;
+    }
+    .neo-brand-logo {
+        width: 28px;
+        height: 28px;
+    }
+    .neo-brand-text {
+        font-size: 24px;
+    }
+    .neo-help-btn {
+        min-height: 48px;
+        padding-inline: 12px;
+        font-size: 14px;
+    }
+    .neo-header-actions {
+        gap: 8px;
+        min-width: 0;
+    }
+    .workspace-select-wrap {
+        min-width: 0;
+    }
+    .workspace-select-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .workspace-select {
+        width: min(32vw, 160px);
+        min-height: 48px;
+        padding-inline: 8px;
+        font-size: 16px;
+    }
+    .neo-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+        align-items: stretch;
+        justify-content: stretch;
+        width: 100%;
+        padding: 0;
+    }
+    .neo-metric {
+        gap: 4px;
+        align-items: center;
+        min-height: 48px;
+        padding: 5px 6px;
+        color: var(--color-white);
+    }
+    .neo-metric-icon {
+        width: 24px;
+        height: 24px;
+        color: var(--color-white);
+    }
+    .neo-metric-icon .icon {
+        --icon-size: 24px;
+    }
+    .neo-metric-title,
+    .neo-metric-value,
+    .neo-metric-streak-value,
+    .neo-metric-streak-text {
+        font-size: 13px;
+        line-height: 1.15;
+        color: var(--color-white);
+    }
+    .neo-metric-copy {
+        gap: 2px;
+    }
+    .neo-metric-indicator {
+        width: 20px;
+        height: 20px;
+    }
+    .neo-metric-indicator:not(.is-complete) {
+        display: none;
+    }
+    .neo-session-dots {
+        --neo-dot-size: 7px;
+        --neo-dot-gap: 3px;
+        margin-top: 2px;
+    }
+    main {
+        max-width: 680px;
+        padding: 12px max(12px, env(safe-area-inset-right))
+            calc(var(--mobile-nav-height) + env(safe-area-inset-bottom) + 24px)
+            max(12px, env(safe-area-inset-left));
+    }
+
+    .neo-screen-panel {
+        overflow: clip;
+        box-shadow: var(--shadow-sm);
+    }
+    .neo-screen-content > *,
+    .settings-shell > *,
+    .stats-shell > *,
+    .books-grid > *,
+    .books-group-row > *,
+    .books-group > * {
+        min-width: 0;
+    }
+    .neo-screen-panel::before {
+        height: 8px;
+    }
+    .neo-screen-content {
+        gap: 12px;
+        padding: 8px;
+    }
+
+    .mobile-nav {
+        gap: 0;
+        min-height: var(--mobile-nav-height);
+        padding: 6px max(4px, env(safe-area-inset-right))
+            calc(6px + env(safe-area-inset-bottom))
+            max(4px, env(safe-area-inset-left));
+        background: var(--color-black);
+        border-top: 2px solid var(--color-white);
+    }
+
+    .mobile-tab {
+        min-width: 0;
+        min-height: 48px;
+        padding: 8px 2px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--color-white);
+        background: transparent;
+        border: 2px solid transparent;
+        border-radius: 0;
+    }
+
+    .mobile-tab.is-active {
+        color: var(--color-black);
+        background: var(--color-yellow);
+        border-color: var(--color-black);
+    }
+
+    .mobile-tab:focus-visible {
+        outline: 3px solid var(--color-white);
+        outline-offset: -4px;
+    }
+
+    .schedule-status-overlay {
+        bottom: calc(
+            var(--mobile-nav-height) + env(safe-area-inset-bottom) + 12px
+        );
+        padding: 8px 12px;
+    }
+    .schedule-status-overlay-icon {
+        width: 24px;
+        height: 24px;
+    }
+    .schedule-status-overlay-text {
+        font-size: 14px;
+    }
+    .critical-errors {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 8px 12px;
+        margin: 8px 16px;
+        background: var(--color-coral);
+        border: 2px solid var(--color-black);
+    }
+    .critical-errors:has(.critical-error-message:empty) {
+        display: none;
+    }
+    .critical-errors .critical-error-message {
+        padding: 0;
+        margin: 0;
+        font-size: 13px;
+        border: 0;
+        box-shadow: none;
+    }
+    .critical-error-actions {
+        flex-shrink: 0;
+    }
+    .critical-error-actions .btn {
+        padding-inline: 8px;
+        font-size: 12px;
+    }
+}
+
+@media (width <= 420px) {
+    .app-header {
+        grid-template-areas:
+            "brand"
+            "actions"
+            "metrics";
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .neo-header-actions {
+        justify-content: space-between;
+    }
+
+    .workspace-select {
+        width: min(52vw, 200px);
+    }
+
+    .app-header:has(.workspace-select-wrap[hidden]) {
+        grid-template-areas:
+            "brand actions"
+            "metrics metrics";
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+}
+
+@media (420px < width <= 500px) {
+    .workspace-select {
+        width: min(26vw, 135px);
+    }
+}
+
+@media (width <= 360px) {
+    .mobile-tab {
+        font-size: 12px;
+    }
+
+    .neo-metric-icon {
+        display: none;
+    }
+}

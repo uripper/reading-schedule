@@ -14,9 +14,8 @@ edition = "2021"
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
 name = "bartleby_app_lib"
-# Phone builds also need "staticlib" and "cdylib", but linking those two large
-# libraries slows every desktop build, so add them when phone projects exist.
-crate-type = ["rlib"]
+# Android spike: measure the desktop link cost of mobile library outputs.
+crate-type = ["rlib", "cdylib", "staticlib"]
 
 [build-dependencies]
 tauri-build = { version = "2.6.3", features = [] }

@@ -8,6 +8,7 @@ import {
     logError,
     logInfo,
 } from "../../../packages/frontend/src/types/logger.ts";
+import { IS_MOBILE } from "./runtime/native-platform.ts";
 import {
     installTauriPlannerApi,
     runStateMaintenance,
@@ -46,9 +47,11 @@ async function bootstrapApp(): Promise<void> {
     installTauriPlannerApi();
     const FRONTEND =
         await import("../../../packages/frontend/src/renderer/app.ts");
-    startTauriUpdater({
-        flushPendingState: FRONTEND.flushPendingState,
-    });
+    if (!IS_MOBILE) {
+        startTauriUpdater({
+            flushPendingState: FRONTEND.flushPendingState,
+        });
+    }
     startStateMaintenance();
 }
 

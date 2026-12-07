@@ -1,0 +1,133 @@
+/* Library controls and covers fit a compact phone without hiding book metadata. */
+@media (width <= 920px) {
+    .books-toolbar {
+        gap: 8px;
+        padding: 10px;
+        border-radius: 0;
+        box-shadow: 4px 4px 0 var(--color-black);
+    }
+    .books-toolbar-actions {
+        gap: 8px;
+    }
+    .books-toolbar-actions .btn {
+        flex: 1 1 0;
+        min-width: 0;
+        padding-inline: 8px;
+        font-size: 14px;
+    }
+    .books-toolbar-actions .books-toolbar-add-btn {
+        min-width: 0;
+    }
+    .books-controls {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+    .books-secondary-controls {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+        padding-bottom: 4px;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+    }
+    .books-secondary-controls > .books-control {
+        flex: 0 0 clamp(136px, 39vw, 170px);
+        scroll-snap-align: start;
+    }
+    .books-secondary-controls > .books-sort-direction-btn {
+        flex: 0 0 auto;
+        align-self: end;
+    }
+    .books-control {
+        gap: 4px;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+    }
+    .books-control-input,
+    .books-control-select {
+        min-height: 48px;
+        font-size: 16px;
+        padding-block: 8px;
+    }
+    .books-grid,
+    .books-group-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+    .books-group-heading {
+        font-size: 13px;
+        padding: 8px;
+        letter-spacing: 0.02em;
+    }
+
+    :is(.books-grid:not(.is-grouped), .books-group-row) > .book-card {
+        display: grid;
+        grid-row: auto;
+        grid-template-columns: 88px minmax(0, 1fr);
+        grid-template-rows: auto;
+        align-items: start;
+        padding: 10px;
+        gap: 10px;
+        box-shadow: 4px 4px 0 var(--color-black);
+        opacity: 1;
+        filter: none;
+        transform: none;
+    }
+    :is(.books-grid:not(.is-grouped), .books-group-row) .book-meta {
+        grid-row: auto;
+        grid-template-rows: auto;
+        gap: 6px;
+        min-width: 0;
+        padding: 0;
+    }
+    :is(.books-grid:not(.is-grouped), .books-group-row) .book-cover-btn {
+        align-self: start;
+    }
+    .book-cover-btn {
+        --book-cover-height: 132px;
+        border: 2px solid var(--color-black);
+    }
+    .book-cover-btn .cover-fallback {
+        padding: 4px;
+        font-size: 12px;
+    }
+    .book-title {
+        font-size: 18px;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+    .book-subtitle,
+    .book-stats {
+        font-size: 14px;
+    }
+    .book-status-pill {
+        gap: 4px;
+        padding: 4px 6px;
+        font-size: 11px;
+        letter-spacing: 0.02em;
+        box-shadow: none;
+    }
+    .book-actions {
+        gap: 6px;
+        padding-top: 8px;
+    }
+    .book-actions .btn {
+        padding-inline: 8px;
+        font-size: 14px;
+    }
+    .book-after-link-btn {
+        min-height: 48px;
+    }
+}
+
+@media (width <= 360px) {
+    .books-toolbar-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .books-toolbar-actions .btn {
+        width: 100%;
+    }
+}

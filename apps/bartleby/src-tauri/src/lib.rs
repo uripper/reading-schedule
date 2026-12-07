@@ -1,14 +1,17 @@
+//! Boots the shared app; desktop integrations are excluded from the Android spike.
 mod app_paths;
 mod book_search;
 mod commands;
 mod cover_store;
 mod data_archive;
+#[cfg(desktop)]
 mod kobo;
 use bartleby_planner as native_planner;
 mod plan_cache;
 mod plan_response;
 mod state_recover_cli;
 mod state_store;
+#[cfg(desktop)]
 mod window_zoom;
 mod workspace_commands;
 mod workspace_model;
@@ -34,17 +37,19 @@ mod workspace_storage_tests;
 #[allow(clippy::disallowed_macros, clippy::disallowed_types)]
 pub fn run() {
     let context = tauri::generate_context!();
-    tauri::Builder::default()
-        .manage(plan_cache::PlanCacheState::default())
-        .manage(window_zoom::ZoomState::default())
+    let builder = tauri::Builder::default().manage(plan_cache::PlanCacheState::default());
+    #[cfg(desktop)]
+    let builder = builder.manage(window_zoom::ZoomState::default());
+    builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
-        .setup(|app| {
+        .setup(|_app| {
             #[cfg(all(desktop, not(debug_assertions)))]
-            app.handle()
+            _app.handle()
                 .plugin(tauri_plugin_updater::Builder::new().build())?;
-            window_zoom::initialize(app.handle())?;
+            #[cfg(desktop)]
+            window_zoom::initialize(_app.handle())?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -53,12 +58,16 @@ pub fn run() {
             commands::books_search,
             commands::cover_download,
             commands::cover_import,
+            #[cfg(desktop)]
             commands::kobo_read_progress,
             commands::plan_generate,
             commands::plan_sample,
             commands::state_run_maintenance,
+            #[cfg(desktop)]
             commands::window_zoom_in,
+            #[cfg(desktop)]
             commands::window_zoom_out,
+            #[cfg(desktop)]
             commands::window_zoom_reset,
             workspace_commands::state_load,
             workspace_commands::state_save,

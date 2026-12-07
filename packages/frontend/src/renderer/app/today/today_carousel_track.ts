@@ -25,18 +25,13 @@ type TrackNavigationActions = {
  * @param index - Current selected index.
  * @param delta - Signed movement amount.
  * @param total - Total selectable books.
- * @returns Wrapped index inside the valid range.
+ * @returns Adjacent index, wrapping between the first and last books.
  */
-function wrappedIndex(index: number, delta: number, total: number): number {
+function adjacentIndex(index: number, delta: number, total: number): number {
     if (total <= 0) {
         return HOME_INDEX;
     }
-    const NEXT_INDEX = index + delta;
-    let wrapped = NEXT_INDEX % total;
-    if (wrapped < 0) {
-        wrapped += total;
-    }
-    return wrapped;
+    return (index + delta + total) % total;
 }
 
 /**
@@ -71,7 +66,10 @@ function moveSelection(
         return;
     }
     const CURRENT_INDEX = selectedIndex(model);
-    const NEXT_INDEX = wrappedIndex(CURRENT_INDEX, delta, model.books.length);
+    const NEXT_INDEX = adjacentIndex(CURRENT_INDEX, delta, model.books.length);
+    if (NEXT_INDEX === CURRENT_INDEX) {
+        return;
+    }
     const BOOK_ID = bookIdAt(model, NEXT_INDEX);
     if (BOOK_ID === null) {
         return;
@@ -181,6 +179,8 @@ export function bindCarouselNavigation(
     const NEXT = el<HTMLButtonElement>("todayCarouselNext");
     const TRACK = el<HTMLElement>("todayCarouselTrack");
     const ACTIONS = carouselNavigationActions(model, selectBook);
+    PREV.disabled = model.books.length <= 1;
+    NEXT.disabled = model.books.length <= 1;
     bindTrackButtons({
         actions: ACTIONS,
         nextButton: NEXT,

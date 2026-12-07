@@ -35,6 +35,10 @@
     min-width: 0;
 }
 
+.books-secondary-controls {
+    display: contents;
+}
+
 .books-control {
     display: grid;
     gap: 8px;

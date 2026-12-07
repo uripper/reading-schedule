@@ -18,6 +18,7 @@ import {
     parseSamplePayload,
 } from "@reading-schedule/contracts";
 import { convertFileSrc, invoke, isTauri } from "@tauri-apps/api/core";
+import { IS_MOBILE } from "./native-platform.ts";
 import type { TauriPlannerCommand } from "./tauri-commands.ts";
 import { TAURI_COMMANDS } from "./tauri-commands.ts";
 import { pickKoboDatabase, readKoboProgress } from "./tauri-kobo-api.ts";
@@ -261,8 +262,8 @@ function createZoomApi(): Pick<PlannerApi, "zoomIn" | "zoomOut" | "zoomReset"> {
 
 function createTauriPlannerApi(): PlannerApi {
     return {
-        pickKoboDatabase,
-        readKoboProgress,
+        nativeZoom: !IS_MOBILE,
+        ...(IS_MOBILE ? {} : { pickKoboDatabase, readKoboProgress }),
         ...createDataTransferApi(),
         ...createCoverApi(),
         ...createPlanApi(),

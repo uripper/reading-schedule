@@ -130,6 +130,25 @@ test("buildTodayCarouselModel falls back when pinned row was removed", () => {
     assert.equal(MODEL.active?.row.rowKey, sessionKeyFor(FIRST));
 });
 
+test("completing a session near the end of 50 books keeps that book selected", () => {
+    const ROWS = Array.from({ length: 50 }, (_, index) =>
+        row({ bookId: `book-${index}`, sessionIndex: index + 1 }),
+    );
+    const COMPLETED = ROWS[48];
+    const MODEL = buildTodayCarouselModel({
+        books: ROWS.map((entry) => book(entry.book_id)),
+        lastResult: plannerResult(ROWS),
+        pinnedRowKeyByBookId: {},
+        scheduleCompletions: { [sessionKeyFor(COMPLETED)]: true },
+        selectedBookId: "book-48",
+    });
+
+    assert.equal(MODEL.books.length, 50);
+    assert.equal(MODEL.selectedBookId, "book-48");
+    assert.equal(MODEL.active?.book.bookId, "book-48");
+    assert.equal(MODEL.active?.row.completed, true);
+});
+
 test("clearTodayCarouselRowState removes only state for the deleted row", () => {
     resetTodayCarouselUiState();
     seedRowScopedUiState();

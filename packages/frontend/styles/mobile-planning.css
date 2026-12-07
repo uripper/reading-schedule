@@ -1,0 +1,180 @@
+/* Compact planning, settings, and statistics retain their existing controls. */
+@media (width <= 920px) {
+    .settings-shell,
+    .stats-shell {
+        gap: 12px;
+    }
+    .settings-section-tabs {
+        flex-wrap: nowrap;
+        gap: 8px;
+        padding: 8px;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+    }
+    .settings-section-tab {
+        flex: 0 0 auto;
+        padding: 8px 12px;
+        font-size: 13px;
+        letter-spacing: 0.02em;
+        scroll-snap-align: start;
+    }
+    .settings-card,
+    .stats-card,
+    .stats-panel {
+        gap: 12px;
+        padding: 12px;
+        box-shadow: 4px 4px 0 var(--color-black);
+    }
+    .settings-card > h2,
+    .stats-section-heading {
+        font-size: 20px;
+    }
+    .weekday-custom-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .stats-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .stats-card h2 {
+        font-size: 12px;
+        letter-spacing: 0.02em;
+    }
+    .stats-value {
+        font-size: 28px;
+    }
+    .stats-note {
+        font-size: 13px;
+    }
+    .stats-intro {
+        color: var(--color-white);
+    }
+    .status-row {
+        grid-template-columns: 90px minmax(0, 1fr) 28px;
+        gap: 8px;
+    }
+    .status-label,
+    .status-count {
+        font-size: 13px;
+    }
+    .status-list {
+        gap: 12px;
+    }
+    .month-bars {
+        gap: 4px;
+        overflow-x: auto;
+    }
+    .month-bar-item {
+        min-width: 32px;
+        grid-template-rows: 140px auto;
+    }
+    .month-bar-track {
+        height: 140px;
+    }
+    .month-bar-label,
+    .month-bar-value {
+        font-size: 11px;
+    }
+    .month-bar-value {
+        top: 2px;
+        left: 0;
+        padding: 2px;
+    }
+    .neo-screen-schedule > .neo-screen-content {
+        padding-inline: 2px;
+    }
+    #calendarControls {
+        gap: 8px;
+        padding: 8px;
+        box-shadow: 4px 4px 0 var(--color-black);
+    }
+    #calendarControls h2 {
+        font-size: 22px;
+    }
+    #calendarControls .btn {
+        padding-inline: 10px;
+        font-size: 14px;
+    }
+    .schedule-layout {
+        gap: 12px;
+    }
+    .day {
+        min-height: 96px;
+        padding: 8px;
+        box-shadow: var(--shadow-sm);
+    }
+    .day-chip,
+    .day-event-count,
+    .day-date {
+        font-size: 13px;
+    }
+    .day-details {
+        gap: 12px;
+        padding: 10px;
+        scroll-margin-top: 12px;
+        box-shadow: 4px 4px 0 var(--color-black);
+    }
+    .day-details .hint-text {
+        color: var(--color-black);
+    }
+    .settings-field-label-row {
+        flex-wrap: wrap;
+    }
+    .settings-field-link {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+    }
+    .calendar,
+    .calendar-grid {
+        grid-template-columns: repeat(7, minmax(48px, 1fr));
+        gap: 0;
+    }
+    .calendar {
+        overflow-x: auto;
+    }
+    .calendar-weekday {
+        display: block;
+        padding: 4px 0;
+        font-size: 10px;
+        letter-spacing: 0;
+        border: 0;
+    }
+    .day {
+        min-height: 52px;
+        padding: 4px 2px;
+        text-align: center;
+        box-shadow: none;
+    }
+    .day-date {
+        font-size: 16px;
+    }
+    .day-event-count {
+        font-size: 10px;
+        line-height: 1.2;
+    }
+    /* Titles and session actions remain in the selected-day panel below the month. */
+    .day-chip {
+        display: none;
+    }
+    .day:hover {
+        transform: none;
+    }
+}
+
+@media (width <= 420px) {
+    main:has(> .neo-screen-schedule.is-active) {
+        padding-inline: 6px;
+    }
+}
+
+@media (width <= 600px) {
+    .settings-grid,
+    .weekday-custom-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stats-secondary-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
