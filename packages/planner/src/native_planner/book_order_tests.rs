@@ -27,7 +27,7 @@ fn incremental_order_matches_full_sort_after_reading_and_finishing() {
             )
         })
         .collect::<Vec<_>>();
-    let input = planner_input(json!({
+    let input = planner_input(&json!({
         "books": books,
         "settings": planner_settings(MONDAY_DATE, MONDAY_DATE, MINUTES_PER_SINGLE_BLOCK_DAY),
     }))

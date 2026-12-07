@@ -151,7 +151,7 @@ test("duplicate targets are rejected rather than applying arbitrary source order
     const CHOICE = { bookId: "book-1", record: SOURCE };
     assert.throws(
         () => prepareSyncImport([book()], [CHOICE, CHOICE]),
-        /same book/,
+        /same library book/,
     );
 });
 

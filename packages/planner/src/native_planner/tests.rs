@@ -31,7 +31,7 @@ fn planner_input_uses_minutes_per_day_for_missing_weekdays() {
         }),
     );
     settings.insert("minutes_per_day".to_string(), Value::Number(45.into()));
-    let planner_input = planner_input(payload).expect("expected planner input");
+    let planner_input = planner_input(&payload).expect("expected planner input");
     let monday = NaiveDate::from_ymd_opt(2026, 5, 18).expect("expected Monday date");
     let tuesday = NaiveDate::from_ymd_opt(2026, 5, 19).expect("expected Tuesday date");
     assert_eq!(minutes_for_day(&planner_input.settings, monday), 60);
@@ -51,7 +51,7 @@ fn planner_input_rejects_invalid_minutes_by_weekday_keys() {
             "Funday": 45,
         }),
     );
-    let error = planner_input(payload).expect_err("expected invalid weekday error");
+    let error = planner_input(&payload).expect_err("expected invalid weekday error");
     assert!(
         error.contains("minutes_by_weekday keys must be Mon..Sun when provided"),
         "expected invalid weekday error, got {error}"
@@ -169,7 +169,7 @@ fn generate_plan_reports_spread_out_deprecation_notice() {
 #[test]
 fn generate_plan_can_be_cancelled_before_solve() {
     let payload = sample_payload().expect("expected sample payload");
-    let error = generate_plan_with_cancel(payload, &|| true)
+    let error = generate_plan_with_cancel(&payload, &|| true)
         .expect_err("expected superseded planner error");
 
     assert_eq!(error, PLANNER_SUPERSEDED_MESSAGE);

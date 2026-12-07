@@ -8,6 +8,7 @@ import type {
     UpdateTodayDashboardArgs,
 } from "../../../types/types.ts";
 import {
+    combinedDayMinutes,
     dayMinutesForKey,
     dayMinutesFromActivity,
     streakFromDayMinutes,
@@ -304,6 +305,7 @@ function todayHeaderMetrics(
         defaultDailyGoalMinutes: args.defaultDailyGoalMinutes,
         featureFlags: args.featureFlags,
         lastResult: args.lastResult,
+        otherWorkspacesMinutes: args.otherWorkspacesMinutes,
         preferences: args.preferences,
         scheduleCompletions: args.scheduleCompletions,
         sessions: args.sessions,
@@ -336,6 +338,7 @@ function buildTodayHeaderMetrics(options: {
     defaultDailyGoalMinutes: number;
     featureFlags: UpdateTodayDashboardArgs["featureFlags"];
     lastResult: UpdateTodayDashboardArgs["lastResult"];
+    otherWorkspacesMinutes: UpdateTodayDashboardArgs["otherWorkspacesMinutes"];
     preferences: UpdateTodayDashboardArgs["preferences"];
     scheduleCompletions: UpdateTodayDashboardArgs["scheduleCompletions"];
     sessions: UpdateTodayDashboardArgs["sessions"];
@@ -345,12 +348,15 @@ function buildTodayHeaderMetrics(options: {
     goalMinutes: number;
 } {
     return {
-        activityByDay: dayMinutesFromActivity({
-            lastResult: options.lastResult,
-            scheduleCompletions: options.scheduleCompletions,
-            sessions: options.sessions,
-            year: null,
-        }),
+        activityByDay: combinedDayMinutes([
+            dayMinutesFromActivity({
+                lastResult: options.lastResult,
+                scheduleCompletions: options.scheduleCompletions,
+                sessions: options.sessions,
+                year: null,
+            }),
+            options.otherWorkspacesMinutes ?? new Map(),
+        ]),
         gamificationEnabled: Boolean(options.featureFlags.gamificationEnabled),
         goalMinutes: resolvedGoalMinutes(
             Number(options.preferences.dailyGoalMinutes),

@@ -2,8 +2,6 @@
 import type { KoboMonitorOptions } from "@reading-schedule/contracts";
 
 const KOBO_POLL_INTERVAL_MS = 5_000;
-
-// audit-allow-local-types: Transient monitor state never leaves this module.
 interface MonitorState {
     busy: boolean;
     lastPath: string;
@@ -73,7 +71,9 @@ function processSnapshot(
     const STATE = scanResult.state;
     if (scanResult.snapshot.status === "disconnected") {
         STATE.presented = false;
-        options.status("Kobo disconnected or file unavailable.");
+        options.status(
+            "Can't find your Kobo. Connect it, or choose the file again.",
+        );
         return;
     }
     options.status(connectedStatus(scanResult.snapshot.invalidRows));

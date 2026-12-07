@@ -41,8 +41,6 @@ function isPastDay(row: PlannerScheduleRow, todayKey: string): boolean {
     }
     return isOnOrBeforeDay(row.date, todayKey);
 }
-
-// audit-allow-local-types: Private option bags for merge predicates.
 interface PreserveRowOptions {
     completions: ScheduleCompletions;
     mode: SchedulePreservationMode;

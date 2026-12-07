@@ -46,7 +46,11 @@ function normalizedTotals(book: BookInput): NormalizedBookTotals {
 }
 
 function normalizedProgressRaw(book: BookInput): number {
-    return clamp(Number(book.progress_percent ?? 0), 0, PROGRESS_MAX);
+    const PROGRESS = Number(book.progress_percent ?? 0);
+    if (!Number.isFinite(PROGRESS)) {
+        return 0;
+    }
+    return clamp(PROGRESS, 0, PROGRESS_MAX);
 }
 
 function normalizedProgressState(
@@ -140,9 +144,18 @@ function normalizedNumericMetrics(
     };
 }
 
+/** Reads a daily limit, treating zero and negative values as no limit. */
+function dailyLimitMinutes(book: BookInput): number | null {
+    const MINUTES = toOptionalInt(book.max_minutes_per_day);
+    if (MINUTES === null || MINUTES <= 0) {
+        return null;
+    }
+    return MINUTES;
+}
+
 function normalizedScheduleFields(book: BookInput): Partial<Book> {
     return {
-        max_minutes_per_day: toOptionalInt(book.max_minutes_per_day),
+        max_minutes_per_day: dailyLimitMinutes(book),
         scheduled_days: normalizeScheduledDays(book.scheduled_days),
     };
 }

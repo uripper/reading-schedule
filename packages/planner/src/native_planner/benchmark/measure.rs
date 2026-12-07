@@ -54,7 +54,7 @@ pub(super) fn measure(config: &Config, count: usize) -> Result<Measurement, Stri
 /// Keeps production parsing, cancellation checks and report generation intact.
 fn measure_once(payload: Value) -> Result<Measurement, String> {
     let started = Instant::now();
-    let input = parse::planner_input(black_box(payload))?;
+    let input = parse::planner_input(black_box(&payload))?;
     let parse_time = started.elapsed();
     let solve_started = Instant::now();
     let plan = profile::solve(black_box(&input.books), &input.settings, &|| false)?;

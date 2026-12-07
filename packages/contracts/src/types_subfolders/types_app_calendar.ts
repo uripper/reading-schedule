@@ -74,7 +74,15 @@ export interface SharedUpdateArgs extends PlannerCalendarBindings {
 }
 
 /** Dependencies used by calendar interaction handlers. */
+/** How far the reader got: a page, or a percentage without a page count. */
+export type PageReached = Pick<
+    BookProgressUpdates,
+    "pagesRead" | "progressPercent"
+>;
+
 export interface AppCalendarInteractionArgs extends SharedUpdateArgs {
+    /** Asks how far the reader got after a session; null when they skip. */
+    askPageReached?(this: void, book: Book): Promise<PageReached | null>;
     /** Collects all books from UI or runtime state. */
     collectAllBooks(): Book[];
     /** Collects settings from UI or runtime state. */

@@ -4,6 +4,7 @@ import type {
     BookProgressUpdates,
     UpdateBookProgressOptions,
 } from "../../types/types.ts";
+import { todayDayKey } from "../app/date_keys.ts";
 import { withSyncLink } from "../sync/links.ts";
 import { normalizeBook } from "./model-normalize.ts";
 import { withProgressHistory } from "./progress-history.ts";
@@ -20,10 +21,6 @@ function normalizedCompletedAt(value: string | undefined): string | null {
         return null;
     }
     return TEXT;
-}
-
-function todayDateKey(): string {
-    return new Date().toISOString().slice(0, 10);
 }
 
 function withStartedStatus(book: Book, markStarted: boolean): Book {
@@ -55,7 +52,7 @@ function resolvedFinishedAt(options: {
         return PROVIDED;
     }
     if (options.currentBook.status !== BOOK_STATUS_READ) {
-        return todayDateKey();
+        return todayDayKey();
     }
     return null;
 }

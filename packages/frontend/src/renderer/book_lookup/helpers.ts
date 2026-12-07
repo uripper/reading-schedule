@@ -4,6 +4,11 @@ import type {
     ProgressField,
     ProgressSyncInputs,
 } from "../../types/types.ts";
+import {
+    pagesFromPercent,
+    percentFromPages,
+    roundedProgressPercent,
+} from "../books/progress-rounding.ts";
 import { lookupLanguageLabel } from "./language.ts";
 
 const PLACEHOLDER_SVG = [
@@ -85,12 +90,10 @@ export function syncProgressAndPages(
         if (PAGES_READ !== toInt(pagesReadInput.value)) {
             pagesReadInput.value = String(PAGES_READ);
         }
-        progressInput.value = String(
-            Math.round((PAGES_READ / TOTAL) * 1000) / 10,
-        );
+        progressInput.value = String(percentFromPages(PAGES_READ, TOTAL));
         return;
     }
     const PROGRESS = Math.min(100, Math.max(0, Number(progressInput.value)));
-    progressInput.value = String(Math.round(PROGRESS * 10) / 10);
-    pagesReadInput.value = String(Math.round((PROGRESS / 100) * TOTAL));
+    progressInput.value = String(roundedProgressPercent(PROGRESS));
+    pagesReadInput.value = String(pagesFromPercent(PROGRESS, TOTAL));
 }

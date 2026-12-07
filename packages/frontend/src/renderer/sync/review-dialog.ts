@@ -5,11 +5,10 @@ import type {
 } from "@reading-schedule/contracts";
 import { bindDialogFocus } from "../accessibility/a11y-dialog-focus.ts";
 import { syncButton, syncElement, syncErrorMessage } from "./dom.ts";
+import { skippedRecordsMessage } from "./messages.ts";
 import { bindSyncRowActions } from "./review-actions.ts";
 import { bindSyncRowCollisions } from "./review-collisions.ts";
 import { createSyncReviewRow } from "./review-row.ts";
-
-// audit-allow-local-types: Private DOM state derived from this renderer's NODES.
 type ReviewNodes = ReturnType<typeof createReviewNodes>;
 
 /** Builds the dialog shell with an accessible result area. */
@@ -55,7 +54,10 @@ function createReviewNodes(options: SyncReviewPresentation) {
     bindSyncRowCollisions(ROWS);
     LIST.append(...ROWS.map((row) => row.element));
     if (options.invalidRows > 0) {
-        NODES.status.textContent = `${options.invalidRows} invalid ${options.sourceLabel} records were skipped.`;
+        NODES.status.textContent = skippedRecordsMessage(
+            options.invalidRows,
+            options.sourceLabel,
+        );
     }
     NODES.dialog.append(LIST, NODES.status, NODES.actions);
     return { ...NODES, rows: ROWS, sourceLabel: options.sourceLabel };

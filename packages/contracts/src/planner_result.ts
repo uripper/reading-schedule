@@ -7,6 +7,7 @@ const PLANNER_SCHEDULE_ROW_SCHEMA = z.looseObject({
     finish: z.boolean().optional(),
     locked: z.boolean().optional(),
     minutes: z.number(),
+    placed_after_closing: z.boolean().optional(),
     session_index: z.number(),
     title: z.string(),
     words_planned: z.number(),

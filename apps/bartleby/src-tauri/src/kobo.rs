@@ -108,7 +108,7 @@ fn prepare_error(error: rusqlite::Error) -> String {
             "Kobo database is busy. Wait for device transfers to finish and retry.".to_string()
         }
         _ => format!(
-            "Unsupported Kobo database schema: {error}. Select KoboReader.sqlite and retry."
+            "Bartleby can't read this file. Choose KoboReader.sqlite from your Kobo. ({error})"
         ),
     }
 }

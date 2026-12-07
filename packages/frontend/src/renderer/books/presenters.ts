@@ -1,6 +1,7 @@
 /** Formats book card text: progress, word counts, metadata, and subtitles. */
 import type { BlockerMeta, Book, BookMetaOptions } from "../../types/types.ts";
 import { WORDS_PER_PAGE } from "./constants.ts";
+import { dueLabel } from "./deadline-status.ts";
 import { shelfLabelForBook } from "./shelf.ts";
 import { formatInt } from "./utils.ts";
 
@@ -17,18 +18,6 @@ function hasPositiveNumber(value: number | null | undefined): boolean {
         return false;
     }
     return value > 0;
-}
-
-/**
- * Builds due-date metadata text for one book.
- * @param book - Book to describe.
- * @returns Due-date text or `null` when no deadline is set.
- */
-function dueMetaPart(book: Book): string | null {
-    if (book.deadline !== null && book.deadline !== "") {
-        return `Due: ${book.deadline}`;
-    }
-    return null;
 }
 
 /**
@@ -157,7 +146,7 @@ export function wordsLabel(book: Book): string {
 export function metaLabel(book: Book, options: BookMetaOptions = {}): string {
     const TITLE_BY_ID = options.titleById ?? {};
     const BITS: string[] = [];
-    pushMetaPart(BITS, dueMetaPart(book));
+    pushMetaPart(BITS, dueLabel(book, options.finishDate));
     if (options.showBlockerMeta !== false) {
         pushMetaPart(BITS, blockerMetaPart(book, TITLE_BY_ID));
     }

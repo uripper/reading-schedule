@@ -4,7 +4,7 @@
  */
 import type { Book, PlannerResult } from "../../types/types.ts";
 import { finishDatesByBookId } from "../books/finish-dates.ts";
-import { sessionKeyFor } from "../calendar/utils.ts";
+import { isScheduleRowCompleted } from "../calendar/utils.ts";
 import { todayKey } from "../sessions/utils.ts";
 import { monthIndexFromDateKey, yearFromDateKey } from "./helpers.ts";
 
@@ -177,7 +177,7 @@ function isCompletedScheduledRow(options: {
     if (ROW_DATE === null) {
         return false;
     }
-    return options.scheduleCompletions[sessionKeyFor(options.row)] === true;
+    return isScheduleRowCompleted(options.row, options.scheduleCompletions);
 }
 
 /**
@@ -294,43 +294,6 @@ export function averageProgress(books: Book[]): {
 }
 
 /**
- * Reads the finished month index from a book record.
- */
-function monthIndexFromFinishedBook(book: Book): number | null {
-    return monthIndexFromDateKey(String(book.finished_at ?? ""));
-}
-
-/**
- * Returns a finished month only for books counted as read this year.
- */
-function completedReadMonth(
-    book: Book,
-    readThisYearIds: Set<string>,
-): number | null {
-    if (!readThisYearIds.has(book.book_id)) {
-        return null;
-    }
-    return monthIndexFromFinishedBook(book);
-}
-
-/**
- * Collects the finished month indexes for books completed this year.
- */
-function completedReadMonths(
-    books: Book[],
-    readThisYearIds: Set<string>,
-): number[] {
-    const MONTHS: number[] = [];
-    for (const BOOK of books) {
-        const MONTH_INDEX = completedReadMonth(BOOK, readThisYearIds);
-        if (MONTH_INDEX !== null) {
-            MONTHS.push(MONTH_INDEX);
-        }
-    }
-    return MONTHS;
-}
-
-/**
  * Adds one count for each supplied month index without mutating the input array.
  */
 function incrementMonthlyCounts(
@@ -352,20 +315,18 @@ function incrementMonthlyCounts(
 }
 
 /**
- * Builds per-month finish counts from planned and completed books.
+ * Builds per-month finish counts from planned finishes and past finish days.
  */
 export function monthlyFinishCounts(
-    readThisYearIds: Set<string>,
-    books: Book[],
+    finishDays: string[],
     plannedMonths: Map<string, number>,
 ): number[] {
     const COUNTS = Array.from({ length: MONTHS_PER_YEAR }, () => 0);
-    const PLANNED_COUNTS = incrementMonthlyCounts(
-        COUNTS,
-        plannedMonths.values(),
-    );
-    return incrementMonthlyCounts(
-        PLANNED_COUNTS,
-        completedReadMonths(books, readThisYearIds),
-    );
+    const FINISHED_MONTHS = finishDays
+        .map(monthIndexFromDateKey)
+        .filter((month) => month !== null);
+    return incrementMonthlyCounts(COUNTS, [
+        ...plannedMonths.values(),
+        ...FINISHED_MONTHS,
+    ]);
 }

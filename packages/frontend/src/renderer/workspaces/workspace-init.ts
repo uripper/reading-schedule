@@ -6,6 +6,7 @@ import type {
     AppBootstrapContext,
     CalendarHandlers,
     PlanController,
+    WorkspaceApi,
     WorkspaceRuntime,
     WorkspaceSwitchDeps,
 } from "../../types/types.ts";
@@ -13,6 +14,7 @@ import { applyWorkspacePlannerState } from "../app/init/init-app-load.ts";
 import { resetTodayCarouselUiState } from "../app/today/today_carousel_state.ts";
 import { bindBookDialogWorkspaceField } from "./book-dialog-workspace-field.ts";
 import { bindLibraryMoveControl } from "./library-move-control.ts";
+import { bindWorkspaceActivity } from "./workspace-activity.ts";
 import { bindSaveRecovery } from "./workspace-save-recovery.ts";
 import { bindWorkspaceSelector } from "./workspace-selector.ts";
 import { bindWorkspaceSettings } from "./workspace-settings.ts";
@@ -51,12 +53,27 @@ export function initWorkspaces(
     bindBookDialogWorkspaceField(RUNTIME.moveBooks);
     bindLibraryMoveControl(RUNTIME.moveBooks);
     bindSaveRecovery(RUNTIME);
+    trackOtherWorkspaces(context, API);
     if (workspaceCatalog() === null) {
         RUNTIME.refreshCatalog().catch((): void => {
             context.addLog("Workspaces become available after the first save.");
         });
     }
     return RUNTIME;
+}
+
+/** Redraws the daily goal and streak when other workspaces' reading is read. */
+function trackOtherWorkspaces(
+    context: AppBootstrapContext,
+    api: WorkspaceApi,
+): void {
+    bindWorkspaceActivity({
+        addLog: context.addLog,
+        api,
+        onChanged: (): void => {
+            context.dashboards.updateDashboards();
+        },
+    });
 }
 
 /**

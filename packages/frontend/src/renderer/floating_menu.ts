@@ -34,16 +34,12 @@ const FALLBACK_MAX_HEIGHT_PX = 320;
 export const CONTENT_WIDTH = "content";
 const STOP_TRACKING = new WeakMap<HTMLElement, () => void>();
 const GENERATION = new WeakMap<HTMLElement, number>();
-
-// audit-allow-local-types: Private arguments for one placement pass.
 type Placement = {
     anchor: HTMLElement;
     isCurrent: () => boolean;
     matchAnchorWidth: boolean;
     menu: HTMLElement;
 };
-
-// audit-allow-local-types: Private placement inputs read once per update.
 type MenuMetrics = {
     maxHeightPx: number;
     offsetPx: number;

@@ -86,6 +86,14 @@ function payloadWordsTotal(book: Book): number | null {
     return Math.round(PAGES_TOTAL * WORDS_PER_PAGE);
 }
 
+/** Keeps at least one word for an unfinished book; the planner rejects zero. */
+function wordsLeft(remainingRatio: number, wordsTotal: number): number {
+    if (remainingRatio <= 0) {
+        return 0;
+    }
+    return Math.max(1, Math.round(remainingRatio * wordsTotal));
+}
+
 function remainingWordsFromPages(
     book: Book,
     wordsTotal: number,
@@ -100,7 +108,7 @@ function remainingWordsFromPages(
     }
     const PAGES_READ = Math.max(0, PAGES_READ_VALUE);
     const REMAINING_RATIO = Math.max(0, PAGES_TOTAL - PAGES_READ) / PAGES_TOTAL;
-    return Math.round(REMAINING_RATIO * wordsTotal);
+    return wordsLeft(REMAINING_RATIO, wordsTotal);
 }
 
 function payloadRemainingWords(book: Book): number | null {
@@ -116,7 +124,7 @@ function payloadRemainingWords(book: Book): number | null {
         0,
         Math.min(PROGRESS_MAX, Number(book.progress_percent)),
     );
-    return Math.round(((PROGRESS_MAX - PROGRESS) / PROGRESS_MAX) * WORDS_TOTAL);
+    return wordsLeft((PROGRESS_MAX - PROGRESS) / PROGRESS_MAX, WORDS_TOTAL);
 }
 
 function payloadTextFields(

@@ -7,15 +7,19 @@ import type {
 } from "@reading-schedule/contracts";
 import { syncReadTime } from "@reading-schedule/contracts";
 import { completionDateAssessment, finishDateConflict } from "./completion.ts";
-import { linkedSyncRecord } from "./links.ts";
-import { matchSyncRecord } from "./matching.ts";
+import { syncLibraryIndex } from "./library-index.ts";
+import { linkedSyncRecord, syncProviderLabel } from "./links.ts";
+import { matchIndexedSyncRecord } from "./matching.ts";
 
 /** Builds review rows without choosing among duplicate titles. */
 export function syncReviewEntries(
     records: readonly SyncRecord[],
     books: readonly Book[],
 ): SyncReviewEntry[] {
-    const ENTRIES = records.map((record) => matchSyncRecord(record, books));
+    const INDEX = syncLibraryIndex(books);
+    const ENTRIES = records.map((record) =>
+        matchIndexedSyncRecord(record, INDEX),
+    );
     const TARGETS = targetRecords(ENTRIES);
     return ENTRIES.map((entry) => {
         const OTHERS = (TARGETS.get(entry.suggestedBookId ?? "") ?? []).filter(
@@ -150,7 +154,7 @@ function progressAssessment(record: SyncRecord, book: Book): SyncAssessment {
     if (record.percentRead < book.progress_percent) {
         return {
             kind: "review",
-            reason: "Source progress is lower than Bartleby's.",
+            reason: `${syncProviderLabel(record.provider)} is behind Bartleby. Updating lowers your progress.`,
         };
     }
     if (book.progress_updated_at === undefined && book.progress_percent > 0) {

@@ -1,14 +1,18 @@
+import { logError } from "../../../types/logger.ts";
 import type {
     AppCalendarInteractionArgs,
+    Book,
     CalendarHandlers,
     CompletionRow,
     CompletionUpdate,
     ProgressUpdateInput,
 } from "../../../types/types.ts";
+import { needsPageReached } from "../../books/progress-history.ts";
 import {
     dayBookCompletionKey,
     dayBookCompletionKeyFromSession,
 } from "../../calendar/utils.ts";
+import { todayDayKey } from "../date_keys.ts";
 import { markBookStartedForCompletedRow } from "./calendar-interactions-completion-books.ts";
 import { manualSessionBooks } from "./calendar_interactions_helpers.ts";
 import { BUILD_SCHEDULE_MUTATION_HANDLERS } from "./calendar_interactions_schedule_handlers.ts";
@@ -160,7 +164,7 @@ function progressStatusMessage(
 
 const HANDLE_PROGRESS_UPDATED = (
     args: AppCalendarInteractionArgs,
-    payload: ProgressUpdateInput,
+    payload: Omit<ProgressUpdateInput, "row"> & { row?: CompletionRow },
 ): ReturnType<AppCalendarInteractionArgs["updateBookProgress"]> => {
     const UPDATED_BOOK = args.updateBookProgress(
         payload.bookId,
@@ -185,6 +189,40 @@ const HANDLE_PROGRESS_UPDATED = (
     return UPDATED_BOOK;
 };
 
+/** The book to ask about: completing a session does not move its bookmark. */
+function bookMissingPage(
+    args: AppCalendarInteractionArgs,
+    payload: CompletionUpdate,
+): Book | null {
+    const TODAY = todayDayKey();
+    if (!payload.completed || payload.row?.date !== TODAY) {
+        return null;
+    }
+    const BOOK = args.getBookById(rowText(payload.row.book_id));
+    if (BOOK === null || !needsPageReached(BOOK, TODAY)) {
+        return null;
+    }
+    return BOOK;
+}
+
+async function recordPageReached(
+    args: AppCalendarInteractionArgs,
+    payload: CompletionUpdate,
+): Promise<void> {
+    const BOOK = bookMissingPage(args, payload);
+    if (BOOK === null) {
+        return;
+    }
+    const REACHED = await args.askPageReached?.(BOOK);
+    if (REACHED) {
+        HANDLE_PROGRESS_UPDATED(args, {
+            ...REACHED,
+            bookId: BOOK.book_id,
+            row: payload.row,
+        });
+    }
+}
+
 const BUILD_CALENDAR_HANDLERS = (
     args: AppCalendarInteractionArgs,
 ): CalendarHandlers => {
@@ -196,6 +234,9 @@ const BUILD_CALENDAR_HANDLERS = (
         listSessionBooks: () => manualSessionBooks(args.collectAllBooks()),
         onSessionCompletionChanged: (payload) => {
             HANDLE_COMPLETION_CHANGED(args, payload);
+            recordPageReached(args, payload).catch((error: unknown) => {
+                logError("Could not ask for the page reached.", error);
+            });
         },
         onSessionProgressUpdated: (payload) =>
             HANDLE_PROGRESS_UPDATED(args, payload),

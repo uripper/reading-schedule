@@ -34,6 +34,11 @@ export interface PlannerScheduleRow {
      */
     minutes: number;
     /**
+     * Whether the user added this session after reading or dropping the book.
+     * Replans clear a closed book's other upcoming sessions.
+     */
+    placed_after_closing?: boolean;
+    /**
      * Simply the index associated with a session for a book
      */
     session_index: number;
@@ -132,6 +137,7 @@ export type PlannerSettings = {
     time_quantum_minutes?: number;
     max_sessions_per_day?: number;
     max_books_per_day?: number;
+    min_books_per_day?: number;
     max_blocks_per_book_per_day?: number;
     w_finish?: number;
     w_priority?: number;

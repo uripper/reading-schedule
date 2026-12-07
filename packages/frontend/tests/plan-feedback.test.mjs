@@ -123,6 +123,7 @@ test("applying a generated plan keeps it in memory while reporting a failed save
     const SAVED = await applyPlannedData({
         data: { schedule: GENERATED_SCHEDULE, summary: GENERATED_SUMMARY },
         getBlockedDayBooks: () => ({}),
+        collectAllBooks: () => [],
         getLastResult: () => null,
         getScheduleCompletions: () => ({}),
         persistDraft: () => Promise.resolve(false),

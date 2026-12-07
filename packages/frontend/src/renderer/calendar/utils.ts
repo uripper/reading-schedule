@@ -130,7 +130,6 @@ export function monthCells(monthKey: string): Date[] {
         (FIRST.getDay() + WEEK_START_OFFSET) % CALENDAR_COLUMN_COUNT;
     START.setDate(FIRST.getDate() - WEEKDAY_OFFSET);
 
-    // Determine day_grid_size based on number of days in month
     const DAYS_IN_MONTH = new Date(YEAR, MONTH, 0).getDate();
     const WEEK_COUNT = weekCountNeeded(WEEKDAY_OFFSET, DAYS_IN_MONTH);
     const DAY_GRID_SIZE: number = CALENDAR_COLUMN_COUNT * WEEK_COUNT;

@@ -3,6 +3,7 @@ import type {
     CompletedBookRow,
     ManualSessionBook,
 } from "../../types/types.ts";
+import { pastFinishes } from "../books/finishes.ts";
 
 /**
  * Resolves title text for completed-book row display.
@@ -22,8 +23,12 @@ function completedBookTitle(bookTitle: string, fallbackTitle: string): string {
     return "Untitled";
 }
 
-function finishedAtValue(book: BookFinishLookup): string {
-    return String(book.finished_at ?? "").trim();
+/** Days the book was finished, now or before it was started over. */
+function finishedDays(book: BookFinishLookup): string[] {
+    const LATEST = String(book.finished_at ?? "").trim();
+    const DAYS = new Set([...pastFinishes(book), LATEST]);
+    DAYS.delete("");
+    return [...DAYS];
 }
 
 function isUniqueBookId(bookId: string, seenBookIds: Set<string>): boolean {
@@ -71,33 +76,26 @@ function uniqueFinishedTitles(rows: CompletedBookRow[]): string[] {
     return TITLES;
 }
 
-function completedBookRowForEntry(
+function completedBookRowsForEntry(
     entry: ManualSessionBook,
     getBookById: (bookId: string) => BookFinishLookup | null,
     seenBookIds: Set<string>,
-): { finishedAt: string; row: CompletedBookRow } | null {
+): CompletedBookRow[] {
     const BOOK_ID = entry.bookId.trim();
     if (!isUniqueBookId(BOOK_ID, seenBookIds)) {
-        return null;
+        return [];
     }
     const BOOK = getBookById(BOOK_ID);
     if (BOOK === null) {
-        return null;
+        return [];
     }
-    const FINISHED_AT = finishedAtValue(BOOK);
-    if (FINISHED_AT === "") {
-        return null;
-    }
-    return {
-        finishedAt: FINISHED_AT,
-        row: {
-            book_id: BOOK_ID,
-            date: FINISHED_AT,
-            finish: true,
-            minutes: 0,
-            title: completedBookTitle(BOOK.title, entry.title),
-        },
-    };
+    return finishedDays(BOOK).map((day) => ({
+        book_id: BOOK_ID,
+        date: day,
+        finish: true,
+        minutes: 0,
+        title: completedBookTitle(BOOK.title, entry.title),
+    }));
 }
 
 /**
@@ -114,15 +112,14 @@ export function buildCompletedBookRowsByDate(
     const SEEN_BOOK_IDS = new Set<string>();
 
     for (const ENTRY of sessionBooks) {
-        const ROW_DATA = completedBookRowForEntry(
+        const ROWS = completedBookRowsForEntry(
             ENTRY,
             getBookById,
             SEEN_BOOK_IDS,
         );
-        if (ROW_DATA === null) {
-            continue;
+        for (const ROW of ROWS) {
+            appendRowByDate(ROWS_BY_DATE, ROW.date, ROW);
         }
-        appendRowByDate(ROWS_BY_DATE, ROW_DATA.finishedAt, ROW_DATA.row);
     }
     return ROWS_BY_DATE;
 }

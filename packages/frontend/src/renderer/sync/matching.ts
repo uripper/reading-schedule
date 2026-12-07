@@ -1,59 +1,80 @@
 /** Ranks local library titles without network requests or fuzzy-search dependencies. */
 import type {
     Book,
+    IndexedSyncBook,
+    PreparedSyncText,
+    SyncLibraryIndex,
     SyncLibraryMatch,
     SyncRecord,
     SyncReviewEntry,
 } from "@reading-schedule/contracts";
 
 import {
+    blendAuthorScore,
     byAuthorAgreement,
     isClearTitleChoice,
-    withAuthorScore,
+    preparedAuthorNames,
+    preparedAuthorSimilarity,
 } from "./author-match.ts";
-import { isSameSyncSource } from "./links.ts";
-import { normalizeSyncTitle, syncTitleSimilarity } from "./match-score.ts";
+import { syncLibraryIndex, syncSourceKey } from "./library-index.ts";
+import {
+    normalizeSyncTitle,
+    prepareSyncText,
+    preparedSyncSimilarity,
+} from "./match-score.ts";
 
 const MIN_SEARCH_SCORE = 0.2;
 const MIN_SUGGESTION_SCORE = 0.45;
 const CLEAR_MATCH_SCORE = 0.7;
 const CLEAR_MATCH_MARGIN = 0.08;
 const MAX_SUGGESTIONS = 5;
+interface RankOptions {
+    author?: string;
+    manual?: boolean;
+}
 
 /** Manual searching accepts partial titles and author names in addition to fuzzy terms. */
-function libraryScore(query: string, book: Book, manual: boolean): number {
-    const TITLE = normalizeSyncTitle(book.title);
+function libraryScore(
+    query: PreparedSyncText,
+    entry: IndexedSyncBook,
+    manual: boolean,
+): number {
     if (!manual) {
-        return syncTitleSimilarity(query, TITLE);
+        return preparedSyncSimilarity(query, entry.title);
     }
-    const AUTHOR = normalizeSyncTitle(book.author);
-    if (query !== "" && (TITLE.includes(query) || AUTHOR.includes(query))) {
+    if (
+        query.text !== "" &&
+        (entry.title.text.includes(query.text) ||
+            entry.authorText.text.includes(query.text))
+    ) {
         return 1;
     }
     return Math.max(
-        syncTitleSimilarity(query, TITLE),
-        syncTitleSimilarity(query, AUTHOR),
+        preparedSyncSimilarity(query, entry.title),
+        preparedSyncSimilarity(query, entry.authorText),
     );
 }
 
-/** Returns deterministic ranked results; an empty query browses the library alphabetically. */
-export function rankSyncLibrary(
+/** Ranks prepared library books; the query and author are prepared once, not per book. */
+function rankIndexedLibrary(
     query: string,
-    books: readonly Book[],
-    options: { author?: string; manual?: boolean } = {},
+    index: SyncLibraryIndex,
+    options: RankOptions,
 ): SyncLibraryMatch[] {
-    const QUERY = normalizeSyncTitle(query);
+    const QUERY = prepareSyncText(normalizeSyncTitle(query));
     const MANUAL = options.manual ?? true;
-    const RANKED = books
-        .map((book) => ({
-            book,
-            score: withAuthorScore(
-                libraryScore(QUERY, book, MANUAL),
-                options.author,
-                book.author,
+    const AUTHOR_NAMES = preparedAuthorNames(options.author);
+    const RANKED = index.books
+        .map((entry) => ({
+            book: entry.book,
+            score: blendAuthorScore(
+                libraryScore(QUERY, entry, MANUAL),
+                preparedAuthorSimilarity(AUTHOR_NAMES, entry.authorNames),
             ),
         }))
-        .filter((match) => QUERY === "" || match.score >= MIN_SEARCH_SCORE);
+        .filter(
+            (match) => QUERY.text === "" || match.score >= MIN_SEARCH_SCORE,
+        );
     RANKED.sort(
         (left, right) =>
             right.score - left.score ||
@@ -62,12 +83,21 @@ export function rankSyncLibrary(
     return RANKED;
 }
 
+/** Returns deterministic ranked results; an empty query browses the library alphabetically. */
+export function rankSyncLibrary(
+    query: string,
+    books: readonly Book[],
+    options: RankOptions = {},
+): SyncLibraryMatch[] {
+    return rankIndexedLibrary(query, syncLibraryIndex(books), options);
+}
+
 /** Keeps only plausible automatic suggestions and selects a clear best candidate. */
 function fuzzyEntry(
     record: SyncRecord,
-    books: readonly Book[],
+    index: SyncLibraryIndex,
 ): SyncReviewEntry {
-    const RANKED = rankSyncLibrary(record.title, books, {
+    const RANKED = rankIndexedLibrary(record.title, index, {
         author: record.author,
         manual: false,
     })
@@ -102,25 +132,36 @@ function bestSuggestion(ranked: readonly SyncLibraryMatch[]): string | null {
     return null;
 }
 
+/** Library books whose normalized title equals the record's. */
+function exactTitleMatches(index: SyncLibraryIndex, title: string): Book[] {
+    if (title === "") {
+        return [];
+    }
+    return [...(index.byTitle.get(title) ?? [])];
+}
+
 /** Prefers approved source links, then normalized exact titles, then ranked suggestions. */
+export function matchIndexedSyncRecord(
+    record: SyncRecord,
+    index: SyncLibraryIndex,
+): SyncReviewEntry {
+    const LINKED = [...(index.bySource.get(syncSourceKey(record)) ?? [])];
+    if (LINKED.length > 0) {
+        return exactEntry(record, LINKED, "linked");
+    }
+    const EXACT = exactTitleMatches(index, normalizeSyncTitle(record.title));
+    if (EXACT.length > 0) {
+        return exactTitleEntry(record, EXACT);
+    }
+    return fuzzyEntry(record, index);
+}
+
+/** Matches one record; use `matchIndexedSyncRecord` with a shared index for many. */
 export function matchSyncRecord(
     record: SyncRecord,
     books: readonly Book[],
 ): SyncReviewEntry {
-    const LINKED = books.filter((book) =>
-        (book.sync_links ?? []).some((link) => isSameSyncSource(link, record)),
-    );
-    if (LINKED.length > 0) {
-        return exactEntry(record, LINKED, "linked");
-    }
-    const TITLE = normalizeSyncTitle(record.title);
-    const EXACT = books.filter(
-        (book) => TITLE !== "" && normalizeSyncTitle(book.title) === TITLE,
-    );
-    if (EXACT.length > 0) {
-        return exactTitleEntry(record, EXACT);
-    }
-    return fuzzyEntry(record, books);
+    return matchIndexedSyncRecord(record, syncLibraryIndex(books));
 }
 
 /** Uses authors to choose among same-title books and to question a lone different author. */

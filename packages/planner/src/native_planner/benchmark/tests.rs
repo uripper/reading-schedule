@@ -52,7 +52,7 @@ fn rejects_invalid_and_incomplete_options() {
 fn generated_books_are_valid_coherent_and_repeatable() -> Result<(), String> {
     let config = Config::default();
     let generated = payload(&config, TEST_BOOKS)?;
-    let input = parse::planner_input(generated.clone())?;
+    let input = parse::planner_input(&generated)?;
     assert_eq!(input.books.len(), TEST_BOOKS);
     assert!(input.books.iter().any(|book| book.blocked_by.is_some()));
     assert!(input.books.iter().any(|book| book.deadline.is_some()));
@@ -101,7 +101,7 @@ fn default_plan_has_no_end_date_and_app_reading_time() -> Result<(), String> {
     assert_eq!(config.minutes_per_day, EXPECTED_DEFAULT_MINUTES);
     let generated = payload(&config, PREFIX_BOOKS)?;
     assert!(generated["settings"].get("end_date").is_none());
-    let input = parse::planner_input(generated)?;
+    let input = parse::planner_input(&generated)?;
     assert_eq!(input.settings.end_date, None);
     let day = config.start_date();
     assert_eq!(
@@ -119,7 +119,7 @@ fn default_plan_has_no_end_date_and_app_reading_time() -> Result<(), String> {
 fn years_option_caps_the_plan_and_deadlines() -> Result<(), String> {
     let minutes = CAPPED_MINUTES.to_string();
     let capped = Config::parse(&options(&["--years", "1", "--minutes-per-day", &minutes]))?;
-    let input = parse::planner_input(payload(&capped, TEST_BOOKS)?)?;
+    let input = parse::planner_input(&payload(&capped, TEST_BOOKS)?)?;
     assert_eq!(input.settings.end_date, capped.end_date());
     assert_eq!(input.settings.minutes_per_day, Some(CAPPED_MINUTES));
     assert!(capped.deadline_end() < Config::default().deadline_end());

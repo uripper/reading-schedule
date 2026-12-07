@@ -14,6 +14,7 @@ const RESERVED_COLLECTION_NAMES = [
     COLLECTION_FILTER_NONE,
 ];
 const COMBINING_MARKS = /\p{M}/gu;
+const NAME_COLLATOR = new Intl.Collator(undefined, { sensitivity: "base" });
 
 /**
  * Compares collection names alphabetically, ignoring case and accents.
@@ -22,7 +23,7 @@ const COMBINING_MARKS = /\p{M}/gu;
  * @returns Negative, zero, or positive sort order.
  */
 export function compareCollectionNames(left: string, right: string): number {
-    return left.localeCompare(right, undefined, { sensitivity: "base" });
+    return NAME_COLLATOR.compare(left, right);
 }
 
 /**
@@ -90,6 +91,13 @@ function isUnknownArray(value: unknown): value is unknown[] {
     return Array.isArray(value);
 }
 
+function rawNames(rawCollections: unknown): unknown[] {
+    if (isUnknownArray(rawCollections)) {
+        return rawCollections;
+    }
+    return [];
+}
+
 /**
  * Normalizes stored collections into trimmed, distinct, sorted names.
  * Legacy books without the field normalize to an empty list.
@@ -97,11 +105,8 @@ function isUnknownArray(value: unknown): value is unknown[] {
  * @returns Distinct collection names sorted alphabetically.
  */
 export function normalizeCollections(rawCollections: unknown): string[] {
-    if (!isUnknownArray(rawCollections)) {
-        return [];
-    }
     const NAMES: string[] = [];
-    for (const RAW_NAME of rawCollections) {
+    for (const RAW_NAME of rawNames(rawCollections)) {
         addDistinctName(NAMES, normalizeCollectionName(RAW_NAME));
     }
     return NAMES.toSorted(compareCollectionNames);
@@ -137,9 +142,12 @@ export function collectionFilterMatches(
 export function uniqueCollections(
     books: Partial<Pick<Book, "collections">>[] = [],
 ): string[] {
-    const ALL_NAMES: unknown[] = [];
+    // Large libraries repeat the same few names, so drop exact repeats first.
+    const ALL_NAMES = new Set<unknown>();
     for (const BOOK of books) {
-        ALL_NAMES.push(...normalizeCollections(BOOK.collections));
+        for (const NAME of rawNames(BOOK.collections)) {
+            ALL_NAMES.add(NAME);
+        }
     }
-    return normalizeCollections(ALL_NAMES);
+    return normalizeCollections([...ALL_NAMES]);
 }

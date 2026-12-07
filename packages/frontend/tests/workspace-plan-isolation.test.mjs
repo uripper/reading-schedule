@@ -24,6 +24,7 @@ function controllerArgs(generate, applied) {
     return {
         addLog: () => undefined,
         announce: () => undefined,
+        collectAllBooks: () => [],
         collectBooks: () => [{ book_id: "book-1", title: "Book 1" }],
         collectSettings: () => ({
             end_date: "2026-06-01",

@@ -4,6 +4,12 @@
 import type { OptionalNumber, OptionalString } from "../../types/types.ts";
 import { titleSortKey } from "./title_key.ts";
 
+/** Ignores case and accents, and orders numbers by value: 2 before 10. */
+const TEXT_COLLATOR = new Intl.Collator(undefined, {
+    numeric: true,
+    sensitivity: "base",
+});
+
 /**
  * Converts missing-value flags into a sort result.
  * @param leftMissing - Whether the left value is missing.
@@ -42,6 +48,23 @@ function isMissingNumber(value: OptionalNumber): boolean {
  */
 function isMissingString(value: OptionalString): boolean {
     return value === null || value === undefined || value.trim() === "";
+}
+
+function isMissingValue(value: OptionalNumber | OptionalString): boolean {
+    return value === null || value === undefined || String(value).trim() === "";
+}
+
+/**
+ * Orders present values before missing ones, whatever the sort direction.
+ * @param left - Left sort value.
+ * @param right - Right sort value.
+ * @returns Nonzero only when exactly one value is missing.
+ */
+export function compareMissing(
+    left: OptionalNumber | OptionalString,
+    right: OptionalNumber | OptionalString,
+): number {
+    return missingValueResult(isMissingValue(left), isMissingValue(right)) ?? 0;
 }
 
 /**
@@ -92,12 +115,9 @@ export function compareText(
     if (MISSING_RESULT !== null) {
         return MISSING_RESULT;
     }
-    return normalizedCompareText(left).localeCompare(
+    return TEXT_COLLATOR.compare(
+        normalizedCompareText(left),
         normalizedCompareText(right),
-        undefined,
-        {
-            sensitivity: "base",
-        },
     );
 }
 

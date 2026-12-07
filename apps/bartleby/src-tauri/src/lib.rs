@@ -6,6 +6,7 @@ mod data_archive;
 mod kobo;
 use bartleby_planner as native_planner;
 mod plan_cache;
+mod plan_response;
 mod state_recover_cli;
 mod state_store;
 mod window_zoom;

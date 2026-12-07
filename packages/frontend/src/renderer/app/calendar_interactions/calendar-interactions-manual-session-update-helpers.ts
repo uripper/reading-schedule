@@ -4,6 +4,7 @@ import type {
     PlannerScheduleRow,
     PlannerSettings,
 } from "../../../types/types.ts";
+import { schedulableBook } from "../../books/status.ts";
 import { rowsWithManualSession } from "./calendar-interactions-manual-session-merge.ts";
 import {
     applyNextResult,
@@ -127,11 +128,15 @@ function manualSessionRowBase(
 
 function buildManualSessionRow(args: BuildRowArgs): PlannerScheduleRow {
     const NORMALIZED_MINUTES = normalizedManualMinutes(args.minutes);
-    return {
+    const ROW: PlannerScheduleRow = {
         ...manualSessionRowBase(args, NORMALIZED_MINUTES),
         locked: true,
         words_planned: manualSessionWordsPlanned(args, NORMALIZED_MINUTES),
     };
+    if (!schedulableBook(args.book)) {
+        ROW.placed_after_closing = true;
+    }
+    return ROW;
 }
 
 function manualSessionRowArgs(

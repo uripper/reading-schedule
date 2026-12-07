@@ -1,6 +1,4 @@
 /** Keyboard behavior for the library search combobox. */
-
-// audit-allow-local-types: Private callbacks for DOM keyboard interaction.
 type SearchActions = Parameters<typeof bindSyncSearchKeys>[1];
 
 /** Handles keys only while the dropdown owns the interaction. */

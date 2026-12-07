@@ -1,14 +1,21 @@
+import { foldCollectionName } from "./books/collection.ts";
+
+const APOSTROPHES = /[\u2018\u2019\u02bc]/gu;
+
+/** Drops case, accents, and curly apostrophes, which readers rarely type. */
+function foldedText(text: string | null | undefined): string {
+    return foldCollectionName(String(text ?? "")).replaceAll(APOSTROPHES, "'");
+}
+
 /**
- * Normalizes title-filter query text for case-insensitive substring matching.
+ * Normalizes title-filter query text for substring matching.
  * @param query - User-entered filter query.
- * @returns Trimmed lowercase query text.
+ * @returns Trimmed query text without case, accents, or curly apostrophes.
  */
 export function normalizeTitleFilterQuery(
     query: string | null | undefined,
 ): string {
-    return String(query ?? "")
-        .trim()
-        .toLocaleLowerCase();
+    return foldedText(query).trim();
 }
 
 /**
@@ -25,7 +32,7 @@ export function anyFieldMatchesNormalizedQuery(
         return true;
     }
     for (const FIELD of fields) {
-        const NORMALIZED_FIELD = String(FIELD ?? "").toLocaleLowerCase();
+        const NORMALIZED_FIELD = foldedText(FIELD);
         if (NORMALIZED_FIELD.includes(normalizedQuery)) {
             return true;
         }

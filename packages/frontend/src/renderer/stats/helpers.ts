@@ -1,4 +1,5 @@
 import type { Book, StatusBreakdown } from "../../types/types.ts";
+import { finishDays } from "../books/finishes.ts";
 import {
     BOOK_STATUS_DROPPED,
     BOOK_STATUS_IN_PROGRESS,
@@ -52,17 +53,6 @@ export function monthIndexFromDateKey(dateText: string): number | null {
     return PARSED - MONTH_NUMBER_TO_INDEX_OFFSET;
 }
 
-function finishedReadBookIdForYear(book: Book, year: number): string | null {
-    if (book.status !== BOOK_STATUS_READ) {
-        return null;
-    }
-    const FINISHED_YEAR = yearFromDateKey(String(book.finished_at ?? ""));
-    if (FINISHED_YEAR !== year) {
-        return null;
-    }
-    return book.book_id;
-}
-
 /**
  * Counts books by status for dashboard status distribution.
  * @param books - Book catalog.
@@ -82,21 +72,13 @@ export function statusBreakdown(books: Book[]): StatusBreakdown {
 }
 
 /**
- * Collects ids of books marked read and finished in the target year.
+ * Collects every book finish in a year; a book read twice appears twice.
  * @param books - Book catalog.
  * @param year - Target year.
- * @returns Set of read book ids finished that year.
+ * @returns Finish days in that year.
  */
-export function readBooksFinishedThisYear(
-    books: Book[],
-    year: number,
-): Set<string> {
-    const IDS = new Set<string>();
-    for (const BOOK of books) {
-        const BOOK_ID = finishedReadBookIdForYear(BOOK, year);
-        if (BOOK_ID !== null) {
-            IDS.add(BOOK_ID);
-        }
-    }
-    return IDS;
+export function finishDaysInYear(books: Book[], year: number): string[] {
+    return books
+        .flatMap(finishDays)
+        .filter((day) => yearFromDateKey(day) === year);
 }

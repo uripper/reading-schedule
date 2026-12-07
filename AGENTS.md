@@ -10,14 +10,17 @@ A CHAT! NEVER TOUCH THE README.md!!!!
 - Product: Bartleby reading scheduler.
 - Desktop host: Tauri app in `apps/bartleby/`.
 - Shared web frontend source of truth: `packages/frontend/`.
-- Planner, search, storage, and cover runtime source of truth: Rust crate in `apps/bartleby/src-tauri/`.
+- Planner source of truth: Rust crate in `packages/planner/`, shared by desktop and browser hosts.
+- Search, storage, and cover runtime source of truth: Rust crate in `apps/bartleby/src-tauri/`.
 - Tests:
   - Shared frontend: `packages/frontend/tests/`
+  - Planner: `packages/planner/` unit tests
   - Native desktop/runtime: `apps/bartleby/src-tauri/` unit tests
 
 ## 2) High-Value Paths
 
-- `apps/bartleby/src-tauri/src/`: native planner, search, cover, state, and recovery logic.
+- `packages/planner/src/`: scheduling rules.
+- `apps/bartleby/src-tauri/src/`: native search, cover, state, and recovery logic.
 - `apps/bartleby/src/`: desktop host bootstrap and Tauri adapter wiring.
 - `packages/frontend/`: shared UI/runtime logic by feature area.
 - `scripts/`: style audit, issue sync, Windows helper scripts.
@@ -26,44 +29,34 @@ A CHAT! NEVER TOUCH THE README.md!!!!
 
 ## 3) Working Rules (Non-Negotiable)
 
-These are enforced standards from `STYLEGUIDE.md`.
+Follow `STYLEGUIDE.md` for code design. Lint owns what it can check; do not work around it.
 
-- Keep function complexity under 10.
-- Keep files under 300 lines (hard limit).
-- Keep at least 90% of files under 200 lines.
-- Do not use ternary operators.
-- Do not use magic numbers; extract named constants.
-- Do not introduce implicit `any` in TypeScript.
-- Always use braces for `if/else/for/while`.
-- One statement per line.
-- Prefer early returns over nested branches.
-- Do not declare functions inside blocks.
-- Keep object shorthand properties contiguous (top or bottom of object literal).
-- Avoid circular dependencies.
+### Test-Driven Development
+
+- Write the test first. Run it and confirm it fails for the expected reason before writing production code.
+- Write the least code that makes it pass, then refactor with the tests green. Work one behavior at a time.
+- Start every bug fix with a test that reproduces the bug.
+- Before refactoring code that lacks tests, add tests that pin its current behavior.
+- Test behavior through public interfaces, not private helpers or call order. Never weaken a test to make it pass.
+- Documentation, comments, configuration, and purely visual CSS changes do not need a test first.
+
+### Domain-Driven Design
+
+- Organize code by domain (planning, library, calendar, book search, sync, workspaces), not by technical kind. Name things with the words users see, and use one word per concept across Rust, TypeScript, and tests.
+- Give each business rule one owner and call it from there. Scheduling rules belong in `packages/planner/`.
+- Keep domain logic free of the DOM, Tauri, storage, and network. Hosts and renderers call the domain; the domain never imports them.
+- Convert external data to domain types at the boundary, and make invalid states unrepresentable.
+- Reach another domain through its public interface, not its internal files.
+- Merge duplicate code only when it is the same rule; code that merely looks alike in two domains may stay separate.
 
 ## 4) TypeScript
 
 - Treat lint findings in touched files as merge blockers.
-- Default to `packages/contracts` for shared TypeScript types and inference-backed contract shapes; do not duplicate or re-derive cross-application contracts in app-local folders.
-- If a type could reasonably be shared by another application without pulling in app-specific runtime dependencies, move it into `packages/contracts` now instead of waiting for a second consumer.
-- Do not commit `console.error`, `console.warn`, `console.log`, or `console.debug`.
-- Allowed console methods only: `assert`, `clear`, `count`, `group`, `groupCollapsed`, `groupEnd`, `info`, `table`, `time`, `timeEnd`, `trace`.
-- Do not use `void` to suppress Promise handling. Use `await` or explicit `.catch(...)`.
-- Prefer optional chaining when equivalent.
-- Prefer `??=` for defaulting assignments when equivalent.
-- Do not chain mutating `.sort()` inside expressions.
-- Always provide compare callbacks for alphabetical string sorting (`localeCompare`).
-- Avoid implicit object-to-string coercion on unknown values.
-- Remove redundant type assertions.
-- Prefer `globalThis` over `window` for global APIs.
+- Keep a type with the domain that owns it. Use `packages/contracts` only for shapes that cross a package or application boundary.
 
 ## 5) Error Handling and Runtime Safety
 
-- Validate external input at boundaries.
-- Fail fast on invalid state with actionable messages.
-- Do not swallow exceptions silently.
-- In `catch`, either recover with context or rethrow with context.
-- Prefer user-visible recovery/status paths over console output in renderer code.
+Follow "Runtime and Platform Safety" and "Error Handling" in `STYLEGUIDE.md`.
 
 ## 6) Tests and Validation (Required)
 
@@ -96,9 +89,9 @@ If a required command fails, the change is not done.
 ## 7) Documentation and Change Scope
 
 - Keep changes focused; avoid mixing unrelated refactors with behavior changes.
-- Add/adjust tests for new behavior and bug fixes (regression tests when practical).
+- Add/adjust tests for new behavior and bug fixes, following the test-driven rules in section 3.
 - Update docs in the same change when behavior, command, config, or contract changes.
-- When introducing or changing a shared or potentially reusable contract, update `packages/contracts` first and treat app-local copies as a design smell unless the type is transient implementation state or depends on app-specific runtime libraries.
+- When changing a cross-boundary contract, update `packages/contracts` first and do not copy it locally.
 - Do not add screenshots to the repository. Keep any UI captures outside the repository and share them in hand-off notes when applicable.
 - If you add new tooling checks, wire them into required commands in the same change.
 - Release notes live in `changelog/<desktop|website|mobile>/<version>.md` (notes body only, user-facing, grouped under `## New`, `## Improvements`, `## Fixes`, and `## Chores` for maintenance with no visible effect, such as tooling upgrades or code cleanup, kept to one short line). `pnpm run version:set -- <version>` scaffolds the desktop draft; fill it in and delete the draft marker before pushing. The pre-push hook and the Desktop Release workflow fail on missing or draft notes, and the workflow publishes the file as the GitHub release body and in-app update notes. Add a line to the next version's notes when a change is user-visible.
@@ -118,7 +111,7 @@ If a required command fails, the change is not done.
 Before handing work back:
 
 - Required validation commands for touched areas pass.
-- No MUST-rule violations introduced.
+- No `STYLEGUIDE.md` violations introduced.
 - Tests updated for behavior changes.
 - Docs updated for behavior/config/API/command changes.
 - Change intent is clear without reverse-engineering.

@@ -2,13 +2,15 @@
 //!
 //! Plans can run for centuries and hold hundreds of thousands of sessions, so
 //! this works on book indexes and plain arrays rather than string-keyed maps.
+//! The planner already emits assignments in session order, so they are read
+//! in one pass without sorting.
 
 use std::collections::HashMap;
 
 use chrono::{Datelike, NaiveDate};
 
 use crate::native_planner::calendar::{words_per_block, words_per_minute};
-use crate::native_planner::models::{Assignments, Book, Settings};
+use crate::native_planner::models::{Assignment, Book, Settings};
 
 /// Years that `%Y` prints as exactly four zero-padded digits.
 const FOUR_DIGIT_YEARS: std::ops::RangeInclusive<i32> = 0..=9999;
@@ -20,12 +22,6 @@ pub struct Session<'a> {
     pub minutes: i64,
     pub session_index: i64,
     pub words_planned: i64,
-}
-
-struct Assignment {
-    blocks: i64,
-    book_index: usize,
-    day: NaiveDate,
 }
 
 /// Words left and finish flags per book, plus the running session number for the current day.
@@ -42,7 +38,7 @@ struct SessionState<'a> {
 pub fn sessions<'a>(
     books: &'a [Book],
     settings: &'a Settings,
-    assignments: &Assignments,
+    assignments: &[Assignment],
 ) -> Vec<Session<'a>> {
     let mut state = SessionState {
         books,
@@ -52,9 +48,9 @@ pub fn sessions<'a>(
         session_index: 0,
         settings,
     };
-    sorted_assignments(books, assignments)
-        .into_iter()
-        .filter_map(|assignment| state.session(&assignment))
+    assignments
+        .iter()
+        .filter_map(|assignment| state.session(assignment))
         .collect()
 }
 
@@ -81,35 +77,6 @@ pub fn day_key(date: NaiveDate) -> String {
         return date.format("%Y-%m-%d").to_string();
     }
     format!("{:04}-{:02}-{:02}", date.year(), date.month(), date.day())
-}
-
-fn sorted_assignments(books: &[Book], assignments: &Assignments) -> Vec<Assignment> {
-    let book_indexes = books
-        .iter()
-        .enumerate()
-        .map(|(index, book)| (book.book_id.as_str(), index))
-        .collect::<HashMap<_, _>>();
-    let mut sorted = assignments
-        .iter()
-        .filter(|(_, blocks)| **blocks > 0)
-        .filter_map(|((book_id, day), blocks)| {
-            let book_index = *book_indexes.get(book_id.as_str())?;
-            Some(Assignment {
-                blocks: *blocks,
-                book_index,
-                day: *day,
-            })
-        })
-        .collect::<Vec<_>>();
-    sorted.sort_unstable_by(|left, right| {
-        let left_book = &books[left.book_index];
-        let right_book = &books[right.book_index];
-        left.day
-            .cmp(&right.day)
-            .then_with(|| left_book.priority.cmp(&right_book.priority))
-            .then_with(|| left_book.book_id.cmp(&right_book.book_id))
-    });
-    sorted
 }
 
 impl<'a> SessionState<'a> {

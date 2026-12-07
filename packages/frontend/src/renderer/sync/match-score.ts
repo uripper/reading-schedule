@@ -1,4 +1,6 @@
 /** Scores normalized book titles for spelling and subtitle differences. */
+import type { PreparedSyncText } from "@reading-schedule/contracts";
+
 const IGNORED_WORDS = new Set(["a", "an", "and", "the"]);
 const GRAM_LENGTH = 2;
 const DICE_MULTIPLIER = 2;
@@ -35,18 +37,42 @@ function characterGrams(value: string): Set<string> {
     return GRAMS;
 }
 
+/** Builds the scoring sets for text already passed through `normalizeSyncTitle`. */
+export function prepareSyncText(normalized: string): PreparedSyncText {
+    return {
+        grams: characterGrams(normalized),
+        text: normalized,
+        words: new Set(normalized.split(" ")),
+    };
+}
+
+/** Counts members of `left` that are also in `right`. */
+function sharedCount(
+    left: ReadonlySet<string>,
+    right: ReadonlySet<string>,
+): number {
+    let count = 0;
+    for (const MEMBER of left) {
+        if (right.has(MEMBER)) {
+            count += 1;
+        }
+    }
+    return count;
+}
+
 /** Scores shared terms, favoring titles that differ only by subtitles or editions. */
-function wordSimilarity(query: string, candidate: string): number {
-    const QUERY = new Set(query.split(" "));
-    const CANDIDATE = new Set(candidate.split(" "));
-    const COMMON = [...QUERY].filter((word) => CANDIDATE.has(word)).length;
-    const DICE = (COMMON * DICE_MULTIPLIER) / (QUERY.size + CANDIDATE.size);
-    if (COMMON < MIN_SHARED_WORDS && !singleTitleContained(QUERY, CANDIDATE)) {
+function wordSimilarity(
+    query: ReadonlySet<string>,
+    candidate: ReadonlySet<string>,
+): number {
+    const COMMON = sharedCount(query, candidate);
+    const DICE = (COMMON * DICE_MULTIPLIER) / (query.size + candidate.size);
+    if (COMMON < MIN_SHARED_WORDS && !singleTitleContained(query, candidate)) {
         return DICE;
     }
     return Math.max(
         DICE,
-        (CONTAINED_WORD_SCORE * COMMON) / Math.min(QUERY.size, CANDIDATE.size),
+        (CONTAINED_WORD_SCORE * COMMON) / Math.min(query.size, candidate.size),
     );
 }
 
@@ -67,21 +93,28 @@ function singleTitleContained(
 }
 
 /** Combines word overlap with character similarity for misspellings and transpositions. */
-export function syncTitleSimilarity(query: string, candidate: string): number {
-    if (query === "" || candidate === "") {
+export function preparedSyncSimilarity(
+    query: PreparedSyncText,
+    candidate: PreparedSyncText,
+): number {
+    if (query.text === "" || candidate.text === "") {
         return 0;
     }
-    if (query === candidate) {
+    if (query.text === candidate.text) {
         return 1;
     }
-    const QUERY_GRAMS = characterGrams(query);
-    const CANDIDATE_GRAMS = characterGrams(candidate);
-    const COMMON = [...QUERY_GRAMS].filter((gram) =>
-        CANDIDATE_GRAMS.has(gram),
-    ).length;
-    const TOTAL = QUERY_GRAMS.size + CANDIDATE_GRAMS.size;
+    const COMMON = sharedCount(query.grams, candidate.grams);
+    const TOTAL = query.grams.size + candidate.grams.size;
     return Math.max(
         (COMMON * DICE_MULTIPLIER) / Math.max(TOTAL, 1),
-        wordSimilarity(query, candidate),
+        wordSimilarity(query.words, candidate.words),
+    );
+}
+
+/** Scores two normalized titles; prepare texts first when scoring one against many. */
+export function syncTitleSimilarity(query: string, candidate: string): number {
+    return preparedSyncSimilarity(
+        prepareSyncText(query),
+        prepareSyncText(candidate),
     );
 }

@@ -8,7 +8,7 @@ import type {
 import { bookCoverSrc } from "../../books/model-normalize.ts";
 import { titleSortKey } from "../../books/title_key.ts";
 import {
-    sessionKeyFor,
+    isScheduleRowCompleted,
     sortRowsByDateAndSession,
 } from "../../calendar/utils.ts";
 import { todayKey } from "../../sessions/utils.ts";
@@ -30,19 +30,6 @@ function rowsFromResult(
         return [];
     }
     return sortRowsByDateAndSession(lastResult.schedule);
-}
-
-/**
- * Checks whether a planned row is marked complete in completion map.
- * @param row - Planned schedule row.
- * @param scheduleCompletions - Completion map keyed by session identity.
- * @returns True when row is completed.
- */
-function isCompletedRow(
-    row: PlannerScheduleRow,
-    scheduleCompletions: Record<string, boolean>,
-): boolean {
-    return Boolean(scheduleCompletions[sessionKeyFor(row)]);
 }
 
 /**
@@ -133,7 +120,7 @@ function applyTodayRow(options: {
     SUMMARY.scheduledSessions += 1;
     SUMMARY.plannedMinutes += PLANNED_MINUTES;
     ACCUMULATOR.scheduledSessions += 1;
-    if (!isCompletedRow(options.row, options.scheduleCompletions)) {
+    if (!isScheduleRowCompleted(options.row, options.scheduleCompletions)) {
         return;
     }
     SUMMARY.completedSessions += 1;
@@ -181,7 +168,7 @@ function isNextUncompletedRow(
     if (!isOnOrAfterDay(ROW_DATE, today)) {
         return false;
     }
-    return !isCompletedRow(row, scheduleCompletions);
+    return !isScheduleRowCompleted(row, scheduleCompletions);
 }
 
 /**

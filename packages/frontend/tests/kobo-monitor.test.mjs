@@ -47,6 +47,10 @@ test("reconnecting or changing path permits a new review", async () => {
     await MONITOR.check();
     STATE.snapshot = { status: "disconnected" };
     await MONITOR.check();
+    assert.equal(
+        STATE.statuses.at(-1),
+        "Can't find your Kobo. Connect it, or choose the file again.",
+    );
     STATE.snapshot = CONNECTED;
     await MONITOR.check();
     STATE.path = "/other/KoboReader.sqlite";

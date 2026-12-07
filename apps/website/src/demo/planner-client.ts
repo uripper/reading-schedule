@@ -9,8 +9,6 @@ import { parseBrowserPlannerResponse } from "@reading-schedule/contracts";
 const REQUEST_TIMEOUT_MS = 30_000;
 const FIRST_REQUEST_ID = 1;
 const REQUEST_ID_INCREMENT = 1;
-
-// audit-allow-local-types: Transient request bookkeeping depends on the browser timer API.
 interface PendingPlan {
     readonly reject: (error: Error) => void;
     readonly resolve: (

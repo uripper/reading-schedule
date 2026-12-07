@@ -7,7 +7,7 @@ import {
 
 const INTEGER_STEP = "1";
 const INTEGER_INPUT_INVALID_KEYS = new Set(["+", "-", ".", ",", "e", "E"]);
-const WEEKDAY_MINUTES_MIN = "1";
+const WEEKDAY_MINUTES_MIN = "0";
 const WEEKDAY_MINUTES_MAX = "1440";
 
 function integerDigitsOnly(value: string): string {

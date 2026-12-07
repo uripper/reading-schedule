@@ -6,6 +6,11 @@ import type {
     ProgressTotals,
 } from "../../types/types.ts";
 import {
+    pagesFromPercent,
+    percentFromPages,
+    roundedProgressPercent,
+} from "./progress-rounding.ts";
+import {
     BOOK_STATUS_DROPPED,
     BOOK_STATUS_IN_PROGRESS,
     BOOK_STATUS_READ,
@@ -76,13 +81,11 @@ function applyPercentUpdate(
     if (pctUpdate === null || context.hasPagesUpdate) {
         return book;
     }
-    const PROGRESS_PERCENT = Math.round(clamp(pctUpdate, 0, 100) * 10) / 10;
+    const PROGRESS_PERCENT = roundedProgressPercent(clamp(pctUpdate, 0, 100));
     if (!context.hasPagesTotal) {
         return { ...book, progress_percent: PROGRESS_PERCENT };
     }
-    const PAGES_READ = Math.round(
-        (PROGRESS_PERCENT / 100) * context.pagesTotal,
-    );
+    const PAGES_READ = pagesFromPercent(PROGRESS_PERCENT, context.pagesTotal);
     return {
         ...book,
         pages_read: PAGES_READ,
@@ -103,8 +106,8 @@ function reconcilePercentFromPages(book: Book, totals: ProgressTotals): Book {
     if (book.pages_read === null) {
         return book;
     }
-    const PCT = (book.pages_read / totals.pagesTotal) * 100;
-    const PROGRESS_PERCENT = Math.round(clamp(PCT, 0, 100) * 10) / 10;
+    const PAGES_READ = clamp(book.pages_read, 0, totals.pagesTotal);
+    const PROGRESS_PERCENT = percentFromPages(PAGES_READ, totals.pagesTotal);
     return { ...book, progress_percent: PROGRESS_PERCENT };
 }
 

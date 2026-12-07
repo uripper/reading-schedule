@@ -25,7 +25,7 @@ async function confirmKoboIgnore(record: SyncRecord): Promise<boolean> {
         message: `Ignore “${record.title}”?`,
         title: "Ignore Kobo book?",
         warning:
-            "This book will not appear again or sync reading progress from Kobo in the future.",
+            "Bartleby will stop showing this book and syncing its progress. You can't undo this in the app.",
     });
 }
 

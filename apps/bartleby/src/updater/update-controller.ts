@@ -11,8 +11,6 @@ import type {
     AppUpdateProgress,
 } from "@reading-schedule/contracts";
 import { plainReleaseNotes } from "./release-notes-text.ts";
-
-// audit-allow-local-types: Controller state is transient desktop orchestration state.
 interface UpdateControllerState {
     activeVersion: string | null;
     checking: boolean;

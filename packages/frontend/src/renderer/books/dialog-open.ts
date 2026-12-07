@@ -19,6 +19,7 @@ import { resetBookDialogSubmitState } from "./dialog_submit.ts";
 import { clearForm, fillForm } from "./form-state.ts";
 import { syncBookFormControls } from "./form_controls.ts";
 import type { getBookFormRefs } from "./form_refs.ts";
+import { syncSeriesPriority } from "./series-priority.ts";
 import { renderShelfPicker } from "./shelf_picker.ts";
 
 const BOOK_DIALOG_OPEN_CLASS = "book-dialog-open";
@@ -101,7 +102,9 @@ function applyDialogBookState(args: {
     refs: ReturnType<typeof getBookFormRefs>;
 }): void {
     const FORM_REFS = args.refs;
-    renderSyncLinks(singleBook(args.book, args.bulkBooks));
+    const SINGLE_BOOK = singleBook(args.book, args.bulkBooks);
+    renderSyncLinks(SINGLE_BOOK);
+    syncSeriesPriority(FORM_REFS, SINGLE_BOOK, args.allBooks);
     FORM_REFS.dialogTitle.textContent = "Add Book";
     if (args.bulkBooks.length > 0) {
         FORM_REFS.dialogTitle.textContent = `Edit ${args.bulkBooks.length} Books`;
@@ -159,7 +162,7 @@ export function openBookDialog(args: InternalOpenBookDialogArgs): void {
     finishBookDialogOpen(args, SCROLL_POSITION);
 }
 
-/** Sync links describe one saved book, never a bulk selection or a draft. */
+/** Sync links and series describe one saved book, never a bulk selection or a draft. */
 function singleBook(
     book: Book | null,
     bulkBooks: readonly Book[],

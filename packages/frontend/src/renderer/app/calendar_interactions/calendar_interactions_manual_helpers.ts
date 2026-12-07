@@ -2,9 +2,13 @@ import type {
     PlannerScheduleRow,
     PlannerSettings,
 } from "../../../types/types.ts";
+import { DEFAULT_WPM_BASE } from "../../settings/defaults.ts";
 
-const DEFAULT_MANUAL_WPM_BASE = 220;
-const DEFAULT_DIFFICULTY_MULTIPLIER = 1;
+/** Speed lost per difficulty level, matching the planner's defaults. */
+const TENTHS_LOST_PER_LEVEL = 1;
+const FULL_SPEED_TENTHS = 10;
+const EASIEST_DIFFICULTY = 1;
+const HARDEST_DIFFICULTY = 10;
 const MIN_MANUAL_MINUTES = 1;
 const MIN_MANUAL_WORDS = 1;
 export const DEFAULT_BOOK_DIFFICULTY = 3;
@@ -104,6 +108,18 @@ function positiveRowReadingTotals(
     return { minutes: MINUTES, words: WORDS };
 }
 
+/** Planner reading-speed multiplier used when settings do not override it. */
+function defaultDifficultyMultiplier(difficulty: number): number {
+    const LEVEL = Math.min(
+        HARDEST_DIFFICULTY,
+        Math.max(EASIEST_DIFFICULTY, Math.round(difficulty)),
+    );
+    const TENTHS =
+        FULL_SPEED_TENTHS -
+        (LEVEL - EASIEST_DIFFICULTY) * TENTHS_LOST_PER_LEVEL;
+    return TENTHS / FULL_SPEED_TENTHS;
+}
+
 /**
  * Calculates the difficulty multiplier for a given book based on settings and difficulty level.
  * @param settings - Planner settings containing difficulty multipliers
@@ -118,15 +134,15 @@ function difficultyMultiplier(
     const EXACT = MULTIPLIER_BY_DIFFICULTY[difficulty];
     const MULTIPLIER = Number(EXACT);
     if (!Number.isFinite(MULTIPLIER) || MULTIPLIER <= 0) {
-        return DEFAULT_DIFFICULTY_MULTIPLIER;
+        return defaultDifficultyMultiplier(difficulty);
     }
     return MULTIPLIER;
 }
 
 function baseWordsPerMinute(settings: PlannerSettings): number {
-    const BASE = Number(settings.wpm_base ?? DEFAULT_MANUAL_WPM_BASE);
+    const BASE = Number(settings.wpm_base ?? DEFAULT_WPM_BASE);
     if (!Number.isFinite(BASE) || BASE <= 0) {
-        return DEFAULT_MANUAL_WPM_BASE;
+        return DEFAULT_WPM_BASE;
     }
     return BASE;
 }

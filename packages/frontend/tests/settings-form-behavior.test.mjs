@@ -107,6 +107,26 @@ test("settings fill shows core planning defaults when unset", () => {
         "30",
     );
     assert.equal(HARNESS.document.getElementById("wpm_base").value, "250");
+    assert.equal(
+        HARNESS.document.getElementById("min_books_per_day").value,
+        "1",
+    );
+});
+
+test("collectSettingsForm saves the minimum books per day", () => {
+    installSettingsDom();
+    HARNESS.document.getElementById("min_books_per_day").value = "3";
+
+    assert.equal(parseSettings(collectSettingsForm([])).min_books_per_day, 3);
+});
+
+test("a blank or zero minimum books per day means one book", () => {
+    installSettingsDom();
+    for (const VALUE of ["", "0", "-2"]) {
+        HARNESS.document.getElementById("min_books_per_day").value = VALUE;
+
+        assert.equal(collectSettingsForm([]).min_books_per_day, 1);
+    }
 });
 
 test("collectSettingsForm still defaults blank start date to today", () => {

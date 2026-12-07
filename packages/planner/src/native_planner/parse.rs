@@ -3,7 +3,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use serde_json::{Map, Value};
 use uuid::Uuid;
 
-use crate::native_planner::calendar::{parse_date, today_local};
+use crate::native_planner::calendar::{parse_date, today_local, weekday_minutes};
 use crate::native_planner::coerce::{
     as_array, as_object, optional_i64_field, optional_string_field, parse_f64_value,
     parse_i64_value, required_string_field, string_list_or_csv_field,
@@ -21,14 +21,15 @@ use crate::native_planner::word_stats::word_stats_from_data;
 const DEFAULT_MAX_BLOCKS_PER_BOOK_PER_DAY: i64 = 12;
 const DEFAULT_MAX_BOOKS_PER_DAY: i64 = 2;
 const DEFAULT_MAX_SESSIONS_PER_DAY: i64 = 2;
+const DEFAULT_MIN_BOOKS_PER_DAY: i64 = 1;
 const DEFAULT_TIME_QUANTUM_MINUTES: i64 = 15;
 const DEFAULT_W_FINISH: f64 = 5.0;
 const DEFAULT_W_PRIORITY: f64 = 5.0;
 const DEFAULT_W_SMOOTH: f64 = 0.0;
 const DEFAULT_W_SWITCH: f64 = 0.0;
 
-pub fn planner_input(payload: Value) -> Result<PlannerInput, String> {
-    let payload = as_object(&payload, "payload")?;
+pub fn planner_input(payload: &Value) -> Result<PlannerInput, String> {
+    let payload = as_object(payload, "payload")?;
     let books_raw = payload
         .get("books")
         .ok_or_else(|| "payload requires books[] and settings object".to_string())?;
@@ -67,6 +68,7 @@ fn parse_book(data: &Map<String, Value>) -> Result<Book, String> {
         priority: int_with_default(data, "priority", DEFAULT_PRIORITY)?,
         progress_percent: word_stats.progress_percent,
         remaining_words: word_stats.remaining_words,
+        reserved_words: 0,
         scheduled_days: scheduled_days(data)?,
         title: required_string_field(data, "title")?,
         words_total: Some(word_stats.words_total),
@@ -96,7 +98,7 @@ fn parse_settings(data: &Map<String, Value>) -> Result<Settings, String> {
             "max_sessions_per_day",
             DEFAULT_MAX_SESSIONS_PER_DAY,
         )?,
-        minutes_by_weekday,
+        min_books_per_day: int_with_default(data, "min_books_per_day", DEFAULT_MIN_BOOKS_PER_DAY)?,
         minutes_per_day: Some(minutes_per_day),
         plan_mode: plan_mode(data),
         reserved_book_ids_by_date: reservations::reserved_book_ids_by_date(data)?,
@@ -114,7 +116,9 @@ fn parse_settings(data: &Map<String, Value>) -> Result<Settings, String> {
         w_priority: float_with_default(data, "w_priority", DEFAULT_W_PRIORITY)?,
         w_smooth: float_with_default(data, "w_smooth", DEFAULT_W_SMOOTH)?,
         w_switch: float_with_default(data, "w_switch", DEFAULT_W_SWITCH)?,
+        weekday_minutes: weekday_minutes(&minutes_by_weekday, Some(minutes_per_day)),
         wpm_base: required_int_field(data, "wpm_base")?,
+        minutes_by_weekday,
     };
     validate_settings(&settings)?;
     Ok(settings)
@@ -161,12 +165,12 @@ fn deadline(data: &Map<String, Value>) -> Result<Option<chrono::NaiveDate>, Stri
 }
 
 fn difficulty_multiplier(data: &Map<String, Value>) -> Result<DifficultyMultiplier, String> {
-    let Some(raw_multiplier) = data.get("difficulty_multiplier") else {
+    let Some(raw_multiplier) = data
+        .get("difficulty_multiplier")
+        .filter(|raw| !raw.is_null())
+    else {
         return Ok(default_difficulty_multiplier());
     };
-    if raw_multiplier.is_null() {
-        return Ok(default_difficulty_multiplier());
-    }
     let multiplier = as_object(raw_multiplier, "difficulty_multiplier")?;
     let mut parsed = HashMap::new();
     for (key, value) in multiplier {
@@ -243,11 +247,11 @@ fn plan_mode(data: &Map<String, Value>) -> String {
 }
 
 fn normalized_weekday_key(key: &str) -> String {
-    let normalized = key.chars().take(3).collect::<String>();
-    if normalized.is_empty() {
+    let mut characters = key.chars().take(3);
+    let Some(first) = characters.next() else {
         return key.to_string();
-    }
-    normalized[..1].to_uppercase() + &normalized[1..].to_lowercase()
+    };
+    first.to_uppercase().collect::<String>() + &characters.collect::<String>().to_lowercase()
 }
 
 fn solver_profile(data: &Map<String, Value>) -> SolverProfile {

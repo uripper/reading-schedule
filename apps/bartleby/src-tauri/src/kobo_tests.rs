@@ -121,7 +121,7 @@ fn rejects_directories_relative_paths_and_unsupported_schemas() {
     assert!(fixture
         .read()
         .expect_err("unsupported schema")
-        .contains("schema"));
+        .contains("Choose KoboReader.sqlite"));
 }
 
 #[test]
