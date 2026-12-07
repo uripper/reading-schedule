@@ -42,12 +42,15 @@ test("Kobo collapses the device location with its controls and keeps the future-
     const HINT = PROVIDERS.querySelector(".kobo-location-hint");
     assert.equal(
         HINT.querySelector("code").textContent,
-        "device/.kobo/KoboReader.sqlite",
+        ".kobo/KoboReader.sqlite",
     );
     assert.equal(HINT.parentElement, NODES.panel);
     assert.equal(HINT.parentElement.hidden, true);
     assert.equal(NODES.panel.hidden, true);
-    assert.equal(PROVIDERS.children[1].textContent, "More coming soon!");
+    assert.equal(
+        PROVIDERS.children[1].textContent,
+        "More e-readers coming soon.",
+    );
 });
 
 test("only a confirmed connection gets the connection badge styling", (t) => {
@@ -55,9 +58,9 @@ test("only a confirmed connection gets the connection badge styling", (t) => {
     assert.equal(NODES.status.attributes.get("role"), "status");
     setKoboStatus(NODES.status, "Connected");
     assert.equal(NODES.status.classList.contains("is-connected"), true);
-    setKoboStatus(NODES.status, "Kobo disconnected or file unavailable.");
+    setKoboStatus(NODES.status, "Can't find your Kobo.");
     assert.equal(NODES.status.classList.contains("is-connected"), false);
-    assert.match(NODES.status.textContent, /disconnected/);
+    assert.match(NODES.status.textContent, /find your Kobo/);
     setKoboStatus(NODES.status, "Connected");
     renderKoboSettings(NODES, CONTEXT.state.preferences);
     assert.equal(NODES.status.textContent, "");

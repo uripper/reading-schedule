@@ -64,6 +64,8 @@ export interface CompletedBookRow {
 
 export interface BookFinishLookup {
     finished_at: string | null;
+    /** Days the book was finished before it was started over. */
+    past_finishes?: string[];
     title: string;
 }
 

@@ -30,6 +30,7 @@ function openDialog(context, values, formClass = "") {
     REFS.finishedAtField = DOM.createElement("label");
     REFS.finishedAtInput = DOM.createElement("input");
     REFS.statusSelectInput = DOM.createElement("select");
+    REFS.readAgainBtn = DOM.createElement("button");
     FORM.append(...NODE_IDS.map((id) => DOM.createElement("div", id)));
     DOM.document.body.append(FORM);
     bindBookDialogProgressSync(REFS);
@@ -56,6 +57,41 @@ for (const STATUS of ["to_read", "in_progress"]) {
         assert.equal(REFS.pagesReadInput.value, "0");
     });
 }
+
+test("curator: Read Again puts a read book back in To Read from the start", (t) => {
+    const REFS = openDialog(t, FINISHED);
+    choose(REFS, "read");
+    REFS.readAgainBtn.click();
+
+    assert.equal(REFS.statusSelectInput.value, "to_read");
+    assert.equal(REFS.progressInput.value, "0");
+    assert.equal(REFS.pagesReadInput.value, "0");
+    assert.equal(REFS.statusSelectInput.focusCalls, 1);
+});
+
+test("curator: Read Again starts over a read book with pages left", (t) => {
+    const REFS = openDialog(t, {
+        pagesReadInput: "290",
+        pagesTotalInput: "300",
+        progressInput: "96.7",
+    });
+    choose(REFS, "read");
+    REFS.readAgainBtn.click();
+
+    assert.equal(REFS.progressInput.value, "0");
+    assert.equal(REFS.pagesReadInput.value, "0");
+});
+
+test("curator: Read Again is offered only for read books", (t) => {
+    const REFS = openDialog(t, FINISHED);
+    for (const STATUS of ["to_read", "in_progress", "dropped"]) {
+        choose(REFS, STATUS);
+        assert.equal(REFS.readAgainBtn.hidden, true);
+    }
+    choose(REFS, "read");
+
+    assert.equal(REFS.readAgainBtn.hidden, false);
+});
 
 test("curator: dropping a finished book leaves its progress alone", (t) => {
     const REFS = openDialog(t, FINISHED);

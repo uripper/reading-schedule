@@ -124,6 +124,25 @@ function createStatusSelectLabel(): HTMLLabelElement {
     return LABEL;
 }
 
+/** Creates the button that starts a read book over. */
+function createReadAgainButton(): HTMLButtonElement {
+    const BUTTON = document.createElement("button");
+    BUTTON.id = "bookReadAgainBtn";
+    BUTTON.className = "btn btn-compact";
+    BUTTON.type = "button";
+    BUTTON.hidden = true;
+    BUTTON.textContent = "Read Again";
+    return BUTTON;
+}
+
+/** Places Read Again beside the status it changes. */
+function createStatusField(): HTMLDivElement {
+    const FIELD = document.createElement("div");
+    FIELD.className = "book-status-field";
+    FIELD.append(createStatusSelectLabel(), createReadAgainButton());
+    return FIELD;
+}
+
 /**
  * Creates finished-date field shown only for read status.
  * @returns Labeled date input node for form grid insertion.
@@ -152,7 +171,7 @@ export function ensureBookFormLayoutFields(): void {
     }
 
     el("bookDetailsFields").append(
-        createStatusSelectLabel(),
+        createStatusField(),
         createFinishedAtLabel(),
     );
     el("bookShelfCollectionsFields").append(

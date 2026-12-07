@@ -36,6 +36,7 @@ interface PlanSuccessArgs {
         politeness?: "polite" | "assertive",
     ): void;
     data: Awaited<ReturnType<RunPlanGenerationArgs["plannerApi"]["generate"]>>;
+    deadlineWarning: RunPlanGenerationArgs["deadlineWarning"];
     onSuccess: RunPlanGenerationArgs["onSuccess"];
     setStatus: RunPlanGenerationArgs["setStatus"];
     statusSuccessMessage: string;
@@ -80,6 +81,7 @@ async function handlePlanSuccess({
     addLog,
     announce,
     data,
+    deadlineWarning,
     onSuccess,
     setStatus,
     statusSuccessMessage,
@@ -94,7 +96,12 @@ async function handlePlanSuccess({
         scheduleRows: data.schedule.length,
         status: data.summary?.status ?? null,
     });
-    applyPlanResultStatus({ data, setStatus, statusSuccessMessage });
+    applyPlanResultStatus({
+        data,
+        deadlineWarning: deadlineWarning?.(),
+        setStatus,
+        statusSuccessMessage,
+    });
 
     if (successAnnouncement !== "") {
         announce(successAnnouncement);
@@ -179,6 +186,7 @@ function planSuccessArgs(
         addLog: args.addLog,
         announce: args.announce,
         data,
+        deadlineWarning: args.deadlineWarning,
         onSuccess: args.onSuccess,
         setStatus: args.setStatus,
         statusSuccessMessage: messages.statusSuccessMessage,

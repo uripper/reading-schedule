@@ -11,9 +11,9 @@ import type {
 import { addLibraryBook } from "../books/add-book-flow.ts";
 import { collectAllBooks, fillBooks } from "../books/controller.ts";
 import { collectSettings } from "../settings.ts";
-import type { prepareSyncImport } from "../sync/import.ts";
 import { applySyncImport } from "../sync/import.ts";
 import { configureSyncLinks } from "../sync/links-panel.ts";
+import { koboImportMessage } from "../sync/messages.ts";
 import {
     actionableSyncEntries,
     hasSyncUpdates,
@@ -60,17 +60,8 @@ async function applyImport(
     choices: SyncImportChoice[],
 ): Promise<string> {
     const BATCH = await applySyncImport(libraryStore(context), choices);
-    const MESSAGE = importMessage(BATCH);
+    const MESSAGE = koboImportMessage(BATCH);
     context.setStatus(MESSAGE);
-    return MESSAGE;
-}
-
-/** Reports successful updates and stale or missing books that were left untouched. */
-function importMessage(batch: ReturnType<typeof prepareSyncImport>): string {
-    const MESSAGE = `Synced ${batch.imported} books with Kobo.`;
-    if (batch.failed.length > 0) {
-        return `${MESSAGE} Skipped changed, missing, or already imported books: ${batch.failed.join(", ")}. Check again to refresh.`;
-    }
     return MESSAGE;
 }
 
@@ -88,7 +79,7 @@ function presentSnapshot(
     );
     if (ENTRIES.length === 0) {
         if (manual) {
-            showSyncNotice("All books up to date!");
+            showSyncNotice("All books are up to date.");
         }
         return false;
     }

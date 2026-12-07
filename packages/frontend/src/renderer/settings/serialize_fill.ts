@@ -7,7 +7,11 @@ import {
     weekdayMinutesEnabledId,
     weekdayMinutesInputId,
 } from "./config.ts";
-import { DEFAULT_MINUTES_PER_DAY, DEFAULT_WPM_BASE } from "./defaults.ts";
+import {
+    DEFAULT_MIN_BOOKS_PER_DAY,
+    DEFAULT_MINUTES_PER_DAY,
+    DEFAULT_WPM_BASE,
+} from "./defaults.ts";
 import { allFieldDefinitions, inputEl, selectEl } from "./field_io.ts";
 
 /**
@@ -129,14 +133,15 @@ function populateWeekdayMinutes(settings: PlannerSettings): void {
     }
 }
 
+/** Values shown for settings saved before they existed or never set. */
+const DEFAULT_FIELD_VALUES = new Map<string, number>([
+    ["min_books_per_day", DEFAULT_MIN_BOOKS_PER_DAY],
+    ["minutes_per_day", DEFAULT_MINUTES_PER_DAY],
+    ["wpm_base", DEFAULT_WPM_BASE],
+]);
+
 function settingFieldValueText(fieldId: string, value: unknown): string {
-    if (fieldId === "minutes_per_day" && value === undefined) {
-        return String(DEFAULT_MINUTES_PER_DAY);
-    }
-    if (fieldId === "wpm_base" && value === undefined) {
-        return String(DEFAULT_WPM_BASE);
-    }
-    return settingValueText(value);
+    return settingValueText(value ?? DEFAULT_FIELD_VALUES.get(fieldId));
 }
 
 function populateSettingsFields(settings: PlannerSettings) {

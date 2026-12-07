@@ -10,6 +10,7 @@ import {
 import {
     DEFAULT_MAX_BLOCKS_PER_BOOK_PER_DAY,
     DEFAULT_MAX_BOOKS_PER_DAY,
+    DEFAULT_MIN_BOOKS_PER_DAY,
     DEFAULT_MINUTES_PER_DAY,
     DEFAULT_PLAN_MODE,
     DEFAULT_TIME_QUANTUM_MINUTES,
@@ -140,25 +141,33 @@ function weekdayMinutesByDay(): Record<string, number> {
     return MINUTES_BY_WEEKDAY;
 }
 
-function normalizedMaxBooksPerDay(settings: PlannerSettings): number {
-    const VALUE = Number(
-        settings.max_books_per_day ?? DEFAULT_MAX_BOOKS_PER_DAY,
-    );
+function normalizedBooksPerDay(
+    raw: number | undefined,
+    fallback: number,
+): number {
+    const VALUE = Math.round(Number(raw ?? fallback));
     if (!Number.isFinite(VALUE) || VALUE <= 0) {
-        return DEFAULT_MAX_BOOKS_PER_DAY;
+        return fallback;
     }
-    return Math.round(VALUE);
+    return VALUE;
 }
 
 function applyHiddenPlannerDefaults(settings: PlannerSettings): void {
     const SETTINGS = settings;
     const START_DATE = normalizePlannerStartDate(SETTINGS.start_date);
-    const MAX_BOOKS_PER_DAY = normalizedMaxBooksPerDay(SETTINGS);
+    const MAX_BOOKS_PER_DAY = normalizedBooksPerDay(
+        SETTINGS.max_books_per_day,
+        DEFAULT_MAX_BOOKS_PER_DAY,
+    );
     // The planner sizes its horizon from the reading load, so no end date is sent.
     delete SETTINGS.end_date;
     SETTINGS.max_blocks_per_book_per_day = DEFAULT_MAX_BLOCKS_PER_BOOK_PER_DAY;
     SETTINGS.max_books_per_day = MAX_BOOKS_PER_DAY;
     SETTINGS.max_sessions_per_day = MAX_BOOKS_PER_DAY;
+    SETTINGS.min_books_per_day = normalizedBooksPerDay(
+        SETTINGS.min_books_per_day,
+        DEFAULT_MIN_BOOKS_PER_DAY,
+    );
     SETTINGS.minutes_per_day =
         clampedOptionalNumber("minutes_per_day") ?? DEFAULT_MINUTES_PER_DAY;
     SETTINGS.plan_mode = DEFAULT_PLAN_MODE;

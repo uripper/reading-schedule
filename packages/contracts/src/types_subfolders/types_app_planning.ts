@@ -8,6 +8,7 @@ import type {
     AnnouncePoliteness,
     BlockedDayBookReader,
     BlockedDayBooks,
+    LibraryReader,
     PlannerCalendarBindings,
     PlannerInputCollectors,
     PlannerStateReaders,
@@ -52,6 +53,8 @@ export interface ReplanPolicyArgs {
     blockedDayBooks?: BlockedDayBooks;
     completions: ScheduleCompletions;
     explicitToday: boolean;
+    /** Library books; those with progress entered today have read today's session. */
+    libraryBooks?: Book[];
     previousRows: PlannerScheduleRow[];
     todayKey?: string;
 }
@@ -77,6 +80,7 @@ export interface MergeScheduleRowsArgs {
 export interface ApplyPlannedDataArgs
     extends
         BlockedDayBookReader,
+        LibraryReader,
         PlannerCalendarBindings,
         PlannerStateReaders,
         ScheduleCompletionWriter {
@@ -118,6 +122,8 @@ export interface PlanCommonArgs extends PlannerInputCollectors {
 
 /** Inputs required to run plan generation with status and announcement handling. */
 export interface RunPlanGenerationArgs extends PlanCommonArgs {
+    /** Names books the applied plan finishes after their deadlines, if any. */
+    deadlineWarning?(this: void): string;
     /** Returns false after this run has been superseded by newer planning input. */
     isRunCurrent?(this: void): boolean;
     /** Earliest date the planner may use for this run. */
@@ -141,6 +147,7 @@ export interface RunPlanGenerationArgs extends PlanCommonArgs {
 export interface PlanControllerArgs
     extends
         BlockedDayBookReader,
+        LibraryReader,
         PlanCommonArgs,
         PlannerCalendarBindings,
         PlannerStateReaders,

@@ -67,6 +67,19 @@ export function dayMinutesFromActivity({
     return MINUTES_BY_DAY;
 }
 
+/** Adds up minutes per day from several sources, such as workspaces. */
+export function combinedDayMinutes(
+    sources: Iterable<DayMinutesMap>,
+): DayMinutesMap {
+    const TOTALS: DayMinutesMap = new Map();
+    for (const SOURCE of sources) {
+        for (const [DAY_KEY, MINUTES] of SOURCE) {
+            addMinutes(TOTALS, DAY_KEY, MINUTES);
+        }
+    }
+    return TOTALS;
+}
+
 /**
  * Reads total minutes recorded for a specific day key.
  * @param dayMinutes - Day-minutes lookup map.

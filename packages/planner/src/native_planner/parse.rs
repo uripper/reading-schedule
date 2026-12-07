@@ -21,6 +21,7 @@ use crate::native_planner::word_stats::word_stats_from_data;
 const DEFAULT_MAX_BLOCKS_PER_BOOK_PER_DAY: i64 = 12;
 const DEFAULT_MAX_BOOKS_PER_DAY: i64 = 2;
 const DEFAULT_MAX_SESSIONS_PER_DAY: i64 = 2;
+const DEFAULT_MIN_BOOKS_PER_DAY: i64 = 1;
 const DEFAULT_TIME_QUANTUM_MINUTES: i64 = 15;
 const DEFAULT_W_FINISH: f64 = 5.0;
 const DEFAULT_W_PRIORITY: f64 = 5.0;
@@ -97,6 +98,7 @@ fn parse_settings(data: &Map<String, Value>) -> Result<Settings, String> {
             "max_sessions_per_day",
             DEFAULT_MAX_SESSIONS_PER_DAY,
         )?,
+        min_books_per_day: int_with_default(data, "min_books_per_day", DEFAULT_MIN_BOOKS_PER_DAY)?,
         minutes_per_day: Some(minutes_per_day),
         plan_mode: plan_mode(data),
         reserved_book_ids_by_date: reservations::reserved_book_ids_by_date(data)?,
@@ -163,12 +165,12 @@ fn deadline(data: &Map<String, Value>) -> Result<Option<chrono::NaiveDate>, Stri
 }
 
 fn difficulty_multiplier(data: &Map<String, Value>) -> Result<DifficultyMultiplier, String> {
-    let Some(raw_multiplier) = data.get("difficulty_multiplier") else {
+    let Some(raw_multiplier) = data
+        .get("difficulty_multiplier")
+        .filter(|raw| !raw.is_null())
+    else {
         return Ok(default_difficulty_multiplier());
     };
-    if raw_multiplier.is_null() {
-        return Ok(default_difficulty_multiplier());
-    }
     let multiplier = as_object(raw_multiplier, "difficulty_multiplier")?;
     let mut parsed = HashMap::new();
     for (key, value) in multiplier {

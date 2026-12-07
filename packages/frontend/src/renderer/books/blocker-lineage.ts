@@ -1,6 +1,7 @@
 import type { Book } from "../../types/types.ts";
 
-import { idsOnLoops, idsReaching } from "./blocker-graph.ts";
+import { idsOnLoops, idsReaching, linkedIds } from "./blocker-graph.ts";
+import { schedulableBook } from "./status.ts";
 
 interface NextBlockedByOptions {
     book: Book;
@@ -184,4 +185,22 @@ export function assertNoNewBlockerCycle(before: Book[], after: Book[]): void {
             );
         }
     }
+}
+
+/**
+ * Lists the unread books in a book's series: every book linked to it by
+ * After Book, before or after, directly or through others.
+ * @param books - Library books.
+ * @param bookId - Any book in the series.
+ * @returns Ids of the unread books, including the book itself when unread.
+ */
+export function unreadSeriesIds(books: Book[], bookId: string): string[] {
+    const SERIES = linkedIds(blockerIdsByBook(books), normalizedBookId(bookId));
+    return books
+        .filter(
+            (book) =>
+                schedulableBook(book) &&
+                SERIES.has(normalizedBookId(book.book_id)),
+        )
+        .map((book) => book.book_id);
 }

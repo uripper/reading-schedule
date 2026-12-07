@@ -75,7 +75,7 @@ test("Check now opens an up-to-date popup; background checks keep quiet", async 
     assert.equal(POPUP.open, true);
     assert.equal(
         POPUP.querySelector("h2").textContent,
-        "All books up to date!",
+        "All books are up to date.",
     );
     assert.equal(STATUS.textContent, "Connected");
     POPUP.querySelector("button").click();

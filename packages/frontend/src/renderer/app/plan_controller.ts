@@ -12,6 +12,7 @@ import type {
     RunAutoPlanFactoryArgs,
     RunPlanGenerationArgs,
 } from "../../types/types.ts";
+import { missedDeadlinesMessage } from "../books/deadline-status.ts";
 import { createAutoPlanScheduler } from "./plan-auto-scheduler.ts";
 import { replanPolicy } from "./plan-replan-policy.ts";
 import { runPlanGeneration } from "./plan.ts";
@@ -19,6 +20,7 @@ import {
     applyLoadedResult,
     applyPlannedData,
 } from "./plan_controller_apply.ts";
+import { rowsForOpenBooks } from "./schedule-closed-books.ts";
 
 const AUTO_PLAN_GENERATING_MESSAGE = "Updating Schedule";
 const AUTO_PLAN_SUCCESS_ANNOUNCEMENT = "";
@@ -65,6 +67,11 @@ function autoPlanGenerationArgs(
 ): RunPlanGenerationArgs {
     return {
         ...args,
+        deadlineWarning: (): string =>
+            missedDeadlinesMessage(
+                args.collectAllBooks(),
+                args.getLastResult()?.schedule ?? [],
+            ),
         isRunCurrent: (): boolean =>
             autoPlanRunIsCurrent(args.state, run.version),
         minimumStartDate: policy.minimumStartDate,
@@ -80,11 +87,18 @@ async function executeAutoPlan(
     args: RunAutoPlanFactoryArgs,
     run: AutoPlanRun,
 ): Promise<void> {
+    const COMPLETIONS = args.getScheduleCompletions();
+    const LIBRARY_BOOKS = args.collectAllBooks();
     const POLICY = replanPolicy({
         blockedDayBooks: args.getBlockedDayBooks(),
-        completions: args.getScheduleCompletions(),
+        completions: COMPLETIONS,
         explicitToday: run.explicitToday,
-        previousRows: args.getLastResult()?.schedule ?? [],
+        libraryBooks: LIBRARY_BOOKS,
+        previousRows: rowsForOpenBooks({
+            completions: COMPLETIONS,
+            libraryBooks: LIBRARY_BOOKS,
+            rows: args.getLastResult()?.schedule ?? [],
+        }),
     });
     await runPlanGeneration(autoPlanGenerationArgs(args, run, POLICY));
 }

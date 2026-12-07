@@ -6,6 +6,8 @@
  *   day's minutes, session slots, and book.
  * - Locked rows that are not complete yet reserve their planned words, so the
  *   planner does not schedule that reading a second time.
+ * - When planning starts tomorrow, today's kept rows reserve their planned
+ *   words too, until the reader enters the page they reached today.
  * - Removed day-book pairs keep the book off that day without using a slot.
  */
 
@@ -32,8 +34,20 @@ interface ReservationArgs {
     blockedDayBooks: BlockedDayBooks;
     completions: ScheduleCompletions;
     previousRows: PlannerScheduleRow[];
+    /** Books whose progress already includes today's reading. */
+    progressedBookIds: ReadonlySet<string>;
     startDayKey: string;
     todayKey: string;
+}
+
+function addBookToDay(totals: DayReservations, row: PlannerScheduleRow): void {
+    const NEXT_TOTALS = totals;
+    const BOOK_ID = String(row.book_id);
+    const BOOK_IDS = NEXT_TOTALS.bookIds[row.date] ?? [];
+    if (!BOOK_IDS.includes(BOOK_ID)) {
+        BOOK_IDS.push(BOOK_ID);
+    }
+    NEXT_TOTALS.bookIds[row.date] = BOOK_IDS;
 }
 
 /** Adds one kept row's minutes, session slot, and book to its day. */
@@ -43,12 +57,7 @@ function addDayReservation(
 ): void {
     const NEXT_TOTALS = totals;
     const DATE = row.date;
-    const BOOK_ID = String(row.book_id);
-    const BOOK_IDS = NEXT_TOTALS.bookIds[DATE] ?? [];
-    if (!BOOK_IDS.includes(BOOK_ID)) {
-        BOOK_IDS.push(BOOK_ID);
-    }
-    NEXT_TOTALS.bookIds[DATE] = BOOK_IDS;
+    addBookToDay(NEXT_TOTALS, row);
     NEXT_TOTALS.minutes[DATE] =
         (NEXT_TOTALS.minutes[DATE] ?? 0) +
         Math.max(0, Math.round(Number(row.minutes) || 0));
@@ -64,16 +73,34 @@ function dayReservations(args: ReservationArgs): DayReservations {
             isUserOwnedRow(ROW, args.completions)
         ) {
             addDayReservation(TOTALS, ROW);
+        } else if (isUnreadToday(ROW, args)) {
+            // A book that finishes today makes way for the next one tomorrow.
+            addBookToDay(TOTALS, ROW);
         }
     }
     return TOTALS;
 }
 
-/** Unfinished locked rows from today on still claim their planned words. */
+/** Today is kept as it is, and its reading is not in the book's progress yet. */
+function isUnreadToday(
+    row: PlannerScheduleRow,
+    args: ReservationArgs,
+): boolean {
+    return (
+        args.startDayKey !== args.todayKey &&
+        row.date === args.todayKey &&
+        !args.progressedBookIds.has(String(row.book_id))
+    );
+}
+
+/** Today's unread rows and unfinished locked rows claim their planned words. */
 function reservesWords(
     row: PlannerScheduleRow,
     args: ReservationArgs,
 ): boolean {
+    if (isUnreadToday(row, args)) {
+        return true;
+    }
     if (!(isLockedRow(row) && isOnOrAfterDay(row.date, args.todayKey))) {
         return false;
     }

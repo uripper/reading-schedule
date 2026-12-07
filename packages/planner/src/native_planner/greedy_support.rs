@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use chrono::{Datelike, NaiveDate};
 
 use crate::native_planner::calendar::{book_day_block_limit, words_per_block};
+use crate::native_planner::deadlines::due_dates;
 use crate::native_planner::models::{priority_order, Book, Settings};
 use crate::native_planner::solve::DayState;
 
@@ -16,6 +17,8 @@ pub struct GreedyBookState<'a> {
     pub blocker_index: Option<usize>,
     pub book: &'a Book,
     pub day_limit: i64,
+    /// Earliest deadline of this book or any book waiting for it.
+    pub due: Option<NaiveDate>,
     /// Date of the last kept session still claiming this book's words.
     pub kept_until: Option<NaiveDate>,
     pub remaining: f64,
@@ -36,7 +39,7 @@ pub fn active_book(state: &DayState<'_, '_>) -> Option<usize> {
 }
 
 pub fn active_book_chunk(state: &DayState<'_, '_>, book_index: usize) -> i64 {
-    let remaining_blocks = remaining_blocks_for_book(state, book_index);
+    let remaining_blocks = remaining_blocks(&state.books[book_index]);
     let book_room = room(state, book_index);
     if remaining_blocks <= 0 {
         return state.cap.min(book_room);
@@ -59,13 +62,20 @@ pub fn assign_blocks(state: &mut DayState<'_, '_>, book_index: usize, blocks: i6
 pub fn indexed_books<'a>(books: &'a [Book], settings: &Settings) -> Vec<GreedyBookState<'a>> {
     let book_indexes = book_indexes_by_id(books);
     let kept_until = last_kept_sessions(settings);
+    let blockers = books
+        .iter()
+        .map(|book| blocker_index(book, &book_indexes))
+        .collect::<Vec<_>>();
+    let due = due_dates(books, &blockers);
     books
         .iter()
-        .map(|book| GreedyBookState {
+        .enumerate()
+        .map(|(index, book)| GreedyBookState {
             assigned_today: 0,
-            blocker_index: blocker_index(book, &book_indexes),
+            blocker_index: blockers[index],
             book,
             day_limit: book_day_block_limit(book, settings),
+            due: due[index],
             kept_until: kept_until.get(book.book_id.as_str()).copied(),
             remaining: book.remaining_words as f64,
             unavailable_today: false,
@@ -119,9 +129,13 @@ pub fn day_book_limit_reached(state: &DayState<'_, '_>) -> bool {
     state.used.len() as i64 >= state.daily_book_cap
 }
 
-pub fn deadline_sort_key(deadline: Option<NaiveDate>) -> NaiveDate {
-    deadline
-        .unwrap_or_else(|| NaiveDate::from_ymd_opt(9999, 12, 31).expect("valid far future date"))
+/// Soonest due first; books without a due date come last.
+pub fn due_order(left: &GreedyBookState<'_>, right: &GreedyBookState<'_>) -> Ordering {
+    due_sort_key(left).cmp(&due_sort_key(right))
+}
+
+fn due_sort_key(state: &GreedyBookState<'_>) -> NaiveDate {
+    state.due.unwrap_or(NaiveDate::MAX)
 }
 
 pub fn day_weekday_bit(day: NaiveDate) -> u8 {
@@ -150,7 +164,8 @@ fn compare_active_books(state: &DayState<'_, '_>, left: &usize, right: &usize) -
         (left_book, state.books[*left].remaining),
         (right_book, state.books[*right].remaining),
     );
-    priority_order(left_book.priority, right_book.priority)
+    due_order(&state.books[*left], &state.books[*right])
+        .then(priority_order(left_book.priority, right_book.priority))
         .then(progress_comparison)
         .then_with(|| left_book.difficulty.cmp(&right_book.difficulty))
         .then_with(|| left_book.book_id.cmp(&right_book.book_id))
@@ -187,7 +202,7 @@ pub fn progress_order(left: (&Book, f64), right: (&Book, f64)) -> Ordering {
 /// Returns the block count needed to start or finish a book on a day.
 pub fn start_blocks_for_book(state: &DayState<'_, '_>, book_index: usize) -> i64 {
     let min_blocks = state.books[book_index].book.min_blocks_per_session;
-    let remaining_blocks = remaining_blocks_for_book(state, book_index);
+    let remaining_blocks = remaining_blocks(&state.books[book_index]);
     if remaining_blocks <= 0 {
         return min_blocks;
     }
@@ -214,19 +229,14 @@ fn effective_progress_percent(book: &Book, remaining_words: f64) -> f64 {
     base_progress.max(progress.clamp(MIN_PROGRESS_PERCENT, MAX_PROGRESS_PERCENT))
 }
 
-fn remaining_blocks_for_book(state: &DayState<'_, '_>, book_index: usize) -> i64 {
-    let words_per_block = state.books[book_index].words_per_block;
-    if words_per_block <= 0 {
+pub fn remaining_blocks(state: &GreedyBookState<'_>) -> i64 {
+    if state.words_per_block <= 0 || state.remaining <= 0.0 {
         return 0;
     }
-    let words_left = state.books[book_index].remaining;
-    if words_left <= 0.0 {
-        return 0;
-    }
-    (words_left / words_per_block as f64).ceil() as i64
+    (state.remaining / state.words_per_block as f64).ceil() as i64
 }
 
-fn room(state: &DayState<'_, '_>, book_index: usize) -> i64 {
+pub fn room(state: &DayState<'_, '_>, book_index: usize) -> i64 {
     state.books[book_index].day_limit - state.books[book_index].assigned_today
 }
 

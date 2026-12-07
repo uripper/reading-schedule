@@ -10,6 +10,7 @@ mod calendar;
 mod calendar_tests;
 mod coerce;
 mod day_order;
+mod deadlines;
 mod greedy_support;
 mod horizon;
 #[cfg(test)]
@@ -39,6 +40,7 @@ mod tests;
 mod timings;
 mod unavailable_books;
 mod validate;
+mod variety;
 mod word_stats;
 
 use web_time::Instant;

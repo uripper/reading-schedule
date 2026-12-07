@@ -14,7 +14,9 @@ edition = "2021"
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
 name = "bartleby_app_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+# Phone builds also need "staticlib" and "cdylib", but linking those two large
+# libraries slows every desktop build, so add them when phone projects exist.
+crate-type = ["rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2.6.3", features = [] }
@@ -39,3 +41,11 @@ uuid = { version = "1.24.0", features = ["v4"] }
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 tauri-plugin-updater = "=2.10.1"
+
+# Debug data was most of what a build wrote to disk. This keeps file and line
+# numbers in panics and backtraces for our code and drops the rest.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

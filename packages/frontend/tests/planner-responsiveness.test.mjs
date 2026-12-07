@@ -179,6 +179,7 @@ test("auto plan starts a newer request while the previous one is still pending",
         const CONTROLLER = createPlanController({
             addLog: () => undefined,
             announce: () => undefined,
+            collectAllBooks: () => BOOKS,
             collectBooks: () => BOOKS,
             collectSettings: () => SETTINGS,
             getBlockedDayBooks: () => ({}),

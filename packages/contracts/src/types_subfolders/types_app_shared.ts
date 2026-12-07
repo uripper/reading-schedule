@@ -127,9 +127,16 @@ export interface DailyGoalState {
     dailyGoalMinutes: number;
 }
 
+/** Reading done outside the open workspace; the daily goal covers all of them. */
+export interface OtherWorkspacesState {
+    /** Minutes read per day in the other workspaces. */
+    otherWorkspacesMinutes?: DayMinutesMap;
+}
+
 /** Shared dashboard stats payload built from the current runtime state. */
 export interface DashboardStatsPayload
     extends
+        OtherWorkspacesState,
         BookCollectionState,
         DailyGoalState,
         PlannerResultState,
@@ -158,6 +165,12 @@ export interface PlannerInputCollectors {
     collectBooks(this: void): Book[];
     /** Collects settings from UI or runtime state. */
     collectSettings(this: void): PlannerSettings;
+}
+
+/** Shared reader of the whole library, including books that cannot be planned. */
+export interface LibraryReader {
+    /** Collects every book in the library. */
+    collectAllBooks(this: void): Book[];
 }
 
 /** Shared reader used to pull sessions from runtime state. */

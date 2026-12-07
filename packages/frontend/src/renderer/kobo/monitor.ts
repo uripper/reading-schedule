@@ -71,7 +71,9 @@ function processSnapshot(
     const STATE = scanResult.state;
     if (scanResult.snapshot.status === "disconnected") {
         STATE.presented = false;
-        options.status("Kobo disconnected or file unavailable.");
+        options.status(
+            "Can't find your Kobo. Connect it, or choose the file again.",
+        );
         return;
     }
     options.status(connectedStatus(scanResult.snapshot.invalidRows));

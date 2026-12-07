@@ -45,9 +45,9 @@ function providerControls() {
 
 /** Keeps the expected device path inside the provider's collapsible controls. */
 function fileLocationHint(): HTMLParagraphElement {
-    const HINT = syncElement("p", "Usually located at ");
+    const HINT = syncElement("p", "Connect your Kobo, then choose ");
     HINT.className = "kobo-location-hint";
-    HINT.append(syncElement("code", "device/.kobo/KoboReader.sqlite"));
+    HINT.append(syncElement("code", ".kobo/KoboReader.sqlite"), " on it.");
     return HINT;
 }
 
@@ -70,7 +70,7 @@ export function createKoboSettings(preferences: Preferences) {
     HEADER.className = "kobo-provider-header";
     HEADER.append(SWITCH.label, CONTROLS.status);
     SECTION.append(HEADER, CONTROLS.panel);
-    const COMING_SOON = syncElement("p", "More coming soon!");
+    const COMING_SOON = syncElement("p", "More e-readers coming soon.");
     COMING_SOON.className = "sync-coming-soon";
     document.getElementById("syncProviders")?.append(SECTION, COMING_SOON);
     const TAB = document.getElementById("syncSettingsTab");

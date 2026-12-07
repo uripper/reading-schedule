@@ -357,6 +357,13 @@
             >
               Sync
             </button>
+            <button
+              class="settings-section-tab"
+              type="button"
+              data-settings-section-target="account"
+            >
+              Account
+            </button>
           </nav>
           <div class="settings-layout">
             <article class="settings-card" data-settings-section="plan-budget">
@@ -457,6 +464,10 @@
             <article class="settings-card" data-settings-section="sync" hidden>
               <h2>Sync</h2>
               <div id="syncProviders"></div>
+            </article>
+            <article class="settings-card" data-settings-section="account" hidden>
+              <h2>Account</h2>
+              <p class="sync-coming-soon">Coming soon!</p>
             </article>
           </div>
         </div>
@@ -719,6 +730,9 @@
                 <button class="segmented-option" type="button" value="3" aria-pressed="true">3</button>
                 <button class="segmented-option" type="button" value="4" aria-pressed="false">4</button>
                 <button class="segmented-option" type="button" value="5" aria-pressed="false">5</button>
+              </div>
+              <div id="bookSeriesPriority" class="segmented" hidden>
+                <button id="bookSeriesPriorityBtn" class="segmented-option" type="button" aria-pressed="false"></button>
               </div>
             </div>
             <div class="book-control-field">

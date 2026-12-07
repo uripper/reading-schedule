@@ -65,6 +65,8 @@ pub struct Settings {
     pub max_blocks_per_book_per_day: i64,
     pub max_books_per_day: i64,
     pub max_sessions_per_day: i64,
+    /// Soft minimum; fewer books are planned when fewer can be read.
+    pub min_books_per_day: i64,
     pub minutes_by_weekday: MinutesByWeekday,
     pub minutes_per_day: Option<i64>,
     pub plan_mode: String,

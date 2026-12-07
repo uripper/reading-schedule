@@ -6,6 +6,7 @@ import type { AppRuntimeState } from "./types_app_runtime.js";
 import type {
     BookCollectionState,
     DashboardStatsPayload,
+    OtherWorkspacesState,
     PlannerResultState,
     ScheduleCompletionState,
     SessionState,
@@ -18,6 +19,7 @@ import type { PlannerScheduleRow } from "./types_planner.js";
 export interface TodayDashboardPayload
     extends
         BookCollectionState,
+        OtherWorkspacesState,
         PlannerResultState,
         ScheduleCompletionState,
         SessionState {

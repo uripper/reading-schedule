@@ -12,4 +12,5 @@ mod newcomer;
 mod series_reader;
 mod student;
 mod support;
+mod variety;
 mod weekend_reader;

@@ -6,6 +6,7 @@ import type {
     PlannerRunData,
     PlannerScheduleRow,
 } from "../../types/types.ts";
+import { rowsForOpenBooks } from "./schedule-closed-books.ts";
 import {
     mergeScheduleRows,
     pruneScheduleCompletions,
@@ -52,7 +53,11 @@ export async function applyPlannedData(
 }
 
 function plannedScheduleRows(args: ApplyPlannedDataArgs): PlannerScheduleRow[] {
-    const PREVIOUS_ROWS = args.getLastResult()?.schedule ?? [];
+    const PREVIOUS_ROWS = rowsForOpenBooks({
+        completions: args.getScheduleCompletions(),
+        libraryBooks: args.collectAllBooks(),
+        rows: args.getLastResult()?.schedule ?? [],
+    });
     return mergeScheduleRows({
         blockedDayBooks: args.getBlockedDayBooks(),
         nextRows: args.data.schedule,

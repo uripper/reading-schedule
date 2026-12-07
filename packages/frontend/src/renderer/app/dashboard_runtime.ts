@@ -1,4 +1,5 @@
 import type { DashboardRuntimeArgs } from "../../types/types.ts";
+import { otherWorkspacesMinutes } from "../workspaces/workspace-activity.ts";
 import { DEFAULT_PREFERENCES } from "./experience/model.ts";
 
 function createUpdateStatsDashboardView({
@@ -14,6 +15,7 @@ function createUpdateStatsDashboardView({
             books: collectAllBooks(),
             dailyGoalMinutes: Number(state.preferences.dailyGoalMinutes),
             lastResult: state.lastResult,
+            otherWorkspacesMinutes: otherWorkspacesMinutes(),
             scheduleCompletions: state.scheduleCompletions,
             sessions: state.sessions,
         });
@@ -33,6 +35,7 @@ function createUpdateDashboards(
             defaultDailyGoalMinutes: DEFAULT_PREFERENCES.dailyGoalMinutes,
             featureFlags: args.state.featureFlags,
             lastResult: args.state.lastResult,
+            otherWorkspacesMinutes: otherWorkspacesMinutes(),
             preferences: args.state.preferences,
             scheduleCompletions: args.state.scheduleCompletions,
             sessions: args.state.sessions,

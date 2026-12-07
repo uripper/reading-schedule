@@ -41,6 +41,8 @@ export interface Book {
     min_blocks_per_session: number;
     pages_read: number | null;
     pages_total: number | null;
+    /** Days the book was finished before it was started over. */
+    past_finishes?: string[];
     priority: number;
     progress_percent: number;
     /** Time of the last reading-progress change; absent on legacy books. */
@@ -62,6 +64,8 @@ export interface BookProgressUpdates {
 }
 
 export interface BookMetaOptions {
+    /** Day the plan finishes the book. */
+    finishDate?: string;
     showBlockerMeta?: boolean;
     showShelfMeta?: boolean;
     showWordCount?: boolean;

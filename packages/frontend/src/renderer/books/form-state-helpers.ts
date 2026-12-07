@@ -142,24 +142,25 @@ export function validatedStatusSelection(refs: BookFormRefs): BookStatus {
 }
 
 /**
- * Shows or hides finished-date controls based on selected status.
+ * Shows or hides the finish date and Read Again based on selected status.
  * @param refs - Form DOM references for the book dialog.
  * @param status - Current normalized status value.
  */
-function toggleFinishedAtInput(refs: BookFormRefs, status: BookStatus): void {
-    const { finishedAtField, finishedAtInput } = refs;
+function toggleReadControls(refs: BookFormRefs, status: BookStatus): void {
+    const { finishedAtField, finishedAtInput, readAgainBtn } = refs;
     const IS_READ = status === BOOK_STATUS_READ;
     finishedAtField.hidden = !IS_READ;
+    readAgainBtn.hidden = !IS_READ;
     syncDateInputDisabled(finishedAtInput, !IS_READ);
 }
 
 /**
- * Synchronizes finished-date field visibility with current status selection.
+ * Synchronizes finish date and Read Again controls with current status selection.
  * @param refs - Form DOM references for the book dialog.
  */
 export function syncFinishedAtFieldState(refs: BookFormRefs): void {
     const STATUS = validatedStatusSelection(refs);
-    toggleFinishedAtInput(refs, STATUS);
+    toggleReadControls(refs, STATUS);
 }
 
 function lengthInputs(refs: BookFormRefs): {

@@ -73,6 +73,31 @@ export function idsReaching(
     }
     return REACHED;
 }
+
+/**
+ * Finds every book linked to a book, before or after it, directly or through
+ * others.
+ * @param blockerById - Each book's `blocked_by`, keyed by book id.
+ * @param startId - Book whose links are followed.
+ * @returns Linked ids, including the start.
+ */
+export function linkedIds(
+    blockerById: ReadonlyMap<string, string>,
+    startId: string,
+): Set<string> {
+    const AFTER = booksAfterById(blockerById);
+    const REACHED = new Set([startId]);
+    const PENDING = [startId];
+    let current = PENDING.pop();
+    while (current !== undefined) {
+        const BEFORE = blockerById.get(current) ?? "";
+        reachNew(AFTER.get(current) ?? [], REACHED, PENDING);
+        reachNew(BEFORE === "" ? [] : [BEFORE], REACHED, PENDING);
+        current = PENDING.pop();
+    }
+    return REACHED;
+}
+
 interface LoopSearch {
     blockerById: ReadonlyMap<string, string>;
     done: Set<string>;

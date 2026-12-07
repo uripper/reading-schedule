@@ -41,6 +41,15 @@ export const FIELDS: Record<FieldGroupName, FieldDefinition[]> = {
             type: "number",
         },
         {
+            hint: "Splits each day between this many books. Days have fewer when fewer are left to read or a deadline needs the time.",
+            id: "min_books_per_day",
+            label: "Minimum books per day",
+            max: 9999,
+            min: 1,
+            step: "1",
+            type: "number",
+        },
+        {
             id: "max_books_per_day",
             label: "Maximum books per day",
             max: 9999,

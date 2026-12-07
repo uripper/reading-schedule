@@ -6,7 +6,11 @@ import type {
     AppBootstrapContext,
     PlannerResult,
 } from "../../../types/types.ts";
-import { collectBooks, setBookScheduleRows } from "../../books/controller.ts";
+import {
+    collectAllBooks,
+    collectBooks,
+    setBookScheduleRows,
+} from "../../books/controller.ts";
 import { renderCalendar } from "../../calendar.ts";
 import { addLog } from "../../help.ts";
 import { collectSettings } from "../../settings.ts";
@@ -60,6 +64,7 @@ export function buildPlanController(appContext: AppBootstrapContext) {
         announce: (message, politeness): void => {
             appContext.announceForPlanController(message, politeness);
         },
+        collectAllBooks,
         collectBooks,
         collectSettings,
         persistDraft: async (): Promise<boolean> =>

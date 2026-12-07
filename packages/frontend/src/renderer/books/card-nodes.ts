@@ -42,6 +42,7 @@ type CardStatLine = {
  */
 function baseMetaText(book: Book, context: CardRenderContext): string {
     return metaLabel(book, {
+        finishDate: context.finishDateByBookId[book.book_id],
         showBlockerMeta: false,
         showShelfMeta: context.showShelfMeta,
         titleById: context.titleById,

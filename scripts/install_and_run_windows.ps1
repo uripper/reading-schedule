@@ -192,7 +192,32 @@ function Test-DevToolchain {
       $allFound = $false
     }
   }
-  return $allFound
+  if (-not $allFound) {
+    return $false
+  }
+  return Test-VitePlusRuns -Root $Root
+}
+
+# pnpm skips Vite+'s native binding on Node versions Vite+ does not support and
+# remembers the skip, so the command can exist without being able to start.
+function Test-VitePlusRuns {
+  param(
+    [string]$Root
+  )
+  $appRoot = Join-Path $Root 'apps\bartleby'
+  $vitePlus = Join-Path $appRoot 'node_modules\.bin\vp.cmd'
+  Push-Location $appRoot
+  try {
+    # cmd.exe discards the error text; Windows PowerShell would throw on it.
+    & cmd.exe /d /c "`"$vitePlus`" --version >nul 2>&1"
+    $works = $LASTEXITCODE -eq 0
+  } finally {
+    Pop-Location
+  }
+  if (-not $works) {
+    Write-Step "Vite+ is installed but cannot start on Node $(& node --version)."
+  }
+  return $works
 }
 
 function Install-WorkspaceDependencies {

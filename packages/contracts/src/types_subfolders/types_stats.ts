@@ -1,3 +1,4 @@
+import type { OtherWorkspacesState } from "./types_app_shared.js";
 import type { Book, BookStatus } from "./types_books.js";
 import type { Session } from "./types_core.js";
 import type { PlannerResult } from "./types_planner.js";
@@ -22,7 +23,7 @@ export interface StatsSnapshot {
     year: number;
 }
 
-export interface SnapshotInputs {
+export interface SnapshotInputs extends OtherWorkspacesState {
     books: Book[];
     dailyGoalMinutes?: number;
     lastResult: PlannerResult | null;

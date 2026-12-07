@@ -1,7 +1,16 @@
+/** A field the reader fills in before confirming. */
+interface ActionConfirmField {
+    /** Whether the entered value may be saved; shows the reader why not. */
+    accepts(this: void): boolean;
+    input: HTMLInputElement;
+    nodes: HTMLElement[];
+}
+
 interface ActionConfirmOptions {
     cancelLabel?: string;
     confirmLabel: string;
     confirmStyle?: "remove" | "replan";
+    field?: ActionConfirmField;
     message: string;
     title: string;
     warning?: string;
@@ -62,6 +71,7 @@ function dialogBody(options: ActionConfirmOptions): HTMLElement {
     BODY.className = "action-confirm-body";
     appendTextNode(BODY, "action-confirm-message", options.message);
     appendWarning(BODY, options.warning);
+    BODY.append(...(options.field?.nodes ?? []));
     return BODY;
 }
 
@@ -157,6 +167,19 @@ function bindConfirmDialogEvents(
     });
 }
 
+/** Saves a filled-in field with Enter. */
+function bindFieldEnter(
+    input: HTMLInputElement,
+    confirmButton: HTMLButtonElement,
+): void {
+    input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            confirmButton.click();
+        }
+    });
+}
+
 function finishOnce(
     nodes: ConfirmDialogNodes,
     resolve: (value: boolean) => void,
@@ -181,9 +204,20 @@ function finishOnce(
 export function confirmAction(options: ActionConfirmOptions): Promise<boolean> {
     return new Promise((resolve) => {
         const NODES = createConfirmDialog(options);
-        bindConfirmDialogEvents(NODES, finishOnce(NODES, resolve));
+        const FINISH = finishOnce(NODES, resolve);
+        const FIELD = options.field;
+        bindConfirmDialogEvents(NODES, (confirmed) => {
+            if (!confirmed || FIELD === undefined || FIELD.accepts()) {
+                FINISH(confirmed);
+            }
+        });
         openDialog(NODES.dialog);
-        NODES.cancelButton.focus();
+        if (FIELD === undefined) {
+            NODES.cancelButton.focus();
+            return;
+        }
+        bindFieldEnter(FIELD.input, NODES.confirmButton);
+        FIELD.input.focus();
     });
 }
 

@@ -41,6 +41,7 @@ import { bindBookFormControls } from "./form_controls.ts";
 import { ensureBookFormLayoutFields } from "./form_layout.ts";
 import { getBookFormRefs } from "./form_refs.ts";
 import { bindScheduledDayToggles } from "./form_scheduled_days.ts";
+import { bindSeriesPriority } from "./series-priority.ts";
 import { bindShelfPicker } from "./shelf_picker.ts";
 
 /**
@@ -240,6 +241,7 @@ function bindDialogInteractions(options: {
     );
     bindBookDialogProgressSync(options.refs);
     bindBookFormControls(options.refs);
+    bindSeriesPriority(options.refs);
     bindScheduledDayToggles(options.refs);
     bindBookDialogRemove(options.refs, options.onRemove, options.close);
 }

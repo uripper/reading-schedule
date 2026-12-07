@@ -39,6 +39,26 @@
     align-items: end;
 }
 
+/* The button's column exists only while Read Again is shown. */
+.book-status-field {
+    display: grid;
+    grid-auto-columns: auto;
+    grid-auto-flow: column;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--token-space-2);
+    align-items: end;
+    min-width: 0;
+}
+
+#bookReadAgainBtn {
+    min-height: var(--token-size-target-minimum);
+    white-space: nowrap;
+}
+
+.is-bulk-book-form #bookReadAgainBtn {
+    display: none;
+}
+
 /* Pages Read (or Progress %) with the small Pages / % toggle beside it. */
 .book-progress-edit {
     display: grid;

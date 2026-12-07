@@ -53,10 +53,13 @@ export interface BookFormRefs {
     pagesTotalInput: HTMLInputElement;
     priorityInput: HTMLInputElement;
     progressInput: HTMLInputElement;
+    readAgainBtn: HTMLButtonElement;
     saveBtn: HTMLButtonElement;
     scheduledDaysField: HTMLElement;
     searchInput: HTMLInputElement;
     searchResults: HTMLElement;
+    seriesPriorityBtn: HTMLButtonElement;
+    seriesPriorityField: HTMLElement;
     shelfPromptDialog: HTMLDialogElement;
     shelfPromptForm: HTMLFormElement;
     shelfPromptInput: HTMLInputElement;
@@ -149,6 +152,8 @@ export interface OpenBookDialogArgs {
 }
 
 export interface BookSubmitPayload {
+    /** Gives every unread book in the series this book's priority. */
+    applyPriorityToSeries?: boolean;
     applyScheduledDaysToShelf: boolean;
     book: Book;
 }
