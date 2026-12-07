@@ -6,6 +6,7 @@ import type { EndingMetricValues } from "./details_session_ending.ts";
 import type { SessionCardWithEstimateArgs } from "./details_session_shared.ts";
 import {
     baseSessionItem,
+    markSessionDone,
     sessionCompletionButton,
     sessionEstimate,
 } from "./details_session_shared.ts";
@@ -51,7 +52,9 @@ export function buildTodaySessionItem(
     const COMPLETED = interactionHandlers.isSessionCompleted(
         sessionKeyFor(row),
     );
-    ITEM.classList.toggle("is-complete", COMPLETED);
+    if (COMPLETED) {
+        markSessionDone(ITEM);
+    }
     ITEM.append(minutesFormForSession(args));
     if (BOOK !== null) {
         ITEM.append(todayProgressEditor(args, BOOK, COMPLETED));

@@ -42,13 +42,17 @@ function dialogHeader(): {
     header: HTMLElement;
 } {
     const HEADER = document.createElement("header");
-    HEADER.className = "app-update-dialog-header";
-    const TITLE = textNode("h2", "app-update-dialog-title", "UPDATE AVAILABLE");
+    HEADER.className = "dialog-header";
+    const TITLE = textNode("h2", "dialog-title", "Update available");
     TITLE.id = DIALOG_TITLE_ID;
     const CLOSE_BUTTON = buttonNode(
-        "btn-icon btn-cancel app-update-dialog-close",
-        "×",
+        "btn-icon btn-quiet app-update-dialog-close",
+        "",
     );
+    const CLOSE_ICON = document.createElement("span");
+    CLOSE_ICON.className = "icon icon-x";
+    CLOSE_ICON.setAttribute("aria-hidden", "true");
+    CLOSE_BUTTON.append(CLOSE_ICON);
     CLOSE_BUTTON.setAttribute("aria-label", "Remind me later");
     HEADER.append(TITLE, CLOSE_BUTTON);
     return { closeButton: CLOSE_BUTTON, header: HEADER };
@@ -66,7 +70,7 @@ function dialogProgress(): {
     );
     STATUS.setAttribute("aria-live", "polite");
     const PROGRESS = document.createElement("progress");
-    PROGRESS.className = "app-update-dialog-progress";
+    PROGRESS.className = "ruler";
     PROGRESS.hidden = true;
     PROGRESS.max = PERCENT_COMPLETE;
     return { progress: PROGRESS, status: STATUS };
@@ -84,7 +88,7 @@ function releaseDetails(
         ),
         textNode(
             "p",
-            "app-update-dialog-current",
+            "hint-text",
             `Currently installed: ${presentation.currentVersion}`,
         ),
         textNode("p", "app-update-dialog-notes", presentation.notes),
@@ -98,7 +102,7 @@ function dialogBody(presentation: AppUpdateDialogPresentation): {
     status: HTMLElement;
 } {
     const BODY = document.createElement("section");
-    BODY.className = "app-update-dialog-body";
+    BODY.className = "dialog-body";
     const DETAILS = releaseDetails(presentation);
     const PROGRESS_NODES = dialogProgress();
     BODY.append(...DETAILS, PROGRESS_NODES.status, PROGRESS_NODES.progress);
@@ -112,9 +116,9 @@ function dialogActions(): {
     laterButton: HTMLButtonElement;
 } {
     const ACTIONS = document.createElement("footer");
-    ACTIONS.className = "app-update-dialog-actions";
+    ACTIONS.className = "dialog-actions";
     const LATER_BUTTON = buttonNode(
-        "btn-cancel app-update-dialog-later",
+        "btn-quiet app-update-dialog-later",
         "Later",
     );
     const INSTALL_BUTTON = buttonNode(

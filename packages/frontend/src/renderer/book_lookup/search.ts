@@ -6,7 +6,6 @@ import type {
     LookupSearchState,
     LookupStateController,
 } from "../../types/types.ts";
-import { placeholderCoverSvg } from "./helpers.ts";
 import { clearLookupQuery, submitLookupQuery } from "./input.ts";
 import { handleLookupKeydown } from "./keyboard.ts";
 import { lookupResultTarget } from "./render.ts";
@@ -112,7 +111,6 @@ function createLookupController(
         state,
         metaEl: options.metaEl,
         onPick: options.onPick,
-        placeholder: placeholderCoverSvg(),
         resultsEl: options.resultsEl,
         searchInput: options.searchInput,
     });

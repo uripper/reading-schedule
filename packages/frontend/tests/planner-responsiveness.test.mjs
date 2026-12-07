@@ -250,7 +250,7 @@ test("schedule status overlay is nonblocking and keeps the live region separate"
         assert.equal(ROOT.hidden, true);
 
         const CSS = readFileSync(
-            new URL("../styles/schedule-status-overlay.css", import.meta.url),
+            new URL("../styles/components/status.css", import.meta.url),
             "utf8",
         );
         assert.equal(CSS.includes("pointer-events: none"), true);

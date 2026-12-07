@@ -16,7 +16,7 @@ function destinations(navClass) {
         ),
     ].map((match) => ({
         destination: match[1],
-        label: match[2].trim(),
+        label: match[2].replaceAll(/<[^>]+>/g, "").trim(),
     }));
 }
 

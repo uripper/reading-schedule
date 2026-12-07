@@ -9,7 +9,7 @@ interface ActionConfirmField {
 interface ActionConfirmOptions {
     cancelLabel?: string;
     confirmLabel: string;
-    confirmStyle?: "remove" | "replan";
+    confirmStyle?: "danger";
     field?: ActionConfirmField;
     message: string;
     title: string;
@@ -43,8 +43,9 @@ function appendTextNode(
 
 function titleBar(title: string): HTMLElement {
     const BAR = document.createElement("header");
-    BAR.className = "action-confirm-titlebar";
+    BAR.className = "dialog-header action-confirm-titlebar";
     const TITLE = document.createElement("strong");
+    TITLE.className = "dialog-title";
     TITLE.id = TITLE_ID;
     TITLE.textContent = title;
     BAR.append(TITLE);
@@ -59,16 +60,23 @@ function buttonNode(className: string, label: string): HTMLButtonElement {
     return BUTTON;
 }
 
+function closeIcon(): HTMLElement {
+    const ICON = document.createElement("span");
+    ICON.className = "icon icon-x";
+    ICON.setAttribute("aria-hidden", "true");
+    return ICON;
+}
+
 function appendWarning(body: HTMLElement, warning: string | undefined): void {
     if (warning === undefined) {
         return;
     }
-    appendTextNode(body, "action-confirm-warning", warning);
+    appendTextNode(body, "dialog-warning action-confirm-warning", warning);
 }
 
 function dialogBody(options: ActionConfirmOptions): HTMLElement {
     const BODY = document.createElement("section");
-    BODY.className = "action-confirm-body";
+    BODY.className = "dialog-body";
     appendTextNode(BODY, "action-confirm-message", options.message);
     appendWarning(BODY, options.warning);
     BODY.append(...(options.field?.nodes ?? []));
@@ -81,13 +89,13 @@ function dialogActions(options: ActionConfirmOptions): {
     confirmButton: HTMLButtonElement;
 } {
     const ACTIONS = document.createElement("footer");
-    ACTIONS.className = "action-confirm-actions";
+    ACTIONS.className = "dialog-actions";
     const CANCEL_BUTTON = buttonNode(
-        "btn btn-cancel action-confirm-btn action-confirm-cancel",
+        "btn btn-quiet action-confirm-cancel",
         options.cancelLabel ?? CANCEL_LABEL,
     );
     const CONFIRM_BUTTON = buttonNode(
-        "btn btn-primary action-confirm-btn action-confirm-accept",
+        "btn btn-primary action-confirm-accept",
         options.confirmLabel,
     );
     if (options.confirmStyle !== undefined) {
@@ -109,9 +117,10 @@ function createConfirmDialog(
     DIALOG.setAttribute("aria-labelledby", TITLE_ID);
     const TITLE_BAR = titleBar(options.title);
     const CLOSE_BUTTON = buttonNode(
-        "btn btn-icon btn-cancel action-confirm-close",
-        "X",
+        "btn btn-icon btn-quiet action-confirm-close",
+        "",
     );
+    CLOSE_BUTTON.append(closeIcon());
     CLOSE_BUTTON.setAttribute("aria-label", "Cancel");
     TITLE_BAR.append(CLOSE_BUTTON);
     const BODY = dialogBody(options);
@@ -231,7 +240,7 @@ export function confirmDestructiveAction(
 ): Promise<boolean> {
     return confirmAction({
         ...options,
-        confirmStyle: "remove",
+        confirmStyle: "danger",
         warning: DESTRUCTIVE_WARNING,
     });
 }

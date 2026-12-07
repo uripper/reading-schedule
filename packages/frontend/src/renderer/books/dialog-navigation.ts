@@ -19,14 +19,17 @@ export interface BookDialogNavigationRefs {
 function createNavigationButton(
     id: string,
     label: string,
-    text: string,
+    icon: string,
 ): HTMLButtonElement {
     const BUTTON = document.createElement("button");
     BUTTON.id = id;
     BUTTON.type = "button";
-    BUTTON.className = "btn btn-compact book-dialog-nav-btn";
+    BUTTON.className = "btn btn-icon btn-quiet";
     BUTTON.setAttribute("aria-label", label);
-    BUTTON.textContent = text;
+    const ICON = document.createElement("span");
+    ICON.className = `icon icon-${icon}`;
+    ICON.setAttribute("aria-hidden", "true");
+    BUTTON.append(ICON);
     return BUTTON;
 }
 
@@ -37,15 +40,15 @@ function createNavigationRoot(): BookDialogNavigationRefs {
     const PREVIOUS = createNavigationButton(
         NAV_PREVIOUS_ID,
         "Save and edit previous visible book",
-        "<",
+        "chevron-left",
     );
     const STATUS = document.createElement("span");
     STATUS.id = NAV_STATUS_ID;
-    STATUS.className = "book-dialog-nav-status";
+    STATUS.className = "section-note";
     const NEXT = createNavigationButton(
         NAV_NEXT_ID,
         "Save and edit next visible book",
-        ">",
+        "chevron-right",
     );
     ROOT.append(PREVIOUS, STATUS, NEXT);
     return { nextBtn: NEXT, previousBtn: PREVIOUS, root: ROOT, status: STATUS };

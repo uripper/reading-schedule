@@ -2,6 +2,8 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+    // Hosts bundle or serve this output from any path, so the worker is found beside it.
+    base: "./",
     build: {
         emptyOutDir: false,
         lib: {

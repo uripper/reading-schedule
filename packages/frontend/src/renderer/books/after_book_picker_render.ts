@@ -5,7 +5,7 @@
 import type { Book, BookFormRefs, PickerState } from "../../types/types.ts";
 import { syncFloatingMenu } from "../floating_menu.ts";
 import { optionLabel } from "./after_book_picker_helpers.ts";
-import { COVER_PLACEHOLDER } from "./constants.ts";
+import { createCover } from "./cover-node.ts";
 import { bookCoverSrc } from "./model-normalize.ts";
 
 export const NO_ACTIVE_INDEX = -1;
@@ -51,15 +51,16 @@ function renderEmptyResults(refs: BookFormRefs): void {
 /**
  * Creates the small cover thumbnail for a row.
  * @param book - Candidate book.
- * @returns Decorative cover image.
+ * @returns Book cover.
  */
-function resultThumb(book: Book): HTMLImageElement {
-    const IMAGE = document.createElement("img");
-    IMAGE.className = "book-result-thumb";
-    IMAGE.alt = "";
-    IMAGE.loading = "lazy";
-    IMAGE.src = bookCoverSrc(book) || COVER_PLACEHOLDER;
-    return IMAGE;
+function resultThumb(book: Book): HTMLElement {
+    const COVER = createCover({
+        loading: "lazy",
+        src: bookCoverSrc(book),
+        title: String(book.title || "Untitled"),
+    });
+    COVER.classList.add("menu-option-cover");
+    return COVER;
 }
 
 /**
@@ -70,10 +71,10 @@ function resultThumb(book: Book): HTMLImageElement {
 function resultText(book: Book): HTMLSpanElement {
     const TEXT = document.createElement("span");
     const TITLE = document.createElement("span");
-    TITLE.className = "book-result-title";
+    TITLE.className = "menu-option-title";
     TITLE.textContent = String(book.title || "Untitled");
     const AUTHOR = document.createElement("span");
-    AUTHOR.className = "book-result-meta";
+    AUTHOR.className = "menu-option-meta";
     AUTHOR.textContent = String(book.author || "").trim() || NO_AUTHOR_LABEL;
     TEXT.append(TITLE, AUTHOR);
     return TEXT;
@@ -87,7 +88,7 @@ function resultButton(
     const BUTTON = document.createElement("button");
     const IS_ACTIVE = activeIndex === index;
     BUTTON.type = "button";
-    BUTTON.className = "book-result after-book-option";
+    BUTTON.className = "menu-option after-book-option";
     BUTTON.id = optionId(index);
     BUTTON.tabIndex = -1;
     BUTTON.dataset.resultIndex = String(index);

@@ -64,7 +64,7 @@ async function setup(t) {
 test("Check now opens an up-to-date popup; background checks keep quiet", async (t) => {
     await setup(t);
     assert.equal(document.querySelector("dialog"), null);
-    const STATUS = document.querySelector(".kobo-status");
+    const STATUS = document.querySelector(".settings-status");
     assert.equal(STATUS.textContent, "Connected");
     document.body
         .querySelectorAll("button")

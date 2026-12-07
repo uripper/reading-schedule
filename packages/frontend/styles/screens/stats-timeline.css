@@ -1,0 +1,151 @@
+/* Finish timeline: one bar per month, standing on a single baseline. */
+@property --timeline-drawn {
+    inherits: true;
+    initial-value: 1;
+    syntax: "<number>";
+}
+
+/* Runs on the screen itself, so new figures arriving do not replay it. */
+.stats {
+    animation: timeline-draw var(--app-motion-slow) var(--app-motion-ease);
+}
+
+@keyframes timeline-draw {
+    from {
+        --timeline-drawn: 0;
+    }
+}
+
+.timeline-chart {
+    display: grid;
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.timeline-month {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    gap: var(--app-space-2);
+    justify-items: center;
+    cursor: default;
+}
+
+.timeline-month:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* The space above the bars holds the busiest month's count. */
+.timeline-track {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    width: 100%;
+    padding-top: 2.5rem;
+    border-bottom: var(--app-rule-field);
+}
+
+.timeline-bar {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: min(60%, 4.5rem);
+    height: calc(var(--share) * var(--timeline-drawn) * 100%);
+}
+
+.timeline-segment {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.timeline-segment.is-finished {
+    background: var(--app-field-border);
+    transition: background-color var(--app-motion-fast) var(--app-motion-ease);
+}
+
+.timeline-segment.is-projected {
+    border: 2px dashed var(--app-field-border);
+    transition: border-color var(--app-motion-fast) var(--app-motion-ease);
+}
+
+.timeline-month:is(:hover, :focus) .is-finished {
+    background: var(--app-text);
+}
+
+.timeline-month:is(:hover, :focus) .is-projected {
+    border-color: var(--app-text);
+}
+
+.timeline-count,
+.timeline-tip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    white-space: nowrap;
+    translate: -50%;
+}
+
+.timeline-count {
+    padding-bottom: var(--app-space-1);
+    font-size: var(--app-font-size-number);
+    font-weight: var(--app-weight-semibold);
+    line-height: var(--app-leading-tight);
+}
+
+.timeline-month.is-zero .timeline-count {
+    font-weight: var(--app-weight-regular);
+    color: var(--app-text-muted);
+}
+
+.timeline-tip {
+    z-index: 1;
+    padding: var(--app-space-1) var(--app-space-2);
+    margin-bottom: var(--app-space-1);
+    font-size: var(--app-font-size-label);
+    line-height: var(--app-leading-tight);
+    visibility: hidden;
+    background: var(--app-background);
+    border: var(--app-rule-field);
+}
+
+.timeline-month:is(:hover, :focus) .timeline-tip {
+    visibility: visible;
+}
+
+.timeline-name,
+.timeline-initial {
+    color: var(--app-text-muted);
+}
+
+.timeline-initial {
+    display: none;
+}
+
+@media (width <= 920px) {
+    .timeline-chart {
+        grid-template-rows: 14rem auto;
+    }
+
+    .timeline-month:first-child .timeline-tip {
+        left: 0;
+        translate: 0;
+    }
+
+    .timeline-month:last-child .timeline-tip {
+        right: 0;
+        left: auto;
+        translate: 0;
+    }
+}
+
+@media (width <= 480px) {
+    .timeline-name {
+        display: none;
+    }
+
+    .timeline-initial {
+        display: block;
+    }
+}

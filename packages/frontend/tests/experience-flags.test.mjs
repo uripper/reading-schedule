@@ -45,7 +45,7 @@ test("normalizePreferences disables hidden reminder settings", () => {
 
 test("built styles expose only the dark color scheme", () => {
     const FOUNDATION_CSS = readFileSync(
-        new URL("../dist/styles/base-foundation.css", import.meta.url),
+        new URL("../dist/styles/foundation/base.css", import.meta.url),
         "utf8",
     );
     const TOKEN_CSS = readFileSync(

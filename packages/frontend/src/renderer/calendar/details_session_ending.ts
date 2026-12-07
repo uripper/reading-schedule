@@ -1,6 +1,6 @@
 /** Renders the ending-page and percent selector with a single inline editor. */
 import { bindSessionNumberEditor } from "./details_session_editor.ts";
-import { metricValue } from "./details_session_metrics.ts";
+import { metricFigure, metricValue } from "./details_session_metrics.ts";
 import { parseOptionalNumber } from "./utils.ts";
 
 type EndingUnit = "pages" | "percent";
@@ -11,6 +11,7 @@ export interface EndingMetricValues {
 }
 
 interface EndingMetricNodes {
+    figure: HTMLElement;
     form: HTMLFormElement;
     input: HTMLInputElement;
     selector: HTMLSelectElement;
@@ -30,7 +31,7 @@ const UNIT_LABELS: Record<EndingUnit, string> = {
 /** Builds the unit selector, defaulting to percent when only percent is known. */
 function endingSelector(values: EndingMetricValues): HTMLSelectElement {
     const SELECTOR = document.createElement("select");
-    SELECTOR.className = "day-session-metric-label day-ending-selector";
+    SELECTOR.className = "select-plain day-session-metric-label";
     SELECTOR.setAttribute("aria-label", "Ending progress unit");
     for (const [UNIT, LABEL] of Object.entries(UNIT_LABELS)) {
         const OPTION = document.createElement("option");
@@ -102,6 +103,7 @@ function bindEndingEditor(
     let values = initialValues;
     const RESET_INPUT = () => syncEndingValue(nodes, values);
     const CLOSE_EDITOR = bindSessionNumberEditor(nodes.form, {
+        figure: nodes.figure,
         input: nodes.input,
         label: () => UNIT_LABELS[endingUnit(nodes.selector)].toLowerCase(),
         resetInput: RESET_INPUT,
@@ -126,7 +128,6 @@ function bindEndingEditor(
 function endingInput(): HTMLInputElement {
     const INPUT = document.createElement("input");
     INPUT.type = "number";
-    INPUT.className = "day-session-input";
     INPUT.min = "0";
     INPUT.required = true;
     INPUT.hidden = true;
@@ -139,12 +140,14 @@ export function endingMetric(
     save?: SaveEndingValue,
 ): HTMLElement {
     const FORM = document.createElement("form");
-    FORM.className = "day-session-metric day-ending-metric";
+    FORM.className = "pair day-session-metric day-ending-metric";
     const SELECTOR = endingSelector(values);
     const VALUE = metricValue("");
     const INPUT = endingInput();
-    FORM.append(SELECTOR, VALUE, INPUT);
+    const FIGURE = metricFigure(VALUE);
+    FORM.append(SELECTOR, FIGURE);
     const NODES = {
+        figure: FIGURE,
         form: FORM,
         input: INPUT,
         selector: SELECTOR,

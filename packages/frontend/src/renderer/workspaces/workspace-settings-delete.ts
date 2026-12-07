@@ -44,7 +44,7 @@ async function confirmMoveBooks(
     return await confirmAction({
         cancelLabel: "Do Not Move",
         confirmLabel: "Move Books and Delete",
-        confirmStyle: "remove",
+        confirmStyle: "danger",
         message: `Move the books of "${workspace.name}" (${workspaceInfoText(workspace)}) to "${destination.name}" before deleting it? Moved books keep their progress.`,
         title: DELETE_TITLE,
         warning: `Reading history of "${workspace.name}" (sessions, completed sessions, and stats) is removed.`,

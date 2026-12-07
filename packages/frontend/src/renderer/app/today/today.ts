@@ -17,27 +17,17 @@ import { todayKey } from "../../sessions/utils.ts";
 import { renderTodayCarousel } from "./today_carousel_render.ts";
 import { goalProgressPercent } from "./today_goal.ts";
 import {
+    formatGoalText,
     formatHeaderSessionsText,
     formatStreakText,
     isHeaderGoalComplete,
     isHeaderSessionsComplete,
 } from "./today_header.ts";
-import {
-    applyIndicatorState,
-    renderSessionDots,
-} from "./today_header_render.ts";
 import { buildTodayScheduleSnapshot } from "./today_schedule.ts";
 
 /** Minimum goal minutes allowed when resolving Today progress targets. */
 const MIN_GOAL_MINUTES = 1;
-
-/** DOM nodes required to render the header sessions metric. */
-type RenderHeaderSessionsMetricOptions = {
-    snapshot: TodayScheduleSnapshot;
-    sessionsStatus: HTMLElement;
-    sessionDots: HTMLElement;
-    completeIndicator: HTMLElement | null;
-};
+const COMPLETE_CLASS = "is-complete";
 
 /** Resolve the effective Today goal minutes from saved and fallback settings. */
 function resolvedGoalMinutes(
@@ -84,48 +74,12 @@ function renderHeaderGoalMetric(
     };
 }
 
-/** Apply completion state to the optional header indicator when it exists. */
-function applyOptionalIndicator(
-    completeIndicator: HTMLElement | null,
-    complete: boolean,
-): void {
-    if (completeIndicator === null) {
-        return;
-    }
-    applyIndicatorState(completeIndicator, complete);
-}
-
 /** Return whether a Today snapshot has completed all scheduled sessions. */
 function headerSessionsComplete(snapshot: TodayScheduleSnapshot): boolean {
     return isHeaderSessionsComplete(
         snapshot.completedSessions,
         snapshot.scheduledSessions,
     );
-}
-
-/**
- * Renders the header sessions metric (updates status text, session dots, and optional completion indicator) from a schedule snapshot.
- * @example
- * renderHeaderSessionsMetric({ snapshot: todaysSnapshot, sessionsStatus: statusEl, sessionDots: dotsEl, completeIndicator: indicatorEl })
- * undefined
- * @param options - Options object containing the schedule snapshot and DOM elements to update.
- * @returns Void return value.
- **/
-function renderHeaderSessionsMetric(
-    options: RenderHeaderSessionsMetricOptions,
-): void {
-    const { completeIndicator, sessionDots, sessionsStatus, snapshot } =
-        options;
-    sessionsStatus.textContent = formatHeaderSessionsText(
-        snapshot.completedSessions,
-        snapshot.scheduledSessions,
-    );
-    renderSessionDots(
-        sessionDots,
-        snapshot.completedSessions,
-        snapshot.scheduledSessions,
-    );
-    applyOptionalIndicator(completeIndicator, headerSessionsComplete(snapshot));
 }
 
 /**
@@ -170,42 +124,30 @@ function renderHeaderStreakMetric(options: {
     streakNode.textContent = formatStreakText(STREAK);
 }
 
-/** Update the Today goal text with today's minutes and the configured target. */
-function applyGoalText(goalMinutes: number, todayMinutes: number): void {
+/** Shows today's minutes against the goal, marked once the goal is met. */
+function applyGoalText(
+    goalMinutes: number,
+    todayMinutes: number,
+    goalComplete: boolean,
+): void {
     const GOAL_TEXT = getOptionalElement("todayGoalText");
     if (GOAL_TEXT === null) {
         return;
     }
-    GOAL_TEXT.textContent = `${todayMinutes}/${goalMinutes} Minutes`;
+    GOAL_TEXT.textContent = formatGoalText(todayMinutes, goalMinutes);
+    GOAL_TEXT.classList.toggle(COMPLETE_CLASS, goalComplete);
 }
 
-/** Sync the Today goal indicator with the latest progress and completion state. */
-function applyGoalIndicator(options: {
-    goalComplete: boolean;
-    goalProgressPercent: number;
-}): void {
-    const GOAL_INDICATOR = getOptionalElement("headerGoalIndicator");
-    if (GOAL_INDICATOR === null) {
-        return;
+/** Fills the line beside the goal text. */
+function applyGoalMeter(percent: number): void {
+    const METER = getOptionalElement("todayGoalMeter");
+    if (METER !== null) {
+        (METER as HTMLProgressElement).value = percent;
     }
-    GOAL_INDICATOR.setAttribute(
-        "data-progress-percent",
-        String(options.goalProgressPercent),
-    );
-    applyIndicatorState(GOAL_INDICATOR, options.goalComplete);
-}
-
-/** Toggle the streak flame styling to reflect goal completion. */
-function applyGoalFlame(goalComplete: boolean): void {
-    const STREAK_FLAME = getOptionalElement("headerStreakFlame");
-    if (STREAK_FLAME === null) {
-        return;
-    }
-    STREAK_FLAME.classList.toggle("is-goal-complete", goalComplete);
 }
 
 /**
- * Updates header UI elements (today's goal text, progress indicator, and streak flame) to reflect the computed goal metric for today.
+ * Updates today's goal text and meter to reflect the computed goal metric for today.
  * @example
  * applyHeaderGoalMetric(activityByDay, 30)
  * undefined
@@ -218,9 +160,12 @@ function applyHeaderGoalMetric(
     goalMinutes: number,
 ): void {
     const GOAL_METRIC = renderHeaderGoalMetric(activityByDay, goalMinutes);
-    applyGoalText(goalMinutes, GOAL_METRIC.todayMinutes);
-    applyGoalIndicator(GOAL_METRIC);
-    applyGoalFlame(GOAL_METRIC.goalComplete);
+    applyGoalText(
+        goalMinutes,
+        GOAL_METRIC.todayMinutes,
+        GOAL_METRIC.goalComplete,
+    );
+    applyGoalMeter(GOAL_METRIC.goalProgressPercent);
 }
 
 /**
@@ -233,16 +178,17 @@ function applyHeaderGoalMetric(
  **/
 function applyHeaderSessionsMetric(snapshot: TodayScheduleSnapshot): void {
     const SESSIONS_STATUS = getOptionalElement("headerSessionsStatus");
-    const SESSION_DOTS = getOptionalElement("headerSessionsDots");
-    if (SESSIONS_STATUS === null || SESSION_DOTS === null) {
+    if (SESSIONS_STATUS === null) {
         return;
     }
-    renderHeaderSessionsMetric({
-        completeIndicator: getOptionalElement("headerSessionsIndicator"),
-        sessionDots: SESSION_DOTS,
-        sessionsStatus: SESSIONS_STATUS,
-        snapshot,
-    });
+    SESSIONS_STATUS.textContent = formatHeaderSessionsText(
+        snapshot.completedSessions,
+        snapshot.scheduledSessions,
+    );
+    SESSIONS_STATUS.classList.toggle(
+        COMPLETE_CLASS,
+        headerSessionsComplete(snapshot),
+    );
 }
 
 /**

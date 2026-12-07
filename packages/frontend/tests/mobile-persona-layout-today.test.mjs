@@ -47,21 +47,24 @@ layoutTest(
 );
 
 layoutTest(
-    "multi-book reader: selected cover occupies at least half the phone width",
+    "multi-book reader: the selected cover is whole on the first screen",
     async () => {
         const RESULT = await measure(
             "today",
-            360,
-            box(".today-carousel-item.is-selected"),
+            { width: 360, height: 640 },
+            box("#todayStageCover > .cover"),
         );
-        assert.ok(RESULT.width >= 180, JSON.stringify(RESULT));
+        assert.ok(
+            RESULT.width >= 72 && RESULT.bottom <= 640 - 64,
+            JSON.stringify(RESULT),
+        );
     },
 );
 
 layoutTest(
     "multi-book reader: long selected title stays inside viewport",
     async () => {
-        const RESULT = await measure("today", 320, box("#todayActiveBookBar"));
+        const RESULT = await measure("today", 320, box("#todayBookTitle"));
         assert.ok(
             RESULT.left >= 0 && RESULT.right <= 321,
             JSON.stringify(RESULT),
@@ -120,48 +123,37 @@ layoutTest(
         const RESULT = await measure(
             "today",
             320,
-            "[...document.querySelectorAll('.today-progress-chip')].map(chip => {const r=chip.getBoundingClientRect();return {left:r.left,right:r.right}})",
+            "[...document.querySelectorAll('.today-measures > *')].map(chip => {const r=chip.getBoundingClientRect();return {left:r.left,right:r.right}})",
         );
         assert.ok(RESULT[0].right <= RESULT[1].left, JSON.stringify(RESULT));
     },
 );
 
 layoutTest(
-    "month planner: every calendar day retains a 48px target at 320px",
+    "month planner: every calendar day retains a 44px target at 320px",
     async () => {
         const RESULT = await measure("schedule", 320, box(".day"));
         assert.ok(
-            RESULT.width >= 48 && RESULT.height >= 48,
+            RESULT.width >= 44 && RESULT.height >= 44,
             JSON.stringify(RESULT),
         );
     },
 );
 
 layoutTest(
-    "month planner: calendar scrolls internally without page overflow",
+    "month planner: the whole week and a long date fit the phone",
     async () => {
         const RESULT = await measure(
             "schedule",
             320,
-            "({calendar:document.querySelector('#calendar').scrollWidth,visible:document.querySelector('#calendar').clientWidth,page:document.documentElement.scrollWidth,viewport:innerWidth})",
+            "({calendar:document.querySelector('#calendar').scrollWidth,visible:document.querySelector('#calendar').clientWidth,next:document.querySelector('#calendarNextDayBtn').getBoundingClientRect().right,page:document.documentElement.scrollWidth,viewport:innerWidth})",
         );
         assert.ok(
-            RESULT.calendar > RESULT.visible &&
+            RESULT.calendar <= RESULT.visible &&
+                RESULT.next <= RESULT.viewport &&
                 RESULT.page <= RESULT.viewport + 1,
             JSON.stringify(RESULT),
         );
-    },
-);
-
-layoutTest(
-    "several sessions: day count is readable within its cell",
-    async () => {
-        const RESULT = await measure(
-            "schedule",
-            360,
-            "({cell:document.querySelector('.day').getBoundingClientRect().width,count:document.querySelector('.day-event-count').getBoundingClientRect().width})",
-        );
-        assert.ok(RESULT.count <= RESULT.cell, JSON.stringify(RESULT));
     },
 );
 
@@ -181,12 +173,12 @@ layoutTest(
 );
 
 layoutTest(
-    "goal reader: three header metrics fit without page overflow",
+    "goal reader: the heading metrics fit without page overflow",
     async () => {
         const RESULT = await measure(
             "today",
             320,
-            "({metrics:[...document.querySelectorAll('.neo-metric')].map(el=>el.getBoundingClientRect().right),page:document.documentElement.scrollWidth,viewport:innerWidth})",
+            "({metrics:[...document.querySelectorAll('.today-metrics > *')].map(el=>el.getBoundingClientRect().right),page:document.documentElement.scrollWidth,viewport:innerWidth})",
         );
         assert.ok(
             RESULT.metrics.every((right) => right <= 321) &&
@@ -202,7 +194,7 @@ layoutTest(
         const RESULT = await measure(
             "today",
             { width: 360, height: 640 },
-            box(".today-carousel-item.is-selected"),
+            box("#todayBookTitle"),
         );
         assert.ok(RESULT.top >= 0 && RESULT.top < 640, JSON.stringify(RESULT));
     },

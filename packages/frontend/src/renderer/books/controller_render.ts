@@ -14,6 +14,7 @@ import {
     resolveRenderableRefs,
     visibleBooksForView,
 } from "./controller_render_helpers.ts";
+import { showEmptyLibraryLandscape } from "./empty-landscape.ts";
 import { groupsForEstimatedFinish } from "./estimated_finish_groups.ts";
 import { finishDatesByBookId } from "./finish-dates.ts";
 import { GROUP_BY_NONE, groupBooks } from "./grouping.ts";
@@ -233,6 +234,7 @@ function renderEmptyStateCopy(
     if (params.visibleBooks.length > 0) {
         return;
     }
+    showEmptyLibraryLandscape();
     if (args.books.length > 0 && hasActiveFilters(args.viewState)) {
         renderFilteredEmptyState(args);
         return;

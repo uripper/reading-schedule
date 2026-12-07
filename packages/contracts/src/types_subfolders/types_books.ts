@@ -66,10 +66,7 @@ export interface BookProgressUpdates {
 export interface BookMetaOptions {
     /** Day the plan finishes the book. */
     finishDate?: string;
-    showBlockerMeta?: boolean;
     showShelfMeta?: boolean;
-    showWordCount?: boolean;
-    titleById?: Record<string, string>;
 }
 
 export interface ProgressTotals {

@@ -4,35 +4,60 @@ import type {
     SyncImportChoice,
     SyncReviewEntry,
 } from "@reading-schedule/contracts";
-import { syncButton, syncElement } from "./dom.ts";
-import { syncProviderLabel } from "./links.ts";
+import { syncButton, syncElement, syncIcon } from "./dom.ts";
 import { createSyncMatchPicker } from "./match-picker.ts";
 import { assessSyncProgress } from "./model.ts";
-import {
-    syncReadDateLabel,
-    syncRecordName,
-    syncReviewConflicts,
-} from "./review-conflicts.ts";
+import { syncRecordName, syncReviewConflicts } from "./review-conflicts.ts";
+import { createSyncProgress } from "./review-progress.ts";
 import { createSyncSessionControl } from "./review-session.ts";
 type RowNodes = ReturnType<typeof createRowNodes>;
 
-/** Constructs the source label, library search, and selection controls. */
-function createRowControls(entry: SyncReviewEntry, books: readonly Book[]) {
+/** Names the source book beside the checkbox that approves it. */
+function sourceLabelNode(record: SyncReviewEntry["record"]) {
+    const LABEL = syncElement("label");
+    LABEL.className = "sync-row-source";
     const CHECK = syncElement("input");
     CHECK.type = "checkbox";
-    const LABEL = syncElement("label");
-    LABEL.append(CHECK, syncElement("span", syncRecordName(entry.record)));
+    const NAME = syncElement("span");
+    const TITLE = syncElement("span", record.title);
+    TITLE.className = "sync-row-title";
+    NAME.append(TITLE);
+    if (record.author !== undefined) {
+        const AUTHOR = syncElement("span", record.author);
+        AUTHOR.className = "hint-text";
+        NAME.append(AUTHOR);
+    }
+    LABEL.append(CHECK, NAME);
+    return { check: CHECK, label: LABEL };
+}
+
+function textNode(className: string): HTMLParagraphElement {
+    const NODE = syncElement("p");
+    NODE.className = className;
+    return NODE;
+}
+
+function groupNode(
+    className: string,
+    ...nodes: readonly HTMLElement[]
+): HTMLDivElement {
+    const GROUP = syncElement("div");
+    GROUP.className = className;
+    GROUP.append(...nodes);
+    return GROUP;
+}
+
+/** Constructs the source label, library search, and selection controls. */
+function createRowControls(entry: SyncReviewEntry, books: readonly Book[]) {
     const PICKER = createSyncMatchPicker(entry, books);
-    const DETAILS = syncElement("p");
-    const REASON = syncElement("p");
     const SESSION = createSyncSessionControl(syncRecordName(entry.record));
     return {
-        check: CHECK,
-        details: DETAILS,
+        ...sourceLabelNode(entry.record),
         entry,
-        label: LABEL,
+        footer: groupNode("sync-row-footer", SESSION.element),
         picker: PICKER,
-        reason: REASON,
+        progress: createSyncProgress(entry.record),
+        reason: textNode("sync-row-reason"),
         session: SESSION,
     };
 }
@@ -40,14 +65,16 @@ function createRowControls(entry: SyncReviewEntry, books: readonly Book[]) {
 /** Groups the source controls in a single review row. */
 function createRowNodes(entry: SyncReviewEntry, books: readonly Book[]) {
     const ROW = syncElement("li");
+    ROW.className = "item sync-row";
     const CONTROLS = createRowControls(entry, books);
+    const { picker: PICKER, progress: PROGRESS } = CONTROLS;
     ROW.append(
         CONTROLS.label,
-        CONTROLS.picker.search,
-        CONTROLS.picker.select,
-        CONTROLS.details,
+        PROGRESS.cover,
+        PROGRESS.figures,
         CONTROLS.reason,
-        CONTROLS.session.element,
+        groupNode("sync-row-match", PICKER.select, PICKER.search),
+        CONTROLS.footer,
     );
     return { ...CONTROLS, row: ROW };
 }
@@ -62,7 +89,7 @@ export function createSyncReviewRow(
         refreshRow(NODES, false);
     });
     NODES.check.addEventListener("change", () => {
-        refreshSession(NODES);
+        reflectChoice(NODES);
     });
     refreshRow(NODES, true);
     return rowController(NODES);
@@ -131,12 +158,15 @@ function updateConflicts(
     if (BOOK !== undefined) {
         renderMatchedBook(nodes, BOOK);
     }
-    refreshSession(nodes);
+    reflectChoice(nodes);
 }
 
-/** Session entry follows the explicit approval of this source book. */
-function refreshSession(nodes: RowNodes): void {
-    nodes.session.setEnabled(nodes.check.checked && !nodes.check.disabled);
+/** Session entry and the pictured progress follow this book's approval. */
+function reflectChoice(nodes: RowNodes): void {
+    const APPROVED = nodes.check.checked && !nodes.check.disabled;
+    nodes.row.classList.toggle("is-selected", APPROVED);
+    nodes.session.setEnabled(APPROVED);
+    nodes.progress.show(nodes.picker.selectedBook(), APPROVED);
 }
 
 /** Keeps add and ignore available even when a progress change cannot be applied. */
@@ -147,11 +177,11 @@ function appendActions(
     const ACTIONS = syncElement("div");
     ACTIONS.className = "sync-row-actions";
     const ADD = syncButton("Add book", actions.add);
-    ADD.classList.add("btn-add-book");
     const IGNORE = syncButton("Ignore", actions.ignore);
-    IGNORE.classList.add("btn-remove");
+    IGNORE.classList.add("btn-danger");
+    IGNORE.prepend(syncIcon("x"));
     ACTIONS.append(ADD, IGNORE);
-    nodes.row.append(ACTIONS);
+    nodes.footer.append(ACTIONS);
 }
 
 /** Resets approval after any manual match or query change. */
@@ -160,25 +190,18 @@ function refreshRow(nodes: RowNodes, initial: boolean): void {
     const BOOK = NODES.picker.selectedBook();
     NODES.check.checked = false;
     NODES.check.disabled = true;
-    NODES.details.textContent = `${sourceLabel(NODES)}: ${NODES.entry.record.percentRead}% · ${syncReadDateLabel(NODES.entry.record.dateLastRead)}`;
     NODES.reason.textContent = "";
     if (BOOK !== undefined) {
         renderMatchedBook(NODES, BOOK);
         NODES.check.checked = initial && isSafeChoice(NODES);
     }
-    refreshSession(NODES);
+    reflectChoice(NODES);
 }
 
-/** Names the actual source in progress comparisons. */
-function sourceLabel(nodes: RowNodes): string {
-    return syncProviderLabel(nodes.entry.record.provider);
-}
-
-/** Displays progress differences and only the warnings relevant to the chosen book. */
+/** Displays only the warnings relevant to the chosen book. */
 function renderMatchedBook(nodes: RowNodes, book: Book): void {
     const NODES = nodes;
     const ASSESSMENT = assessSyncProgress(NODES.entry.record, book);
-    NODES.details.textContent = `Bartleby: ${book.progress_percent}% → ${sourceLabel(NODES)}: ${NODES.entry.record.percentRead}% · ${syncReadDateLabel(NODES.entry.record.dateLastRead)}`;
     NODES.reason.textContent = syncReviewConflicts(
         NODES.entry,
         book,
@@ -227,13 +250,13 @@ function selectRow(nodes: RowNodes, selected: boolean): void {
     const NODES = nodes;
     if (!selected) {
         NODES.check.checked = false;
-        refreshSession(NODES);
+        reflectChoice(NODES);
         return;
     }
     if (isSafeChoice(NODES)) {
         NODES.check.checked = true;
     }
-    refreshSession(NODES);
+    reflectChoice(NODES);
 }
 
 /** Excluded rows cannot contribute hidden selections to a later import. */
@@ -250,7 +273,7 @@ function refreshApproval(nodes: RowNodes): void {
     const CHECKED = NODES.check.checked;
     refreshRow(NODES, false);
     NODES.check.checked = CHECKED && !NODES.check.disabled;
-    refreshSession(NODES);
+    reflectChoice(NODES);
 }
 
 /** Selects and approves the book just saved through the normal form. */
@@ -258,5 +281,5 @@ function setAddedBook(nodes: RowNodes, book: Book): void {
     const NODES = nodes;
     NODES.picker.addBook(book);
     NODES.check.checked = !NODES.check.disabled;
-    refreshSession(NODES);
+    reflectChoice(NODES);
 }

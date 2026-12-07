@@ -1,4 +1,5 @@
 import type { BookLookupItem } from "../../types/types.ts";
+import { createCover } from "../books/cover-node.ts";
 import { lookupLanguageLabel } from "./language.ts";
 
 /** Options are reached with the arrow keys from the input, never with Tab. */
@@ -7,7 +8,6 @@ const OPTION_TAB_INDEX = -1;
 interface RenderLookupResultsArgs {
     activeIndex: number;
     items: readonly BookLookupItem[];
-    placeholder: string;
     resultsEl: HTMLElement;
 }
 
@@ -33,20 +33,6 @@ function optionId(resultsEl: HTMLElement, index: number): string {
 }
 
 /**
- * Builds preferred cover source URL for a lookup item.
- * @param item - Lookup result item.
- * @param placeholder - Placeholder image URL.
- * @returns Cover source URL.
- */
-function coverSource(item: BookLookupItem, placeholder: string): string {
-    const COVER_URL = String(item.cover_url ?? "").trim();
-    if (COVER_URL.length > 0) {
-        return COVER_URL;
-    }
-    return placeholder;
-}
-
-/**
  * Returns normalized title text from a lookup item.
  * @param item - Lookup result item.
  * @returns Trimmed title text (possibly empty).
@@ -66,19 +52,6 @@ function titleLabel(item: BookLookupItem): string {
         return TITLE_TEXT;
     }
     return "Untitled";
-}
-
-/**
- * Returns image alt text for a lookup item cover thumbnail.
- * @param item - Lookup result item.
- * @returns Cover alt text.
- */
-function coverAlt(item: BookLookupItem): string {
-    const TITLE_TEXT = rawTitleText(item);
-    if (TITLE_TEXT.length > 0) {
-        return `Cover for ${TITLE_TEXT}`;
-    }
-    return "Book cover";
 }
 
 /**
@@ -131,30 +104,24 @@ function setResultActiveState(button: HTMLElement, active: boolean): void {
     button.classList.toggle("is-active", active);
 }
 
-function createCoverElement(
-    item: BookLookupItem,
-    placeholder: string,
-): HTMLImageElement {
-    const THUMB = document.createElement("img");
-    THUMB.className = "book-result-cover";
-    THUMB.loading = "lazy";
-    THUMB.src = coverSource(item, placeholder);
-    THUMB.alt = coverAlt(item);
-    THUMB.onerror = () => {
-        THUMB.onerror = null;
-        THUMB.src = placeholder;
-    };
-    return THUMB;
+function createCoverElement(item: BookLookupItem): HTMLElement {
+    const COVER = createCover({
+        loading: "lazy",
+        src: String(item.cover_url ?? "").trim(),
+        title: titleLabel(item),
+    });
+    COVER.classList.add("menu-option-cover");
+    return COVER;
 }
 
 function createTextWrap(item: BookLookupItem): HTMLSpanElement {
     const TEXT_WRAP = document.createElement("span");
     const TITLE = document.createElement("span");
-    TITLE.className = "book-result-title";
+    TITLE.className = "menu-option-title";
     TITLE.textContent = titleLabel(item);
 
     const META = document.createElement("span");
-    META.className = "book-result-meta";
+    META.className = "menu-option-meta";
     META.textContent = metaText(item);
 
     TEXT_WRAP.append(TITLE, META);
@@ -165,19 +132,18 @@ function createLookupResultButton(options: {
     active: boolean;
     index: number;
     item: BookLookupItem;
-    placeholder: string;
     resultsEl: HTMLElement;
 }): HTMLButtonElement {
     const BUTTON = document.createElement("button");
     BUTTON.type = "button";
-    BUTTON.className = "book-result";
+    BUTTON.className = "menu-option";
     BUTTON.dataset.resultIndex = String(options.index);
     BUTTON.id = optionId(options.resultsEl, options.index);
     BUTTON.setAttribute("role", "option");
     BUTTON.tabIndex = OPTION_TAB_INDEX;
     setResultActiveState(BUTTON, options.active);
     BUTTON.append(
-        createCoverElement(options.item, options.placeholder),
+        createCoverElement(options.item),
         createTextWrap(options.item),
     );
     return BUTTON;
@@ -191,7 +157,6 @@ function renderedLookupButtons(
             active: options.activeIndex === index,
             index,
             item,
-            placeholder: options.placeholder,
             resultsEl: options.resultsEl,
         }),
     );
@@ -201,7 +166,6 @@ function renderedLookupButtons(
  * Renders lookup items into interactive result buttons.
  * @param resultsEl - Lookup results container element.
  * @param items - Current lookup result items.
- * @param placeholder - Placeholder cover image URL.
  * @param activeIndex - Currently highlighted result index.
  */
 export function renderLookupResults(options: RenderLookupResultsArgs): void {
@@ -234,7 +198,7 @@ export function updateComboboxA11y(options: UpdateComboboxA11yArgs): void {
 }
 
 /**
- * Resolves the `.book-result` element associated with an event target.
+ * Resolves the `.menu-option` element associated with an event target.
  * @param event - Pointer/keyboard event originating from result list.
  * @returns Matched result element or null.
  */
@@ -242,5 +206,5 @@ export function lookupResultTarget(event: Event): HTMLElement | null {
     if (!(event.target instanceof HTMLElement)) {
         return null;
     }
-    return event.target.closest(".book-result");
+    return event.target.closest(".menu-option");
 }

@@ -1,0 +1,264 @@
+/*
+ * Fields. Whatever can be edited is a raised well: text, select, and textarea
+ * fields are outlined; numbers are large figures on a single underline. A field's label is the text before it.
+ */
+label,
+.field-label {
+    display: block;
+    font-size: var(--app-font-size-label);
+    color: var(--app-text-muted);
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--app-size-control);
+    padding: var(--app-space-1) var(--app-space-3);
+    font-size: var(--app-font-size-body);
+    color: var(--app-text);
+    background-color: var(--app-raised);
+    border: var(--app-rule-field);
+    border-radius: 0;
+    transition: border-color var(--app-motion-fast) var(--app-motion-ease);
+}
+
+label
+    > :is(
+        input:not([type="checkbox"], [type="radio"], .field-inline),
+        select:not(.select-plain),
+        textarea
+    ) {
+    margin-top: var(--app-space-1);
+}
+
+label > select:not(.select-plain) {
+    display: block;
+}
+
+::placeholder {
+    color: var(--app-text-muted);
+    opacity: 1;
+}
+
+:is(input, textarea, select):enabled:hover {
+    border-color: var(--app-text);
+}
+
+:is(input, textarea, select):focus-visible {
+    border-color: var(--app-accent);
+    outline: 1px solid var(--app-accent);
+    outline-offset: 0;
+}
+
+:is(input, textarea, select):disabled {
+    border-color: var(--app-divider);
+    opacity: 0.65;
+}
+
+textarea {
+    min-height: 6em;
+    padding-block: var(--app-space-2);
+    resize: vertical;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+/* The chevron is two one-pixel strokes, so it follows the text color. */
+select {
+    width: auto;
+    field-sizing: content;
+    max-width: 100%;
+    padding-inline-end: var(--app-space-8);
+    text-overflow: ellipsis;
+    appearance: none;
+    background-image:
+        linear-gradient(
+            45deg,
+            transparent calc(50% - 1px),
+            currentcolor calc(50% - 0.75px) calc(50% + 0.75px),
+            transparent calc(50% + 1px)
+        ),
+        linear-gradient(
+            -45deg,
+            transparent calc(50% - 1px),
+            currentcolor calc(50% - 0.75px) calc(50% + 0.75px),
+            transparent calc(50% + 1px)
+        );
+    background-repeat: no-repeat;
+    background-position:
+        right calc(var(--app-space-3) + 0.25rem) center,
+        right var(--app-space-3) center;
+    background-size: 0.3125rem 0.3125rem;
+}
+
+:is(select option, select optgroup) {
+    color: var(--app-text);
+    background: var(--app-surface);
+}
+
+/* A select that reads as plain text with a chevron. */
+.select-plain {
+    padding-inline: 0 calc(var(--app-space-4) + 2px);
+    background-position:
+        right 0.3125rem center,
+        right 1px center;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.select-plain:enabled:hover {
+    color: var(--app-accent);
+    border-color: transparent;
+}
+
+input:is([type="number"], .field-number) {
+    padding: var(--app-space-1) var(--app-space-2);
+    font-size: var(--app-font-size-number);
+    font-weight: var(--app-weight-medium);
+    line-height: 1;
+    border-width: 0 0 var(--app-rule-width);
+    appearance: textfield;
+}
+
+/* A figure's placeholder is its current value, shown until it is edited. */
+.field-figure > input::placeholder,
+.field-inline::placeholder {
+    color: var(--app-text);
+}
+
+input:is(
+        [type="number"],
+        .field-number,
+        .field-inline,
+        .field-title
+    ):focus-visible {
+    outline: none;
+    box-shadow: inset 0 -1px var(--app-accent);
+}
+
+input::-webkit-inner-spin-button,
+input::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+/* A book title being written. */
+input.field-title {
+    padding: var(--app-space-1) var(--app-space-2);
+    font-family: var(--app-font-title);
+    font-size: var(--app-font-size-title-hero);
+    font-weight: var(--app-weight-medium);
+    line-height: var(--app-leading-tight);
+    border-width: 0 0 var(--app-rule-width);
+}
+
+/* A search on one underline, with its icon, button, or hint. */
+.field-search {
+    display: flex;
+    gap: var(--app-space-2);
+    align-items: center;
+    padding-inline-start: var(--app-space-3);
+    background: var(--app-raised);
+    border-bottom: var(--app-rule-field);
+    transition: border-color var(--app-motion-fast) var(--app-motion-ease);
+}
+
+.field-search:hover {
+    border-color: var(--app-text);
+}
+
+.field-search:focus-within {
+    border-color: var(--app-accent);
+    box-shadow: inset 0 -1px var(--app-accent);
+}
+
+.field-search > .icon {
+    color: var(--app-text-muted);
+}
+
+.field-search > input {
+    padding-inline: 0;
+    background: transparent;
+    border: 0;
+}
+
+/* A button lies over the end of its input, so a menu spans the whole field. */
+.field-search > input:has(+ .btn) {
+    padding-inline-end: var(--app-size-compact);
+    margin-inline-end: calc(-1 * var(--app-size-compact) - var(--app-space-2));
+}
+
+.field-search > input:focus-visible {
+    outline: none;
+}
+
+/* A short value edited inside a line of text; its size attribute is the fallback width. */
+input.field-inline {
+    width: auto;
+    field-sizing: content;
+    min-width: 1ch;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    background: transparent;
+    border-width: 0 0 var(--app-rule-width);
+    border-color: transparent;
+}
+
+input.field-inline::placeholder {
+    color: inherit;
+}
+
+/* A figure with its unit or total beside it, on one baseline. */
+.field-figure {
+    display: flex;
+    gap: var(--app-space-2);
+    align-items: baseline;
+    font-size: var(--app-font-size-label);
+}
+
+.field-value {
+    font-size: var(--app-font-size-number);
+    font-weight: var(--app-weight-semibold);
+    line-height: 1;
+    color: var(--app-text);
+}
+
+/* A unit inside the end of a field, or an icon button there. */
+.input-suffix-field,
+.input-action-field {
+    position: relative;
+    display: block;
+    margin-top: var(--app-space-1);
+}
+
+.input-suffix-field > input {
+    padding-inline-end: 4ch;
+}
+
+.input-suffix {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+}
+
+.input-action-field > input {
+    padding-inline-end: calc(var(--app-size-control) + var(--app-space-1));
+}
+
+.input-action-field > .btn {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    transform: translateY(-50%);
+}

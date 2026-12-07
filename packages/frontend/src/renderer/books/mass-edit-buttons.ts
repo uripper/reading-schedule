@@ -1,53 +1,51 @@
-/** Creates (once) the Library mass-edit buttons in the toolbar and the floating action. */
+/** Creates (once) the Library mass-edit buttons: the toggle and the docked bar's actions. */
 
 const ADD_VISIBLE_BUTTON_ID = "booksMassEditAddVisibleBtn";
 const MASS_EDIT_BUTTON_ID = "booksMassEditBtn";
-const FLOATING_BUTTON_ID = "booksMassEditFloatingBtn";
+const EDIT_BUTTON_ID = "booksMassEditFloatingBtn";
 const INACTIVE_LABEL = "Mass Edit";
 
-/** Returns the Mass Edit toolbar toggle, creating it on first use. */
-export function ensureToolbarButton(toolbar: HTMLElement): HTMLButtonElement {
-    const EXISTING = document.getElementById(MASS_EDIT_BUTTON_ID);
-    if (EXISTING instanceof HTMLButtonElement) {
-        return EXISTING;
-    }
-    const BUTTON = document.createElement("button");
-    BUTTON.id = MASS_EDIT_BUTTON_ID;
-    BUTTON.type = "button";
-    BUTTON.className = "btn books-mass-edit-btn";
-    BUTTON.textContent = INACTIVE_LABEL;
-    toolbar.append(BUTTON);
-    return BUTTON;
+interface ButtonSpec {
+    readonly className: string;
+    readonly id: string;
 }
 
-/** Returns the Add Visible toolbar button, creating it on first use. */
-export function ensureAddVisibleButton(
-    toolbar: HTMLElement,
+/** Returns the button with this id, creating it in its holder on first use. */
+function ensureButton(
+    holder: HTMLElement,
+    { className, id }: ButtonSpec,
 ): HTMLButtonElement {
-    const EXISTING = document.getElementById(ADD_VISIBLE_BUTTON_ID);
+    const EXISTING = document.getElementById(id);
     if (EXISTING instanceof HTMLButtonElement) {
         return EXISTING;
     }
     const BUTTON = document.createElement("button");
-    BUTTON.id = ADD_VISIBLE_BUTTON_ID;
+    BUTTON.id = id;
     BUTTON.type = "button";
-    BUTTON.className = "btn btn-add-book books-mass-edit-add-btn";
-    BUTTON.hidden = true;
-    toolbar.append(BUTTON);
+    BUTTON.className = className;
+    holder.append(BUTTON);
     return BUTTON;
 }
 
-/** Returns the floating Edit Books button, creating it on first use. */
-export function ensureFloatingButton(): HTMLButtonElement {
-    const EXISTING = document.getElementById(FLOATING_BUTTON_ID);
-    if (EXISTING instanceof HTMLButtonElement) {
-        return EXISTING;
-    }
-    const BUTTON = document.createElement("button");
-    BUTTON.id = FLOATING_BUTTON_ID;
-    BUTTON.type = "button";
-    BUTTON.className = "btn btn-primary books-mass-edit-floating";
-    BUTTON.hidden = true;
-    document.body.append(BUTTON);
+/** Returns the Mass Edit toggle beside Add Book. */
+export function ensureToggleButton(actions: HTMLElement): HTMLButtonElement {
+    const BUTTON = ensureButton(actions, {
+        className: "btn",
+        id: MASS_EDIT_BUTTON_ID,
+    });
+    BUTTON.textContent = INACTIVE_LABEL;
     return BUTTON;
+}
+
+/** Returns the button that selects every visible book. */
+export function ensureAddVisibleButton(bar: HTMLElement): HTMLButtonElement {
+    return ensureButton(bar, { className: "btn", id: ADD_VISIBLE_BUTTON_ID });
+}
+
+/** Returns the Edit Books button. */
+export function ensureEditButton(bar: HTMLElement): HTMLButtonElement {
+    return ensureButton(bar, {
+        className: "btn btn-primary",
+        id: EDIT_BUTTON_ID,
+    });
 }

@@ -88,6 +88,7 @@ function launchChrome(directory) {
             "--headless",
             "--no-sandbox",
             "--disable-gpu",
+            "--allow-file-access-from-files",
             "--remote-allow-origins=*",
             "--remote-debugging-port=0",
             `--user-data-dir=${directory}`,

@@ -1,33 +1,16 @@
 /**
  * Renders the Today carousel track DOM and selected-book presentation.
  */
+import { createCover } from "../../books/cover-node.ts";
 import { el } from "../../dom.ts";
-import type {
-    TodayCarouselBookItem,
-    TodayCarouselModel,
-} from "./today_carousel_model.ts";
+import type { TodayCarouselModel } from "./today_carousel_model.ts";
 
-const MIN_VISIBLE_OFFSET = -2;
-const MAX_VISIBLE_OFFSET = 2;
 const ADD_BOOK_ITEM_ID = "__today-add-book__";
 const ADD_BOOK_ONLY_TRACK_CLASS = "is-add-book-only";
 const ADD_BOOK_LABEL = "Add book to Today";
 const ADD_BOOK_TEXT = "Add Book";
 
 type TodayCarouselTrackBook = TodayCarouselModel["books"][number];
-
-/**
- * Builds fallback artwork text when a book has no cover image.
- * @param title - Book title.
- * @returns Single-letter fallback label.
- */
-function fallbackText(title: string): string {
-    const NORMALIZED_TITLE = title.trim();
-    if (NORMALIZED_TITLE === "") {
-        return "?";
-    }
-    return NORMALIZED_TITLE.slice(0, 1).toUpperCase();
-}
 
 /**
  * Scrolls the carousel track so the selected book is centered when possible.
@@ -65,13 +48,31 @@ function carouselItems(track: HTMLElement): HTMLButtonElement[] {
     );
 }
 
-/**
- * Checks whether the existing track DOM already matches the model order.
- * @param items - Rendered button items.
- * @param books - Current carousel book list.
- * @returns `true` when DOM order already matches model order.
- */
-function hasSameTrackOrder(
+/** Describes what an item shows, so it is redrawn only when that changes. */
+function itemContent(book: TodayCarouselTrackBook): string {
+    return [
+        book.bookId,
+        book.title,
+        book.author,
+        book.coverSrc,
+        minutesText(book),
+        isBookComplete(book),
+    ].join("|");
+}
+
+function isBookComplete(book: TodayCarouselTrackBook): boolean {
+    return (
+        book.sessions.length > 0 &&
+        book.sessions.every((session) => session.completed)
+    );
+}
+
+function minutesText(book: TodayCarouselTrackBook): string {
+    return `${book.targetRow.minutes} min`;
+}
+
+/** Checks whether the items already stand for these books, in this order. */
+function showsBooks(
     items: HTMLButtonElement[],
     expectedIds: string[],
 ): boolean {
@@ -86,7 +87,7 @@ function hasSameTrackOrder(
 function buildAddBookItem(onAddBook: () => void): HTMLButtonElement {
     const ITEM = document.createElement("button");
     ITEM.type = "button";
-    ITEM.className = "btn btn-primary btn-add-book today-carousel-add-book";
+    ITEM.className = "item itinerary-item itinerary-add";
     ITEM.dataset.bookId = ADD_BOOK_ITEM_ID;
     ITEM.setAttribute("role", "option");
     ITEM.setAttribute("aria-label", ADD_BOOK_LABEL);
@@ -94,7 +95,10 @@ function buildAddBookItem(onAddBook: () => void): HTMLButtonElement {
         onAddBook();
     };
 
-    ITEM.textContent = ADD_BOOK_TEXT;
+    const ICON = document.createElement("span");
+    ICON.className = "icon icon-plus";
+    ICON.setAttribute("aria-hidden", "true");
+    ITEM.append(ICON, itemText("itinerary-add-text", ADD_BOOK_TEXT));
     return ITEM;
 }
 
@@ -117,109 +121,96 @@ function syncTrackLayout(
     }
 }
 
-function expectedTrackIds(
+function expectedIds(
     books: TodayCarouselTrackBook[],
     onAddBook?: () => void,
 ): string[] {
-    const IDS = books.map((book) => {
-        return book.bookId;
-    });
+    const IDS = books.map((book) => book.bookId);
     if (onAddBook !== undefined) {
         IDS.push(ADD_BOOK_ITEM_ID);
     }
     return IDS;
 }
 
-/**
- * Loads the selected cover eagerly at high priority because it is the
- * largest paint on the Today tab; other covers stay lazy.
- * @param image - Cover image element.
- * @param isSelected - Whether the cover belongs to the selected book.
- */
-function applyCoverLoadPriority(
-    image: HTMLImageElement,
-    isSelected: boolean,
-): void {
-    const IMAGE = image;
-    if (isSelected) {
-        IMAGE.loading = "eager";
-        IMAGE.fetchPriority = "high";
+function itemText(className: string, text: string): HTMLSpanElement {
+    const NODE = document.createElement("span");
+    NODE.className = className;
+    NODE.textContent = text;
+    return NODE;
+}
+
+function itemDetails(book: TodayCarouselTrackBook): HTMLSpanElement {
+    const DETAILS = document.createElement("span");
+    DETAILS.className = "itinerary-text";
+    DETAILS.append(
+        itemText("itinerary-title", book.title),
+        itemText("itinerary-author", book.author),
+        itemText("itinerary-minutes", minutesText(book)),
+    );
+    return DETAILS;
+}
+
+/** Redraws an item in place, so a click already under way still lands on it. */
+function fillItem(item: HTMLButtonElement, book: TodayCarouselTrackBook): void {
+    const CONTENT = itemContent(book);
+    if (item.dataset["content"] === CONTENT) {
         return;
     }
-    IMAGE.loading = "lazy";
+    item.dataset["content"] = CONTENT;
+    item.classList.toggle("is-done", isBookComplete(book));
+    item.setAttribute("aria-label", `${book.title} by ${book.author}`);
+    const COVER = createCover({
+        loading: "lazy",
+        src: book.coverSrc,
+        title: book.title,
+    });
+    item.replaceChildren(COVER, itemDetails(book));
 }
 
 /**
- * Builds a single clickable carousel item for a book.
- * @param book - Book model shown in the carousel.
+ * Builds a single clickable itinerary item for a book.
+ * @param book - Book model shown in the itinerary.
  * @param selectBook - Selection callback for the item.
- * @param isSelected - Whether the book is the selected carousel item.
  * @returns Button element for the carousel track.
  */
 function buildCarouselItem(
     book: TodayCarouselTrackBook,
     selectBook: (bookId: string) => void,
-    isSelected: boolean,
 ): HTMLButtonElement {
     const ITEM = document.createElement("button");
-    setCarouselItems(ITEM, book, selectBook);
-
-    if (book.coverSrc !== "") {
-        const IMG = document.createElement("img");
-        applyCoverLoadPriority(IMG, isSelected);
-        IMG.src = book.coverSrc;
-        IMG.alt = `Cover of ${book.title}`;
-        ITEM.append(IMG);
-        return ITEM;
-    }
-    const FALLBACK = document.createElement("span");
-    FALLBACK.className = "today-carousel-fallback";
-    FALLBACK.textContent = fallbackText(book.title);
-    ITEM.append(FALLBACK);
-    return ITEM;
-}
-
-function setCarouselItems(
-    item: HTMLButtonElement,
-    book: TodayCarouselBookItem,
-    selectBook: (bookId: string) => void,
-) {
-    const ITEM = item;
     ITEM.type = "button";
-    ITEM.className = "today-carousel-item";
+    ITEM.className = "item itinerary-item";
     ITEM.dataset.bookId = book.bookId;
     ITEM.setAttribute("role", "option");
-    ITEM.setAttribute("aria-label", `${book.title} by ${book.author}`);
     ITEM.onclick = () => {
         selectBook(book.bookId);
     };
+    fillItem(ITEM, book);
+    return ITEM;
 }
 
 /**
- * Reconciles carousel item DOM with the current book order.
- * @param track - Carousel track element.
- * @param books - Current carousel book list.
- * @param selectBook - Selection callback for items.
- * @param selectedBookId - Selected book id, whose cover loads first.
+ * Reconciles itinerary items with the current books.
+ * @param options - Track, books, and selection callbacks.
  */
 function renderTrackItems(options: {
     onAddBook?: () => void;
     selectBook: (bookId: string) => void;
-    selectedBookId: string;
     books: TodayCarouselTrackBook[];
     track: HTMLElement;
 }): void {
     const ITEMS = carouselItems(options.track);
-    const EXPECTED_IDS = expectedTrackIds(options.books, options.onAddBook);
-    if (hasSameTrackOrder(ITEMS, EXPECTED_IDS)) {
+    if (showsBooks(ITEMS, expectedIds(options.books, options.onAddBook))) {
+        for (const [INDEX, BOOK] of options.books.entries()) {
+            const ITEM = ITEMS[INDEX];
+            if (ITEM !== undefined) {
+                fillItem(ITEM, BOOK);
+            }
+        }
         return;
     }
     const NODES = options.books.map((book) => {
-        return buildCarouselItem(
-            book,
-            options.selectBook,
-            book.bookId === options.selectedBookId,
-        );
+        return buildCarouselItem(book, options.selectBook);
     });
     if (options.onAddBook !== undefined) {
         NODES.push(buildAddBookItem(options.onAddBook));
@@ -228,31 +219,18 @@ function renderTrackItems(options: {
 }
 
 /**
- * Applies selected and offset styling metadata to rendered track items.
+ * Marks the selected item in the rendered track.
  * @param track - Carousel track element.
  * @param selectedBookId - Selected book id.
- * @param selectedIndexValue - Selected index within the model.
  */
 function applySelectedItemState(
     track: HTMLElement,
     selectedBookId: string,
-    selectedIndexValue: number,
 ): void {
-    for (const [INDEX, ITEM] of Array.from(track.children).entries()) {
-        if (!(ITEM instanceof HTMLButtonElement)) {
-            continue;
-        }
-
+    for (const ITEM of carouselItems(track)) {
         const IS_SELECTED = ITEM.dataset.bookId === selectedBookId;
-        const OFFSET = INDEX - selectedIndexValue;
-        const CLAMPED_OFFSET = Math.max(
-            MIN_VISIBLE_OFFSET,
-            Math.min(MAX_VISIBLE_OFFSET, OFFSET),
-        );
-
         ITEM.classList.toggle("is-selected", IS_SELECTED);
         ITEM.setAttribute("aria-selected", String(IS_SELECTED));
-        ITEM.dataset.offset = String(CLAMPED_OFFSET);
     }
 }
 
@@ -269,17 +247,13 @@ export function renderTrackState(
     const TRACK = el<HTMLElement>("todayCarouselTrack");
     renderTrackItems({
         books: model.books,
-        selectedBookId: model.selectedBookId,
         track: TRACK,
         onAddBook,
         selectBook,
     });
     syncTrackLayout(TRACK, model, onAddBook);
 
-    const SELECTED_INDEX = model.books.findIndex((book) => {
-        return book.bookId === model.selectedBookId;
-    });
-    applySelectedItemState(TRACK, model.selectedBookId, SELECTED_INDEX);
+    applySelectedItemState(TRACK, model.selectedBookId);
 
     requestAnimationFrame(() => {
         centerBookInTrack(TRACK, model.selectedBookId);

@@ -73,8 +73,8 @@ test("a new book becomes searchable without changing another row's match", (t) =
     SEARCH.dispatch("input");
     assert.ok(
         ROW.element
-            .querySelectorAll("li")
-            .some((item) => item.textContent.includes("New book")),
+            .querySelectorAll(".menu-option-title")
+            .some((title) => title.textContent === "New book"),
     );
     assert.equal(ROW.element.querySelector("select").value, BOOK.book_id);
 });
@@ -84,16 +84,14 @@ test("live collision messages name the other record without duplicating progress
     const { first: FIRST, second: SECOND } = collisionRows();
     SECOND.setBook(BOOK);
     SECOND.setBook(BOOK);
-    const TEXT = FIRST.element
-        .querySelectorAll("p")
-        .map((node) => node.textContent)
-        .join(" ");
-    assert.ok(TEXT.includes("Other"));
-    assert.equal(TEXT.match(/Bartleby:/g).length, 1);
+    const REASON = FIRST.element.querySelector(".sync-row-reason");
+    assert.ok(REASON.textContent.includes("Other"));
+    assert.equal(REASON.textContent.includes("Bartleby:"), false);
+    assert.equal(FIRST.element.querySelectorAll("dt").length, 2);
     SECOND.dismiss();
     SECOND.selectSafe(true);
     assert.equal(SECOND.choice().length, 0);
-    assert.equal(FIRST.element.querySelectorAll("p")[1].textContent, "");
+    assert.equal(REASON.textContent, "");
 });
 
 /** Creates two independent rows before manually assigning them to one library book. */
@@ -111,3 +109,29 @@ function collisionRows() {
     bindSyncRowCollisions([FIRST, SECOND]);
     return { first: FIRST, second: SECOND };
 }
+
+test("approving a book keeps the source's progress in place of its own", (t) => {
+    setup(t);
+    const LOCAL = normalizeBook({
+        book_id: "hamlet",
+        progress_percent: 20,
+        title: "Hamlet",
+    });
+    const ROW = createSyncReviewRow(
+        matchSyncRecord({ ...RECORD, percentRead: 45 }, [LOCAL]),
+    );
+    const [BARTLEBY, SOURCE] = ROW.element.querySelectorAll(".sync-row-figure");
+    assert.equal(BARTLEBY.querySelector("dt").textContent, "Bartleby");
+    assert.ok(SOURCE.querySelector("dt").textContent.startsWith("Kobo"));
+    assert.equal(BARTLEBY.querySelector("dd").textContent, "20%");
+    assert.equal(SOURCE.querySelector("dd").textContent, "45%");
+    const KEPT = () =>
+        [BARTLEBY, SOURCE].map((node) => node.classList.contains("is-kept"));
+
+    const CHECK = ROW.element.querySelector("input");
+    CHECK.checked = true;
+    CHECK.dispatch("change");
+    assert.deepEqual(KEPT(), [false, true]);
+    ROW.selectSafe(false);
+    assert.deepEqual(KEPT(), [true, false]);
+});

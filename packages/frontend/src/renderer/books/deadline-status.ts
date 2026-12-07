@@ -52,16 +52,16 @@ function daysLate(book: Book, finishDate: string | undefined): number {
  * Describes a book's deadline, and how late the plan finishes it if it does.
  * @param book - Book to describe.
  * @param finishDate - Day of the book's last planned session.
- * @returns Card text, or `null` without a deadline.
+ * @returns Due date and any lateness, or `null` without a deadline.
  */
-export function dueLabel(
+export function dueText(
     book: Book,
     finishDate: string | undefined,
 ): string | null {
     if (book.deadline === null || book.deadline === "") {
         return null;
     }
-    const due = `Due ${shortDate(book.deadline)}`;
+    const due = shortDate(book.deadline);
     const days = daysLate(book, finishDate);
     if (days === 0) {
         return due;

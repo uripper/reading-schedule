@@ -13,7 +13,6 @@ function boundedIndex(index: number, length: number): number {
 interface LookupControllerDeps {
     metaEl: HTMLElement;
     onPick: CreateLookupStateControllerArgs["onPick"];
-    placeholder: string;
     resultsEl: HTMLElement;
     searchInput: HTMLInputElement;
     state: CreateLookupStateControllerArgs["state"];
@@ -48,7 +47,6 @@ function renderLookupItems(deps: LookupControllerDeps): void {
     renderLookupResults({
         activeIndex: deps.state.activeIndex,
         items: deps.state.currentItems,
-        placeholder: deps.placeholder,
         resultsEl: RESULTS_EL,
     });
     syncFloatingMenu(RESULTS_EL, deps.searchInput, true);
@@ -145,7 +143,6 @@ function createLookupControllerDeps(
     return {
         metaEl: args.metaEl,
         onPick: args.onPick,
-        placeholder: args.placeholder,
         resultsEl: args.resultsEl,
         searchInput: args.searchInput,
         state: args.state,
@@ -178,7 +175,6 @@ function createLookupControllerHandlers(
  * @param resultsEl - Lookup results container element.
  * @param metaEl - Metadata/help text element.
  * @param onPick - Callback invoked when a result is selected.
- * @param placeholder - Placeholder cover image URL.
  * @param state - Mutable lookup state containing items and active index.
  * @returns State controller methods for lookup UI updates.
  */
@@ -187,14 +183,12 @@ export function createLookupStateController({
     resultsEl,
     metaEl,
     onPick,
-    placeholder,
     state,
 }: CreateLookupStateControllerArgs): LookupStateController {
     return createLookupControllerHandlers(
         createLookupControllerDeps({
             metaEl,
             onPick,
-            placeholder,
             resultsEl,
             searchInput,
             state,

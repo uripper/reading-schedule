@@ -27,7 +27,7 @@ function actionButton(
 ): HTMLButtonElement {
     const BUTTON = document.createElement("button");
     BUTTON.type = "button";
-    BUTTON.className = "btn btn-compact";
+    BUTTON.className = "btn";
     BUTTON.textContent = label;
     BUTTON.setAttribute("aria-label", `${label} ${row.workspace.name}`);
     BUTTON.dataset[ACTION_ATTRIBUTE] = action;
@@ -42,7 +42,6 @@ function nameInput(
 ): HTMLInputElement {
     const INPUT = document.createElement("input");
     INPUT.type = "text";
-    INPUT.className = "workspace-settings-name";
     INPUT.value = row.workspace.name;
     INPUT.required = true;
     INPUT.maxLength = WORKSPACE_NAME_MAX_LENGTH;
@@ -80,23 +79,28 @@ function archiveButton(
     return BUTTON;
 }
 
+function deleteIcon(): HTMLElement {
+    const ICON = textNode("span", "icon icon-trash", "");
+    ICON.setAttribute("aria-hidden", "true");
+    return ICON;
+}
+
 /** Creates the Open, Archive or Restore, and Delete buttons of a row. */
 function rowActions(
     row: WorkspaceSettingsRow,
     handlers: WorkspaceRowHandlers,
 ): HTMLElement {
     const ACTIONS = document.createElement("div");
-    ACTIONS.className = "workspace-settings-actions";
+    ACTIONS.className = "settings-workspace-actions";
     const OPEN = actionButton(row, "open", "Open");
+    OPEN.classList.add("btn-secondary");
     OPEN.hidden = !row.canOpen;
     OPEN.addEventListener("click", (): void => {
         handlers.open(row.workspace.id);
     });
     const DELETE = actionButton(row, "delete", "Delete");
-    DELETE.classList.add("btn-remove");
-    const ICON = textNode("span", "icon icon-trash", "");
-    ICON.setAttribute("aria-hidden", "true");
-    DELETE.prepend(ICON);
+    DELETE.classList.add("btn-danger");
+    DELETE.prepend(deleteIcon());
     DELETE.addEventListener("click", (): void => {
         handlers.remove(row.workspace.id);
     });
@@ -110,22 +114,18 @@ function rowNode(
     handlers: WorkspaceRowHandlers,
 ): HTMLLIElement {
     const ITEM = document.createElement("li");
-    ITEM.className = "workspace-settings-row";
-    ITEM.classList.toggle("is-active", row.isActive);
+    ITEM.className = "item settings-workspace";
+    ITEM.classList.toggle("is-selected", row.isActive);
     ITEM.classList.toggle("is-archived", row.workspace.archived);
-    const HEADER = document.createElement("div");
-    HEADER.className = "workspace-settings-row-header";
-    HEADER.append(nameInput(row, handlers));
+    const INFO = document.createElement("p");
+    INFO.className = "settings-workspace-info";
+    INFO.append(textNode("span", "", row.infoText));
     if (row.statusText.length > 0) {
-        HEADER.append(
-            textNode("span", "workspace-settings-status", row.statusText),
+        INFO.append(
+            textNode("span", "settings-workspace-status", row.statusText),
         );
     }
-    ITEM.append(
-        HEADER,
-        textNode("p", "workspace-settings-info", row.infoText),
-        rowActions(row, handlers),
-    );
+    ITEM.append(nameInput(row, handlers), INFO, rowActions(row, handlers));
     return ITEM;
 }
 

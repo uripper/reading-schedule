@@ -61,10 +61,7 @@ export function applyTodayFocus(state: CalendarRuntimeState): void {
         CALENDAR_STATE.months,
         TODAY_MONTH_KEY,
     );
-    CALENDAR_STATE.selectedDate = "";
-    if (CALENDAR_STATE.months[CALENDAR_STATE.index] === TODAY_MONTH_KEY) {
-        CALENDAR_STATE.selectedDate = TODAY_KEY;
-    }
+    CALENDAR_STATE.selectedDate = TODAY_KEY;
 }
 
 function focusSelectedDate(dateKey: string): void {
@@ -84,22 +81,16 @@ function focusSelectedDate(dateKey: string): void {
  */
 export function selectDate(args: {
     dateKey: string;
-    options?: { focus?: boolean; preserveSelection?: boolean };
+    options?: { focus?: boolean } | undefined;
     renderMonth: () => void;
     state: CalendarRuntimeState;
 }): void {
     const CALENDAR_STATE = args.state;
-    const SHOULD_CLEAR_SELECTION =
-        CALENDAR_STATE.selectedDate === args.dateKey &&
-        args.options?.focus !== true &&
-        args.options?.preserveSelection !== true;
-    if (SHOULD_CLEAR_SELECTION) {
-        CALENDAR_STATE.selectedDate = "";
-        CALENDAR_STATE.expectedFinishHighlightDate = "";
-        args.renderMonth();
-        return;
-    }
     CALENDAR_STATE.selectedDate = args.dateKey;
+    CALENDAR_STATE.index = indexForMonth(
+        CALENDAR_STATE.months,
+        monthKeyForDateKey(args.dateKey),
+    );
     CALENDAR_STATE.expectedFinishHighlightDate = args.dateKey;
     args.renderMonth();
     if (args.options?.focus === true) {

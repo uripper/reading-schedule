@@ -5,6 +5,7 @@ import type { Book, PlannerResult } from "../../../types/types.ts";
 import { confirmAction } from "../../confirm/action-confirm.ts";
 import { el } from "../../dom.ts";
 import { errorMessage } from "../plan-errors.ts";
+import { prewarmTodayStage, renderTodayStage } from "./today-stage.ts";
 import type { TodayCarouselActionBindings } from "./today_carousel_action_bindings.ts";
 import {
     bindMinutesEditor,
@@ -15,14 +16,11 @@ import { addBookHandler } from "./today_carousel_add_book.ts";
 import type { TodayCarouselActiveItem } from "./today_carousel_model.ts";
 import { buildTodayCarouselModel } from "./today_carousel_model.ts";
 import {
-    afterSessionText,
     clearNoDataHandlers,
-    renderAfterSessionText,
-    renderProgressSummary,
-    resetProgressIndicator,
+    renderActivePanel,
+    renderEmptyPanel,
     setActionButtonsDisabled,
     setLogButtonState,
-    setMinutesEditDisabled,
     setProgressInputsDisabled,
 } from "./today_carousel_panel.ts";
 import {
@@ -44,9 +42,6 @@ import {
 
 const EMPTY_TEXT = "";
 const EMPTY_BOOK_LABEL = "No book selected";
-const EMPTY_MINUTES_TEXT = "0";
-const EMPTY_PROGRESS_TOTAL_TEXT = "--";
-const EMPTY_SESSION_SUMMARY_TEXT = "-- pages • --%";
 const REPLAN_TODAY_MESSAGE =
     "Rebuild today's unfinished sessions and the future schedule using your current library and reading budget. Completed sessions stay in place. Removed books can be scheduled again, and unfinished sessions you added manually may be replaced. If no books are eligible today, today may be left empty.";
 
@@ -65,6 +60,7 @@ interface TodayInteractionBindings {
     onSessionProgressUpdated: TodayCarouselActionBindings["onSessionProgressUpdated"];
     onSessionRemoved: TodayCarouselActionBindings["onSessionRemoved"];
     rerender(this: void): void;
+    rerenderToday(this: void): void;
     setStatus(message: string, isError?: boolean): void;
 }
 let interactions: TodayInteractionBindings | null = null;
@@ -84,6 +80,11 @@ function requestRerender(): void {
     interactionBindings()?.rerender();
 }
 
+/** Redraws Today alone, since nothing outside it follows the selection. */
+function requestTodayRerender(): void {
+    interactionBindings()?.rerenderToday();
+}
+
 /**
  * Selects a book in the Today carousel and closes row-local edit state.
  * @param bookId - Book id to focus in the carousel.
@@ -91,23 +92,12 @@ function requestRerender(): void {
 function selectBook(bookId: string): void {
     closeMinutesEditor();
     setSelectedBookId(bookId);
-    requestRerender();
+    requestTodayRerender();
 }
 
-function resetNoDataMinutesUi(): void {
-    el<HTMLElement>("todayMinutesValue").textContent = EMPTY_MINUTES_TEXT;
-    el<HTMLElement>("todayMinutesValue").hidden = false;
-    el<HTMLInputElement>("todayMinutesInput").hidden = true;
+function resetNoDataControls(): void {
     el<HTMLInputElement>("todayMinutesInput").value = EMPTY_TEXT;
-}
-
-function resetNoDataProgressUi(): void {
-    renderAfterSessionText(EMPTY_SESSION_SUMMARY_TEXT);
-    el<HTMLElement>("todayProgressPagesTotalText").textContent =
-        EMPTY_PROGRESS_TOTAL_TEXT;
-    resetProgressIndicator();
     resetTodayProgressInputs();
-    setMinutesEditDisabled(true);
     setActionButtonsDisabled(true);
     setLogButtonState(false);
     setProgressInputsDisabled(true);
@@ -117,14 +107,11 @@ function renderNoData(options: { showAddBookAction: boolean }): void {
     resetTodayCarouselUiState();
     clearNoDataHandlers();
     el<HTMLElement>("todayCarouselEmpty").hidden = options.showAddBookAction;
-    el<HTMLElement>("todayActiveBookBar").textContent = noDataBookBarText(
-        options.showAddBookAction,
-    );
+    renderEmptyPanel(noDataBookBarText(options.showAddBookAction));
     if (!options.showAddBookAction) {
         el<HTMLElement>("todayCarouselTrack").replaceChildren();
     }
-    resetNoDataMinutesUi();
-    resetNoDataProgressUi();
+    resetNoDataControls();
 }
 
 function noDataBookBarText(showAddBookAction: boolean): string {
@@ -134,45 +121,18 @@ function noDataBookBarText(showAddBookAction: boolean): string {
     return EMPTY_BOOK_LABEL;
 }
 
-function applyOpenMinutesEditor(
-    input: HTMLInputElement,
-    editButton: HTMLButtonElement,
-    valueText: string,
-): void {
-    const INPUT = input;
-    const EDIT_BUTTON = editButton;
-    INPUT.value = valueText;
-    EDIT_BUTTON.dataset.mode = "save";
-    EDIT_BUTTON.setAttribute("aria-label", "Save planned minutes");
-    if (globalThis.document.activeElement !== INPUT) {
-        INPUT.focus();
-        INPUT.select();
-    }
-}
-
-function applyClosedMinutesEditor(editButton: HTMLButtonElement): void {
-    const EDIT_BUTTON = editButton;
-    EDIT_BUTTON.dataset.mode = "edit";
-    EDIT_BUTTON.setAttribute("aria-label", "Edit planned minutes");
-}
-
 /**
- * Toggles the minutes label/input pair for the active row edit state.
+ * Fills the planned-minutes field, keeping text the reader has yet to save.
  * @param active - Active Today carousel row.
  */
-function applyMinutesEditorVisibility(active: TodayCarouselActiveItem): void {
-    const EDIT_STATE = minutesEditor();
-    const IS_EDIT_OPEN = EDIT_STATE?.rowKey === active.row.rowKey;
-    const VALUE = el<HTMLElement>("todayMinutesValue");
+function renderMinutes(active: TodayCarouselActiveItem): void {
+    const DRAFT = minutesEditor();
     const INPUT = el<HTMLInputElement>("todayMinutesInput");
-    const EDIT_BUTTON = el<HTMLButtonElement>("todayMinutesEditBtn");
-    VALUE.hidden = IS_EDIT_OPEN;
-    INPUT.hidden = !IS_EDIT_OPEN;
-    if (IS_EDIT_OPEN) {
-        applyOpenMinutesEditor(INPUT, EDIT_BUTTON, EDIT_STATE.valueText);
+    if (DRAFT?.rowKey === active.row.rowKey) {
+        INPUT.value = DRAFT.valueText;
         return;
     }
-    applyClosedMinutesEditor(EDIT_BUTTON);
+    INPUT.value = String(active.row.minutes);
 }
 
 /**
@@ -186,16 +146,9 @@ function renderActive(active: TodayCarouselActiveItem): void {
 
 function renderActiveSummary(active: TodayCarouselActiveItem): void {
     el<HTMLElement>("todayCarouselEmpty").hidden = true;
-    el<HTMLElement>("todayActiveBookBar").textContent =
-        `${active.book.title} | ${active.book.author}`;
-    el<HTMLElement>("todayMinutesValue").textContent = String(
-        active.row.minutes,
-    );
-    renderAfterSessionText(afterSessionText(active));
-    renderProgressSummary(active);
+    renderActivePanel(active);
     bindTodayProgressInputs(active);
-    applyMinutesEditorVisibility(active);
-    setMinutesEditDisabled(false);
+    renderMinutes(active);
     setActionButtonsDisabled(false);
     setLogButtonState(active.row.completed);
     setProgressInputsDisabled(active.row.completed);
@@ -227,11 +180,9 @@ function bindReplanTodayAction(): void {
 
 function handleReplanTodayClick(): void {
     confirmAction({
-        cancelLabel: "CANCEL",
-        confirmStyle: "replan",
-        confirmLabel: "REPLAN TODAY",
+        confirmLabel: "Replan today",
         message: REPLAN_TODAY_MESSAGE,
-        title: "Replan Today",
+        title: "Replan today",
     })
         .then(applyReplanTodayConfirmation)
         .catch(reportReplanTodayConfirmError);
@@ -280,6 +231,8 @@ export function renderTodayCarousel(args: TodayCarouselRenderArgs): void {
     });
     renderCarouselTrack(MODEL, selectBook, ADD_BOOK_HANDLER);
     bindCarouselNavigation(MODEL, selectBook);
+    renderTodayStage(MODEL.active);
+    prewarmTodayStage(MODEL, args.books);
     if (MODEL.active === null) {
         renderNoData({
             showAddBookAction: ADD_BOOK_HANDLER !== undefined,

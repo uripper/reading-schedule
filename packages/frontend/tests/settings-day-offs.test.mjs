@@ -98,6 +98,20 @@ test("bindDayOffAddButton expands ranges into sorted unique dates", () => {
     assert.equal(INPUT.value, "");
 });
 
+test("renderDayOffs gathers removable dates under their month", () => {
+    installDayOffDom();
+    const LIST = HARNESS.document.getElementById("dayOffList");
+
+    renderDayOffs(["2026-05-30", "2026-05-31", "2026-06-01"], () => undefined);
+
+    assert.deepEqual(
+        LIST.children.map((month) =>
+            month.querySelectorAll("button").map((chip) => chip.dataset.day),
+        ),
+        [["2026-05-30", "2026-05-31"], ["2026-06-01"]],
+    );
+});
+
 test("renderDayOffs dispatches a settings change after removing dates", () => {
     installDayOffDom();
     let changeCount = 0;
@@ -110,7 +124,7 @@ test("renderDayOffs dispatches a settings change after removing dates", () => {
     renderDayOffs(dayOffs, (nextDayOffs) => {
         dayOffs = nextDayOffs;
     });
-    LIST.children[0].click();
+    LIST.querySelector("button").click();
 
     assert.deepEqual(dayOffs, []);
     assert.equal(changeCount, 1);

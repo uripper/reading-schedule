@@ -86,7 +86,6 @@ export interface LookupRenderState {
 export interface CreateLookupStateControllerArgs {
     metaEl: HTMLElement;
     onPick(this: void, item: BookLookupItem): void;
-    placeholder: string;
     resultsEl: HTMLElement;
     searchInput: HTMLInputElement;
     state: LookupRenderState;

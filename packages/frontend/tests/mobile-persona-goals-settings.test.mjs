@@ -4,16 +4,13 @@ import test from "node:test";
 
 import { bindDialogFocus } from "../dist/renderer/accessibility/a11y-dialog-focus.js";
 import {
-    buildSessionDotStates,
     formatHeaderSessionsText,
     isHeaderGoalComplete,
 } from "../dist/renderer/app/today/today_header.js";
 import { bindSettingsSectionTabs } from "../dist/renderer/settings/section_tabs.js";
 import { statusBreakdown } from "../dist/renderer/stats/helpers.js";
-import {
-    barHeightPercent,
-    finishCountLabel,
-} from "../dist/renderer/stats/render.js";
+import { monthBars } from "../dist/renderer/stats/month-bars.js";
+import { finishCountLabel } from "../dist/renderer/stats/timeline.js";
 import { installFakeDom } from "./helpers/fake-dom.mjs";
 
 const HTML = readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -33,14 +30,10 @@ test("goal reader: minutes crossing the goal update completion state", () => {
     assert.equal(isHeaderGoalComplete(45, 30), true);
 });
 
-test("goal reader: session dots show exactly the logged sessions", () => {
-    assert.deepEqual(buildSessionDotStates(2, 4), [true, true, false, false]);
-});
-
 test("goal reader: metric text gives numbers beyond color", () => {
-    assert.equal(formatHeaderSessionsText(2, 4), "2/4 logged");
+    assert.equal(formatHeaderSessionsText(2, 4), "2 / 4 sessions");
     assert.match(HTML, /id="todayGoalText"/u);
-    assert.match(HTML, /id="headerSessionsStatus"[^>]*>0\/0 logged/u);
+    assert.match(HTML, /id="headerSessionsStatus"[^>]*>0 \/ 0 sessions/u);
 });
 
 test("stats reader: status breakdown includes every reading state", () => {
@@ -56,8 +49,8 @@ test("stats reader: status breakdown includes every reading state", () => {
     );
 });
 
-test("stats reader: zero-activity chart bars stay at zero", () => {
-    assert.equal(barHeightPercent(0, 0), 0);
+test("stats reader: months without finishes stay at zero", () => {
+    assert.equal(monthBars([0], [0])[0].share, 0);
 });
 
 test("stats reader: finish counts use readable singular and plural labels", () => {
@@ -127,11 +120,11 @@ test("settings reader: switching sections leaves only one selected tab", () => {
 test("screen-reader user: Today progress fields have visible labels", () => {
     assert.match(
         HTML,
-        /<label class="today-progress-field" for="todayPagesInput">[\s\S]*?Current page/u,
+        /<label[^>]* for="todayPagesInput">[\s\S]*?Current page/u,
     );
     assert.match(
         HTML,
-        /<label class="today-progress-field" for="todayPercentInput">[\s\S]*?Complete/u,
+        /<label[^>]* for="todayPercentInput">[\s\S]*?% complete[\s\S]*?<\/label>/u,
     );
 });
 

@@ -14,11 +14,11 @@ function createGroupSection(
     const SECTION = document.createElement("section");
     SECTION.className = "books-group";
     SECTION.dataset.groupKey = String(group.key || "");
-    const HEADING = document.createElement("h3");
-    HEADING.className = "books-group-heading";
+    const HEADING = document.createElement("h2");
+    HEADING.className = "section-title books-group-heading";
     HEADING.textContent = `${group.label} (${group.books.length})`;
     const ROW = document.createElement("div");
-    ROW.className = "books-group-row";
+    ROW.className = "books-group-row item-grid";
     ROW.append(...group.books.map((book) => createCardNode(book, context)));
     SECTION.append(HEADING, ROW);
     return SECTION;
@@ -36,6 +36,7 @@ export function renderFlatBooks(
     context: CardRenderContext,
 ): void {
     grid.classList.remove("is-grouped");
+    grid.classList.add("item-grid");
     grid.replaceChildren(...books.map((book) => createCardNode(book, context)));
 }
 
@@ -51,6 +52,7 @@ export function renderGroupedBooks(
     context: CardRenderContext,
 ): void {
     grid.classList.add("is-grouped");
+    grid.classList.remove("item-grid");
     grid.replaceChildren(
         ...groups.map((group) => createGroupSection(group, context)),
     );

@@ -1,0 +1,167 @@
+/* Book form: each section is a block of its own, with a grid of fields. */
+.book-section {
+    padding-block: 0;
+}
+
+.book-section-toggle {
+    display: flex;
+    gap: var(--app-space-3);
+    align-items: center;
+    min-height: 3.5rem;
+    list-style: none;
+}
+
+.book-section-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.book-section-toggle > .section-title {
+    display: flex;
+    flex: 1;
+    gap: var(--app-space-3);
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.book-section-toggle::after {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+    content: "";
+    background: var(--app-text-muted);
+    mask: var(--icon-chevron-down) center / contain no-repeat;
+    transition: rotate var(--app-motion-base) var(--app-motion-ease);
+}
+
+details:not([open]) > .book-section-toggle::after {
+    rotate: -90deg;
+}
+
+.book-section-toggle:hover::after {
+    background: var(--app-text);
+}
+
+.book-section-toggle:focus-visible {
+    outline-offset: -2px;
+}
+
+.book-section-body,
+.book-field-grid {
+    display: grid;
+    gap: var(--app-space-4) var(--app-space-6);
+    min-width: 0;
+}
+
+.book-section-body {
+    padding-bottom: var(--app-space-6);
+}
+
+section.book-section-body {
+    padding-block: var(--app-space-4) var(--app-space-6);
+}
+
+.book-field-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+}
+
+.book-field-wide {
+    grid-column: 1 / -1;
+}
+
+.book-field,
+.book-search-panel {
+    position: relative;
+    min-width: 0;
+}
+
+.book-search-panel:has(#bookSearchInput[hidden]),
+.lookup-meta:empty {
+    display: none;
+}
+
+.lookup-meta {
+    padding-top: var(--app-space-2);
+}
+
+.book-field .segmented {
+    display: flex;
+    margin-top: var(--app-space-1);
+}
+
+.book-field-wide .segmented {
+    display: flex;
+}
+
+.book-field-wide > legend {
+    padding: 0 0 var(--app-space-1);
+    font-size: var(--app-font-size-label);
+    color: var(--app-text-muted);
+}
+
+.book-field-wide[data-bulk-mixed="true"] > legend::after {
+    content: " (mixed)";
+}
+
+/* Pages read, or progress, beside the unit it is counted in. */
+.book-progress-edit {
+    display: flex;
+    gap: var(--app-space-4);
+    align-items: end;
+}
+
+.book-progress-edit > label {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+/* Read Again stands beside the status it changes. */
+.book-status-field {
+    display: flex;
+    gap: var(--app-space-3);
+    align-items: end;
+}
+
+.book-status-field > label {
+    flex: 1;
+}
+
+.book-status-field > .btn {
+    min-height: var(--app-size-control);
+}
+
+.is-bulk-book-form #bookReadAgainBtn {
+    display: none;
+}
+
+.book-collection-chips {
+    display: contents;
+}
+
+@media (width <= 480px) {
+    .book-field-grid {
+        gap: var(--app-space-4);
+    }
+
+    .book-field-grid:has(> .book-progress-edit) {
+        grid-template-columns: 2fr 3fr;
+    }
+
+    #bookShelfCollectionsFields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .book-field-grid > .book-status-field,
+    .book-field-grid > #bookFinishedAtField,
+    #bookOptionsSection .book-field {
+        grid-column: 1 / -1;
+    }
+
+    .book-field .segmented-option,
+    .book-field-wide .segmented-option {
+        min-width: 0;
+        padding-inline: var(--app-space-1);
+    }
+}

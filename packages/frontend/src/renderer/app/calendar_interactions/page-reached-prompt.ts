@@ -35,6 +35,7 @@ function fieldLabel(book: Book): string {
 
 function pageReachedInput(): HTMLInputElement {
     const INPUT = document.createElement("input");
+    INPUT.className = "field-number";
     INPUT.type = "text";
     INPUT.inputMode = "decimal";
     INPUT.autocomplete = "off";
@@ -43,14 +44,13 @@ function pageReachedInput(): HTMLInputElement {
 
 function labelFor(book: Book, input: HTMLInputElement): HTMLElement {
     const LABEL = document.createElement("label");
-    LABEL.className = "day-progress-field";
     LABEL.append(fieldLabel(book), input);
     return LABEL;
 }
 
 function problemNode(): HTMLElement {
     const PROBLEM = document.createElement("p");
-    PROBLEM.className = "action-confirm-warning";
+    PROBLEM.className = "dialog-warning action-confirm-warning";
     PROBLEM.hidden = true;
     PROBLEM.setAttribute("role", "alert");
     return PROBLEM;

@@ -1,3 +1,4 @@
+/** Formats the metrics beside the Today heading and the itinerary. */
 const ZERO_COUNT = 0;
 const MIN_GOAL_MINUTES = 1;
 const SINGLE_DAY_COUNT = 1;
@@ -35,23 +36,36 @@ function boundedCompletedSessions(
 }
 
 /**
- * Formats streak day-count text for the top header metric.
+ * Formats the reading streak beside the Today heading.
  * @param streakDaysRaw - Current streak day count.
- * @returns Header-ready streak text.
+ * @returns Streak length in days.
  */
 export function formatStreakText(streakDaysRaw: number): string {
     const STREAK_DAYS = nonNegativeCount(streakDaysRaw);
     if (STREAK_DAYS === SINGLE_DAY_COUNT) {
-        return "1";
+        return "1 day";
     }
-    return String(STREAK_DAYS);
+    return `${STREAK_DAYS} days`;
 }
 
 /**
- * Formats sessions text for the top header metric.
+ * Formats today's minutes against the daily goal.
+ * @param todayMinutes - Minutes logged today.
+ * @param goalMinutes - Daily goal minutes.
+ * @returns Goal progress text.
+ */
+export function formatGoalText(
+    todayMinutes: number,
+    goalMinutes: number,
+): string {
+    return `${todayMinutes} / ${goalMinutes} min`;
+}
+
+/**
+ * Formats how many of today's sessions are complete.
  * @param completedSessionsRaw - Completed sessions count.
  * @param scheduledSessionsRaw - Scheduled sessions count.
- * @returns Header-ready session summary text.
+ * @returns Session count text.
  */
 export function formatHeaderSessionsText(
     completedSessionsRaw: number,
@@ -62,29 +76,7 @@ export function formatHeaderSessionsText(
         completedSessionsRaw,
         scheduledSessionsRaw,
     );
-    return `${COMPLETED}/${SCHEDULED} logged`;
-}
-
-/**
- * Builds visual completion states for the session dot grid.
- * @param completedSessionsRaw - Completed sessions count.
- * @param scheduledSessionsRaw - Scheduled sessions count.
- * @returns Boolean completion list in scheduled-session order.
- */
-export function buildSessionDotStates(
-    completedSessionsRaw: number,
-    scheduledSessionsRaw: number,
-): boolean[] {
-    const SCHEDULED = nonNegativeCount(scheduledSessionsRaw);
-    const COMPLETED = boundedCompletedSessions(
-        completedSessionsRaw,
-        scheduledSessionsRaw,
-    );
-    const DOT_STATES: boolean[] = [];
-    for (let index = ZERO_COUNT; index < SCHEDULED; index += 1) {
-        DOT_STATES.push(index < COMPLETED);
-    }
-    return DOT_STATES;
+    return `${COMPLETED} / ${SCHEDULED} sessions`;
 }
 
 /**

@@ -1,0 +1,165 @@
+/* App-wide status: the loading screen, the schedule notice, and critical errors. */
+.app-loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    display: grid;
+    place-items: center;
+    background: var(--app-background);
+}
+
+/* Once the app has been on screen, loading dims it instead of replacing it. */
+body:has(> main[aria-busy]) > .app-loading-overlay {
+    background: var(--app-scrim);
+}
+
+.app-loading-card {
+    display: grid;
+    gap: var(--app-space-4);
+    justify-items: center;
+}
+
+.app-loading-icon {
+    width: 10rem;
+    height: var(--app-ruler-height);
+    background: repeating-linear-gradient(
+        to right,
+        var(--app-field-border) 0 1px,
+        transparent 1px var(--app-ruler-step)
+    );
+    border-bottom: var(--app-rule-field);
+    mask: none;
+}
+
+.app-loading-icon::after {
+    display: block;
+    width: 100%;
+    height: 100%;
+    content: "";
+    background: repeating-linear-gradient(
+        to right,
+        var(--app-accent) 0 1px,
+        transparent 1px var(--app-ruler-step)
+    );
+    animation: app-loading-read 1600ms steps(32) infinite;
+}
+
+.app-loading-text {
+    color: var(--app-text-muted);
+}
+
+@keyframes app-loading-read {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+
+    70%,
+    to {
+        clip-path: inset(0);
+    }
+}
+
+.schedule-status-overlay {
+    position: fixed;
+    right: calc(env(safe-area-inset-right) + var(--app-gutter));
+    bottom: calc(env(safe-area-inset-bottom) + var(--app-space-4));
+    z-index: 60;
+    display: flex;
+    gap: var(--app-space-3);
+    align-items: center;
+    max-width: calc(100vw - 2 * var(--app-gutter));
+    min-height: var(--app-size-target);
+    padding: var(--app-space-2) var(--app-space-4);
+    font-size: var(--app-font-size-label);
+    pointer-events: none;
+    background: var(--app-surface);
+    border: var(--app-rule-field);
+    box-shadow: var(--app-shadow-float);
+    transition:
+        opacity var(--app-motion-base) var(--app-motion-ease),
+        transform var(--app-motion-base) var(--app-motion-ease);
+}
+
+.schedule-status-overlay.is-hiding {
+    opacity: 0;
+    transform: translateY(var(--app-space-2));
+}
+
+.schedule-status-overlay-icon {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--app-accent);
+    background: currentcolor;
+    mask: var(--icon-circle-check) center / contain no-repeat;
+}
+
+.schedule-status-overlay.is-updating .schedule-status-overlay-icon {
+    mask-image: var(--icon-loader-circle);
+    animation: status-spin 850ms linear infinite;
+}
+
+.schedule-status-overlay.is-failed .schedule-status-overlay-icon {
+    color: var(--app-danger);
+    mask-image: var(--icon-circle-alert);
+}
+
+@keyframes status-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.critical-errors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--app-space-6);
+    align-items: center;
+    padding-inline: var(--app-gutter);
+}
+
+.critical-errors:has(.critical-error-message:not(:empty)) {
+    padding-block: var(--app-space-2);
+    border-bottom: var(--app-rule);
+}
+
+.critical-error-message {
+    color: var(--app-danger);
+    overflow-wrap: anywhere;
+}
+
+.critical-errors > .critical-error-message:empty,
+.critical-error-message:empty + .critical-error-help {
+    display: none;
+}
+
+.critical-errors > .critical-error-message {
+    flex: 1 1 24ch;
+}
+
+.critical-errors > .critical-error-message::before {
+    display: inline-block;
+    width: 1.25em;
+    height: 1.25em;
+    margin-inline-end: var(--app-space-2);
+    vertical-align: -0.25em;
+    content: "";
+    background: currentcolor;
+    mask: var(--icon-circle-alert) center / contain no-repeat;
+}
+
+.critical-error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-2);
+    margin-inline-start: auto;
+}
+
+@media (width <= 920px) {
+    .schedule-status-overlay {
+        bottom: calc(
+            var(--app-size-nav) + env(safe-area-inset-bottom) +
+                var(--app-space-3)
+        );
+    }
+}

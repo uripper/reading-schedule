@@ -9,6 +9,7 @@ const EMPTY_INDEX = -1;
 const HOME_INDEX = 0;
 const STEP_PREVIOUS = -1;
 const STEP_NEXT = 1;
+const SWIPE_MIN_PX = 40;
 
 /**
  * Callback used when the carousel selects a different book.
@@ -141,15 +142,35 @@ function bindTrackKeydown(args: {
     };
 }
 
-function bindTrackButtons(args: {
-    previousButton: HTMLButtonElement;
-    nextButton: HTMLButtonElement;
-    actions: TrackNavigationActions;
-}): void {
-    const PREVIOUS_BUTTON = args.previousButton;
-    const NEXT_BUTTON = args.nextButton;
-    PREVIOUS_BUTTON.onclick = args.actions.selectPrevious;
-    NEXT_BUTTON.onclick = args.actions.selectNext;
+/** Moves the selection when the reader swipes the artwork sideways. */
+function bindArtworkSwipe(actions: TrackNavigationActions): void {
+    const ARTWORK = document.getElementById("todayArtwork");
+    if (ARTWORK === null) {
+        return;
+    }
+    let start: { x: number; y: number } | null = null;
+    ARTWORK.onpointerdown = (event) => {
+        start = null;
+        if (event.pointerType !== "mouse") {
+            start = { x: event.clientX, y: event.clientY };
+        }
+    };
+    ARTWORK.onpointerup = (event) => {
+        if (start === null) {
+            return;
+        }
+        const ACROSS = event.clientX - start.x;
+        const DOWN = event.clientY - start.y;
+        start = null;
+        if (Math.abs(ACROSS) < Math.max(SWIPE_MIN_PX, Math.abs(DOWN))) {
+            return;
+        }
+        if (ACROSS < 0) {
+            actions.selectNext();
+            return;
+        }
+        actions.selectPrevious();
+    };
 }
 
 function carouselNavigationActions(
@@ -167,7 +188,7 @@ function carouselNavigationActions(
 }
 
 /**
- * Binds keyboard and previous/next navigation controls for the Today carousel.
+ * Binds arrow keys and swipes for the Today carousel.
  * @param model - Current carousel model.
  * @param selectBook - Selection callback for moving between books.
  */
@@ -175,17 +196,9 @@ export function bindCarouselNavigation(
     model: TodayCarouselModel,
     selectBook: SelectTodayBook,
 ): void {
-    const PREV = el<HTMLButtonElement>("todayCarouselPrev");
-    const NEXT = el<HTMLButtonElement>("todayCarouselNext");
     const TRACK = el<HTMLElement>("todayCarouselTrack");
     const ACTIONS = carouselNavigationActions(model, selectBook);
-    PREV.disabled = model.books.length <= 1;
-    NEXT.disabled = model.books.length <= 1;
-    bindTrackButtons({
-        actions: ACTIONS,
-        nextButton: NEXT,
-        previousButton: PREV,
-    });
+    bindArtworkSwipe(ACTIONS);
     bindTrackKeydown({
         actions: ACTIONS,
         model,

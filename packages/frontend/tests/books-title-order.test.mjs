@@ -7,7 +7,7 @@ import {
     GROUP_BY_TITLE_LETTER,
     groupBooks,
 } from "../dist/renderer/books/grouping.js";
-import { metaLabel } from "../dist/renderer/books/presenters.js";
+import { bookFacts } from "../dist/renderer/books/presenters.js";
 import {
     SORT_BY_AUTHOR,
     SORT_BY_ESTIMATED_FINISH,
@@ -165,16 +165,14 @@ test("sortBooks by estimated finish includes finished read books in date order",
     );
 });
 
-test("metaLabel leaves finished date to the card actions badge", () => {
+test("bookFacts leaves finished date to the card actions badge", () => {
     const BOOK = baseBook({
         book_id: "book-1",
         finished_at: "2026-01-20",
         status: "read",
     });
 
-    const LABEL = metaLabel(BOOK);
-    assert.equal(LABEL.includes("Finished"), false);
-    assert.equal(LABEL.includes("Est. finish"), false);
+    assert.deepEqual(bookFacts(BOOK), []);
 });
 
 test("groupsForEstimatedFinish orders active sections before read and dropped", () => {

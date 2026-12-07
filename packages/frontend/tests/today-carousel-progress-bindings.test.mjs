@@ -5,10 +5,6 @@ import test from "node:test";
 import { bindTodayProgressInputs } from "../dist/renderer/app/today/today_carousel_progress_bindings.js";
 import { resetTodayCarouselUiState } from "../dist/renderer/app/today/today_carousel_state.js";
 
-const FOCUS_CONTROLS_CSS = readFileSync(
-    new URL("../styles/today-focus-controls.css", import.meta.url),
-    "utf8",
-);
 const INDEX_HTML = readFileSync(
     new URL("../index.html", import.meta.url),
     "utf8",
@@ -28,32 +24,11 @@ fakeInputElement.prototype.removeAttribute = function (name) {
     }
 };
 
-function fakePanelElement() {
-    const CLASSES = new Set();
-    const PANEL = new fakeInputElement();
-    PANEL.classList = {
-        contains(name) {
-            return CLASSES.has(name);
-        },
-        remove(name) {
-            CLASSES.delete(name);
-        },
-        toggle(name, enabled) {
-            if (enabled) {
-                CLASSES.add(name);
-                return;
-            }
-            CLASSES.delete(name);
-        },
-    };
-    return PANEL;
-}
-
-function fakeTodayInputsDocument(pagesInput, percentInput, progressPanel) {
+function fakeTodayInputsDocument(pagesInput, percentInput, ruler) {
     const ELEMENTS = {
         todayPagesInput: pagesInput,
         todayPercentInput: percentInput,
-        todayProgressPanel: progressPanel,
+        todayProgressIndicator: ruler,
     };
     return {
         getElementById(id) {
@@ -74,7 +49,7 @@ function progressInputFixtures() {
     return {
         pagesInput: new fakeInputElement(),
         percentInput: new fakeInputElement(),
-        progressPanel: fakePanelElement(),
+        ruler: new fakeInputElement(),
     };
 }
 
@@ -88,7 +63,7 @@ function installTodayProgressGlobals(fixtures) {
     globalThis.document = fakeTodayInputsDocument(
         fixtures.pagesInput,
         fixtures.percentInput,
-        fixtures.progressPanel,
+        fixtures.ruler,
     );
 }
 
@@ -172,28 +147,28 @@ test("bindTodayProgressInputs preserves a trailing decimal and finalizes on blur
     });
 });
 
-test("either entered progress field activates black reciprocal hints", () => {
+test("the ruler follows progress as it is typed", () => {
     bindTodayProgressInputFixtures(
-        { pagesTotal: 336 },
-        ({ pagesInput, progressPanel }) => {
-            assert.equal(
-                progressPanel.classList.contains("has-progress-entry"),
-                false,
-            );
-            pagesInput.value = "100";
+        { pagesTotal: 328 },
+        ({ pagesInput, ruler }) => {
+            assert.equal(ruler.value, 36.6);
+            pagesInput.value = "164";
             pagesInput.oninput();
-            assert.equal(
-                progressPanel.classList.contains("has-progress-entry"),
-                true,
-            );
+            assert.equal(ruler.value, 50);
         },
     );
 });
 
-test("Today progress markup and styles expose decimal help and readable states", () => {
+test("the percentage field is as wide as the digits it shows", () => {
+    bindTodayProgressInputFixtures({ pagesTotal: 328 }, ({ percentInput }) => {
+        assert.equal(percentInput.size, "36.6".length);
+        percentInput.value = "9";
+        percentInput.oninput();
+        assert.equal(percentInput.size, 1);
+    });
+});
+
+test("Today progress markup exposes decimal help", () => {
     assert.match(INDEX_HTML, /pattern="\[0-9\]\*\(\[\.,\]\[0-9\]\*\)\?"/u);
     assert.match(INDEX_HTML, /aria-describedby="todayPercentInputHint"/u);
-    assert.match(FOCUS_CONTROLS_CSS, /\.has-progress-entry/u);
-    assert.match(FOCUS_CONTROLS_CSS, /\.today-focus-panel\.is-complete/u);
-    assert.doesNotMatch(FOCUS_CONTROLS_CSS, /font-size:\s*0\./u);
 });

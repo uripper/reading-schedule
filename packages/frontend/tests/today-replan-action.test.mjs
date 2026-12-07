@@ -23,6 +23,7 @@ function todayBindings(onReplanToday) {
         onSessionProgressUpdated: NOOP,
         onSessionRemoved: NOOP,
         rerender: NOOP,
+        rerenderToday: NOOP,
         setStatus: NOOP,
     };
 }
@@ -49,7 +50,7 @@ async function allowConfirmationToFinish() {
 
 function assertReplanDialogCopy(dialog) {
     const TITLE_BAR = dialog.querySelector(".action-confirm-titlebar");
-    assert.equal(TITLE_BAR.querySelector("strong").textContent, "Replan Today");
+    assert.equal(TITLE_BAR.querySelector("strong").textContent, "Replan today");
     assert.equal(
         dialog.querySelector(".action-confirm-message").textContent,
         REPLAN_MESSAGE,
@@ -57,30 +58,23 @@ function assertReplanDialogCopy(dialog) {
     assert.equal(dialog.querySelector(".action-confirm-warning"), null);
     assert.equal(
         dialog.querySelector(".action-confirm-cancel").textContent,
-        "CANCEL",
+        "Cancel",
     );
     assert.equal(
         dialog.querySelector(".action-confirm-accept").textContent,
-        "REPLAN TODAY",
-    );
-    assert.ok(
-        dialog
-            .querySelector(".action-confirm-accept")
-            .classList.contains("btn-replan"),
+        "Replan today",
     );
 }
 
-test("Today uses the pale replan variant for its labeled replan action", () => {
-    assert.match(
-        INDEX_HTML,
-        /id="todayReplanBtn"\s+class="btn btn-replan today-replan-btn"/u,
+test("Today labels its replan action beside the day's reading", () => {
+    const ITINERARY = INDEX_HTML.slice(
+        INDEX_HTML.indexOf('id="todayCarouselSection"'),
+        INDEX_HTML.indexOf('id="todayCarouselTrack"'),
     );
-    assert.match(INDEX_HTML, />\s*Replan Today\s*</u);
-    const REPLAN_INDEX = INDEX_HTML.indexOf('id="todayReplanBtn"');
-    const FOCUS_PANEL_INDEX = INDEX_HTML.indexOf('id="todayFocusPanel"');
-    const REMOVE_INDEX = INDEX_HTML.indexOf('id="todayRemoveSessionBtn"');
-    assert.ok(FOCUS_PANEL_INDEX < REPLAN_INDEX);
-    assert.ok(REPLAN_INDEX < REMOVE_INDEX);
+    assert.match(
+        ITINERARY,
+        /<button[^>]*id="todayReplanBtn"[^>]*>\s*Replan today\s*</u,
+    );
 });
 
 test("Today replan confirmation uses the requested copy", async () => {

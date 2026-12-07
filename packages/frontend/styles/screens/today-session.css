@@ -1,0 +1,195 @@
+/* Today's session: the book's name, the figures to edit, and how to finish. */
+.today-session {
+    --session-block: clamp(0.75rem, 2.4dvh, 2.5rem);
+    --session-inline: clamp(1.5rem, 2.4vw, 3rem);
+
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--session-block) var(--session-inline) 0;
+}
+
+.today-author {
+    font-size: var(--app-font-size-body);
+    color: var(--app-text-muted);
+}
+
+.today-title {
+    display: -webkit-box;
+    margin-top: var(--app-space-2);
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    font-family: var(--app-font-title);
+    font-size: var(--app-font-size-title-hero);
+    font-weight: var(--app-weight-medium);
+    line-height: var(--app-leading-title);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    -webkit-box-orient: vertical;
+}
+
+.today-measures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--app-space-4);
+    margin-top: clamp(0.75rem, 1.8dvh, 2rem);
+    font-size: var(--app-font-size-label);
+    color: var(--app-text-muted);
+}
+
+.today-measures label {
+    font-size: inherit;
+}
+
+:is(.today-position, .today-after) > .field-figure {
+    margin-top: var(--app-space-1);
+}
+
+.today-planned {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.today-measures input {
+    width: 5rem;
+    min-height: var(--app-size-compact);
+}
+
+.today-position input {
+    width: 7rem;
+}
+
+.today-unit {
+    font-size: var(--app-font-size-label);
+}
+
+.today-after .field-figure {
+    line-height: calc(var(--app-size-compact) - var(--app-space-1) - 1px);
+}
+
+.today-after .field-value {
+    line-height: inherit;
+}
+
+.today-progress {
+    margin: clamp(0.75rem, 1.8dvh, 2rem) 0;
+}
+
+.today-percent {
+    display: flex;
+    align-items: baseline;
+    font-size: inherit;
+    cursor: text;
+}
+
+.today-percent input {
+    padding-block: var(--app-space-1);
+    margin-block: calc(-1 * var(--app-space-1));
+}
+
+.today-actions {
+    display: flex;
+    gap: var(--app-space-4);
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(0.5rem, 1.2dvh, 0.75rem) var(--session-inline);
+    margin: auto calc(-1 * var(--session-inline)) 0;
+    background: var(--app-background);
+    border-top: var(--app-rule);
+}
+
+.today-session.is-empty
+    :is(.today-measures, .today-progress, .today-actions, .today-author) {
+    display: none;
+}
+
+.today-session > .empty {
+    margin-top: var(--app-space-4);
+}
+
+@media (width <= 920px) {
+    .today-session {
+        padding: 0 0 var(--app-space-3);
+    }
+
+    .today-book {
+        display: flex;
+        flex-direction: column-reverse;
+    }
+
+    .today-title {
+        -webkit-line-clamp: 2;
+        margin: 0;
+        text-wrap: wrap;
+    }
+
+    .today-author {
+        margin-top: var(--app-space-1);
+        font-size: var(--app-font-size-label);
+    }
+
+    .today-measures {
+        grid-template-columns: repeat(3, auto);
+        gap: var(--app-space-2);
+        justify-content: space-between;
+        margin-top: var(--app-space-3);
+    }
+
+    .today-planned {
+        display: block;
+        grid-column: auto;
+    }
+
+    .today-measures input {
+        width: 3.5rem;
+        min-height: var(--app-size-target);
+    }
+
+    .today-planned > .field-figure {
+        margin-top: var(--app-space-1);
+    }
+
+    .today-position input {
+        width: 5rem;
+    }
+
+    .today-progress {
+        margin-block: var(--app-space-3) 0;
+    }
+
+    .today-percent input {
+        padding-block: 0.875rem;
+        margin-block: -0.875rem;
+    }
+
+    .today-actions {
+        flex-direction: row-reverse;
+        padding: var(--app-space-3) 0 0;
+        margin: 0;
+        background: none;
+        border: 0;
+    }
+
+    .today-actions .btn-primary {
+        flex: 1;
+        padding-inline: var(--app-space-2);
+    }
+}
+
+@media (width <= 480px) {
+    .today-planned > .field-figure {
+        flex-wrap: wrap;
+        gap: var(--app-space-1);
+    }
+
+    .today-planned input {
+        width: 3rem;
+    }
+
+    .today-total,
+    .today-gain {
+        display: none;
+    }
+}

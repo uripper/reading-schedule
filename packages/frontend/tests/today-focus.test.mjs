@@ -10,7 +10,6 @@ import {
     progressDraft,
     resetTodayCarouselUiState,
     selectedBookId,
-    setMinutesEditorValue,
     setProgressDraft,
     setSelectedBookId,
 } from "../dist/renderer/app/today/today_carousel_state.js";
@@ -65,7 +64,7 @@ test("today carousel state trims keys, clones drafts, and closes the minutes edi
         rowKey: ` ${REMOVED_ROW_KEY} `,
     });
     openMinutesEditor(` ${REMOVED_ROW_KEY} `, " 15 ");
-    setMinutesEditorValue(" 20 ");
+    openMinutesEditor(REMOVED_ROW_KEY, " 20 ");
     assert.equal(selectedBookId(), REMOVED_BOOK_ID);
     assertSinglePinnedRow(REMOVED_BOOK_ID, REMOVED_ROW_KEY);
     const DRAFT = draftSnapshot(REMOVED_ROW_KEY);

@@ -9,51 +9,68 @@ export let browser;
 const LAYOUT_FIXTURE = `(() => {
         const track = document.querySelector('#todayCarouselTrack');
         track.innerHTML = ['Le Comte de Monte-Cristo', 'Literary Theory', 'Ulysses']
-            .map((title, index) => '<button class="today-carousel-item ' +
+            .map((title, index) => '<button class="item itinerary-item ' +
                 (index === 0 ? 'is-selected' : '') + '" type="button">' +
-                '<span class="today-carousel-fallback">' + title + '</span></button>').join('');
-        document.querySelector('#todayActiveBookBar').textContent =
-            'Le Comte de Monte-Cristo | Alexandre Dumas';
+                '<span class="cover"><span class="cover-title">' + title + '</span></span>' +
+                '<span class="itinerary-text"><span class="itinerary-title">' + title +
+                '</span></span></button>').join('');
+        document.querySelector('#todayStageCover').innerHTML =
+            '<span class="cover cover-hero cover-tilt"><span class="cover-title">Cover</span></span>';
+        document.querySelector('#todayBookTitle').textContent =
+            'Le Comte de Monte-Cristo';
         const toolbar = document.querySelector('.books-toolbar');
         toolbar.insertAdjacentHTML('beforeend', '<div class="books-controls">' +
-            '<label class="books-control books-control-search">Search' +
-            '<input class="books-control-input" placeholder="Search books"></label>' +
+            '<div class="field-search books-control-search">' +
+            '<input type="search" placeholder="Search books"></div>' +
             '<div class="books-secondary-controls">' +
             ['Shelf','Collection','Status','Sort','Group by'].map(label =>
                 '<label class="books-control">' + label +
                 '<select class="books-control-select"><option>All</option></select></label>'
             ).join('') + '</div></div>');
+        document.querySelector('#booksGrid').classList.add('item-grid');
         document.querySelector('#booksGrid').innerHTML =
-            '<article class="book-card"><button class="book-cover-btn">' +
-            '<span class="cover-fallback">Book cover</span></button><div class="book-meta">' +
-            '<h2 class="book-title">Le Comte de Monte-Cristo</h2>' +
-            '<p class="book-subtitle">Alexandre Dumas</p>' +
-            '<p class="book-stats">97 of 928 pages</p>' +
-            '<span class="book-status-pill">In progress</span></div></article>';
+            '<article class="book-card item"><button class="book-cover-btn">' +
+            '<span class="cover cover-standing"><span class="cover-title">Book cover</span></span>' +
+            '</button><div class="book-meta"><div>' +
+            '<h3 class="book-title">Le Comte de Monte-Cristo</h3>' +
+            '<p class="book-subtitle">Alexandre Dumas</p></div>' +
+            '<div class="book-stats"><p class="book-status">In progress</p><span class="book-pages">97 of 928 pages</span></div>' +
+            '<div class="book-actions"><button class="btn btn-icon" aria-label="Edit"></button></div>' +
+            '</div></article>';
         document.querySelector('#booksEmpty').hidden = true;
-        document.querySelector('#calendarControls').innerHTML =
-            '<button class="btn">Previous</button><h2>December 2026</h2>' +
-            '<button class="btn">Next</button>';
-        document.querySelector('#calendar').innerHTML =
-            ['M','T','W','T','F','S','S'].map(day =>
+        document.querySelector('#calendarControls').hidden = false;
+        document.querySelector('#calendarDayLabel').textContent =
+            'Wednesday, September 30, 2026';
+        document.querySelector('#calendarDayShortLabel').textContent =
+            'Wed, Sep 30, 2026';
+        const CALENDAR = document.querySelector('#calendar');
+        CALENDAR.innerHTML =
+            '<div class="calendar-weekdays">' +
+            ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(day =>
                 '<span class="calendar-weekday">' + day + '</span>').join('') +
-            '<div class="calendar-grid">' + Array.from({length: 35}, (_, i) =>
+            '</div><div class="calendar-grid">' + Array.from({length: 35}, (_, i) =>
                 '<button class="day"><span class="day-date">' + (i + 1) +
-                '</span><span class="day-event-count">2 sessions</span></button>').join('') +
+                '</span><span class="day-marks"><span class="day-planned"></span></span></button>').join('') +
             '</div>';
+        CALENDAR.classList.add('has-items');
         document.querySelector('#statsDashboard').innerHTML =
-            '<div class="stats-kpi-grid">' +
+            '<div class="stats-figures">' +
             ['Reading time','Pages','Books','Sessions'].map((label, i) =>
-                '<article class="stats-card"><h2>' + label + '</h2>' +
-                '<p class="stats-value">' + [45,97,4,2][i] + '</p>' +
+                '<article class="stats-figure"><h2 class="stats-label">' + label +
+                '</h2><p class="stats-value">' + [45,97,4,2][i] + '</p>' +
                 '<p class="stats-note">This month</p></article>').join('') +
-            '</div><div class="stats-secondary-grid"><section class="stats-panel">' +
-            '<h2 class="stats-section-heading">By status</h2></section>' +
-            '<section class="stats-panel"><h2 class="stats-section-heading">' +
-            'Monthly activity</h2><div class="month-bars">' +
-            Array.from({length:12}, (_, i) => '<div class="month-bar-item">' +
-                '<div class="month-bar-track"></div><span class="month-bar-label">' +
-                (i + 1) + '</span></div>').join('') + '</div></section></div>';
+            '</div><div class="stats-stage"><article class="stats-timeline">' +
+            '<h2 class="section-title">Monthly activity</h2>' +
+            '<div class="timeline-chart">' +
+            Array.from({length:12}, () =>
+                '<div class="timeline-month"><span class="timeline-track">' +
+                '<span class="timeline-bar" style="--share:1">' +
+                '<span class="timeline-count">12</span>' +
+                '<span class="timeline-segment is-finished"></span>' +
+                '<span class="timeline-tip">12 finishes</span></span></span>' +
+                '<span class="timeline-name">May</span>' +
+                '<span class="timeline-initial">M</span></div>').join('') +
+            '</div></article></div>';
     })()`;
 
 export function startMobileLayout() {

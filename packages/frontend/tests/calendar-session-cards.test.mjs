@@ -4,6 +4,7 @@ import test from "node:test";
 
 import { configureAppCalendarInteractions } from "../dist/renderer/app/calendar_interactions/calendar-interactions.js";
 import { withUpdatedProgress } from "../dist/renderer/books/progress.js";
+import { dayNotesBlock } from "../dist/renderer/calendar/day-notes.js";
 import { buildManualSessionAddPanel } from "../dist/renderer/calendar/details_manual_add.js";
 import { minutesFormForSession } from "../dist/renderer/calendar/details_minutes_form.js";
 import { buildTodaySessionItem } from "../dist/renderer/calendar/details_session_today.js";
@@ -32,7 +33,7 @@ test("Schedule uses the shared Add Book button for manual sessions", (context) =
         },
     });
 
-    assert.equal(PANEL.querySelector(".btn-add-book").textContent, "Add Book");
+    assert.equal(PANEL.querySelector(".btn-primary").textContent, "Add Book");
 });
 
 function calendarHandlers() {
@@ -69,16 +70,42 @@ function cardFixture(handlers) {
     });
 }
 
-test("the expected finish badge gets its own row in the card header", (context) => {
+test("the day names the books that end or are due on it", (context) => {
     const DOM = installFakeDom();
     context.after(() => DOM.restore());
-    const CARD = cardFixture(calendarHandlers());
-    const BADGE = CARD.querySelector(".day-finish-badge");
+    const [BLOCK] = dayNotesBlock({
+        deadlines: [],
+        expected: ["Metaphysics", "Emma"],
+        finished: ["Ulysses"],
+    });
 
-    assert.equal(BADGE.textContent, "Expected finish");
+    assert.deepEqual(
+        BLOCK.querySelectorAll(".pair").map((pair) =>
+            pair.children.map((child) => child.textContent),
+        ),
+        [
+            ["Finished", "Ulysses"],
+            ["Expected finish", "Metaphysics, Emma"],
+        ],
+    );
+    assert.deepEqual(
+        dayNotesBlock({ deadlines: [], expected: [], finished: [] }),
+        [],
+    );
+});
+
+test("a completed session says so and can be undone", (context) => {
+    const DOM = installFakeDom();
+    context.after(() => DOM.restore());
+    const HANDLERS = calendarHandlers();
+    cardFixture(HANDLERS).querySelector(".btn-session-completion").click();
+    const DONE = cardFixture(HANDLERS);
+
+    assert.ok(DONE.classList.contains("is-done"));
+    assert.ok(DONE.querySelector(".day-session-done"));
     assert.equal(
-        BADGE.parentElement,
-        CARD.querySelector(".day-session-header"),
+        DONE.querySelector(".btn-session-completion").textContent,
+        "Mark session incomplete",
     );
 });
 
@@ -119,12 +146,13 @@ test("ending percent edits inline and completion uses its own action", (context)
     FORM.onsubmit(editorEvent("Enter"));
     assert.equal(value.textContent, "60%");
     assert.equal(input.hidden, true);
-    assert.equal(CARD.classList.contains("is-complete"), false);
+    assert.equal(CARD.classList.contains("is-done"), false);
     assert.deepEqual(HANDLERS.getBookById(ROW.book_id).pages_read, 120);
     assert.equal(HANDLERS.isSessionCompleted("2026-11-05|1|book-1"), false);
 
     const COMPLETION = CARD.querySelector(".btn-session-completion");
-    assert.ok(COMPLETION.classList.contains("btn-complete"));
+    assert.equal(COMPLETION.getAttribute("aria-pressed"), "false");
+    assert.equal(COMPLETION.classList.contains("btn-primary"), false);
     assert.equal(COMPLETION.textContent, "Complete session");
     COMPLETION.click();
     assert.equal(HANDLERS.isSessionCompleted("2026-11-05|1|book-1"), true);
@@ -146,7 +174,7 @@ test("duration editing keeps the label and cancels or saves in place", (context)
     });
     const { action, input, value } = editorNodes(FORM);
 
-    assert.equal(value.textContent, "30 minutes");
+    assert.equal(value.textContent, "30");
     assert.equal(input.hidden, true);
     action.click();
     assert.equal(input.hidden, false);

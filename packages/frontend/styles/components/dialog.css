@@ -1,0 +1,149 @@
+/*
+ * Dialogs. Any <dialog> is a flat surface on a scrim; compose its inside from
+ * .dialog-header, .dialog-body, and .dialog-actions. .dialog-full fills a phone.
+ */
+dialog {
+    --dialog-gap: var(--app-space-6);
+    --dialog-padding: var(--app-space-6);
+
+    width: min(
+        var(--dialog-width, 30rem),
+        calc(100vw - 2 * var(--app-space-4))
+    );
+    max-width: none;
+    max-height: min(
+        90dvh,
+        100dvh - 2 * var(--app-space-4) - env(safe-area-inset-top) -
+            env(safe-area-inset-bottom)
+    );
+    padding: var(--dialog-padding);
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: var(--app-text);
+    background: var(--app-surface);
+    border: var(--app-rule);
+    box-shadow: var(--app-shadow-float);
+}
+
+/* Its panes pad themselves. */
+dialog.book-dialog {
+    --dialog-gap: 0px;
+    --dialog-padding: 0px;
+}
+
+dialog::backdrop {
+    background: var(--app-scrim);
+}
+
+dialog[open] {
+    animation: dialog-rise var(--app-motion-base) var(--app-motion-ease);
+}
+
+dialog[open]::backdrop {
+    animation: dialog-dim var(--app-motion-base) linear;
+}
+
+@keyframes dialog-rise {
+    from {
+        opacity: 0;
+        translate: 0 0.75rem;
+    }
+}
+
+@keyframes dialog-dim {
+    from {
+        opacity: 0;
+    }
+}
+
+.dialog-header {
+    display: flex;
+    gap: var(--app-space-4);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--app-space-4) var(--dialog-padding);
+    margin: calc(-1 * var(--dialog-padding)) calc(-1 * var(--dialog-padding))
+        var(--dialog-gap);
+    background: var(--app-background);
+    border-bottom: var(--app-rule);
+}
+
+.dialog-title {
+    font-size: var(--app-font-size-section);
+    font-weight: var(--app-weight-semibold);
+    line-height: var(--app-leading-tight);
+}
+
+.dialog-header > .btn-icon {
+    margin: -0.5rem -0.5rem -0.5rem 0;
+}
+
+.dialog-body {
+    display: grid;
+    gap: var(--app-space-3);
+}
+
+.dialog-warning {
+    color: var(--app-danger);
+}
+
+.dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-3);
+    align-items: stretch;
+    justify-content: flex-end;
+    padding: var(--app-space-4) var(--dialog-padding);
+    margin: var(--dialog-gap) calc(-1 * var(--dialog-padding))
+        calc(-1 * var(--dialog-padding));
+    background: var(--app-background);
+    border-top: var(--app-rule);
+}
+
+.dialog-actions > .btn {
+    padding-inline: var(--app-space-4);
+}
+
+.dialog-actions > .btn-quiet {
+    background-origin: content-box;
+}
+
+.action-confirm-message {
+    line-height: var(--app-leading-body);
+}
+
+#helpDialog {
+    --dialog-width: 47.5rem;
+}
+
+#helpDialog > .row {
+    margin-block: var(--app-space-4) var(--app-space-6);
+}
+
+#logOutput {
+    max-height: 45dvh;
+    padding-inline: 0;
+    margin-block: var(--app-space-2) 0;
+    color: var(--app-text-muted);
+    border-width: var(--app-rule-width) 0 0;
+}
+
+@media (width <= 920px) {
+    dialog {
+        --dialog-padding: var(--app-space-4);
+    }
+
+    .dialog-full {
+        width: 100%;
+        height: 100dvh;
+        max-height: none;
+        padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+        border: 0;
+    }
+}
+
+@media (width <= 480px) {
+    .dialog-actions > .btn-primary {
+        flex: 1;
+    }
+}

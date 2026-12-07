@@ -4,17 +4,19 @@ import {
     estimatedFinishButton,
     finishedDateButton,
 } from "./card-navigation-buttons.ts";
-import { bindReadCardHolo } from "./card_holo.ts";
+import { createCover } from "./cover-node.ts";
+import { bindFinishedCoverContours } from "./finished-cover-contours.ts";
 import { bookCoverSrc } from "./model-normalize.ts";
 import { subtitle } from "./presenters.ts";
 import {
+    BOOK_STATUS_DROPPED,
     BOOK_STATUS_IN_PROGRESS,
     BOOK_STATUS_READ,
     BOOK_STATUS_TO_READ,
     statusLabel,
 } from "./status_catalog.ts";
 
-const CARD_CLASS = "book-card";
+const CARD_CLASS = "book-card item";
 const READ_CARD_CLASS = "is-read-card";
 const NO_COVER_LABEL = "Click to Add Cover";
 
@@ -31,7 +33,7 @@ export function cardClassNameForStatus(status: Book["status"]): string {
 }
 
 /**
- * Builds the finish-date node shown beside the card command stack.
+ * Builds the finish-date node shown under the card stats.
  * @param book - Book model to inspect.
  * @param context - Shared render context for finish dates and navigation.
  * @returns Finished-date control for read books, estimated-finish control
@@ -58,79 +60,34 @@ function finishDateNode(
 }
 
 /**
- * Creates the image element for a covered book.
- * @param cover - Cover image source.
- * @param title - Title used for alt text.
- * @returns Configured cover image element.
- */
-function coverImageNode(cover: string, title: string): HTMLImageElement {
-    const IMAGE = document.createElement("img");
-    IMAGE.src = cover;
-    IMAGE.alt = `Cover of ${title}`;
-    IMAGE.loading = "lazy";
-    IMAGE.dataset.fallbackCover = "1";
-    return IMAGE;
-}
-
-/**
- * Creates the fallback element for books without a cover.
- * @returns Configured fallback cover element.
- */
-function coverFallbackNode(): HTMLDivElement {
-    const FALLBACK = document.createElement("div");
-    FALLBACK.className = "cover-fallback";
-    FALLBACK.textContent = NO_COVER_LABEL;
-    return FALLBACK;
-}
-
-/**
- * Creates the base cover button shared by both cover states.
- * @param bookId - Book identifier assigned to the button dataset.
- * @returns Configured cover button shell.
- */
-function coverButtonShell(bookId: string): HTMLButtonElement {
-    const COVER_BUTTON = document.createElement("button");
-    COVER_BUTTON.className = "book-cover-btn edit-book-btn";
-    COVER_BUTTON.dataset.bookId = bookId;
-    COVER_BUTTON.type = "button";
-    return COVER_BUTTON;
-}
-
-/**
- * Appends cover-specific content into the shared cover button.
- * @param coverButton - Cover button receiving the rendered content.
- * @param book - Book model whose cover state is rendered.
- * @param title - Title used for image alt text.
- */
-function appendCoverContent(
-    coverButton: HTMLButtonElement,
-    book: Book,
-    title: string,
-): void {
-    const COVER = bookCoverSrc(book);
-    if (!COVER) {
-        coverButton.append(coverFallbackNode());
-        return;
-    }
-    coverButton.classList.add("has-cover");
-    coverButton.append(coverImageNode(COVER, title));
-    if (book.status === BOOK_STATUS_READ) {
-        bindReadCardHolo(coverButton);
-    }
-}
-
-/**
- * Builds the cover button for one rendered book card.
+ * Builds the cover button for one book: its image, or its landscape and title.
  * @param book - Book object used to build the cover button.
- * @param title - Title of the book used for the image alt text.
- * @returns Button element containing the cover image or a fallback placeholder.
+ * @param title - Title shown or described by the cover.
+ * @returns Button that opens the book.
  */
 export function coverButtonForBook(
     book: Book,
     title: string,
 ): HTMLButtonElement {
-    const COVER_BUTTON = coverButtonShell(String(book.book_id || ""));
-    appendCoverContent(COVER_BUTTON, book, title);
+    const COVER_BUTTON = document.createElement("button");
+    COVER_BUTTON.className = "book-cover-btn edit-book-btn";
+    COVER_BUTTON.dataset.bookId = String(book.book_id || "");
+    COVER_BUTTON.type = "button";
+    const SRC = bookCoverSrc(book);
+    const COVER = createCover({
+        artwork: { author: book.author, pagesTotal: book.pages_total, title },
+        loading: "lazy",
+        src: SRC,
+        title,
+    });
+    COVER.classList.add("cover-standing");
+    if (!SRC) {
+        COVER_BUTTON.setAttribute("aria-label", `${title}. ${NO_COVER_LABEL}`);
+    }
+    COVER_BUTTON.append(COVER);
+    if (book.status === BOOK_STATUS_READ) {
+        bindFinishedCoverContours(COVER_BUTTON);
+    }
     return COVER_BUTTON;
 }
 
@@ -140,21 +97,34 @@ export function coverButtonForBook(
  * @returns Configured title heading element.
  */
 export function cardHeadingNode(title: string): HTMLHeadingElement {
-    const HEADING = document.createElement("h1");
+    const HEADING = document.createElement("h3");
     HEADING.className = "book-title";
     HEADING.textContent = title;
+    HEADING.title = title;
     return HEADING;
 }
 
+const STATUS_ICONS: Record<Book["status"], string> = {
+    [BOOK_STATUS_DROPPED]: "icon-x",
+    [BOOK_STATUS_IN_PROGRESS]: "icon-book-open",
+    [BOOK_STATUS_READ]: "icon-check",
+    [BOOK_STATUS_TO_READ]: "icon-bookmark",
+};
+
 /**
- * Creates the status pill for a book card.
+ * Creates the status of a book card: its icon and its word.
  * @param status - Book status value.
  * @returns Configured status element.
  */
-export function cardStatusNode(status: Book["status"]): HTMLSpanElement {
-    const STATUS = document.createElement("span");
-    STATUS.className = `book-status-pill is-${status}`;
-    STATUS.textContent = statusLabel(status);
+export function cardStatusNode(status: Book["status"]): HTMLParagraphElement {
+    const STATUS = document.createElement("p");
+    STATUS.className = "book-status";
+    const ICON = document.createElement("span");
+    ICON.className = `icon ${STATUS_ICONS[status]}`;
+    ICON.setAttribute("aria-hidden", "true");
+    const WORD = document.createElement("span");
+    WORD.textContent = statusLabel(status);
+    STATUS.append(ICON, WORD);
     return STATUS;
 }
 
@@ -177,45 +147,46 @@ export function cardSubtitleNode(book: Book): HTMLParagraphElement {
  */
 function editBookButton(bookId: string): HTMLButtonElement {
     const EDIT_BTN = document.createElement("button");
-    EDIT_BTN.className = "btn edit-btn edit-book-btn";
+    EDIT_BTN.className = "btn btn-icon edit-book-btn";
     EDIT_BTN.type = "button";
     EDIT_BTN.dataset.bookId = bookId;
-    EDIT_BTN.textContent = "Edit";
+    EDIT_BTN.setAttribute("aria-label", "Edit");
+    const ICON = document.createElement("span");
+    ICON.className = "icon icon-pencil";
+    ICON.setAttribute("aria-hidden", "true");
+    EDIT_BTN.append(ICON);
     return EDIT_BTN;
 }
 
 /**
- * Creates the stacked card command buttons.
- * @param bookId - Book identifier used by card actions.
- * @returns Configured command stack element.
+ * Creates the corner of a book card, which holds its Edit command.
+ * @param bookId - Book identifier used by the command.
+ * @returns Configured corner.
  */
-function cardCommandStackNode(bookId: string): HTMLDivElement {
-    const STACK = document.createElement("div");
-    STACK.className = "book-card-command-stack";
-    STACK.append(editBookButton(bookId));
-    return STACK;
+export function cardActionsNode(bookId: string): HTMLDivElement {
+    const ACTIONS = document.createElement("div");
+    ACTIONS.className = "book-actions";
+    ACTIONS.append(editBookButton(bookId));
+    return ACTIONS;
 }
 
 /**
- * Creates the actions wrapper for a book card.
- * @param book - Book model whose actions are rendered.
- * @param bookId - Book identifier used by card actions.
+ * Creates the finish-date line of a book card.
+ * @param book - Book model whose finish date is shown.
  * @param context - Shared render context for finish-date navigation.
- * @returns Configured actions element.
+ * @returns Configured line, empty when no finish date applies.
  */
-export function cardActionsNode(
+export function cardFinishNode(
     book: Book,
-    bookId: string,
     context: CardRenderContext,
 ): HTMLDivElement {
-    const ACTIONS = document.createElement("div");
-    ACTIONS.className = "book-actions";
-    const FINISH_NODE = finishDateNode(book, context);
-    if (FINISH_NODE !== null) {
-        ACTIONS.append(FINISH_NODE);
+    const FINISH = document.createElement("div");
+    FINISH.className = "book-finish";
+    const BUTTON = finishDateNode(book, context);
+    if (BUTTON !== null) {
+        FINISH.append(BUTTON);
     }
-    ACTIONS.append(cardCommandStackNode(bookId));
-    return ACTIONS;
+    return FINISH;
 }
 
 /**

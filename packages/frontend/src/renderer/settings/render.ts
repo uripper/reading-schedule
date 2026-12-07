@@ -1,6 +1,6 @@
+/** Draws each setting as a row: what it is at the start, its value at the end. */
 import type { FieldDefinition } from "../../types/types.ts";
 import { el } from "../dom.ts";
-import { hintDot } from "../hint-dot.ts";
 
 type InputFieldDefinition = Extract<
     FieldDefinition,
@@ -135,13 +135,6 @@ function bindNumberConstraints(
     bindNumericNormalization(inputNode, field);
 }
 
-function appendHint(label: HTMLElement, hint?: string): void {
-    const DOT = hintDot(hint);
-    if (DOT !== null) {
-        label.append(DOT);
-    }
-}
-
 function appendSelectOptions(
     selectNode: HTMLSelectElement,
     options: SelectFieldDefinition["options"],
@@ -186,26 +179,16 @@ function createInputFieldInput(field: InputFieldDefinition): HTMLInputElement {
     return INPUT_NODE;
 }
 
-function createFieldInputNode(
-    field: FieldDefinition,
-): HTMLInputElement | HTMLSelectElement {
-    if (field.type === "select") {
-        const SELECT_NODE = document.createElement("select");
-        appendSelectOptions(SELECT_NODE, field.options);
-        return SELECT_NODE;
-    }
-    return createInputFieldInput(field);
-}
-
-function fieldLabelText(field: FieldDefinition): HTMLSpanElement {
-    const TEXT = document.createElement("span");
-    TEXT.textContent = field.label;
-    return TEXT;
+function spanNode(className: string, text: string): HTMLSpanElement {
+    const NODE = document.createElement("span");
+    NODE.className = className;
+    NODE.textContent = text;
+    return NODE;
 }
 
 function readingSpeedLink(): HTMLAnchorElement {
     const LINK = document.createElement("a");
-    LINK.className = "settings-field-link";
+    LINK.className = "settings-link";
     LINK.rel = "noreferrer";
     LINK.target = "_blank";
     LINK.setAttribute("href", READING_SPEED_TEST_URL);
@@ -213,64 +196,48 @@ function readingSpeedLink(): HTMLAnchorElement {
     return LINK;
 }
 
-function appendFieldLabelContents(
-    label: HTMLLabelElement,
-    field: FieldDefinition,
-): void {
-    const LABEL_ROW = document.createElement("span");
-    LABEL_ROW.className = "settings-field-label-row";
-    LABEL_ROW.append(fieldLabelText(field));
-    appendHint(LABEL_ROW, field.hint);
-    if (field.id === READING_SPEED_FIELD_ID) {
-        LABEL_ROW.append(readingSpeedLink());
+function fieldLabel(field: FieldDefinition): HTMLSpanElement {
+    const LABEL = spanNode("settings-label", "");
+    LABEL.append(spanNode("", field.label));
+    if (field.hint !== undefined) {
+        LABEL.append(spanNode("hint-text", field.hint));
     }
-    label.append(LABEL_ROW);
-}
-
-function fieldWrapper(field: FieldDefinition): HTMLElement {
-    const WRAPPER = document.createElement("div");
-    WRAPPER.className = "settings-field";
-    WRAPPER.dataset.settingField = field.id;
-    return WRAPPER;
-}
-
-function checkboxLabel(
-    field: FieldDefinition,
-    inputNode: HTMLInputElement,
-): HTMLLabelElement {
-    const LABEL = document.createElement("label");
-    LABEL.className = "settings-field-checkbox";
-    LABEL.append(inputNode, fieldLabelText(field));
-    appendHint(LABEL, field.hint);
+    if (field.id === READING_SPEED_FIELD_ID) {
+        LABEL.append(readingSpeedLink());
+    }
     return LABEL;
 }
 
-function appendNonCheckboxField(
-    wrapper: HTMLElement,
-    field: FieldDefinition,
-    inputNode: HTMLInputElement | HTMLSelectElement,
-): void {
-    const LABEL = document.createElement("label");
-    LABEL.htmlFor = field.id;
-    appendFieldLabelContents(LABEL, field);
-    wrapper.append(LABEL, inputNode);
+function selectControl(field: SelectFieldDefinition): HTMLSelectElement {
+    const SELECT = document.createElement("select");
+    SELECT.id = field.id;
+    appendSelectOptions(SELECT, field.options);
+    return SELECT;
 }
 
-function renderFieldInput(field: FieldDefinition): HTMLElement {
-    const WRAPPER = fieldWrapper(field);
-    const INPUT_NODE = createFieldInputNode(field);
-    INPUT_NODE.id = field.id;
-    if (field.type === "checkbox" && INPUT_NODE instanceof HTMLInputElement) {
-        WRAPPER.append(checkboxLabel(field, INPUT_NODE));
-        return WRAPPER;
+function fieldControl(field: FieldDefinition): HTMLElement {
+    if (field.type === "select") {
+        return selectControl(field);
     }
-    appendNonCheckboxField(WRAPPER, field, INPUT_NODE);
-    return WRAPPER;
+    const INPUT = createInputFieldInput(field);
+    INPUT.id = field.id;
+    if (field.type === "checkbox") {
+        INPUT.className = "switch";
+    }
+    return INPUT;
+}
+
+function fieldRow(field: FieldDefinition): HTMLElement {
+    const ROW = document.createElement("label");
+    ROW.className = "settings-row";
+    ROW.dataset.settingField = field.id;
+    ROW.append(fieldLabel(field), fieldControl(field));
+    return ROW;
 }
 
 export function renderGrid(
     id: string,
     fieldDefinitions: FieldDefinition[],
 ): void {
-    el(id).replaceChildren(...fieldDefinitions.map(renderFieldInput));
+    el(id).replaceChildren(...fieldDefinitions.map(fieldRow));
 }

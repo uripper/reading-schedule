@@ -17,7 +17,7 @@ function closeOnBlur(menu: HTMLDetailsElement, event: FocusEvent): void {
 /** Builds the keyboard-accessible trigger for the disclosure. */
 function menuTrigger(): HTMLElement {
     const TRIGGER = document.createElement("summary");
-    TRIGGER.className = "btn btn-icon btn-quiet day-session-menu-trigger";
+    TRIGGER.className = "btn btn-icon day-session-menu-trigger";
     TRIGGER.setAttribute("aria-label", "Session actions");
     const ICON = document.createElement("span");
     ICON.className = "icon icon-ellipsis";
@@ -33,7 +33,7 @@ function libraryAction(
 ): HTMLButtonElement {
     const LIBRARY = document.createElement("button");
     LIBRARY.type = "button";
-    LIBRARY.className = "btn btn-primary day-session-library";
+    LIBRARY.className = "menu-option menu-option-inline";
     LIBRARY.textContent = "See book in library";
     const MENU = menu;
     LIBRARY.onclick = () => {
@@ -57,11 +57,13 @@ export function sessionMenu(bookId: string): HTMLDetailsElement {
             TRIGGER.focus();
         }
     };
-    const ACTION = libraryAction(bookId, MENU);
-    ACTION.dataset.floatingWidth = CONTENT_WIDTH;
+    const ACTIONS = document.createElement("div");
+    ACTIONS.className = "menu";
+    ACTIONS.dataset.floatingWidth = CONTENT_WIDTH;
+    ACTIONS.append(libraryAction(bookId, MENU));
     MENU.addEventListener("toggle", () => {
-        syncFloatingMenu(ACTION, TRIGGER, MENU.open);
+        syncFloatingMenu(ACTIONS, TRIGGER, MENU.open);
     });
-    MENU.append(TRIGGER, ACTION);
+    MENU.append(TRIGGER, ACTIONS);
     return MENU;
 }

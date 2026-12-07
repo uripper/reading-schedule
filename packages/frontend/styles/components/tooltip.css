@@ -1,0 +1,51 @@
+/* Hint: a question mark whose text opens on hover or focus. */
+.hint-dot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-left: var(--app-space-2);
+    font-size: var(--app-font-size-label);
+    color: var(--app-text-muted);
+    cursor: help;
+    border: var(--app-rule);
+}
+
+.hint-dot:hover,
+.hint-dot:focus-visible {
+    color: var(--app-text);
+    border-color: currentcolor;
+}
+
+.hint-dot::after {
+    position: absolute;
+    top: calc(100% + var(--app-space-2));
+    right: -1px;
+    z-index: 20;
+    width: min(18.75rem, 70vw);
+    padding: var(--app-space-3);
+    font-size: var(--app-font-size-label);
+    line-height: var(--app-leading-body);
+    color: var(--app-text);
+    pointer-events: none;
+    content: attr(data-tip);
+    background: var(--app-surface);
+    border: var(--app-rule-field);
+    box-shadow: var(--app-shadow-float);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-0.25rem);
+    transition:
+        opacity var(--app-motion-fast) var(--app-motion-ease),
+        visibility var(--app-motion-fast),
+        transform var(--app-motion-fast) var(--app-motion-ease);
+}
+
+.hint-dot:hover::after,
+.hint-dot:focus-visible::after {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+}

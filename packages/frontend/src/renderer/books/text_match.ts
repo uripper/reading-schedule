@@ -106,7 +106,7 @@ export function highlightedLabel(
     range: TextMatchRange | null,
 ): HTMLSpanElement {
     const LABEL = document.createElement("span");
-    LABEL.className = "book-result-label";
+    LABEL.className = "menu-option-inline-label";
     if (range === null) {
         LABEL.textContent = text;
         return LABEL;

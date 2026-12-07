@@ -16,7 +16,6 @@ import {
     minutesEditor,
     openMinutesEditor,
     pinRowKey,
-    setMinutesEditorValue,
 } from "./today_carousel_state.ts";
 
 /**
@@ -62,6 +61,11 @@ function saveMinutesUpdate(
     if (BINDINGS === null) {
         return;
     }
+    if (PARSED.minutes === options.active.row.minutes) {
+        closeMinutesEditor();
+        BINDINGS.rerender();
+        return;
+    }
     const APPLIED = BINDINGS.onSessionMinutesUpdated({
         minutes: PARSED.minutes,
         row: options.active.row.row,
@@ -74,35 +78,39 @@ function saveMinutesUpdate(
     BINDINGS.rerender();
 }
 
-function bindMinutesEditButton(
-    button: HTMLButtonElement,
-    input: HTMLInputElement,
-    options: MinutesEditorOptions,
-): void {
-    const BUTTON = button;
-    BUTTON.onclick = () => {
-        const EDIT_STATE = minutesEditor();
-        const IS_EDITING_ACTIVE_ROW =
-            EDIT_STATE?.rowKey === options.active.row.rowKey;
-        if (!IS_EDITING_ACTIVE_ROW) {
-            openMinutesEditor(
-                options.active.row.rowKey,
-                String(options.active.row.minutes),
-            );
-            options.onUiRerender();
-            return;
-        }
-        saveMinutesUpdate(options, input.value);
-    };
+/** Drops unsaved minutes and shows the planned ones again. */
+function discardMinutesDraft(options: MinutesEditorOptions): void {
+    closeMinutesEditor();
+    options.onUiRerender();
 }
 
-function bindMinutesInputKeys(
+/** Saves minutes still being edited when the reader moves on. */
+function saveMinutesOnBlur(
     input: HTMLInputElement,
     options: MinutesEditorOptions,
 ): void {
-    const INPUT = input;
+    const ROW_KEY = options.active.row.rowKey;
+    if (minutesEditor()?.rowKey !== ROW_KEY) {
+        return;
+    }
+    saveMinutesUpdate(options, input.value);
+    if (minutesEditor()?.rowKey === ROW_KEY) {
+        discardMinutesDraft(options);
+    }
+}
+
+/**
+ * Binds the planned-minutes field to the current active session: Enter or
+ * leaving the field saves, Escape restores the planned minutes.
+ * @param options - Active row context and mutation callbacks.
+ */
+export function bindMinutesEditor(options: MinutesEditorOptions): void {
+    const INPUT = el<HTMLInputElement>("todayMinutesInput");
     INPUT.oninput = () => {
-        setMinutesEditorValue(INPUT.value);
+        openMinutesEditor(options.active.row.rowKey, INPUT.value);
+    };
+    INPUT.onblur = () => {
+        saveMinutesOnBlur(INPUT, options);
     };
     INPUT.onkeydown = (event) => {
         if (event.key === "Enter") {
@@ -112,21 +120,9 @@ function bindMinutesInputKeys(
         }
         if (event.key === "Escape") {
             event.preventDefault();
-            closeMinutesEditor();
-            options.onUiRerender();
+            discardMinutesDraft(options);
         }
     };
-}
-
-/**
- * Binds the Today inline minutes editor to the current active session.
- * @param options - Active row context and mutation callbacks.
- */
-export function bindMinutesEditor(options: MinutesEditorOptions): void {
-    const EDIT_BTN = el<HTMLButtonElement>("todayMinutesEditBtn");
-    const INPUT = el<HTMLInputElement>("todayMinutesInput");
-    bindMinutesEditButton(EDIT_BTN, INPUT, options);
-    bindMinutesInputKeys(INPUT, options);
 }
 
 function progressUpdateDraft(): { pagesText: string; percentText: string } {

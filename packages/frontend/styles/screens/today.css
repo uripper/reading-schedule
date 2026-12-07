@@ -1,0 +1,144 @@
+/* Today: a stage that fills the window, with the day's itinerary beneath it. */
+.today-metrics {
+    gap: var(--app-space-8);
+}
+
+.today-metrics > p {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: var(--app-space-3);
+    align-items: center;
+    font-size: var(--app-font-size-label);
+    line-height: var(--app-leading-tight);
+    color: var(--app-text-muted);
+}
+
+.today-metrics strong {
+    grid-row: 2;
+    font-size: var(--app-font-size-title-list);
+    color: var(--app-text);
+    white-space: nowrap;
+}
+
+.today-goal > .meter {
+    grid-row: 2;
+    width: 8rem;
+}
+
+.today-stage {
+    display: grid;
+    flex: 1 0 auto;
+    grid-template-columns: 53fr 47fr;
+    min-height: 21.25rem;
+    background: var(--app-surface);
+    border: var(--app-rule);
+}
+
+.today-artwork {
+    position: relative;
+    overflow: hidden;
+    container-type: size;
+    touch-action: pan-y;
+    background: var(--app-background);
+}
+
+.today-artwork-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Every cover shares one cell, so a swap crosses over in place. */
+.today-cover {
+    --cover-fit-width: 40cqw;
+    --cover-fit-height: 62cqh;
+
+    position: absolute;
+    inset: 0 auto 0 28cqw;
+    display: grid;
+    place-items: center;
+    transform: translateX(-50%);
+}
+
+.today-cover > .cover {
+    grid-area: 1 / 1;
+    animation: today-cover-arrive var(--app-motion-slow) var(--app-motion-ease);
+}
+
+.today-cover > .cover.is-leaving {
+    pointer-events: none;
+    animation: today-cover-leave var(--app-motion-base) var(--app-motion-ease)
+        forwards;
+}
+
+.today-stage:has(.today-session.is-complete) .cover-tilt {
+    rotate: 0deg;
+}
+
+@keyframes today-cover-arrive {
+    from {
+        opacity: 0;
+        translate: 1.5rem 0;
+    }
+}
+
+@keyframes today-cover-leave {
+    to {
+        opacity: 0;
+        rotate: -7deg;
+        translate: -1.5rem 0;
+    }
+}
+
+@media (width <= 920px) {
+    .today-metrics {
+        gap: var(--app-space-6);
+    }
+
+    .today-goal .meter {
+        display: none;
+    }
+
+    .today-stage {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: none;
+        border: 0;
+    }
+
+    .today-artwork {
+        --cover-above: 2rem;
+        --cover-below: 2rem;
+
+        flex: 1 0 clamp(8rem, 20dvh, 15rem);
+        margin-inline: calc(-1 * var(--app-gutter));
+        background: none;
+    }
+
+    .today-stage:has(.today-session.is-empty) > .today-artwork {
+        max-height: 45dvh;
+    }
+
+    .today-artwork-canvas {
+        mask: linear-gradient(black 70%, transparent);
+    }
+
+    .today-cover {
+        --cover-fit-width: 70cqw;
+        --cover-fit-height: calc(
+            100cqh - var(--cover-above) - var(--cover-below)
+        );
+
+        inset: var(--cover-above) 0 var(--cover-below);
+        transform: none;
+    }
+}
+
+@media (width <= 480px) {
+    .today-artwork {
+        --cover-above: 0.75rem;
+        --cover-below: 1.25rem;
+    }
+}

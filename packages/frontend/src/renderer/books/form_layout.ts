@@ -56,7 +56,7 @@ function createCollectionInput(): HTMLInputElement {
  */
 function createCollectionBox(): HTMLDivElement {
     const BOX = document.createElement("div");
-    BOX.className = "combobox-field control-focus-ring";
+    BOX.className = "combobox-field";
     const CHIPS = document.createElement("div");
     CHIPS.id = "bookCollectionChips";
     CHIPS.className = "book-collection-chips";
@@ -74,14 +74,13 @@ function createCollectionBox(): HTMLDivElement {
 function createCollectionsField(): HTMLDivElement {
     const FIELD = document.createElement("div");
     FIELD.id = "bookCollectionsField";
-    FIELD.className = "book-collections book-collection-picker";
+    FIELD.className = "book-field book-field-wide";
     const LABEL = document.createElement("label");
-    LABEL.className = "book-field-label";
     LABEL.htmlFor = "bookCollectionInput";
     LABEL.textContent = "Collections";
     const RESULTS = document.createElement("div");
     RESULTS.id = "bookCollectionResults";
-    RESULTS.className = "book-search-results";
+    RESULTS.className = "menu";
     RESULTS.setAttribute("role", "listbox");
     RESULTS.setAttribute("aria-multiselectable", "true");
     RESULTS.setAttribute("aria-label", "Collection options");
@@ -96,7 +95,7 @@ function createCollectionsField(): HTMLDivElement {
 function createShelfCollectionsHelp(): HTMLParagraphElement {
     const HELP = document.createElement("p");
     HELP.id = SHELF_HELP_ID;
-    HELP.className = "book-field-help";
+    HELP.className = "section-note book-field-wide";
     HELP.textContent =
         "A book lives on one shelf but can be in any number of collections.";
     return HELP;
@@ -138,7 +137,7 @@ function createReadAgainButton(): HTMLButtonElement {
 /** Places Read Again beside the status it changes. */
 function createStatusField(): HTMLDivElement {
     const FIELD = document.createElement("div");
-    FIELD.className = "book-status-field";
+    FIELD.className = "book-field book-status-field";
     FIELD.append(createStatusSelectLabel(), createReadAgainButton());
     return FIELD;
 }

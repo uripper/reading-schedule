@@ -30,6 +30,7 @@ import {
     createDialogSessionState,
     dialogSubmitPayload,
 } from "./dialog-session.ts";
+import { bindBookDialogStage, renderBookDialogStage } from "./dialog-stage.ts";
 import {
     bindBookDialogProgressSync,
     renderBookDialogProgress,
@@ -96,6 +97,7 @@ function initializeBookDialogRefs(): ReturnType<typeof getBookFormRefs> {
     bindCollectionPicker(REFS);
     bindCoverUpload(REFS);
     bindCoverPaste(REFS);
+    bindBookDialogStage(REFS);
     bindBulkEditDirtyTracking(REFS);
     return REFS;
 }
@@ -113,6 +115,7 @@ function createLookupControl(
         onPick: (item) => {
             applyLookupItem(refs, item);
             renderBookDialogProgress(refs);
+            renderBookDialogStage(refs);
         },
         resultsEl: refs.searchResults,
         searchButton: el<HTMLButtonElement>("bookSearchBtn"),

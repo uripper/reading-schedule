@@ -6,8 +6,8 @@ import { SORT_DIRECTION_ASC, SORT_DIRECTION_DESC } from "./sort.ts";
 import { GROUP_OPTIONS_BASE, SORT_OPTIONS } from "./toolbar_options.ts";
 
 const SEARCH_PLACEHOLDER = "Search title, author, etc...";
-/** Adds the collections icon so the filter is easy to find. */
-const COLLECTION_FIELD_CLASS = "books-control-field-collection";
+/** Hides a label whose select already says what it filters. */
+const HIDDEN_LABEL_CLASS = "visually-hidden";
 
 /**
  * Creates a standard `<option>` element.
@@ -23,24 +23,8 @@ function createOptionNode(value: string, label: string): HTMLOptionElement {
 }
 
 /**
- * Wraps a toolbar input or select so CSS can draw its leading/trailing icon.
- * @param control - Input or select element to wrap.
- * @param modifier - Field variant (`search` or `select`).
- * @returns Wrapper element containing the control.
- */
-function createControlField(
-    control: HTMLElement,
-    modifier: string,
-): HTMLSpanElement {
-    const FIELD = document.createElement("span");
-    FIELD.className = `books-control-field books-control-field-${modifier}`;
-    FIELD.append(control);
-    return FIELD;
-}
-
-/**
  * Creates a labeled toolbar `<select>` control from option definitions.
- * @param labelText - Visible label text.
+ * @param labelText - Label text.
  * @param selectId - DOM id assigned to select element.
  * @param options - Options used to populate the select.
  * @returns Label/select pair ready for toolbar insertion.
@@ -49,10 +33,15 @@ function createLabeledSelect(
     labelText: string,
     selectId: string,
     options: OptionDefinition[],
-): { label: HTMLLabelElement; select: HTMLSelectElement } {
+): {
+    label: HTMLLabelElement;
+    select: HTMLSelectElement;
+    text: HTMLSpanElement;
+} {
     const LABEL = document.createElement("label");
     LABEL.className = "books-control";
-    LABEL.textContent = labelText;
+    const TEXT = document.createElement("span");
+    TEXT.textContent = labelText;
     const SELECT = document.createElement("select");
     SELECT.id = selectId;
     SELECT.className = "books-control-select";
@@ -60,52 +49,55 @@ function createLabeledSelect(
     for (const OPTION of options) {
         SELECT.append(createOptionNode(OPTION.value, OPTION.label));
     }
-    LABEL.append(createControlField(SELECT, "select"));
-    return { label: LABEL, select: SELECT };
+    LABEL.append(TEXT, SELECT);
+    return { label: LABEL, select: SELECT, text: TEXT };
 }
 
 /**
- * Creates label text with an optional `?` hint kept on the same line.
- * @param labelText - Visible label text.
- * @param hint - Help text revealed by the hint marker.
- * @returns Label text element.
+ * Creates a filter whose options name what they filter, so its label is only
+ * for screen readers.
+ * @param labelText - Label text.
+ * @param selectId - DOM id assigned to select element.
+ * @returns Label/select pair ready for toolbar insertion.
  */
-function labelTextWithHint(labelText: string, hint: string): HTMLSpanElement {
-    const TEXT = document.createElement("span");
-    TEXT.className = "books-control-label";
-    TEXT.textContent = labelText;
-    const DOT = hintDot(hint);
-    if (DOT !== null) {
-        TEXT.append(DOT);
-    }
-    return TEXT;
+function createFilterSelect(
+    labelText: string,
+    selectId: string,
+): ReturnType<typeof createLabeledSelect> {
+    const FILTER = createLabeledSelect(labelText, selectId, []);
+    FILTER.text.className = HIDDEN_LABEL_CLASS;
+    return FILTER;
 }
 
 /**
- * Creates a labeled toolbar keyword-filter `<input>` control.
- * @param labelText - Visible label text.
+ * Creates the toolbar keyword search: a field with its icon and a `?` hint.
+ * @param labelText - Label text.
  * @param inputId - DOM id assigned to input element.
  * @param hint - Help text listing what the search matches.
- * @returns Label/input pair ready for toolbar insertion.
+ * @returns Field/input pair ready for toolbar insertion.
  */
-function createLabeledSearchInput(
+function createSearchField(
     labelText: string,
     inputId: string,
     hint: string,
-): { label: HTMLLabelElement; input: HTMLInputElement } {
-    const LABEL = document.createElement("label");
-    LABEL.className = "books-control books-control-search";
+): { field: HTMLElement; input: HTMLInputElement } {
+    const FIELD = document.createElement("div");
+    FIELD.className = "field-search books-control-search";
+    const ICON = document.createElement("span");
+    ICON.className = "icon icon-search";
+    ICON.setAttribute("aria-hidden", "true");
     const INPUT = document.createElement("input");
     INPUT.type = "search";
     INPUT.id = inputId;
     INPUT.autocomplete = "off";
-    INPUT.className = "books-control-input";
     INPUT.placeholder = SEARCH_PLACEHOLDER;
-    LABEL.append(
-        labelTextWithHint(labelText, hint),
-        createControlField(INPUT, "search"),
-    );
-    return { input: INPUT, label: LABEL };
+    INPUT.setAttribute("aria-label", labelText);
+    FIELD.append(ICON, INPUT);
+    const DOT = hintDot(hint);
+    if (DOT !== null) {
+        FIELD.append(DOT);
+    }
+    return { field: FIELD, input: INPUT };
 }
 
 /**
@@ -119,28 +111,22 @@ function createControlsWrap(toolbar: HTMLElement): HTMLElement {
         return EXISTING;
     }
     const WRAP = document.createElement("div");
-    WRAP.className = "row wrap-row books-controls";
+    WRAP.className = "books-controls";
     toolbar.append(WRAP);
     return WRAP;
 }
 
 /**
- * Creates one half of the sort direction toggle.
- * @param direction - Direction this half represents.
+ * Creates one arrow of the sort direction toggle.
+ * @param direction - Direction this arrow represents.
  * @param arrow - Arrow icon name (`up` or `down`).
- * @returns Segment element holding the direction arrow.
+ * @returns Arrow icon.
  */
-function sortDirectionSegment(
-    direction: string,
-    arrow: string,
-): HTMLSpanElement {
-    const SEGMENT = document.createElement("span");
-    SEGMENT.className = `books-sort-direction-segment is-${direction}`;
+function sortDirectionArrow(direction: string, arrow: string): HTMLSpanElement {
     const ICON = document.createElement("span");
-    ICON.className = `icon icon-arrow-${arrow}`;
+    ICON.className = `icon icon-arrow-${arrow} is-${direction}`;
     ICON.setAttribute("aria-hidden", "true");
-    SEGMENT.append(ICON);
-    return SEGMENT;
+    return ICON;
 }
 
 /**
@@ -150,11 +136,11 @@ function sortDirectionSegment(
 function sortDirectionButton(): HTMLButtonElement {
     const BUTTON = document.createElement("button");
     BUTTON.type = "button";
-    BUTTON.className = "btn books-sort-direction-btn";
+    BUTTON.className = "btn btn-icon books-sort-direction-btn";
     BUTTON.id = "booksSortDirectionBtn";
     BUTTON.append(
-        sortDirectionSegment(SORT_DIRECTION_ASC, "up"),
-        sortDirectionSegment(SORT_DIRECTION_DESC, "down"),
+        sortDirectionArrow(SORT_DIRECTION_ASC, "up"),
+        sortDirectionArrow(SORT_DIRECTION_DESC, "down"),
     );
     return BUTTON;
 }
@@ -164,19 +150,17 @@ function sortDirectionButton(): HTMLButtonElement {
  * @returns Labeled filter controls.
  */
 function filterControls() {
-    const TITLE_FILTER = createLabeledSearchInput(
+    const TITLE_FILTER = createSearchField(
         "Search",
         "booksTitleFilterInput",
         KEYWORD_SEARCH_HINT,
     );
-    const SHELF = createLabeledSelect("Shelf", "booksShelfFilterSelect", []);
-    const COLLECTION = createLabeledSelect(
+    const SHELF = createFilterSelect("Shelf", "booksShelfFilterSelect");
+    const COLLECTION = createFilterSelect(
         "Collections",
         "booksCollectionFilterSelect",
-        [],
     );
-    COLLECTION.select.parentElement?.classList.add(COLLECTION_FIELD_CLASS);
-    const STATUS = createLabeledSelect("Status", "booksStatusFilterSelect", []);
+    const STATUS = createFilterSelect("Status", "booksStatusFilterSelect");
     return {
         collection: COLLECTION,
         shelf: SHELF,
@@ -219,6 +203,22 @@ function toolbarControls() {
 }
 
 /**
+ * Keeps related controls together.
+ * @param className - Cluster class.
+ * @param controls - Controls in the cluster.
+ * @returns Cluster element.
+ */
+function controlCluster(
+    className: string,
+    ...controls: HTMLElement[]
+): HTMLElement {
+    const CLUSTER = document.createElement("div");
+    CLUSTER.className = `books-cluster ${className}`;
+    CLUSTER.append(...controls);
+    return CLUSTER;
+}
+
+/**
  * Replaces the toolbar wrapper contents with the given controls.
  * @param wrap - Toolbar controls wrapper.
  * @param controls - Controls to render.
@@ -230,14 +230,20 @@ function replaceToolbarChildren(
     const SECONDARY = document.createElement("div");
     SECONDARY.className = "books-secondary-controls";
     SECONDARY.append(
-        controls.shelf.label,
-        controls.collection.label,
-        controls.status.label,
-        controls.sortBy.label,
-        controls.groupBy.label,
-        controls.sortDirectionBtn,
+        controlCluster(
+            "books-filters",
+            controls.shelf.label,
+            controls.collection.label,
+            controls.status.label,
+        ),
+        controlCluster(
+            "books-sorting",
+            controls.sortBy.label,
+            controls.sortDirectionBtn,
+            controls.groupBy.label,
+        ),
     );
-    wrap.replaceChildren(controls.titleFilter.label, SECONDARY);
+    wrap.replaceChildren(controls.titleFilter.field, SECONDARY);
 }
 
 /**

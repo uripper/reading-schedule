@@ -1,0 +1,260 @@
+/* Book dialog: the book on its own landscape, beside the form that describes it. */
+.book-dialog {
+    --dialog-width: max(73.75rem, 68vw);
+    --book-pane-padding: var(--app-space-6);
+
+    height: max(53.75rem, 84dvh);
+    padding: 0;
+    overflow: hidden;
+    background: var(--app-background);
+}
+
+.book-form {
+    display: grid;
+    grid-template:
+        "stage header" auto
+        "stage sections" minmax(0, 1fr)
+        "stage foot" auto / 42fr 58fr;
+    height: 100%;
+}
+
+.book-stage {
+    position: relative;
+    grid-area: stage;
+    overflow: hidden;
+    container-type: size;
+    background: var(--app-background);
+    border-inline-end: var(--app-rule);
+}
+
+.book-stage-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.book-cover-field,
+.book-cover-fan {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+}
+
+.book-cover-field {
+    grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.book-cover-field:has(> .book-cover-panel[hidden]),
+.book-cover-fan:empty {
+    display: none;
+}
+
+.book-cover-field,
+.book-cover-fan {
+    --stage-cover-width: min(58cqw, 46cqh);
+    --stage-cover-height: 69cqh;
+}
+
+.book-cover-panel {
+    --cover-fit-width: var(--stage-cover-width);
+    --cover-fit-height: var(--stage-cover-height);
+
+    padding: 0;
+}
+
+/* Without an image the cover is a blank one, whatever shape came before. */
+.book-cover-panel:has(> .is-empty) {
+    width: min(400px, var(--stage-cover-width));
+    aspect-ratio: var(--app-cover-ratio);
+}
+
+.book-cover-panel > img {
+    position: absolute;
+    inset: 0;
+}
+
+.book-cover-panel:has(> img:not(.is-empty)) {
+    border: 0;
+}
+
+.book-cover-panel > img.is-empty,
+.book-cover-panel:has(> img:not(.is-empty)) > :is(canvas, .cover-title) {
+    display: none;
+}
+
+.book-form:has(.field-title:placeholder-shown)
+    .book-cover-panel
+    > .cover-title {
+    color: var(--app-text-muted);
+}
+
+.book-cover-upload-hint {
+    width: 100%;
+    padding: var(--app-space-2) var(--app-space-4);
+    font-size: var(--app-font-size-label);
+    color: var(--app-text-muted);
+    text-align: center;
+    background: var(--app-background);
+    border-top: var(--app-rule);
+}
+
+/* Books edited together are held like a hand of cards. */
+.book-cover-fan > .cover {
+    grid-area: 1 / 1;
+    width: min(400px, 44cqw, 38cqh);
+    rotate: var(--fan-turn);
+    translate: var(--fan-shift) 0;
+    transform-origin: bottom;
+    box-shadow: var(--app-shadow-cover);
+}
+
+.book-cover-fan > .cover:nth-child(1) {
+    --fan-turn: -9deg;
+    --fan-shift: -30%;
+}
+
+.book-cover-fan > .cover:nth-child(2) {
+    --fan-turn: -1deg;
+    --fan-shift: 0;
+}
+
+.book-cover-fan > .cover:nth-child(3) {
+    --fan-turn: 7deg;
+    --fan-shift: 30%;
+}
+
+.book-dialog-header {
+    grid-area: header;
+    min-height: var(--app-size-header);
+    padding: 0 var(--book-pane-padding);
+    margin: 0;
+    background: var(--app-surface);
+}
+
+.book-dialog-navigation {
+    display: flex;
+    gap: var(--app-space-2);
+    align-items: center;
+    margin-inline-end: calc(-1 * var(--app-space-3));
+}
+
+.book-sections {
+    grid-area: sections;
+    display: grid;
+    gap: var(--app-space-6);
+    align-content: start;
+    padding: var(--app-space-6) var(--book-pane-padding);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--app-space-6);
+}
+
+.book-form-foot {
+    grid-area: foot;
+    padding: var(--app-space-4) var(--book-pane-padding);
+    background: var(--app-surface);
+    border-top: var(--app-rule);
+}
+
+.book-form-foot,
+.book-submit-error {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--app-space-4);
+    align-items: center;
+}
+
+.book-submit-error {
+    order: -1;
+    padding-bottom: var(--app-space-3);
+}
+
+.book-submit-error:has(.critical-error-message:empty) {
+    display: none;
+}
+
+.book-form-actions {
+    flex: 1 0 100%;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border: 0;
+}
+
+.book-form-actions > #removeBookBtn {
+    margin-inline: calc(-1 * var(--app-space-4)) auto;
+}
+
+@media (width <= 920px) {
+    .book-dialog {
+        --book-pane-padding: var(--app-gutter);
+
+        height: 100dvh;
+    }
+
+    /* The whole form scrolls between its header and its actions. */
+    .book-form {
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scroll-padding-block: calc(var(--app-size-header) + var(--app-space-4))
+            5.5rem;
+    }
+
+    .book-form > * {
+        flex: none;
+    }
+
+    .book-dialog-header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        order: -2;
+    }
+
+    .book-stage {
+        order: -1;
+        height: clamp(11rem, 28dvh, 16rem);
+        border: 0;
+        border-bottom: var(--app-rule);
+    }
+
+    .book-cover-field,
+    .book-cover-fan {
+        --stage-cover-height: calc(100cqh - 4.5rem);
+        --stage-cover-width: calc(var(--stage-cover-height) * 2 / 3);
+    }
+
+    .book-cover-fan > .cover {
+        width: var(--stage-cover-width);
+    }
+
+    .book-cover-fan > .cover {
+        translate: calc(var(--fan-shift) * 2) 0;
+    }
+
+    .book-cover-upload-hint {
+        padding-block: var(--app-space-1);
+    }
+
+    .book-sections {
+        flex: 1 0 auto;
+        gap: var(--app-space-4);
+        padding-block: var(--app-space-4) var(--app-space-6);
+        overflow: visible;
+    }
+
+    .book-form-foot {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        padding-block: var(--app-space-2);
+    }
+
+    .book-form-actions {
+        gap: var(--app-space-4);
+    }
+}

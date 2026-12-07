@@ -1,0 +1,117 @@
+/* Inside the sections of Settings: days off, workspaces, and e-readers. */
+.settings-days > .date-input-shell {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.settings-days > .date-input-shell > :first-child {
+    flex: 1 1 14rem;
+}
+
+.settings-month {
+    display: grid;
+    gap: var(--app-space-3);
+}
+
+.settings-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--app-space-3) var(--app-space-6);
+    align-items: center;
+}
+
+.settings-workspace > input {
+    grid-column: 1 / -1;
+    font-weight: var(--app-weight-semibold);
+}
+
+.settings-workspace-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--app-space-4);
+    font-size: var(--app-font-size-label);
+    color: var(--app-text-muted);
+}
+
+.settings-workspace-status {
+    font-weight: var(--app-weight-semibold);
+    color: var(--app-text);
+}
+
+.settings-workspace.is-selected .settings-workspace-status,
+.settings-status {
+    display: flex;
+    gap: var(--app-space-2);
+    align-items: center;
+}
+
+.settings-workspace-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-2);
+}
+
+.settings-status {
+    font-size: var(--app-font-size-label);
+    color: var(--app-text);
+}
+
+.settings-workspace.is-selected .settings-workspace-status::before,
+.settings-status.is-connected::before {
+    width: 1.25em;
+    height: 1.25em;
+    content: "";
+    background: currentcolor;
+    mask: var(--icon-circle-check) center / contain no-repeat;
+}
+
+.settings-row > .settings-status {
+    margin-inline-start: auto;
+}
+
+.settings-kobo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--app-space-1) var(--app-space-6);
+    padding-block: var(--app-space-4);
+}
+
+.settings-kobo > p {
+    grid-column: 1;
+    overflow-wrap: anywhere;
+}
+
+.settings-kobo-file {
+    grid-row: 1;
+}
+
+.settings-kobo-actions {
+    display: flex;
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    gap: var(--app-space-2);
+}
+
+@media (width <= 480px) {
+    .settings-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .settings-kobo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .settings-kobo-actions {
+        grid-row: auto;
+        grid-column: 1;
+        padding-top: var(--app-space-2);
+    }
+
+    .settings-days > .date-input-shell > :first-child {
+        flex-basis: 100%;
+    }
+
+    .settings-days > .date-input-shell > .btn {
+        flex: 1;
+    }
+}

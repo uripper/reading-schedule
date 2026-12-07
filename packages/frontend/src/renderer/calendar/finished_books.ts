@@ -58,7 +58,8 @@ function appendRowByDate(
     EXISTING_ROWS.push(row);
 }
 
-function uniqueFinishedTitles(rows: CompletedBookRow[]): string[] {
+/** Lists the titles finished on a day. */
+export function uniqueFinishedTitles(rows: CompletedBookRow[]): string[] {
     const SEEN_TITLES = new Set<string>();
     const TITLES: string[] = [];
 
@@ -122,17 +123,4 @@ export function buildCompletedBookRowsByDate(
         }
     }
     return ROWS_BY_DATE;
-}
-
-/**
- * Builds summary text for finished books on a selected day.
- * @param rows - Completed-book rows for a day.
- * @returns Summary text or empty string when no titles exist.
- */
-export function finishedBooksSummaryText(rows: CompletedBookRow[]): string {
-    const FINISHED_TITLES = uniqueFinishedTitles(rows);
-    if (FINISHED_TITLES.length === 0) {
-        return "";
-    }
-    return `Finished: ${FINISHED_TITLES.join(", ")}`;
 }

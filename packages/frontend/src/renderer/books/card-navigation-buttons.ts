@@ -39,12 +39,12 @@ export function formatFinishDate(dateKey: string): string {
 }
 
 /**
- * Creates one line of the finish chip.
+ * Creates one part of the finish date.
  * @param className - Line class.
  * @param text - Line text.
  * @returns Line element.
  */
-function finishChipLine(className: string, text: string): HTMLSpanElement {
+function finishLine(className: string, text: string): HTMLSpanElement {
     const LINE = document.createElement("span");
     LINE.className = className;
     LINE.textContent = text;
@@ -64,7 +64,7 @@ function finishDateButton(
     const BUTTON = document.createElement("button");
     BUTTON.type = "button";
     const SHOWN_DATE = formatFinishDate(spec.dateKey);
-    BUTTON.className = `btn btn-compact book-finish-chip ${spec.className}`;
+    BUTTON.className = `pair book-finish-btn ${spec.className}`;
     BUTTON.dataset.finishDate = spec.dateKey;
     BUTTON.setAttribute(
         "aria-label",
@@ -72,8 +72,8 @@ function finishDateButton(
     );
     BUTTON.title = OPEN_IN_SCHEDULE_TITLE;
     BUTTON.append(
-        finishChipLine("book-finish-chip-label", spec.label),
-        finishChipLine("book-finish-chip-date", SHOWN_DATE),
+        finishLine("book-finish-label", spec.label),
+        finishLine("book-finish-date", SHOWN_DATE),
     );
     BUTTON.onclick = () => {
         navigateToEstimatedFinishDate(spec.dateKey, (nextDateKey) => {
@@ -138,7 +138,7 @@ export function afterBookLinkButton(
 ): HTMLButtonElement {
     const BUTTON = document.createElement("button");
     BUTTON.type = "button";
-    BUTTON.className = AFTER_LINK_BUTTON_CLASS;
+    BUTTON.className = `book-link-btn ${AFTER_LINK_BUTTON_CLASS}`;
     BUTTON.dataset.afterBookId = blocker.blockerBookId;
     BUTTON.textContent = blocker.label;
     BUTTON.title = `After: ${blocker.fullTitle}`;

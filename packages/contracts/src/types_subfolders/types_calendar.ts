@@ -19,10 +19,18 @@ export interface CalendarState {
     selectedDate: string;
 }
 
+export interface DayMarks {
+    hasDeadline: boolean;
+    isDayOff: boolean;
+    /** Every session planned for the day was read. */
+    isDone: boolean;
+}
+
 export interface MonthActions {
     completedBookRowsForDate(this: void, dateKey: string): CalendarDisplayRow[];
     moveSelectionBy(this: void, delta: number, currentIndex: number): void;
-    renderDetails(this: void): void;
+    /** Facts about a day that its planned sessions do not show. */
+    dayMarks(this: void, dateKey: string): DayMarks;
     selectDate(
         this: void,
         dateKey: string,
@@ -39,15 +47,6 @@ export type CalendarRowWithFinish = CalendarRow & {
 };
 
 export type RowsByDate = Record<string, CalendarRowWithFinish[]>;
-
-export interface CalendarControlsState {
-    index: number;
-    months: string[];
-}
-
-export type RenderFn = () => void;
-
-export type JumpToTodayFn = () => void;
 
 export interface SortableRow {
     date: string;
@@ -106,6 +105,10 @@ export interface DayStyleFlagsArgs {
     rows: CalendarDisplayRow[];
     selectedDate: string;
     todayKey: string;
+}
+
+export interface DayButtonArgs extends DayStyleFlagsArgs {
+    marks: DayMarks;
 }
 
 export interface ManualSessionBook {
@@ -235,6 +238,7 @@ export interface RemoveSessionPayload {
 export interface CalendarHandlers {
     getBookById(this: void, bookId: string): Book | null;
     isSessionCompleted(this: void, sessionKey: string): boolean;
+    isDayOff(this: void, dateKey: string): boolean;
     listSessionBooks(this: void): ManualSessionBook[];
     onManualSessionAdded(this: void, payload: ManualSessionPayload): boolean;
     onSessionCompletionChanged(

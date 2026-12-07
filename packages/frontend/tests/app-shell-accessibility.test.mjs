@@ -31,6 +31,6 @@ test("primary tabs sit inside a tablist and each button is a tab", () => {
 test("the header logo declares intrinsic dimensions to avoid layout shift", () => {
     assert.match(
         readShell(),
-        /<img class="neo-brand-logo"[^>]*\swidth="\d+"\sheight="\d+"/u,
+        /<img class="brand-logo"[^>]*\swidth="\d+"\sheight="\d+"/u,
     );
 });

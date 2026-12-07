@@ -11,13 +11,13 @@ import {
 startMobileLayout();
 
 layoutTest(
-    "stats reader: KPI labels and values stay inside their cards",
+    "stats reader: labels and values stay inside their columns",
     async () => {
         const RESULT = await measure(
             "stats",
             320,
-            `(() => [...document.querySelectorAll('.stats-card')].every(card =>
-        [...card.querySelectorAll('h2,.stats-value')].every(child =>
+            `(() => [...document.querySelectorAll('.stats-figure')].every(card =>
+        [...card.querySelectorAll('h2,.stats-value,.stats-note')].every(child =>
             child.getBoundingClientRect().right <= card.getBoundingClientRect().right + 1)))()`,
         );
         assert.equal(RESULT, true);
@@ -25,7 +25,7 @@ layoutTest(
 );
 
 layoutTest(
-    "stats reader: month chart scroll does not widen the page",
+    "stats reader: the finish timeline does not widen the page",
     async () => {
         const RESULT = await measure(
             "stats",
@@ -57,7 +57,7 @@ layoutTest(
         const RESULT = await measure(
             "settings",
             320,
-            box(".settings-card:not([hidden])"),
+            box(".settings-section:not([hidden])"),
         );
         assert.ok(
             RESULT.left >= 0 && RESULT.right <= 321,
@@ -81,18 +81,6 @@ layoutTest(
             "Stats",
             "Settings",
         ]);
-    },
-);
-
-layoutTest(
-    "screen-reader user: carousel arrows have distinct accessible names",
-    async () => {
-        const RESULT = await measure(
-            "today",
-            360,
-            "['#todayCarouselPrev','#todayCarouselNext'].map(selector=>document.querySelector(selector).getAttribute('aria-label'))",
-        );
-        assert.deepEqual(RESULT, ["Previous book", "Next book"]);
     },
 );
 
@@ -147,7 +135,7 @@ layoutTest(
             320,
             `(() => {
         document.documentElement.style.fontSize = '200%';
-        const controls = [...document.querySelectorAll('.neo-header-actions > *')];
+        const controls = [...document.querySelectorAll('.header-actions > *')];
         return controls.every(control => control.getBoundingClientRect().right <= innerWidth + 1);
     })()`,
         );

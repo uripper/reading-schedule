@@ -9,6 +9,7 @@ import {
     selectDate,
 } from "../dist/renderer/calendar/selection.js";
 import { createCalendarRuntimeState } from "../dist/renderer/calendar/state_runtime.js";
+import { shiftedDayKey } from "../dist/renderer/calendar/utils.js";
 import { installFakeDom } from "./helpers/fake-dom.mjs";
 
 function withDom(run) {
@@ -25,10 +26,9 @@ function carouselFixture(
     selectedBookId,
     books = [{ bookId: "first" }, { bookId: "second" }, { bookId: "third" }],
 ) {
-    const PREVIOUS = dom.createElement("button", "todayCarouselPrev");
-    const NEXT = dom.createElement("button", "todayCarouselNext");
+    const ARTWORK = dom.createElement("div", "todayArtwork");
     const TRACK = dom.createElement("div", "todayCarouselTrack");
-    dom.document.body.append(PREVIOUS, NEXT, TRACK);
+    dom.document.body.append(ARTWORK, TRACK);
     const MODEL = {
         books,
         selectedBookId,
@@ -40,13 +40,24 @@ function carouselFixture(
         bindCarouselNavigation(MODEL, selectBook);
     };
     bindCarouselNavigation(MODEL, selectBook);
-    return { previous: PREVIOUS, next: NEXT, selected };
+    const press = (key) =>
+        TRACK.onkeydown({ key, preventDefault: () => undefined });
+    const swipe = (across, down = 0, pointerType = "touch") => {
+        ARTWORK.onpointerdown({ clientX: 0, clientY: 0, pointerType });
+        ARTWORK.onpointerup({ clientX: across, clientY: down });
+    };
+    return {
+        next: () => press("ArrowRight"),
+        previous: () => press("ArrowLeft"),
+        selected,
+        swipe,
+    };
 }
 
 test("multi-book reader: next arrow selects the adjacent book", () => {
     withDom((dom) => {
         const CAROUSEL = carouselFixture(dom, "first");
-        CAROUSEL.next.click();
+        CAROUSEL.next();
         assert.deepEqual(CAROUSEL.selected, ["second"]);
     });
 });
@@ -54,7 +65,7 @@ test("multi-book reader: next arrow selects the adjacent book", () => {
 test("multi-book reader: previous arrow selects the adjacent book", () => {
     withDom((dom) => {
         const CAROUSEL = carouselFixture(dom, "second");
-        CAROUSEL.previous.click();
+        CAROUSEL.previous();
         assert.deepEqual(CAROUSEL.selected, ["first"]);
     });
 });
@@ -62,16 +73,12 @@ test("multi-book reader: previous arrow selects the adjacent book", () => {
 test("multi-book reader: arrows wrap between the first and last books", () => {
     withDom((dom) => {
         const FIRST = carouselFixture(dom, "first");
-        assert.equal(FIRST.previous.disabled, false);
-        assert.equal(FIRST.next.disabled, false);
-        FIRST.previous.click();
+        FIRST.previous();
         assert.deepEqual(FIRST.selected, ["third"]);
     });
     withDom((dom) => {
         const LAST = carouselFixture(dom, "third");
-        assert.equal(LAST.previous.disabled, false);
-        assert.equal(LAST.next.disabled, false);
-        LAST.next.click();
+        LAST.next();
         assert.deepEqual(LAST.selected, ["first"]);
     });
 });
@@ -82,9 +89,28 @@ test("multi-book reader: a 50-book day wraps from near the end to the first book
             bookId: `book-${index}`,
         }));
         const CAROUSEL = carouselFixture(dom, "book-48", BOOKS);
-        CAROUSEL.next.click();
-        CAROUSEL.next.click();
+        CAROUSEL.next();
+        CAROUSEL.next();
         assert.deepEqual(CAROUSEL.selected, ["book-49", "book-0"]);
+    });
+});
+
+test("multi-book reader: swiping the artwork moves between books", () => {
+    withDom((dom) => {
+        const CAROUSEL = carouselFixture(dom, "first");
+        CAROUSEL.swipe(-120);
+        CAROUSEL.swipe(120);
+        assert.deepEqual(CAROUSEL.selected, ["second", "first"]);
+    });
+});
+
+test("multi-book reader: scrolling past the artwork keeps the book", () => {
+    withDom((dom) => {
+        const CAROUSEL = carouselFixture(dom, "first");
+        CAROUSEL.swipe(-60, -200);
+        CAROUSEL.swipe(-10);
+        CAROUSEL.swipe(-120, 0, "mouse");
+        assert.deepEqual(CAROUSEL.selected, []);
     });
 });
 
@@ -103,7 +129,7 @@ test("month planner: selecting a date updates the selected-day state", () => {
     assert.equal(renders, 1);
 });
 
-test("month planner: repeating a date selection closes its details", () => {
+test("month planner: repeating a date selection keeps its details", () => {
     const STATE = createCalendarRuntimeState();
     const ARGS = {
         dateKey: "2026-12-07",
@@ -112,7 +138,7 @@ test("month planner: repeating a date selection closes its details", () => {
     };
     selectDate(ARGS);
     selectDate(ARGS);
-    assert.equal(STATE.selectedDate, "");
+    assert.equal(STATE.selectedDate, "2026-12-07");
 });
 
 test("month planner: keyboard movement stops at last available date", () => {
@@ -127,6 +153,22 @@ test("month planner: keyboard movement stops at last available date", () => {
             selected.push([dateKey, options]),
     });
     assert.deepEqual(selected, [["2026-12-02", { focus: true }]]);
+});
+
+test("month planner: selecting a day of another month turns to that month", () => {
+    const STATE = createCalendarRuntimeState();
+    STATE.months = ["2026-11", "2026-12", "2027-01"];
+    selectDate({
+        dateKey: "2027-01-02",
+        state: STATE,
+        renderMonth: () => undefined,
+    });
+    assert.equal(STATE.index, 2);
+});
+
+test("day planner: stepping by a day crosses months and years", () => {
+    assert.equal(shiftedDayKey("2026-12-31", 1), "2027-01-01");
+    assert.equal(shiftedDayKey("2026-03-01", -1), "2026-02-28");
 });
 
 function dayRows() {
@@ -151,15 +193,13 @@ test("several sessions: the month cell announces the full count", () => {
             date: DATE,
             firstDate: DATE,
             keyForDay: "2026-12-07",
+            marks: { hasDeadline: false, isDayOff: false, isDone: false },
             rows: dayRows().slice(0, 3),
             selectedDate: "2026-12-07",
             todayKey: "2026-12-07",
         });
         assert.ok(
             BUTTON.children.some((child) => child.textContent === "3 planned"),
-        );
-        assert.ok(
-            BUTTON.children.some((child) => child.textContent === "+1 more"),
         );
     });
 });

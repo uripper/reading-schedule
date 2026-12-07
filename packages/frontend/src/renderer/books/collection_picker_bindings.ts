@@ -29,7 +29,7 @@ function eventOptionIndex(event: Event): number | null {
     if (!(event.target instanceof HTMLElement)) {
         return null;
     }
-    const OPTION = event.target.closest<HTMLElement>(".book-result");
+    const OPTION = event.target.closest<HTMLElement>(".menu-option");
     const INDEX = OPTION?.dataset[OPTION_INDEX_KEY];
     if (INDEX === undefined) {
         return null;

@@ -4,11 +4,15 @@ import type { Options } from "flatpickr/dist/types/options";
 import { attachRangePickerFooter } from "./date-control-range-footer.ts";
 
 const DATE_FORMAT = "Y-m-d";
-const NEXT_MONTH_LABEL = "Next";
+const NEXT_MONTH_ARROW = monthArrow("icon-chevron-right", "Next");
 const POSITION_OFFSET = 2;
-const PREVIOUS_MONTH_LABEL = "Prev";
+const PREVIOUS_MONTH_ARROW = monthArrow("icon-chevron-left", "Prev");
 
 const PICKERS = new WeakMap<HTMLInputElement, Instance>();
+
+function monthArrow(icon: string, label: string): string {
+    return `<span class="icon ${icon}" aria-hidden="true"></span><span class="visually-hidden">${label}</span>`;
+}
 
 type DatePickerSelectionMode = "single" | "range";
 
@@ -180,10 +184,10 @@ function pickerBaseOptions(args: StaticDatePickerArgs): Partial<Options> {
         minDate: args.minimumDate,
         mode: args.selectionMode,
         monthSelectorType: "dropdown",
-        nextArrow: NEXT_MONTH_LABEL,
+        nextArrow: NEXT_MONTH_ARROW,
         position: pickerPosition(args),
         positionElement: args.positionElement,
-        prevArrow: PREVIOUS_MONTH_LABEL,
+        prevArrow: PREVIOUS_MONTH_ARROW,
         static: false,
     };
 }

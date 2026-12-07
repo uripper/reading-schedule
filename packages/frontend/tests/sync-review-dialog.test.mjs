@@ -81,16 +81,16 @@ function button(dialog, label) {
 
 function labels(dialog) {
     return dialog
-        .querySelectorAll(".sync-actions")[0]
+        .querySelectorAll(".dialog-actions")[0]
         .children.map((node) => node.textContent);
 }
 
-test("the review offers Update selected first, then selection controls", (t) => {
+test("the review ends with Update selected, after its selection controls", (t) => {
     const { dialog: DIALOG } = setup(t);
     assert.deepEqual(labels(DIALOG), [
-        "Update selected",
         "Select all",
         "Deselect all",
+        "Update selected",
     ]);
     assert.ok(
         button(DIALOG, "Update selected").classList.contains(
@@ -122,7 +122,7 @@ test("the review names its source instead of a fixed provider", (t) => {
     const TEXT = DIALOG.querySelectorAll("h2")[0].textContent;
     assert.equal(TEXT, "Update progress from Test reader?");
     assert.equal(
-        button(DIALOG, "X").attributes.get("aria-label"),
+        DIALOG.querySelector(".sync-review-close").attributes.get("aria-label"),
         "Close Test reader sync",
     );
     assert.equal(
@@ -135,7 +135,7 @@ test("the review names its source instead of a fixed provider", (t) => {
 
 test("the shared X dismisses the review without importing", (t) => {
     const { applied: APPLIED, dialog: DIALOG } = setup(t);
-    button(DIALOG, "X").click();
+    DIALOG.querySelector(".sync-review-close").click();
     assert.equal(APPLIED.length, 0);
     assert.equal(DIALOG.open, false);
     assert.equal(document.body.children.length, 0);

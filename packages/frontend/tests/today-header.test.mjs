@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-    buildSessionDotStates,
+    formatGoalText,
     formatHeaderSessionsText,
     formatStreakText,
     isHeaderGoalComplete,
@@ -10,45 +10,25 @@ import {
 } from "../dist/renderer/app/today/today_header.js";
 
 test("header sessions text formats zero counts", () => {
-    assert.equal(formatHeaderSessionsText(0, 0), "0/0 logged");
+    assert.equal(formatHeaderSessionsText(0, 0), "0 / 0 sessions");
 });
 
 test("header sessions text formats in-progress counts", () => {
-    assert.equal(formatHeaderSessionsText(3, 5), "3/5 logged");
+    assert.equal(formatHeaderSessionsText(3, 5), "3 / 5 sessions");
 });
 
-test("header streak text stays numeric", () => {
-    assert.equal(formatStreakText(0), "0");
-    assert.equal(formatStreakText(1), "1");
-    assert.equal(formatStreakText(4), "4");
+test("header sessions text never counts past the schedule", () => {
+    assert.equal(formatHeaderSessionsText(9, 6), "6 / 6 sessions");
 });
 
-test("header session dots returns no dots when no sessions are scheduled", () => {
-    assert.deepEqual(buildSessionDotStates(0, 0), []);
+test("header streak text counts days", () => {
+    assert.equal(formatStreakText(0), "0 days");
+    assert.equal(formatStreakText(1), "1 day");
+    assert.equal(formatStreakText(4), "4 days");
 });
 
-test("header session dots clamps completed sessions to scheduled count", () => {
-    assert.deepEqual(buildSessionDotStates(9, 6), [
-        true,
-        true,
-        true,
-        true,
-        true,
-        true,
-    ]);
-});
-
-test("header session dots preserves all scheduled sessions for 8+ sessions", () => {
-    assert.deepEqual(buildSessionDotStates(4, 8), [
-        true,
-        true,
-        true,
-        true,
-        false,
-        false,
-        false,
-        false,
-    ]);
+test("header goal text shows minutes read of the goal", () => {
+    assert.equal(formatGoalText(12, 30), "12 / 30 min");
 });
 
 test("header completion helper computes goal completion", () => {

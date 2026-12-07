@@ -7,17 +7,10 @@ import { minutesFormForSession } from "./details_minutes_form.ts";
 import { sessionMetric } from "./details_session_metrics.ts";
 import {
     baseSessionItem,
+    markSessionDone,
     sessionCompletionButton,
 } from "./details_session_shared.ts";
 import { sessionKeyFor } from "./utils.ts";
-
-/** Describes the recorded completion state of a past session. */
-function statusMetric(completed: boolean): HTMLElement {
-    if (completed) {
-        return sessionMetric("Status", "Completed");
-    }
-    return sessionMetric("Status", "Not completed");
-}
 
 /** Shows past duration and completion without estimating historical progress. */
 export function buildPastSessionItem(
@@ -31,11 +24,12 @@ export function buildPastSessionItem(
     const COMPLETED = interactionHandlers.isSessionCompleted(
         sessionKeyFor(row),
     );
-    ITEM.classList.toggle("is-complete", COMPLETED);
-    ITEM.append(
-        minutesFormForSession(ARGS),
-        statusMetric(COMPLETED),
-        sessionCompletionButton(ARGS, COMPLETED),
-    );
+    ITEM.append(minutesFormForSession(ARGS));
+    if (COMPLETED) {
+        markSessionDone(ITEM);
+    } else {
+        ITEM.append(sessionMetric("Status", "Not completed"));
+    }
+    ITEM.append(sessionCompletionButton(ARGS, COMPLETED));
     return ITEM;
 }

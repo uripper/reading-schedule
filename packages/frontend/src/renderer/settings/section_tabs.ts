@@ -1,4 +1,6 @@
+/** Switches Settings between its sections, each with a landscape of its own. */
 import { qa } from "../dom.ts";
+import { showSectionLandscape } from "./section-landscape.ts";
 
 const DEFAULT_SETTINGS_SECTION = "plan-budget";
 
@@ -14,11 +16,6 @@ function activateSectionCard(card: HTMLElement, section: string): void {
     const TARGET_CARD = card;
     const ACTIVE = TARGET_CARD.dataset.settingsSection === section;
     TARGET_CARD.hidden = !ACTIVE;
-    if (ACTIVE) {
-        TARGET_CARD.style.display = "grid";
-        return;
-    }
-    TARGET_CARD.style.display = "none";
 }
 
 function activateTabButton(button: HTMLElement, section: string): void {
@@ -44,6 +41,7 @@ function activateSettingsSection(nextSection: string): void {
     for (const BUTTON of qa<HTMLElement>(".settings-section-tab")) {
         activateTabButton(BUTTON, SECTION);
     }
+    showSectionLandscape(SECTION);
 }
 
 /**
@@ -55,6 +53,7 @@ export function bindSettingsSectionTabs(): void {
     for (const BUTTON of TABS) {
         BUTTON.addEventListener("click", () => {
             activateSettingsSection(sectionTarget(BUTTON));
+            BUTTON.scrollIntoView({ block: "nearest", inline: "center" });
         });
     }
     activateSettingsSection(DEFAULT_SETTINGS_SECTION);

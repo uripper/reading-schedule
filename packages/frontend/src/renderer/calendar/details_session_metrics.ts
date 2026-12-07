@@ -8,18 +8,29 @@ export function metricLabel(text: string): HTMLSpanElement {
     return LABEL;
 }
 
-/** Builds the second row of a metric. */
+/** Builds the figure on the second row of a metric. */
 export function metricValue(text: string): HTMLElement {
-    const VALUE = document.createElement("strong");
-    VALUE.className = "day-session-metric-value";
+    const VALUE = document.createElement("span");
+    VALUE.className = "field-value day-session-metric-value";
     VALUE.textContent = text;
     return VALUE;
+}
+
+/** Sets a figure and its unit on one baseline. */
+export function metricFigure(...nodes: HTMLElement[]): HTMLElement {
+    const FIGURE = document.createElement("div");
+    FIGURE.className = "field-figure day-session-figure";
+    FIGURE.append(...nodes);
+    return FIGURE;
 }
 
 /** Builds a read-only labeled value. */
 export function sessionMetric(label: string, value: string): HTMLElement {
     const METRIC = document.createElement("div");
-    METRIC.className = "day-session-metric";
-    METRIC.append(metricLabel(label), metricValue(value));
+    METRIC.className = "pair day-session-metric";
+    const VALUE = document.createElement("span");
+    VALUE.className = "day-session-metric-text";
+    VALUE.textContent = value;
+    METRIC.append(metricLabel(label), VALUE);
     return METRIC;
 }

@@ -4,7 +4,7 @@ import test from "node:test";
 
 import { applyPlanResultStatus } from "../dist/renderer/app/plan-status.js";
 import { missedDeadlinesMessage } from "../dist/renderer/books/deadline-status.js";
-import { metaLabel } from "../dist/renderer/books/presenters.js";
+import { bookFacts } from "../dist/renderer/books/presenters.js";
 import { dayFromToday, libraryBook, sessionRow } from "./helpers/personas.mjs";
 
 const DUE_IN_DAYS = 10;
@@ -21,9 +21,11 @@ function cardDay(dayKey) {
 }
 
 function cardText(fields, finishDate) {
-    return metaLabel(libraryBook("dune", { deadline: DUE, ...fields }), {
+    return bookFacts(libraryBook("dune", { deadline: DUE, ...fields }), {
         finishDate,
-    });
+    })
+        .map(({ label, value }) => `${label} ${value}`)
+        .join("\n");
 }
 
 function message(lateness) {

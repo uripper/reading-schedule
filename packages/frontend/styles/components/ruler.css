@@ -1,0 +1,118 @@
+/*
+ * Page-edge ruler: progress as a book's fore-edge, one tick every five pixels.
+ * <progress class="ruler"> stands alone; wrap it in .ruler-frame, set
+ * --ruler-projected, and add .ruler-mark to show where a session will stop.
+ */
+.ruler {
+    --ruler-ticks: repeating-linear-gradient(
+        to right,
+        var(--ruler-tick) 0 1px,
+        transparent 1px var(--app-ruler-step)
+    );
+    --ruler-tick: var(--app-field-border);
+
+    display: block;
+    width: 100%;
+    height: var(--app-ruler-height);
+    overflow: hidden;
+    appearance: none;
+    background: var(--ruler-ticks);
+    border: 0;
+    border-bottom: var(--app-rule-field);
+}
+
+.ruler::-webkit-progress-bar {
+    background: transparent;
+}
+
+.ruler::-webkit-progress-value {
+    background:
+        linear-gradient(var(--app-accent), var(--app-accent)) right / 2px 100%
+            no-repeat,
+        repeating-linear-gradient(
+            to right,
+            var(--app-accent) 0 1px,
+            transparent 1px var(--app-ruler-step)
+        ),
+        color-mix(in srgb, var(--app-accent) 26%, var(--app-surface));
+    transition: inline-size var(--app-motion-slow) var(--app-motion-ease);
+}
+
+.ruler::-moz-progress-bar {
+    background:
+        linear-gradient(var(--app-accent), var(--app-accent)) right / 2px 100%
+            no-repeat,
+        repeating-linear-gradient(
+            to right,
+            var(--app-accent) 0 1px,
+            transparent 1px var(--app-ruler-step)
+        ),
+        color-mix(in srgb, var(--app-accent) 26%, var(--app-surface));
+}
+
+.ruler[value="0"]::-webkit-progress-value {
+    background: none;
+}
+
+.ruler-frame {
+    position: relative;
+}
+
+.ruler-mark {
+    position: absolute;
+    inset-block: 0 1px;
+    left: clamp(0px, var(--ruler-projected, 0) * 1%, 100% - 1px);
+    width: 0.1875rem;
+    margin-left: -1px;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+            to bottom,
+            var(--app-text) 0 2px,
+            transparent 2px 4px
+        )
+        center / 1px 100% no-repeat;
+    transition: left var(--app-motion-slow) var(--app-motion-ease);
+}
+
+.ruler-caption {
+    display: flex;
+    gap: var(--app-space-4);
+    justify-content: space-between;
+    padding-top: var(--app-space-2);
+    font-size: var(--app-font-size-label);
+    color: var(--app-text-muted);
+}
+
+/* Short rulers for rows and cards. */
+.ruler-small {
+    height: 0.625rem;
+}
+
+/* A plain solid bar, for any share that is not pages read in a book. */
+.meter {
+    display: block;
+    width: 100%;
+    height: 0.625rem;
+    overflow: hidden;
+    appearance: none;
+    background: var(--app-divider);
+    border: 0;
+}
+
+.meter::-webkit-progress-bar {
+    background: transparent;
+}
+
+.meter::-webkit-progress-value {
+    background: var(--meter-fill, var(--app-accent));
+    transition: inline-size var(--app-motion-slow) var(--app-motion-ease);
+}
+
+.meter::-moz-progress-bar {
+    background: var(--meter-fill, var(--app-accent));
+}
+
+/* A quantity rather than progress. */
+.meter-plain {
+    --meter-fill: var(--app-text-muted);
+}
