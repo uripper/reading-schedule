@@ -9,7 +9,7 @@ import type {
 import { withCollectionChanges } from "./collection_bulk.ts";
 import { normalizeBook } from "./model-normalize.ts";
 import { withProgressHistory } from "./progress-history.ts";
-import { BOOK_STATUS_READ } from "./status_catalog.ts";
+import { BOOK_STATUS_DROPPED, BOOK_STATUS_READ } from "./status_catalog.ts";
 
 const COMPLETE_PROGRESS_PERCENT = 100;
 
@@ -34,6 +34,42 @@ function completedProgressFields(book: BookInput): Partial<Book> {
         pages_read: TOTAL_PAGES,
         progress_percent: COMPLETE_PROGRESS_PERCENT,
     };
+}
+
+function changesProgress(updates: BookInput): boolean {
+    return (
+        updates.progress_percent !== undefined ||
+        updates.pages_read !== undefined
+    );
+}
+
+/** Checks whether a mass edit moves a finished book back to being read. */
+function startsOver(book: Book, updates: BookInput): boolean {
+    if (book.status !== BOOK_STATUS_READ || updates.status === undefined) {
+        return false;
+    }
+    if (
+        updates.status === BOOK_STATUS_READ ||
+        updates.status === BOOK_STATUS_DROPPED
+    ) {
+        return false;
+    }
+    return !changesProgress(updates);
+}
+
+/** Progress fields implied by a mass edit's status change. */
+function statusProgressFields(
+    book: Book,
+    nextBook: BookInput,
+    updates: BookInput,
+): Partial<Book> {
+    if (updates.status === BOOK_STATUS_READ) {
+        return completedProgressFields(nextBook);
+    }
+    if (startsOver(book, updates)) {
+        return { pages_read: 0, progress_percent: 0 };
+    }
+    return {};
 }
 
 function protectSelfBlocker(bookId: string, book: BookInput): BookInput {
@@ -71,16 +107,17 @@ function mergedBulkBook(
     changes: CollectionChanges | undefined,
 ): Book {
     const BOOK_ID = normalizedBookId(book);
-    let nextBook: BookInput = {
+    const EDITED: BookInput = {
         ...book,
         ...bookBulkUpdates(book, updates, changes),
     };
-    if (updates.status === BOOK_STATUS_READ) {
-        nextBook = { ...nextBook, ...completedProgressFields(nextBook) };
-    }
+    const NEXT_BOOK: BookInput = {
+        ...EDITED,
+        ...statusProgressFields(book, EDITED, updates),
+    };
     return withProgressHistory(
         book,
-        normalizeBook(protectSelfBlocker(BOOK_ID, nextBook)),
+        normalizeBook(protectSelfBlocker(BOOK_ID, NEXT_BOOK)),
     );
 }
 

@@ -1,8 +1,6 @@
 /**
  * Coordinates immediate UI refresh and safe replanning after a local-day change.
  */
-
-// audit-allow-local-types: These callbacks are private renderer orchestration.
 /** Actions required when the active local calendar day changes. */
 interface LocalDayRolloverActions {
     /** Queues a planner run after the existing schedule has been rendered. */

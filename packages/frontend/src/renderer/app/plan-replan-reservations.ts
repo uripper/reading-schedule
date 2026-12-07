@@ -22,8 +22,6 @@ import {
     isLockedRow,
     isUserOwnedRow,
 } from "./schedule_user_rows.ts";
-
-// audit-allow-local-types: Private accumulator and inputs for reservation building.
 interface DayReservations {
     bookIds: Record<string, string[]>;
     minutes: Record<string, number>;
@@ -52,7 +50,8 @@ function addDayReservation(
     }
     NEXT_TOTALS.bookIds[DATE] = BOOK_IDS;
     NEXT_TOTALS.minutes[DATE] =
-        (NEXT_TOTALS.minutes[DATE] ?? 0) + Math.max(0, Math.round(row.minutes));
+        (NEXT_TOTALS.minutes[DATE] ?? 0) +
+        Math.max(0, Math.round(Number(row.minutes) || 0));
     NEXT_TOTALS.sessions[DATE] = (NEXT_TOTALS.sessions[DATE] ?? 0) + 1;
 }
 

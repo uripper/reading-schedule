@@ -4,7 +4,7 @@
  */
 import type { Book, PlannerResult } from "../../types/types.ts";
 import { finishDatesByBookId } from "../books/finish-dates.ts";
-import { sessionKeyFor } from "../calendar/utils.ts";
+import { isScheduleRowCompleted } from "../calendar/utils.ts";
 import { todayKey } from "../sessions/utils.ts";
 import { monthIndexFromDateKey, yearFromDateKey } from "./helpers.ts";
 
@@ -177,7 +177,7 @@ function isCompletedScheduledRow(options: {
     if (ROW_DATE === null) {
         return false;
     }
-    return options.scheduleCompletions[sessionKeyFor(options.row)] === true;
+    return isScheduleRowCompleted(options.row, options.scheduleCompletions);
 }
 
 /**

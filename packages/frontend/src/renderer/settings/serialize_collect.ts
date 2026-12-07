@@ -115,12 +115,14 @@ function collectFieldSettings(): PlannerSettings {
     return OUTPUT;
 }
 
-function positiveWeekdayMinutes(key: string): number | null {
+/** Reads a weekday's own minutes; zero means no reading, blank the usual amount. */
+function customWeekdayMinutes(key: string): number | null {
     if (!inputEl(weekdayMinutesEnabledId(key)).checked) {
         return null;
     }
-    const VALUE = Number(inputEl(weekdayMinutesInputId(key)).value || 0);
-    if (!Number.isFinite(VALUE) || VALUE <= 0) {
+    const RAW = inputEl(weekdayMinutesInputId(key)).value.trim();
+    const VALUE = Number(RAW);
+    if (RAW === "" || !Number.isFinite(VALUE) || VALUE < 0) {
         return null;
     }
     return Math.round(VALUE);
@@ -129,7 +131,7 @@ function positiveWeekdayMinutes(key: string): number | null {
 function weekdayMinutesByDay(): Record<string, number> {
     const MINUTES_BY_WEEKDAY: Record<string, number> = {};
     for (const [KEY] of WEEKDAYS) {
-        const MINUTES = positiveWeekdayMinutes(KEY);
+        const MINUTES = customWeekdayMinutes(KEY);
         if (MINUTES === null) {
             continue;
         }

@@ -3,6 +3,8 @@
  */
 import type {
     Book,
+    OptionalNumber,
+    OptionalString,
     SortBy,
     SortComparator,
     SortDirection,
@@ -10,6 +12,7 @@ import type {
 import { normalizeShelfName } from "./shelf.ts";
 import { compareAuthorText } from "./sort-author.ts";
 import {
+    compareMissing,
     compareNumbers,
     compareText,
     compareTitleText,
@@ -95,6 +98,24 @@ function compareBySortKey(args: CompareBySortKeyArgs): number {
 }
 
 /**
+ * Reads the value a book is sorted by.
+ * @param book - Book being sorted.
+ * @param sortBy - Active sort field.
+ * @param finishDateByBookId - Finish-date lookup keyed by `book_id`.
+ * @returns Sort value; nullish or blank when the book has none.
+ */
+function sortValue(
+    book: Book,
+    sortBy: SortBy,
+    finishDateByBookId: Record<string, string>,
+): OptionalNumber | OptionalString {
+    if (sortBy === SORT_BY_ESTIMATED_FINISH) {
+        return finishDateByBookId[book.book_id];
+    }
+    return book[sortBy];
+}
+
+/**
  * Converts toolbar direction into a comparator multiplier.
  * @param sortDirection - Active toolbar direction.
  * @returns `1` for ascending and `-1` for descending.
@@ -120,6 +141,13 @@ function bookComparator(
 ): (leftBook: Book, rightBook: Book) => number {
     const DIRECTION_SIGN = sortDirectionSign(sortDirection);
     return (leftBook, rightBook) => {
+        const BY_MISSING = compareMissing(
+            sortValue(leftBook, sortBy, finishDateByBookId),
+            sortValue(rightBook, sortBy, finishDateByBookId),
+        );
+        if (BY_MISSING !== 0) {
+            return BY_MISSING;
+        }
         const PRIMARY = compareBySortKey({
             finishDateByBookId,
             leftBook,

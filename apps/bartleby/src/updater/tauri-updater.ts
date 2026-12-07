@@ -11,8 +11,6 @@ import { createAppUpdateDialog } from "./update-dialog.ts";
 import { startAppUpdateScheduler } from "./update-scheduler.ts";
 
 const UPDATE_REQUEST_TIMEOUT_MS = 15_000;
-
-// audit-allow-local-types: This dependency is private to the Tauri host.
 /** Dependencies supplied by the fully initialized frontend runtime. */
 interface TauriUpdaterOptions {
     flushPendingState(this: void): Promise<boolean>;

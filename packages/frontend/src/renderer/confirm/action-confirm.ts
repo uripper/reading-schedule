@@ -1,5 +1,3 @@
-// audit-allow-local-types: Confirmation options and DOM nodes are renderer-private.
-
 interface ActionConfirmOptions {
     cancelLabel?: string;
     confirmLabel: string;

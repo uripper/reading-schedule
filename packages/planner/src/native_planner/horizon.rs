@@ -15,6 +15,10 @@
 //! the last override is. Overridden days do not count toward the stall, so a
 //! long run of days off (a multi-year break) still plans the reading after it.
 //!
+//! The one exception is a book waiting for its blocker's kept session, which can
+//! start only on that session's date, so days up to the last kept session do
+//! not count toward the stall either.
+//!
 //! A load that keeps making progress is still bounded by a safety ceiling far
 //! beyond any real reading list, so an absurd word count (bad or crafted data)
 //! ends as an incomplete plan instead of exhausting memory.
@@ -36,6 +40,7 @@ pub struct Horizon {
     cap: Option<NaiveDate>,
     override_days: HashSet<NaiveDate>,
     stalled_days: i64,
+    waiting_until: Option<NaiveDate>,
     walked_days: i64,
 }
 
@@ -45,6 +50,7 @@ impl Horizon {
             cap: settings.end_date,
             override_days: override_days(settings),
             stalled_days: 0,
+            waiting_until: last_kept_session(settings),
             walked_days: 0,
         }
     }
@@ -56,7 +62,8 @@ impl Horizon {
             self.stalled_days = 0;
             return;
         }
-        if !self.override_days.contains(&day) {
+        let waiting = self.waiting_until.is_some_and(|until| day <= until);
+        if !waiting && !self.override_days.contains(&day) {
             self.stalled_days += 1;
         }
     }
@@ -81,4 +88,12 @@ fn override_days(settings: &Settings) -> HashSet<NaiveDate> {
         .chain(settings.reserved_sessions_by_date.keys())
         .copied()
         .collect()
+}
+
+/// The last date of a kept session, when kept sessions claim unread words.
+fn last_kept_session(settings: &Settings) -> Option<NaiveDate> {
+    if settings.reserved_words_by_book_id.is_empty() {
+        return None;
+    }
+    settings.reserved_book_ids_by_date.keys().max().copied()
 }

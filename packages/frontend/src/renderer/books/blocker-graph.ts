@@ -73,8 +73,6 @@ export function idsReaching(
     }
     return REACHED;
 }
-
-// audit-allow-local-types: Private state for one loop search.
 interface LoopSearch {
     blockerById: ReadonlyMap<string, string>;
     done: Set<string>;

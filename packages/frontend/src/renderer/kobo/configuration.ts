@@ -7,8 +7,6 @@ import type { createKoboMonitor } from "./monitor.ts";
 import { koboErrorMessage } from "./monitor.ts";
 import type { createKoboSettings } from "./settings.ts";
 import { renderKoboSettings, setKoboStatus } from "./settings.ts";
-
-// audit-allow-local-types: DOM controls and monitor belong to this renderer only.
 type ConfigurationControls = Parameters<typeof bindKoboConfiguration>[1];
 
 /** Saves only Kobo preferences and restores their previous values if saving fails. */

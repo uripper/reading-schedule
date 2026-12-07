@@ -2,10 +2,7 @@
 import type { SyncReviewPresentation } from "@reading-schedule/contracts";
 import { syncErrorMessage } from "./dom.ts";
 import type { createSyncReviewRow } from "./review-row.ts";
-
-// audit-allow-local-types: Private row controls are inferred from this renderer's DOM API.
 type ReviewRow = ReturnType<typeof createSyncReviewRow>;
-// audit-allow-local-types: Callbacks apply to the current dialog's DOM lifecycle only.
 type ActionHost = Parameters<typeof bindSyncRowActions>[2];
 
 /** Locks only the review while its nested book or confirmation dialog is active. */

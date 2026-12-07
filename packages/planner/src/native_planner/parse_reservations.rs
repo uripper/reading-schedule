@@ -65,7 +65,8 @@ pub fn apply_reserved_words(books: &mut [Book], settings: &Settings) {
         let Some(reserved) = settings.reserved_words_by_book_id.get(&book.book_id) else {
             continue;
         };
-        book.remaining_words = (book.remaining_words - reserved).max(0);
+        book.reserved_words = book.remaining_words.min(*reserved);
+        book.remaining_words -= book.reserved_words;
     }
 }
 

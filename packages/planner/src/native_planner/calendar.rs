@@ -121,8 +121,10 @@ pub fn words_per_minute(book: &Book, settings: &Settings) -> f64 {
     settings.wpm_base as f64 * multiplier
 }
 
+/// Words read in one block; at least one, so that very slow reading still makes progress.
 pub fn words_per_block(book: &Book, settings: &Settings) -> i64 {
-    (words_per_minute(book, settings) * settings.time_quantum_minutes as f64).round() as i64
+    let words = words_per_minute(book, settings) * settings.time_quantum_minutes as f64;
+    (words.round() as i64).max(1)
 }
 
 pub fn required_minutes(book: &Book, settings: &Settings) -> i64 {

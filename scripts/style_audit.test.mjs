@@ -1,33 +1,78 @@
-/** Regression tests for style audit path classification helpers. */
+/** Regression tests for the style audit. */
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 
-import {
-	isContractsFirstAuditPath,
-	isTestCoverageTestFile,
-	isTestPath,
-} from "./style_audit/path_rules.mjs";
+import { analyzeFiles } from "./style_audit/analysis.mjs";
 import {
 	extractNodeTestPaths,
 	extractCoverageReportLines,
 	parseNodeCoverageSummary,
 } from "./style_audit/coverage.mjs";
+import { countCodeLines } from "./style_audit/line_rules.mjs";
+import { buildAuditOutcome } from "./style_audit/report.mjs";
 
-test("classifies Python and JavaScript test files", () => {
-	assert.equal(isTestCoverageTestFile("tests/test_api.py"), true);
-	assert.equal(isTestCoverageTestFile("scripts/style_audit.test.mjs"), true);
-	assert.equal(isTestCoverageTestFile("src/feature.test.ts"), true);
+const PASSING_TYPE_COVERAGE = {
+	entries: [],
+	failures: [],
+	hits: [],
+	totalCorrectCount: 100,
+	totalCount: 100,
+	totalUncovered: 0,
+};
+
+const PASSING_EXECUTION_COVERAGE = {
+	failures: [],
+	reportLines: [],
+	status: 0,
+	summary: {
+		branchPercent: "80.00",
+		functionPercent: "80.00",
+		linePercent: "80.00",
+		testsCount: 1,
+	},
+};
+
+/** Audits one temporary source file and returns the blocking failures. */
+const failuresFor = (context, fileName, content) => {
+	const directory = fs.mkdtempSync(path.join(os.tmpdir(), "style-audit-"));
+	context.after(() => fs.rmSync(directory, { recursive: true }));
+	const filePath = path.join(directory, fileName);
+	fs.writeFileSync(filePath, content);
+	return buildAuditOutcome(
+		analyzeFiles([filePath]),
+		PASSING_TYPE_COVERAGE,
+		PASSING_EXECUTION_COVERAGE,
+	).failures;
+};
+
+test("accepts a small undocumented module that owns its types", (context) => {
+	const content = "export interface Goal { pages: number }\nexport function goal() {}\n";
+	assert.deepEqual(failuresFor(context, "goal.ts", content), []);
 });
 
-test("rejects non-test paths", () => {
-	assert.equal(isTestCoverageTestFile("src/feature.ts"), false);
-	assert.equal(isTestCoverageTestFile("src/helpers.py"), false);
+test("accepts files up to the line limit and rejects longer ones", (context) => {
+	const line = "work();\n";
+	assert.deepEqual(failuresFor(context, "fits.ts", line.repeat(300)), []);
+	assert.deepEqual(failuresFor(context, "long.ts", line.repeat(301)), [
+		"Files over 300 lines: 1",
+	]);
 });
 
-test("treats test paths as non-contracts-first audit paths", () => {
-	assert.equal(isTestPath("scripts/style_audit.test.mjs"), true);
-	assert.equal(isContractsFirstAuditPath("apps/website/src/app.ts"), true);
-	assert.equal(isContractsFirstAuditPath("scripts/style_audit.test.mjs"), false);
+test("rejects low type coverage", () => {
+	const { failures } = buildAuditOutcome(
+		analyzeFiles([]),
+		{ ...PASSING_TYPE_COVERAGE, totalCorrectCount: 50 },
+		PASSING_EXECUTION_COVERAGE,
+	);
+	assert.deepEqual(failures, ["Type coverage below 90%: 50.00%"]);
+});
+
+test("counts code lines without blanks or comments", () => {
+	const content = "/* one\n two */\n\n// three\nfirst();\nsecond(); // four\n";
+	assert.equal(countCodeLines(content), 2);
 });
 
 test("extractNodeTestPaths preserves the curated Node test list", () => {

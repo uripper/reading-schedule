@@ -21,8 +21,6 @@ import {
     normalizePlannerStartDate,
 } from "./plan_normalize.ts";
 
-// audit-allow-local-types: These shapes are private planner request orchestration.
-
 interface GeneratePayloadArgs {
     customStartDate: string;
     normalizedEndDate: string | undefined;

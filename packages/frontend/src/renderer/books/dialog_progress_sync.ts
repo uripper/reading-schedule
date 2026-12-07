@@ -3,6 +3,13 @@ import type { BookFormRefs } from "../../types/types.ts";
 import { syncProgressAndPages } from "../book_lookup/helpers.ts";
 import { el } from "../dom.ts";
 import { syncFinishedAtField } from "./form-state.ts";
+import {
+    BOOK_STATUS_IN_PROGRESS,
+    BOOK_STATUS_TO_READ,
+} from "./status_catalog.ts";
+
+const COMPLETE_PERCENT = 100;
+const UNSTARTED_PROGRESS = "0";
 
 /** Switches the displayed field while preserving both input values. */
 export function showBookProgressUnit(showPages: boolean): void {
@@ -45,6 +52,24 @@ function totalChangeSource(refs: BookFormRefs): "pages" | "progress" {
     return "pages";
 }
 
+function isUnfinishedStatus(status: string): boolean {
+    return status === BOOK_STATUS_TO_READ || status === BOOK_STATUS_IN_PROGRESS;
+}
+
+/** Starts a finished book over, since full progress would mark it Read again. */
+function startOverWhenUnfinished(refs: BookFormRefs): void {
+    const { pagesReadInput, progressInput, statusSelectInput } = refs;
+    if (!isUnfinishedStatus(statusSelectInput.value)) {
+        return;
+    }
+    if (Number(progressInput.value) < COMPLETE_PERCENT) {
+        return;
+    }
+    progressInput.value = UNSTARTED_PROGRESS;
+    pagesReadInput.value = UNSTARTED_PROGRESS;
+    renderBookDialogProgress(refs);
+}
+
 /** Wires progress editing and status-dependent finish dates. */
 export function bindBookDialogProgressSync(refs: BookFormRefs): void {
     refs.pagesTotalInput.addEventListener("input", () => {
@@ -67,5 +92,6 @@ export function bindBookDialogProgressSync(refs: BookFormRefs): void {
     });
     refs.statusSelectInput.addEventListener("change", () => {
         syncFinishedAtField(refs);
+        startOverWhenUnfinished(refs);
     });
 }

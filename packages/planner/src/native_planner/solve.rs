@@ -2,6 +2,7 @@ use chrono::NaiveDate;
 
 use crate::native_planner::book_order::BookOrder;
 use crate::native_planner::calendar::day_capacity_blocks;
+use crate::native_planner::day_order;
 use crate::native_planner::greedy_support::{
     active_book, active_book_chunk, assign_blocks, day_weekday_bit, indexed_books, next_book,
     reset_day_state, start_blocks_for_book, GreedyBookState,
@@ -17,6 +18,7 @@ pub struct DayState<'books, 'state> {
     pub books: &'state mut [GreedyBookState<'books>],
     pub cap: i64,
     pub daily_book_cap: i64,
+    pub day: NaiveDate,
     pub unfinished_count: &'state mut usize,
     pub used: Vec<usize>,
     pub weekday_bit: u8,
@@ -53,6 +55,7 @@ pub fn plan_greedy(
             books: &mut book_states,
             cap: day_capacity_blocks(settings, day).max(0),
             daily_book_cap: available_book_slots(settings, day),
+            day,
             unfinished_count: &mut unfinished_count,
             used: Vec::new(),
             weekday_bit: day_weekday_bit(day),
@@ -101,7 +104,7 @@ fn day_assignments(
             .cmp(&right_book.priority)
             .then_with(|| left_book.book_id.cmp(&right_book.book_id))
     });
-    assignments
+    day_order::after_blockers(books, assignments)
 }
 
 fn available_book_slots(settings: &Settings, day: NaiveDate) -> i64 {

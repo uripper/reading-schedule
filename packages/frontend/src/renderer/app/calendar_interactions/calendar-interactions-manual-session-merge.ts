@@ -6,8 +6,6 @@
 
 import type { PlannerScheduleRow } from "../../../types/types.ts";
 import { sessionKeyFor } from "../../calendar/utils.ts";
-
-// audit-allow-local-types: Private result shape for manual-session row merging.
 interface ManualSessionRows {
     merged: boolean;
     row: PlannerScheduleRow;

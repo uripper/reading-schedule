@@ -8,8 +8,6 @@ import { syncButton, syncElement, syncErrorMessage } from "./dom.ts";
 import { bindSyncRowActions } from "./review-actions.ts";
 import { bindSyncRowCollisions } from "./review-collisions.ts";
 import { createSyncReviewRow } from "./review-row.ts";
-
-// audit-allow-local-types: Private DOM state derived from this renderer's NODES.
 type ReviewNodes = ReturnType<typeof createReviewNodes>;
 
 /** Builds the dialog shell with an accessible result area. */

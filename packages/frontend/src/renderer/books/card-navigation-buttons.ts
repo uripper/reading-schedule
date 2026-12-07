@@ -12,8 +12,6 @@ const DATE_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/u;
 const FULL_DATE_FORMAT = new Intl.DateTimeFormat(undefined, {
     dateStyle: "medium",
 });
-
-// audit-allow-local-types: This shape is private finish-button wiring.
 type FinishDateButtonSpec = {
     className: string;
     dateKey: string;

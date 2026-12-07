@@ -28,7 +28,7 @@ pub struct Assignment {
 }
 
 /// Greedy assignments in session order: by day, then book priority, then
-/// book ID. Each book appears at most once per day, always with blocks.
+/// book ID, except that a book comes after a blocker finished that day. Each book appears at most once per day, always with blocks.
 pub type Assignments = Vec<Assignment>;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -46,7 +46,10 @@ pub struct Book {
     pub min_blocks_per_session: i64,
     pub priority: i64,
     pub progress_percent: f64,
+    /// Unread words left for the planner to place.
     pub remaining_words: i64,
+    /// Unread words already claimed by sessions the user keeps.
+    pub reserved_words: i64,
     pub scheduled_days: BTreeSet<String>,
     pub title: String,
     pub words_total: Option<i64>,

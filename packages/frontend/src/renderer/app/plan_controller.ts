@@ -106,16 +106,18 @@ function startAutoPlanRun(state: AutoPlanState): AutoPlanRun {
     STATE.activeRunCount += 1;
     STATE.autoRunInFlight = true;
     STATE.autoRunPending = false;
-    const RUN = {
+    return {
         explicitToday: STATE.replanTodayPending,
         version: STATE.autoRunVersion,
     };
-    STATE.replanTodayPending = false;
-    return RUN;
 }
 
-function finalizeAutoPlanRun(state: AutoPlanState): void {
+/** Ends a run. A superseded Replan Today stays pending for the run replacing it. */
+function finalizeAutoPlanRun(state: AutoPlanState, run: AutoPlanRun): void {
     const STATE = state;
+    if (autoPlanRunIsCurrent(STATE, run.version)) {
+        STATE.replanTodayPending = false;
+    }
     STATE.activeRunCount = Math.max(0, STATE.activeRunCount - 1);
     if (STATE.activeRunCount > 0) {
         return;
@@ -147,7 +149,7 @@ function createRunAutoPlan(args: RunAutoPlanFactoryArgs): () => Promise<void> {
         try {
             await executeAutoPlan(args, RUN_CONTEXT);
         } finally {
-            finalizeAutoPlanRun(STATE);
+            finalizeAutoPlanRun(STATE, RUN_CONTEXT);
         }
     };
 }

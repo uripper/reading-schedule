@@ -16,6 +16,8 @@ pub struct GreedyBookState<'a> {
     pub blocker_index: Option<usize>,
     pub book: &'a Book,
     pub day_limit: i64,
+    /// Date of the last kept session still claiming this book's words.
+    pub kept_until: Option<NaiveDate>,
     pub remaining: f64,
     /// Set only for the day being planned when a kept session or the user keeps the book off it.
     pub unavailable_today: bool,
@@ -56,6 +58,7 @@ pub fn assign_blocks(state: &mut DayState<'_, '_>, book_index: usize, blocks: i6
 
 pub fn indexed_books<'a>(books: &'a [Book], settings: &Settings) -> Vec<GreedyBookState<'a>> {
     let book_indexes = book_indexes_by_id(books);
+    let kept_until = last_kept_sessions(settings);
     books
         .iter()
         .map(|book| GreedyBookState {
@@ -63,6 +66,7 @@ pub fn indexed_books<'a>(books: &'a [Book], settings: &Settings) -> Vec<GreedyBo
             blocker_index: blocker_index(book, &book_indexes),
             book,
             day_limit: book_day_block_limit(book, settings),
+            kept_until: kept_until.get(book.book_id.as_str()).copied(),
             remaining: book.remaining_words as f64,
             unavailable_today: false,
             used_today: false,
@@ -70,6 +74,21 @@ pub fn indexed_books<'a>(books: &'a [Book], settings: &Settings) -> Vec<GreedyBo
             words_per_block: words_per_block(book, settings),
         })
         .collect()
+}
+
+/// The last kept session date of each book whose kept sessions claim unread words.
+fn last_kept_sessions(settings: &Settings) -> HashMap<&str, NaiveDate> {
+    let mut last = HashMap::new();
+    for (date, book_ids) in &settings.reserved_book_ids_by_date {
+        for book_id in book_ids {
+            if !settings.reserved_words_by_book_id.contains_key(book_id) {
+                continue;
+            }
+            let latest = last.entry(book_id.as_str()).or_insert(*date);
+            *latest = (*latest).max(*date);
+        }
+    }
+    last
 }
 
 fn book_indexes_by_id(books: &[Book]) -> HashMap<&str, usize> {
@@ -137,11 +156,14 @@ fn compare_active_books(state: &DayState<'_, '_>, left: &usize, right: &usize) -
         .then_with(|| left_book.book_id.cmp(&right_book.book_id))
 }
 
+/// True once the blocker is fully planned and its last kept session has come.
 pub fn is_unlocked(state: &DayState<'_, '_>, book_index: usize) -> bool {
-    match state.books[book_index].blocker_index {
-        Some(blocker_index) => state.books[blocker_index].remaining <= 0.0,
-        None => true,
-    }
+    let Some(blocker_index) = state.books[book_index].blocker_index else {
+        return true;
+    };
+    let blocker = &state.books[blocker_index];
+    let kept_until = blocker.kept_until;
+    blocker.remaining <= 0.0 && kept_until.is_none_or(|until| state.day >= until)
 }
 
 pub fn next_book(ordered: &[usize], state: &DayState<'_, '_>) -> Option<usize> {

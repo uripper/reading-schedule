@@ -28,8 +28,6 @@ const MIN_SUGGESTION_SCORE = 0.45;
 const CLEAR_MATCH_SCORE = 0.7;
 const CLEAR_MATCH_MARGIN = 0.08;
 const MAX_SUGGESTIONS = 5;
-
-// audit-allow-local-types: Private options for one ranking call.
 interface RankOptions {
     author?: string;
     manual?: boolean;

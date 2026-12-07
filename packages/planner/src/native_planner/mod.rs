@@ -9,6 +9,7 @@ mod calendar;
 #[cfg(test)]
 mod calendar_tests;
 mod coerce;
+mod day_order;
 mod greedy_support;
 mod horizon;
 #[cfg(test)]
@@ -18,6 +19,8 @@ mod models;
 mod order_tests;
 mod parse;
 mod parse_reservations;
+#[cfg(test)]
+mod personas;
 mod profile;
 #[cfg(test)]
 mod regression_tests;

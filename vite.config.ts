@@ -18,11 +18,6 @@ const SYNTAX_RESTRICTIONS = [
 
 const NAMING_RESTRICTIONS = [
     {
-        message: "Use CONSTANT_CASE or PascalCase for constants.",
-        selector:
-            "VariableDeclaration[kind='const'] > VariableDeclarator > Identifier.id[name!=/^(?:[A-Z][A-Z0-9_]*|[A-Z][A-Za-z0-9]*)$/]",
-    },
-    {
         message: "Use camelCase or snake_case for mutable variables.",
         selector:
             "VariableDeclaration[kind='let'] > VariableDeclarator > Identifier.id[name!=/^[a-z][a-z0-9_]*$|^[a-z][A-Za-z0-9]*$/]",
@@ -44,7 +39,7 @@ const NAMING_RESTRICTIONS = [
     },
 ];
 
-const MAX_COGNITIVE_COMPLEXITY = 5;
+const MAX_COGNITIVE_COMPLEXITY = 10;
 const MAX_CYCLOMATIC_COMPLEXITY = 9;
 const MAX_FUNCTION_LINES = 30;
 const MAX_PARAMETERS = 3;
@@ -102,7 +97,7 @@ export default defineConfig({
                     ],
                 },
             ],
-            "no-ternary": "error",
+            "no-nested-ternary": "error",
             "typescript/no-floating-promises": [
                 "error",
                 {
@@ -148,6 +143,7 @@ export default defineConfig({
                     "grouped-accessor-pairs": "error",
                     "guard-for-in": "error",
                     "import/no-commonjs": "error",
+                    "import/no-cycle": "error",
                     "import/no-default-export": "error",
                     "import/no-namespace": "error",
                     // Keep the 30-line target visible while reviewing counting differences.

@@ -13,8 +13,6 @@ const SAME_SHELF_TIER = 0;
 const SHARED_COLLECTION_TIER = 1;
 const OTHER_TIER = 2;
 const NO_MATCH_RANK = 0;
-
-// audit-allow-local-types: Private sort key for one candidate.
 type RankedBook = { book: Book; matchRank: number; tier: number };
 
 /**

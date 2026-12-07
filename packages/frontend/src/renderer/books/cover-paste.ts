@@ -5,8 +5,6 @@ import { stageCoverFile, uploadErrorMessage } from "./cover-upload.ts";
 const ERROR_NO_CLIPBOARD_IMAGE = "Clipboard has no image to use as a cover.";
 const EDITABLE_SELECTOR = "input, textarea, select, [contenteditable]";
 const FILE_ITEM_KIND = "file";
-
-// audit-allow-local-types: This shape is private paste-target narrowing.
 type ClosestTarget = EventTarget & Pick<Element, "closest">;
 
 /**

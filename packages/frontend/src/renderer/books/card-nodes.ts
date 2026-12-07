@@ -22,8 +22,6 @@ const PRE_LINE_WHITESPACE = "pre-line";
 const PROGRESS_MAX_PERCENT = 100;
 const MASS_EDITABLE_CLASS = "is-mass-editable";
 const MASS_SELECTED_CLASS = "is-mass-selected";
-
-// audit-allow-local-types: These shapes are private card render arguments.
 type CardMetaNodeArgs = {
     book: Book;
     title: string;

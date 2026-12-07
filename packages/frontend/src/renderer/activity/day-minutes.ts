@@ -1,6 +1,6 @@
 import type { DayMinutesArgs, DayMinutesMap } from "../../types/types.ts";
 import { localDayKeyFromIso } from "../app/date_keys.ts";
-import { sessionKeyFor } from "../calendar/utils.ts";
+import { isScheduleRowCompleted } from "../calendar/utils.ts";
 import { addMinutes, includeDayKey } from "./day-minutes-collect.ts";
 
 const MIN_STREAK_MINUTES = 1;
@@ -28,8 +28,7 @@ function includesScheduledRow(
     if (!includeDayKey(DAY_KEY, year)) {
         return false;
     }
-    const COMPLETION_KEY = sessionKeyFor(row);
-    return scheduleCompletions[COMPLETION_KEY] === true;
+    return isScheduleRowCompleted(row, scheduleCompletions);
 }
 
 function addScheduledMinutes(

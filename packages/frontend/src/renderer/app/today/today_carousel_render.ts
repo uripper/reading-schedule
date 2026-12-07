@@ -42,8 +42,6 @@ import {
     renderCarouselTrack,
 } from "./today_carousel_track.ts";
 
-// audit-allow-local-types: These bindings are private Today renderer state.
-
 const EMPTY_TEXT = "";
 const EMPTY_BOOK_LABEL = "No book selected";
 const EMPTY_MINUTES_TEXT = "0";

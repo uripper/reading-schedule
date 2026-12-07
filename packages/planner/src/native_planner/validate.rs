@@ -7,12 +7,6 @@ use crate::native_planner::models::{
 const MAX_PROGRESS_PERCENT: f64 = 100.0;
 const MIN_PROGRESS_PERCENT: f64 = 0.0;
 
-struct BlockerWalk<'a> {
-    by_id: HashMap<&'a str, &'a Book>,
-    visited: HashSet<&'a str>,
-    visiting: HashSet<&'a str>,
-}
-
 pub fn validate_blockers(books: &[Book]) -> Result<(), String> {
     let by_id = books
         .iter()
@@ -21,11 +15,7 @@ pub fn validate_blockers(books: &[Book]) -> Result<(), String> {
     for book in books {
         validate_blocker_reference(book, &by_id)?;
     }
-    let mut blocker_walk = BlockerWalk::new(by_id);
-    for book in books {
-        blocker_walk.walk(book.book_id.as_str())?;
-    }
-    Ok(())
+    validate_no_cycles(books, &by_id)
 }
 
 pub fn validate_book(book: &Book) -> Result<(), String> {
@@ -95,16 +85,7 @@ pub fn validate_settings(settings: &Settings) -> Result<(), String> {
     if settings.minutes_per_day.unwrap_or(0) <= 0 && settings.minutes_by_weekday.is_empty() {
         return Err("Set minutes_per_day or minutes_by_weekday in settings".to_string());
     }
-    if settings.time_quantum_minutes <= 0 {
-        return Err(
-            "time_quantum_minutes must be set to a positive integer in settings".to_string(),
-        );
-    }
-    if settings.max_sessions_per_day <= 0 || settings.max_books_per_day <= 0 {
-        return Err(
-            "Set max_sessions_per_day and max_books_per_day to positive integers".to_string(),
-        );
-    }
+    validate_rates(settings)?;
     let weekday_keys: BTreeSet<&str> = settings
         .minutes_by_weekday
         .keys()
@@ -123,6 +104,24 @@ pub fn validate_settings(settings: &Settings) -> Result<(), String> {
         return Err(format!(
             "plan_mode must be set to one of: {PLAN_MODE_FINISH_SOON}, {PLAN_MODE_SPREAD_OUT}"
         ));
+    }
+    Ok(())
+}
+
+/// Pace and daily limits must be positive for any reading to fit.
+fn validate_rates(settings: &Settings) -> Result<(), String> {
+    if settings.time_quantum_minutes <= 0 {
+        return Err(
+            "time_quantum_minutes must be set to a positive integer in settings".to_string(),
+        );
+    }
+    if settings.wpm_base <= 0 {
+        return Err("wpm_base must be a positive reading speed in settings".to_string());
+    }
+    if settings.max_sessions_per_day <= 0 || settings.max_books_per_day <= 0 {
+        return Err(
+            "Set max_sessions_per_day and max_books_per_day to positive integers".to_string(),
+        );
     }
     Ok(())
 }
@@ -155,49 +154,21 @@ fn validate_blocker_reference(book: &Book, by_id: &HashMap<&str, &Book>) -> Resu
     ))
 }
 
-impl<'a> BlockerWalk<'a> {
-    fn new(by_id: HashMap<&'a str, &'a Book>) -> Self {
-        Self {
-            by_id,
-            visited: HashSet::new(),
-            visiting: HashSet::new(),
+/// Follows each book's chain of blockers, stopping at books already checked.
+/// Each book has at most one blocker, so this is one loop rather than a
+/// recursion whose depth would grow with the length of a series.
+fn validate_no_cycles(books: &[Book], by_id: &HashMap<&str, &Book>) -> Result<(), String> {
+    let mut checked = HashSet::new();
+    for book in books {
+        let mut chain = HashSet::new();
+        let mut next = Some(book.book_id.as_str());
+        while let Some(book_id) = next.filter(|book_id| !checked.contains(book_id)) {
+            if !chain.insert(book_id) {
+                return Err("blockers contain a cycle; remove circular dependencies".to_string());
+            }
+            next = by_id[book_id].blocked_by.as_deref();
         }
+        checked.extend(chain);
     }
-
-    fn walk(&mut self, book_id: &'a str) -> Result<(), String> {
-        match already_walked(&self.visited, book_id) {
-            true => Ok(()),
-            false => self.walk_unvisited(book_id),
-        }
-    }
-
-    fn walk_unvisited(&mut self, book_id: &'a str) -> Result<(), String> {
-        ensure_not_visiting(&mut self.visiting, book_id)?;
-        walk_blocker(self, book_id)?;
-        self.visiting.remove(book_id);
-        self.visited.insert(book_id);
-        Ok(())
-    }
-}
-
-fn already_walked(visited: &HashSet<&str>, book_id: &str) -> bool {
-    visited.contains(book_id)
-}
-
-fn ensure_not_visiting<'a>(
-    visiting: &mut HashSet<&'a str>,
-    book_id: &'a str,
-) -> Result<(), String> {
-    if visiting.insert(book_id) {
-        return Ok(());
-    }
-    Err("blockers contain a cycle; remove circular dependencies".to_string())
-}
-
-fn walk_blocker<'a>(blocker_walk: &mut BlockerWalk<'a>, book_id: &'a str) -> Result<(), String> {
-    let blocker = blocker_walk.by_id[book_id].blocked_by.as_deref();
-    let Some(blocker) = blocker else {
-        return Ok(());
-    };
-    blocker_walk.walk(blocker)
+    Ok(())
 }

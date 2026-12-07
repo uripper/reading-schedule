@@ -2,6 +2,7 @@ import type { BookFormRefs, BookStatus } from "@reading-schedule/contracts";
 import { setDateInputValue, syncDateInputDisabled } from "../date_control.ts";
 import { COVER_PLACEHOLDER, WORDS_PER_PAGE } from "./constants.ts";
 import { resolveCoverSource } from "./cover-source.ts";
+import { pagesFromPercent, percentFromPages } from "./progress-rounding.ts";
 import { SHELF_SELECT_CREATE_NEW } from "./shelf.ts";
 import {
     BOOK_STATUS_DROPPED,
@@ -19,7 +20,6 @@ export const DEFAULT_MIN_BLOCKS = "1";
 export const DEFAULT_STATUS = BOOK_STATUS_TO_READ;
 
 const PROGRESS_MAX = 100;
-const PROGRESS_DECIMAL_SCALE = 10;
 
 /**
  * Updates the book cover preview image and empty-state class.
@@ -195,18 +195,14 @@ function normalizedPageProgress(
     pagesRead: number | null,
     progress: number,
 ): { pagesRead: number; progress: number } {
-    let nextPagesRead = pagesRead;
-    nextPagesRead ??= Math.round((progress / PROGRESS_MAX) * pagesTotal);
-    const CLAMPED_PAGES_READ = clamp(nextPagesRead, 0, pagesTotal);
-    const NORMALIZED_PROGRESS =
-        Math.round(
-            (CLAMPED_PAGES_READ / pagesTotal) *
-                PROGRESS_MAX *
-                PROGRESS_DECIMAL_SCALE,
-        ) / PROGRESS_DECIMAL_SCALE;
+    const CLAMPED_PAGES_READ = clamp(
+        pagesRead ?? pagesFromPercent(progress, pagesTotal),
+        0,
+        pagesTotal,
+    );
     return {
         pagesRead: CLAMPED_PAGES_READ,
-        progress: NORMALIZED_PROGRESS,
+        progress: percentFromPages(CLAMPED_PAGES_READ, pagesTotal),
     };
 }
 

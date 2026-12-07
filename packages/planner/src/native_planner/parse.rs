@@ -67,6 +67,7 @@ fn parse_book(data: &Map<String, Value>) -> Result<Book, String> {
         priority: int_with_default(data, "priority", DEFAULT_PRIORITY)?,
         progress_percent: word_stats.progress_percent,
         remaining_words: word_stats.remaining_words,
+        reserved_words: 0,
         scheduled_days: scheduled_days(data)?,
         title: required_string_field(data, "title")?,
         words_total: Some(word_stats.words_total),
@@ -244,11 +245,11 @@ fn plan_mode(data: &Map<String, Value>) -> String {
 }
 
 fn normalized_weekday_key(key: &str) -> String {
-    let normalized = key.chars().take(3).collect::<String>();
-    if normalized.is_empty() {
+    let mut characters = key.chars().take(3);
+    let Some(first) = characters.next() else {
         return key.to_string();
-    }
-    normalized[..1].to_uppercase() + &normalized[1..].to_lowercase()
+    };
+    first.to_uppercase().collect::<String>() + &characters.collect::<String>().to_lowercase()
 }
 
 fn solver_profile(data: &Map<String, Value>) -> SolverProfile {
