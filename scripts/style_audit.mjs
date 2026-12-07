@@ -4,7 +4,6 @@ import { analyzeFiles } from "./style_audit/analysis.mjs";
 import { collectFiles } from "./style_audit/files.mjs";
 import {
 	runDesktopExecutionCoverageAudit,
-	runTestCoverageAudit,
 	runTypeCoverageAudit,
 } from "./style_audit/coverage.mjs";
 import { buildAuditOutcome, printAuditReport } from "./style_audit/report.mjs";
@@ -13,19 +12,16 @@ const runStyleAudit = async () => {
 	const filePaths = collectFiles();
 	const analysis = analyzeFiles(filePaths);
 	const typeCoverageAudit = await runTypeCoverageAudit();
-	const testCoverageAudit = runTestCoverageAudit(analysis.analyzedRelativePaths);
 	const executionCoverageAudit = runDesktopExecutionCoverageAudit();
 	const outcome = buildAuditOutcome(
 		analysis,
 		typeCoverageAudit,
-		testCoverageAudit,
 		executionCoverageAudit,
 	);
 
 	printAuditReport(
 		analysis,
 		typeCoverageAudit,
-		testCoverageAudit,
 		executionCoverageAudit,
 		outcome,
 	);

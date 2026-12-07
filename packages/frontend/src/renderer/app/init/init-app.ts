@@ -23,6 +23,7 @@ import { bindDesktopShortcuts } from "../../shortcuts/desktop_shortcuts.ts";
 import { activateTab, bindTabs } from "../../tabs.ts";
 import { initWorkspaces } from "../../workspaces/index.ts";
 import { configureAppCalendarInteractions } from "../calendar_interactions/calendar-interactions.ts";
+import { askPageReached } from "../calendar_interactions/page-reached-prompt.ts";
 import { bindExperienceSettings } from "../experience/bindings.ts";
 import { totalsFromSummary } from "../runtime_helpers.ts";
 import { applyAppStateMutation } from "../state_mutations.ts";
@@ -149,6 +150,7 @@ function buildCalendarInteractionArgs(options: {
         applyStateMutation: (mutation) => {
             applyAppStateMutation(options.runtimeState, mutation);
         },
+        askPageReached,
         collectAllBooks,
         collectSettings,
         configureCalendarInteractions,

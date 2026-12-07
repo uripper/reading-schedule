@@ -117,3 +117,69 @@ test("unrelated titles remain unresolved instead of guessing", () => {
     assert.equal(ENTRY.matchKind, "none");
     assert.equal(ENTRY.suggestedBookId, null);
 });
+
+function linkedSource(title, sourceId) {
+    return { ...source(title), sourceId };
+}
+
+test("a book with repeated links to one source is offered once", () => {
+    const LINK = linkedSource("Dune", "kobo-dune");
+    const LINKED = normalizeBook({
+        author: "",
+        book_id: "dune",
+        sync_links: [LINK, { ...LINK, deviceId: "other-device" }],
+        title: "Dune",
+    });
+    const ENTRY = matchSyncRecord(LINK, [book("Other"), LINKED]);
+
+    assert.equal(ENTRY.matchKind, "linked");
+    assert.deepEqual(
+        ENTRY.matches.map((match) => match.book_id),
+        ["dune"],
+    );
+});
+
+test("same-title books keep library order before author ranking", () => {
+    const LIBRARY = [
+        book("Persuasion", "first"),
+        book("Emma"),
+        book("Persuasion", "second"),
+    ];
+    const ENTRY = matchSyncRecord(source("Persuasion"), LIBRARY);
+
+    assert.equal(ENTRY.matchKind, "exact");
+    assert.deepEqual(
+        ENTRY.matches.map((match) => match.book_id),
+        ["first", "second"],
+    );
+});
+
+test("matching many records at once agrees with matching each one alone", () => {
+    const LIBRARY = [
+        book("Frankenstein", "frank", "Mary Shelley"),
+        book("Moby-Dick", "moby", "Herman Melville"),
+        book("Emma", "emma-1", "Jane Austen"),
+        book("Emma", "emma-2", "Someone Else"),
+        normalizeBook({
+            author: "",
+            book_id: "linked",
+            sync_links: [linkedSource("Dune", "kobo-dune")],
+            title: "Dune",
+        }),
+    ];
+    const RECORDS = [
+        source("Frankenstien"),
+        { ...source("Emma"), author: "Jane Austen" },
+        linkedSource("Dune Messiah", "kobo-dune"),
+        source("Moby Dick; or, The Whale"),
+        source("Unrelated Title"),
+    ];
+    const ENTRIES = syncReviewEntries(RECORDS, LIBRARY);
+
+    for (const [INDEX, RECORD] of RECORDS.entries()) {
+        const ALONE = matchSyncRecord(RECORD, LIBRARY);
+        assert.deepEqual(ENTRIES[INDEX].matches, ALONE.matches);
+        assert.equal(ENTRIES[INDEX].matchKind, ALONE.matchKind);
+        assert.equal(ENTRIES[INDEX].suggestedBookId, ALONE.suggestedBookId);
+    }
+});

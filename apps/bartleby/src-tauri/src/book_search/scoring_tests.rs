@@ -1,6 +1,17 @@
-use super::{
-    has_english_language, normalize_search_text, primary_author, query_tokens, score_doc, SearchDoc,
-};
+use super::{has_english_language, normalize_search_text, score_view, PreparedQuery, SearchDoc};
+use crate::book_search::doc_text::{doc_title_norm, DocAuthors, DocView};
+use crate::book_search::models::primary_author;
+
+fn score_doc(doc: &SearchDoc, query: &str, author_only: bool) -> i64 {
+    let authors = DocAuthors::new(doc);
+    let title_norm = doc_title_norm(doc);
+    let view = DocView {
+        authors: &authors,
+        doc,
+        title_norm: &title_norm,
+    };
+    score_view(view, &PreparedQuery::new(query), author_only)
+}
 
 fn english_doc(title: &str, author: &str) -> SearchDoc {
     SearchDoc {
@@ -70,7 +81,13 @@ fn normalize_search_text_lowercases_and_strips_punctuation_noise() {
 
 #[test]
 fn query_tokens_returns_only_normalized_non_empty_tokens() {
-    assert_eq!(query_tokens("  Deep   Work!!!  "), vec!["deep", "work"]);
+    let query = PreparedQuery::new("  Deep   Work!!!  ");
+    let tokens = query
+        .tokens
+        .iter()
+        .map(|token| token.raw())
+        .collect::<Vec<_>>();
+    assert_eq!(tokens, vec!["deep", "work"]);
 }
 
 #[test]

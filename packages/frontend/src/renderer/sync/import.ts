@@ -10,7 +10,7 @@ import { progressHistory } from "../books/progress-history.ts";
 import { BOOK_STATUS_READ } from "../books/status_catalog.ts";
 import { syncFinishedDay } from "./completion.ts";
 import { noSessionChanges, stageImportSessions } from "./import-sessions.ts";
-import { withSyncLink } from "./links.ts";
+import { syncProviderLabel, withSyncLink } from "./links.ts";
 import { assessSyncProgress } from "./model.ts";
 
 /** Refuses batches that assign multiple device records to the same library book. */
@@ -28,6 +28,11 @@ function ensureUniqueTargets(
     if (DUPLICATES.length === 0) {
         return;
     }
+    const SOURCES = [
+        ...new Set(
+            DUPLICATES.map(({ record }) => syncProviderLabel(record.provider)),
+        ),
+    ].join(" and ");
     const DETAILS = DUPLICATES.map((choice) => {
         const TITLE =
             books.find((book) => book.book_id === choice.bookId)?.title ??
@@ -35,7 +40,7 @@ function ensureUniqueTargets(
         return `“${choice.record.title}” (${choice.record.percentRead}%) → “${TITLE}”`;
     });
     throw new Error(
-        `Synced records select the same book: ${DETAILS.join("; ")}.`,
+        `Two or more ${SOURCES} books are matched to the same library book: ${DETAILS.join("; ")}. Uncheck all but one.`,
     );
 }
 
@@ -127,6 +132,7 @@ function restoredBook(current: Book, previous: Book, staged: Book): Book {
         progress_percent: previous.progress_percent,
         status: previous.status,
     };
+    delete RESTORED.past_finishes;
     delete RESTORED.sync_links;
     delete RESTORED.progress_updated_at;
     return { ...RESTORED, ...progressHistory(previous) };

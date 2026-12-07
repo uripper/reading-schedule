@@ -30,3 +30,13 @@ export function withSelectSemantics(select) {
     });
     return select;
 }
+
+/**
+ * Applies what `HTMLFormElement.reset()` does to a select: the option marked
+ * `defaultSelected` is chosen again, else the first option.
+ */
+export function resetSelectLikeForm(select) {
+    const DEFAULT = select.children.find((option) => option.defaultSelected);
+    const FALLBACK = DEFAULT ?? select.children[0];
+    select.value = FALLBACK?.value ?? "";
+}

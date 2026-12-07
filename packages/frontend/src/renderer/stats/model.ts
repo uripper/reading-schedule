@@ -1,6 +1,7 @@
 import type { SnapshotInputs, StatsSnapshot } from "../../types/types.ts";
 import {
     activeDayCount,
+    combinedDayMinutes,
     dayMinutesFromActivity,
     streakFromDayMinutes,
     totalMinutes,
@@ -12,7 +13,7 @@ import {
     monthlyFinishCounts,
     plannedFinishBookIds,
 } from "./helpers-metrics.ts";
-import { readBooksFinishedThisYear, statusBreakdown } from "./helpers.ts";
+import { finishDaysInYear, statusBreakdown } from "./helpers.ts";
 
 const MIN_GOAL_MINUTES = 1;
 
@@ -44,19 +45,17 @@ function buildFinishSummary(
 ): {
     planned: ReturnType<typeof plannedFinishBookIds>;
     projectedFinishCount: number;
-    readThisYearIds: Set<string>;
+    finishDays: string[];
 } {
-    const READ_THIS_YEAR_IDS = readBooksFinishedThisYear(books, year);
+    const FINISH_DAYS = finishDaysInYear(books, year);
     const PLANNED = plannedFinishesForUnreadBooks(
         books,
         plannedFinishBookIds(lastResult, year),
     );
-    const PROJECTED = new Set([...READ_THIS_YEAR_IDS, ...PLANNED.ids]);
-
     return {
+        finishDays: FINISH_DAYS,
         planned: PLANNED,
-        projectedFinishCount: PROJECTED.size,
-        readThisYearIds: READ_THIS_YEAR_IDS,
+        projectedFinishCount: FINISH_DAYS.length + PLANNED.ids.size,
     };
 }
 
@@ -69,7 +68,11 @@ function buildActivitySummary(
     thisYear: ReturnType<typeof dayMinutesFromActivity>;
 } {
     return {
-        allTime: buildMinutesByDay(inputs, null),
+        // The streak follows the daily goal, which covers every workspace.
+        allTime: combinedDayMinutes([
+            buildMinutesByDay(inputs, null),
+            inputs.otherWorkspacesMinutes ?? new Map(),
+        ]),
         goalMinutes: normalizedGoalMinutes(inputs.dailyGoalMinutes),
         thisYear: buildMinutesByDay(inputs, year),
     };
@@ -156,10 +159,9 @@ function buildStreakAndFinishStats(args: {
             args.activitySummary.allTime,
             args.activitySummary.goalMinutes,
         ),
-        finishedThisYearCount: args.finishSummary.readThisYearIds.size,
+        finishedThisYearCount: args.finishSummary.finishDays.length,
         monthlyFinishes: monthlyFinishCounts(
-            args.finishSummary.readThisYearIds,
-            args.books,
+            args.finishSummary.finishDays,
             args.finishSummary.planned.monthByBookId,
         ),
         plannedFinishCount: args.finishSummary.planned.ids.size,

@@ -1,8 +1,6 @@
 /** Keeps conflict messages aligned with the books currently chosen in every row. */
 import type { SyncRecord } from "@reading-schedule/contracts";
 import type { createSyncReviewRow } from "./review-row.ts";
-
-// audit-allow-local-types: Private row controls are derived from the renderer's DOM API.
 type ReviewRow = ReturnType<typeof createSyncReviewRow>;
 
 /** Groups source records by their current visible library selection. */

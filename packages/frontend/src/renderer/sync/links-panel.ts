@@ -11,8 +11,6 @@ import { syncReadDateLabel, syncRecordName } from "./review-conflicts.ts";
 
 const PANEL_ID = "bookSyncLinks";
 const UNLINK_FAILED = "Could not unlink this source. Retry.";
-
-// audit-allow-local-types: Injected callbacks are this renderer's private wiring.
 type UnlinkFlow = {
     confirm(link: SyncRecord): Promise<boolean>;
     store: SyncImportStore;

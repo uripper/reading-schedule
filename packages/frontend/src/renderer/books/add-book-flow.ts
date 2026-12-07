@@ -5,8 +5,6 @@ import type {
     BookInput,
 } from "@reading-schedule/contracts";
 import { normalizeBook } from "./model-normalize.ts";
-
-// audit-allow-local-types: These controller and DOM references are renderer implementation state.
 type AddBookContext = Parameters<typeof configureAddBookFlow>[0];
 let configuredContext: AddBookContext | null = null;
 

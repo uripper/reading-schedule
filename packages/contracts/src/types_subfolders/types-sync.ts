@@ -34,6 +34,34 @@ export interface SyncLibraryMatch {
     score: number;
 }
 
+/**
+ * A normalized text with the sets sync similarity scoring reads, built once
+ * so a text can be scored against many others without rebuilding them.
+ */
+export interface PreparedSyncText {
+    grams: ReadonlySet<string>;
+    text: string;
+    words: ReadonlySet<string>;
+}
+
+/** One library book with its title and author prepared for sync matching. */
+export interface IndexedSyncBook {
+    authorNames: readonly PreparedSyncText[];
+    authorText: PreparedSyncText;
+    book: Book;
+    title: PreparedSyncText;
+}
+
+/** Library prepared once per sync import or search; never kept between them. */
+export interface SyncLibraryIndex {
+    /** Books in library order with their prepared text. */
+    books: readonly IndexedSyncBook[];
+    /** Books by normalized title, in library order. */
+    byTitle: ReadonlyMap<string, readonly Book[]>;
+    /** Books linked to each source, in library order. */
+    bySource: ReadonlyMap<string, readonly Book[]>;
+}
+
 export interface SyncReviewPresentation {
     addBook(record: SyncRecord): Promise<Book | null>;
     apply(this: void, choices: SyncImportChoice[]): Promise<string>;

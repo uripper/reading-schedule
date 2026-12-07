@@ -1,4 +1,4 @@
-/** Reports planner completion and explains an empty explicit Today replan. */
+/** Reports planner completion, missed deadlines, and an empty Today replan. */
 
 import type {
     PlannerRunData,
@@ -38,6 +38,8 @@ function incompletePlanMessage(data: PlannerRunData): string {
  */
 export function applyPlanResultStatus(args: {
     data: PlannerRunData;
+    /** Names books that will miss their deadlines; empty when none will. */
+    deadlineWarning?: string | undefined;
     setStatus: RunPlanGenerationArgs["setStatus"];
     statusSuccessMessage: string;
 }): void {
@@ -45,9 +47,12 @@ export function applyPlanResultStatus(args: {
         args.setStatus(incompletePlanMessage(args.data), true, "error");
         return;
     }
-    args.setStatus(
-        successMessage(args.data, args.statusSuccessMessage),
-        false,
-        "success",
-    );
+    const MESSAGE = successMessage(args.data, args.statusSuccessMessage);
+    const WARNING = args.deadlineWarning ?? "";
+    if (WARNING !== "" && MESSAGE !== EMPTY_TODAY_MESSAGE) {
+        // The update itself succeeded, so only the text is shown as a problem.
+        args.setStatus(WARNING, true, "success");
+        return;
+    }
+    args.setStatus(MESSAGE, false, "success");
 }

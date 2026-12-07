@@ -83,6 +83,7 @@ test("import conflict errors identify the competing Kobo titles and selected lib
         (error) =>
             error.message.includes(RECORD.title) &&
             error.message.includes(OTHER.title) &&
-            error.message.includes(BOOK.title),
+            error.message.includes(BOOK.title) &&
+            error.message.includes("Uncheck all but one"),
     );
 });

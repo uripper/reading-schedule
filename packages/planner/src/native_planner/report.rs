@@ -28,12 +28,13 @@ pub fn build_output(
         .iter()
         .map(|book| {
             let planned_words = *per_book_totals.get(book.book_id.as_str()).unwrap_or(&0);
+            // Kept sessions are planned but not read yet, so their words count in both totals.
             (
                 book.book_id.clone(),
                 json!({
                     "finished": planned_words >= book.remaining_words,
-                    "planned_words": planned_words,
-                    "remaining_words": book.remaining_words,
+                    "planned_words": planned_words + book.reserved_words,
+                    "remaining_words": book.remaining_words + book.reserved_words,
                     "title": book.title,
                 }),
             )

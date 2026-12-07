@@ -1,5 +1,17 @@
-use super::{title_author_candidates, title_author_match_score};
+use super::{title_author_candidates, title_author_match_score, TitleAuthorCandidate};
+use crate::book_search::doc_text::{doc_title_norm, DocAuthors, DocView};
 use crate::book_search::models::SearchDoc;
+
+fn match_score(doc: &SearchDoc, candidates: &[TitleAuthorCandidate]) -> i64 {
+    let authors = DocAuthors::new(doc);
+    let title_norm = doc_title_norm(doc);
+    let view = DocView {
+        authors: &authors,
+        doc,
+        title_norm: &title_norm,
+    };
+    title_author_match_score(view, candidates)
+}
 
 fn search_doc(title: &str, author: &str) -> SearchDoc {
     SearchDoc {
@@ -41,8 +53,8 @@ fn match_score_requires_title_and_author() {
         "Jane Scholar",
     );
 
-    assert!(title_author_match_score(&book, &candidates) > 0);
-    assert_eq!(title_author_match_score(&criticism, &candidates), 0);
+    assert!(match_score(&book, &candidates) > 0);
+    assert_eq!(match_score(&criticism, &candidates), 0);
 }
 
 #[test]
@@ -50,5 +62,5 @@ fn match_score_accepts_transliterated_author_spellings() {
     let candidates = title_author_candidates("The Brothers Karamazov by Dostojewski");
     let book = search_doc("The Brothers Karamazov", "Fyodor Dostoevsky");
 
-    assert!(title_author_match_score(&book, &candidates) > 0);
+    assert!(match_score(&book, &candidates) > 0);
 }

@@ -1,14 +1,22 @@
+//! Scores, dedupes and orders search results.
+//!
+//! The query is prepared once per search and each result's author text once
+//! per result. The edition title is scored before any edition view is built,
+//! so only a winning edition becomes a doc. Sort keys are computed once per
+//! result rather than inside every comparison.
+
 use std::collections::HashMap;
 
 use super::{
-    editions::edition_view,
+    doc_text::{doc_title_norm, DocAuthors, DocView},
+    editions::{edition_title, into_edition_view},
     models::{primary_author, ScoredDoc, SearchDoc},
-    scoring::score_doc,
+    scoring::{normalize_search_text, score_view, PreparedQuery},
     title_author::{title_author_candidates, title_author_match_score, TitleAuthorCandidate},
 };
 
 struct QueryScorer {
-    query: String,
+    query: PreparedQuery,
     title_author_candidates: Vec<TitleAuthorCandidate>,
 }
 
@@ -16,6 +24,13 @@ struct RankedDocsBuilder {
     author_only: bool,
     best: HashMap<String, ScoredDoc>,
     scorer: QueryScorer,
+}
+
+/// A result with its sort keys computed once.
+struct SortableDoc {
+    dedupe_key: String,
+    entry: ScoredDoc,
+    title_key: String,
 }
 
 /// Scores, dedupes, and orders docs against the query.
@@ -27,15 +42,28 @@ pub fn ranked_docs(docs: Vec<SearchDoc>, query: &str, author_only: bool) -> Vec<
     for doc in docs {
         add_doc(&mut builder, doc);
     }
-    let mut ranked = builder.best.into_values().collect::<Vec<_>>();
+    let mut ranked = builder
+        .best
+        .into_values()
+        .map(sortable_doc)
+        .collect::<Vec<_>>();
     ranked.sort_by(|left, right| {
         right
+            .entry
             .score
-            .cmp(&left.score)
-            .then_with(|| title_sort_key(&left.doc).cmp(&title_sort_key(&right.doc)))
-            .then_with(|| dedupe_key(&left.doc).cmp(&dedupe_key(&right.doc)))
+            .cmp(&left.entry.score)
+            .then_with(|| left.title_key.cmp(&right.title_key))
+            .then_with(|| left.dedupe_key.cmp(&right.dedupe_key))
     });
-    ranked
+    ranked.into_iter().map(|sortable| sortable.entry).collect()
+}
+
+fn sortable_doc(entry: ScoredDoc) -> SortableDoc {
+    SortableDoc {
+        dedupe_key: dedupe_key(&entry.doc),
+        title_key: title_sort_key(&entry.doc),
+        entry,
+    }
 }
 
 fn dedupe_key(doc: &SearchDoc) -> String {
@@ -61,7 +89,7 @@ impl RankedDocsBuilder {
             author_only,
             best: HashMap::new(),
             scorer: QueryScorer {
-                query: query.to_string(),
+                query: PreparedQuery::new(query),
                 title_author_candidates: title_author_candidates(query),
             },
         }
@@ -85,14 +113,36 @@ fn add_doc(builder: &mut RankedDocsBuilder, doc: SearchDoc) {
     }
 }
 
+/// Scores the edition title against the work's score, if the edition has its own title.
+fn better_edition_title(
+    builder: &RankedDocsBuilder,
+    doc: &SearchDoc,
+    authors: &DocAuthors,
+) -> Option<(i64, String)> {
+    let title = edition_title(doc)?;
+    let title_norm = normalize_search_text(&title);
+    let view = DocView {
+        authors,
+        doc,
+        title_norm: &title_norm,
+    };
+    Some((builder_score(builder, view), title))
+}
+
 fn best_view(builder: &RankedDocsBuilder, doc: SearchDoc) -> Option<ScoredDoc> {
-    let work_score = builder_score(builder, &doc);
-    let edition = edition_view(&doc)
-        .map(|view| (builder_score(builder, &view), view))
-        .filter(|(score, _)| *score > work_score);
+    let authors = DocAuthors::new(&doc);
+    let title_norm = doc_title_norm(&doc);
+    let work_view = DocView {
+        authors: &authors,
+        doc: &doc,
+        title_norm: &title_norm,
+    };
+    let work_score = builder_score(builder, work_view);
+    let edition =
+        better_edition_title(builder, &doc, &authors).filter(|(score, _)| *score > work_score);
     let scored = match edition {
-        Some((score, view)) => ScoredDoc {
-            doc: view,
+        Some((score, title)) => ScoredDoc {
+            doc: into_edition_view(doc, title),
             from_edition: true,
             score,
         },
@@ -105,13 +155,9 @@ fn best_view(builder: &RankedDocsBuilder, doc: SearchDoc) -> Option<ScoredDoc> {
     Some(scored).filter(|entry| entry.score > 0)
 }
 
-fn builder_score(builder: &RankedDocsBuilder, doc: &SearchDoc) -> i64 {
-    query_score(&builder.scorer, doc, builder.author_only)
-}
-
-fn query_score(scorer: &QueryScorer, doc: &SearchDoc, author_only: bool) -> i64 {
-    score_doc(doc, &scorer.query, author_only)
-        + title_author_match_score(doc, &scorer.title_author_candidates)
+fn builder_score(builder: &RankedDocsBuilder, view: DocView<'_>) -> i64 {
+    score_view(view, &builder.scorer.query, builder.author_only)
+        + title_author_match_score(view, &builder.scorer.title_author_candidates)
 }
 
 #[cfg(test)]

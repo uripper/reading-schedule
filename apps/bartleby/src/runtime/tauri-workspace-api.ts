@@ -1,4 +1,3 @@
-// audit-allow-local-types: Save session and invoke signature depend on app-local Tauri command names.
 /**
  * Tauri-backed workspace API and the revision bookkeeping that guards saves.
  *

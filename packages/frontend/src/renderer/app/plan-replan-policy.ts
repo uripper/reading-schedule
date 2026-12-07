@@ -8,6 +8,7 @@ import type {
     ReplanPolicy,
     ReplanPolicyArgs,
 } from "../../types/types.ts";
+import { booksProgressedOn } from "../books/progress-history.ts";
 import { nextDayKey, todayDayKey } from "./date_keys.ts";
 import { reservationSettings } from "./plan-replan-reservations.ts";
 import { hasBlockedBooksOnDay } from "./schedule_user_rows.ts";
@@ -63,6 +64,10 @@ export function replanPolicy(args: ReplanPolicyArgs): ReplanPolicy {
     const SETTINGS_OVERRIDES = reservationSettings({
         blockedDayBooks: BLOCKED_DAY_BOOKS,
         completions: args.completions,
+        progressedBookIds: booksProgressedOn(
+            args.libraryBooks ?? [],
+            TODAY_KEY,
+        ),
         previousRows: args.previousRows,
         startDayKey: START_DAY_KEY,
         todayKey: TODAY_KEY,

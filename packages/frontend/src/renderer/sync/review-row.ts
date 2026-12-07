@@ -14,8 +14,6 @@ import {
     syncReviewConflicts,
 } from "./review-conflicts.ts";
 import { createSyncSessionControl } from "./review-session.ts";
-
-// audit-allow-local-types: Private DOM state derived from the row renderer.
 type RowNodes = ReturnType<typeof createRowNodes>;
 
 /** Constructs the source label, library search, and selection controls. */

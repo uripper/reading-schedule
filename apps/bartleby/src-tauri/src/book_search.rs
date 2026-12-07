@@ -1,5 +1,6 @@
 mod diagnostics;
 mod display_author;
+mod doc_text;
 mod editions;
 mod fetch;
 mod models;
@@ -8,6 +9,7 @@ mod requests;
 mod scoring;
 mod spelling_fallback;
 mod title_author;
+mod token_match;
 mod transliteration;
 
 use diagnostics::{query_too_short_response, SearchAccumulator, SearchRequest};

@@ -1,7 +1,7 @@
 use super::{
-    models::{author_names, SearchDoc},
+    doc_text::{AuthorName, DocView},
     scoring::normalize_search_text,
-    transliteration::tokens_match,
+    token_match::{folded_tokens, FoldedToken},
 };
 
 pub const TITLE_AUTHOR_REQUEST_LIMIT: usize = 2;
@@ -21,7 +21,7 @@ const STOP_WORDS: &[&str] = &[
 pub struct TitleAuthorCandidate {
     pub author: String,
     pub title: String,
-    author_tokens: Vec<String>,
+    author_tokens: Vec<FoldedToken>,
     title_norm: String,
 }
 
@@ -33,10 +33,10 @@ pub fn title_author_candidates(query: &str) -> Vec<TitleAuthorCandidate> {
     candidates
 }
 
-pub fn title_author_match_score(doc: &SearchDoc, candidates: &[TitleAuthorCandidate]) -> i64 {
+pub fn title_author_match_score(view: DocView<'_>, candidates: &[TitleAuthorCandidate]) -> i64 {
     candidates
         .iter()
-        .map(|candidate| candidate_match_score(doc, candidate))
+        .map(|candidate| candidate_match_score(view, candidate))
         .max()
         .unwrap_or_default()
 }
@@ -106,13 +106,12 @@ fn normalized_author_suffix_token(token: &str) -> Option<String> {
     Some(normalized)
 }
 
-fn candidate_match_score(doc: &SearchDoc, candidate: &TitleAuthorCandidate) -> i64 {
-    let title_norm = normalize_search_text(doc.title.as_deref().unwrap_or_default());
-    let title_score = title_match_score(&title_norm, candidate);
+fn candidate_match_score(view: DocView<'_>, candidate: &TitleAuthorCandidate) -> i64 {
+    let title_score = title_match_score(view.title_norm, candidate);
     if title_score <= 0 {
         return 0;
     }
-    if !author_matches_candidate(doc, candidate) {
+    if !author_matches_candidate(view, candidate) {
         return 0;
     }
     title_score + SCORE_TITLE_AUTHOR_AUTHOR
@@ -131,28 +130,25 @@ fn title_match_score(title_norm: &str, candidate: &TitleAuthorCandidate) -> i64 
     0
 }
 
-fn author_matches_candidate(doc: &SearchDoc, candidate: &TitleAuthorCandidate) -> bool {
-    author_names(doc).any(|name| author_name_matches_candidate(name, candidate))
+fn author_matches_candidate(view: DocView<'_>, candidate: &TitleAuthorCandidate) -> bool {
+    view.authors
+        .names
+        .iter()
+        .any(|name| author_name_matches_candidate(name, candidate))
 }
 
-fn author_name_matches_candidate(name: &str, candidate: &TitleAuthorCandidate) -> bool {
-    let author_norm = normalize_search_text(name);
-    let author_tokens = author_norm.split_whitespace().collect::<Vec<_>>();
-    candidate.author_tokens.iter().all(|token| {
-        author_tokens
-            .iter()
-            .any(|author_token| tokens_match(author_token, token))
-    })
+fn author_name_matches_candidate(name: &AuthorName, candidate: &TitleAuthorCandidate) -> bool {
+    candidate
+        .author_tokens
+        .iter()
+        .all(|token| name.has_token(token))
 }
 
 fn candidate_from_parts(title: &str, author: &str) -> Option<TitleAuthorCandidate> {
     let title_text = title.trim();
     let author_text = author.trim();
     let title_norm = normalize_search_text(title_text);
-    let author_tokens = normalize_search_text(author_text)
-        .split_whitespace()
-        .map(str::to_string)
-        .collect::<Vec<_>>();
+    let author_tokens = folded_tokens(&normalize_search_text(author_text));
     if title_norm.is_empty() || author_tokens.is_empty() {
         return None;
     }

@@ -6,8 +6,6 @@ import { el } from "../dom.ts";
 import { bindDialogFocus } from "./a11y-dialog-focus.ts";
 
 const ANNOUNCE_DELAY_MS = 30;
-
-// TODO: Move interfaces and types to our contracts package
 interface AnnouncementArgs {
     clearTimer: ReturnType<typeof setTimeout> | null;
     message: string;

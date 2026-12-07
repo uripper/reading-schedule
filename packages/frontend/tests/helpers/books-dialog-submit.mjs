@@ -89,8 +89,8 @@ function fakeInput(value = "") {
 }
 
 /** Weekday toggle buttons store their state in `aria-pressed`. */
-function pressedDayButton(value) {
-    const ATTRIBUTES = new Map([["aria-pressed", "true"]]);
+function pressedDayButton(value, pressed = "true") {
+    const ATTRIBUTES = new Map([["aria-pressed", pressed]]);
     return {
         focus() {},
         getAttribute(name) {
@@ -177,7 +177,9 @@ function createRefs(form, overrides = {}) {
         collectionChips: emptyCollectionChips(),
         form,
         lookupMeta: LOOKUP_META,
+        readAgainBtn: { addEventListener() {}, hidden: true },
         saveBtn: SAVE_BUTTON,
+        seriesPriorityBtn: pressedDayButton("", "false"),
         scheduledDaysField: checkedScheduledDaysField(),
         submitError: createLookupMeta(),
         ...overrides,

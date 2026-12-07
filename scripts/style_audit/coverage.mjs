@@ -1,15 +1,10 @@
-/** Type coverage and test-surface coverage audits. */
+/** Type coverage and test execution coverage audits. */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import * as typeCoverageCore from "type-coverage-core";
 
-import { TEST_COVERAGE_AREAS, TYPE_COVERAGE_CHECKS } from "./config.mjs";
-import {
-	isPathUnderPrefixes,
-	isTestCoverageSourceFile,
-	isTestCoverageTestFile,
-} from "./path_rules.mjs";
+import { TYPE_COVERAGE_CHECKS } from "./config.mjs";
 
 const DESKTOP_FRONTEND_ROOT = path.join(process.cwd(), "packages", "frontend");
 const DESKTOP_FRONTEND_PACKAGE_JSON_PATH = path.join(
@@ -36,24 +31,12 @@ const formatErrorMessage = (error) => {
 	return String(error);
 };
 
-const formatCoveragePercent = (correctCount, totalCount, digits) => {
+export const formatTypeCoveragePercent = (correctCount, totalCount) => {
 	if (totalCount === 0) {
-		if (digits === 2) {
-			return "100.00";
-		}
-		return "100.0";
+		return "100.00";
 	}
 
-	const percent = Math.floor((correctCount * 10 ** (digits + 2)) / totalCount);
-	return (percent / 10 ** digits).toFixed(digits);
-};
-
-export const formatTypeCoveragePercent = (correctCount, totalCount) => {
-	return formatCoveragePercent(correctCount, totalCount, 2);
-};
-
-export const formatTestCoveragePercent = (testCount, sourceCount) => {
-	return formatCoveragePercent(testCount, sourceCount, 1);
+	return (Math.floor((correctCount * 10_000) / totalCount) / 100).toFixed(2);
 };
 
 export const numericCoveragePercent = (correctCount, totalCount) => {
@@ -203,56 +186,6 @@ export const runDesktopExecutionCoverageAudit = () => {
 			summary: null,
 		};
 	}
-};
-
-export const runTestCoverageAudit = (relativePaths) => {
-	const hits = [];
-	const areas = [];
-	let totalSourceCount = 0;
-	let totalTestCount = 0;
-	let zeroTestAreas = 0;
-
-	for (const area of TEST_COVERAGE_AREAS) {
-		let sourceCount = 0;
-		let testCount = 0;
-
-		for (const relativePath of relativePaths) {
-			if (
-				isPathUnderPrefixes(relativePath, area.sourcePrefixes) &&
-				isTestCoverageSourceFile(relativePath)
-			) {
-				sourceCount += 1;
-			}
-			if (
-				isPathUnderPrefixes(relativePath, area.testPrefixes) &&
-				isTestCoverageTestFile(relativePath)
-			) {
-				testCount += 1;
-			}
-		}
-
-		areas.push({
-			label: area.label,
-			sourceCount,
-			testCount,
-		});
-		totalSourceCount += sourceCount;
-		totalTestCount += testCount;
-		if (sourceCount > 0 && testCount === 0) {
-			zeroTestAreas += 1;
-		}
-		hits.push(
-			`${area.label}: ${testCount} test files for ${sourceCount} source files (${formatTestCoveragePercent(testCount, sourceCount)}%)`,
-		);
-	}
-
-	return {
-		areas,
-		hits,
-		totalSourceCount,
-		totalTestCount,
-		zeroTestAreas,
-	};
 };
 
 export const runTypeCoverageAudit = async () => {

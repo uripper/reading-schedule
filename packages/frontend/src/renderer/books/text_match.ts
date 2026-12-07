@@ -12,8 +12,6 @@ const NOT_FOUND = -1;
 export const WORD_START_RANK = 0;
 /** Rank of a match inside a word. */
 export const SUBSTRING_RANK = 1;
-
-// audit-allow-local-types: Private mapping from folded text back to the original.
 type FoldedText = {
     folded: string;
     /** Original start and end of the character behind each folded unit. */

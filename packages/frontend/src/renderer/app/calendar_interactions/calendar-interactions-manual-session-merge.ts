@@ -6,8 +6,6 @@
 
 import type { PlannerScheduleRow } from "../../../types/types.ts";
 import { sessionKeyFor } from "../../calendar/utils.ts";
-
-// audit-allow-local-types: Private result shape for manual-session row merging.
 interface ManualSessionRows {
     merged: boolean;
     row: PlannerScheduleRow;
@@ -25,6 +23,14 @@ function sameDayBook(
     );
 }
 
+/** Carries over that the book was already closed when time was added. */
+function closingMark(added: PlannerScheduleRow): Partial<PlannerScheduleRow> {
+    if (added.placed_after_closing === true) {
+        return { placed_after_closing: true };
+    }
+    return {};
+}
+
 /** Grows an existing session by the added manual time and locks it. */
 function mergedRow(
     existing: PlannerScheduleRow,
@@ -32,6 +38,7 @@ function mergedRow(
 ): PlannerScheduleRow {
     return {
         ...existing,
+        ...closingMark(added),
         locked: true,
         minutes: Number(existing.minutes || 0) + added.minutes,
         words_planned:

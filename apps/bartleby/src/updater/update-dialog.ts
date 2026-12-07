@@ -13,7 +13,6 @@ import {
 } from "./update-dialog-nodes.ts";
 
 const PERCENT_COMPLETE = 100;
-// audit-allow-local-types: This alias is private to the desktop DOM adapter.
 type UpdateDialogNodes = ReturnType<typeof createUpdateDialogNodes>;
 
 /** Enables or disables all dialog actions during installation. */

@@ -1,10 +1,13 @@
 import { uid } from "../dom.ts";
+import {
+    pagesFromPercent,
+    percentFromPages,
+    roundedProgressPercent,
+} from "./progress-rounding.ts";
 import { BOOK_STATUS_READ } from "./status_catalog.ts";
 import { clamp, toInt } from "./utils.ts";
 
 const DEFAULT_MIN_BLOCKS = 1;
-const PROGRESS_MAX = 100;
-const PROGRESS_SCALE = 10;
 
 export const DEFAULT_PRIORITY = 3;
 export const DEFAULT_DIFFICULTY = 3;
@@ -138,17 +141,6 @@ function pagesTotalState(pagesTotal: number | null): PagesTotalState {
     return { hasPagesTotal: true, totalPages: pagesTotal };
 }
 
-function roundedProgress(progressRaw: number): number {
-    return Math.round(progressRaw * PROGRESS_SCALE) / PROGRESS_SCALE;
-}
-
-function pagesReadFromProgress(
-    progressRaw: number,
-    totalPages: number,
-): number {
-    return Math.round((progressRaw / PROGRESS_MAX) * totalPages);
-}
-
 function normalizedPagesRead(
     pageState: PagesTotalState,
     pagesRead: number | null,
@@ -158,7 +150,7 @@ function normalizedPagesRead(
         return pagesRead;
     }
     const NEXT_PAGES_READ =
-        pagesRead ?? pagesReadFromProgress(progressRaw, pageState.totalPages);
+        pagesRead ?? pagesFromPercent(progressRaw, pageState.totalPages);
     return clamp(NEXT_PAGES_READ, 0, pageState.totalPages);
 }
 
@@ -168,11 +160,9 @@ function normalizedProgress(
     progressRaw: number,
 ): number {
     if (!pageState.hasPagesTotal) {
-        return roundedProgress(progressRaw);
+        return roundedProgressPercent(progressRaw);
     }
-    return roundedProgress(
-        ((pagesRead ?? 0) / pageState.totalPages) * PROGRESS_MAX,
-    );
+    return percentFromPages(pagesRead ?? 0, pageState.totalPages);
 }
 
 /**

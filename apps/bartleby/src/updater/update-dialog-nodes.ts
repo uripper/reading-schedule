@@ -6,8 +6,6 @@ import type { AppUpdateDialogPresentation } from "@reading-schedule/contracts";
 
 const DIALOG_TITLE_ID = "appUpdateDialogTitle";
 const PERCENT_COMPLETE = 100;
-
-// audit-allow-local-types: DOM nodes are private to the desktop update dialog.
 interface UpdateDialogNodes {
     closeButton: HTMLButtonElement;
     dialog: HTMLDialogElement;

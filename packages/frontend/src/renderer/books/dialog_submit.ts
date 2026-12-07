@@ -14,6 +14,7 @@ import {
     readScheduledDaySelection,
     scheduledDayButtons,
 } from "./form_scheduled_days.ts";
+import { seriesPriorityChosen } from "./series-priority.ts";
 import { SHELF_SELECT_CREATE_NEW } from "./shelf.ts";
 
 const SAVE_BUTTON_IDLE_LABEL = "Save Book";
@@ -187,6 +188,7 @@ export function showSubmitError(
  */
 export function createBookSubmitPayload(refs: BookFormRefs): BookSubmitPayload {
     return {
+        applyPriorityToSeries: seriesPriorityChosen(refs),
         applyScheduledDaysToShelf: refs.applyScheduledDaysToShelfInput.checked,
         book: parseFormBook(refs),
     };

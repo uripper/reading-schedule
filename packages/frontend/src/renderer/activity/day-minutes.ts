@@ -1,6 +1,6 @@
 import type { DayMinutesArgs, DayMinutesMap } from "../../types/types.ts";
 import { localDayKeyFromIso } from "../app/date_keys.ts";
-import { sessionKeyFor } from "../calendar/utils.ts";
+import { isScheduleRowCompleted } from "../calendar/utils.ts";
 import { addMinutes, includeDayKey } from "./day-minutes-collect.ts";
 
 const MIN_STREAK_MINUTES = 1;
@@ -28,8 +28,7 @@ function includesScheduledRow(
     if (!includeDayKey(DAY_KEY, year)) {
         return false;
     }
-    const COMPLETION_KEY = sessionKeyFor(row);
-    return scheduleCompletions[COMPLETION_KEY] === true;
+    return isScheduleRowCompleted(row, scheduleCompletions);
 }
 
 function addScheduledMinutes(
@@ -66,6 +65,19 @@ export function dayMinutesFromActivity({
         year,
     });
     return MINUTES_BY_DAY;
+}
+
+/** Adds up minutes per day from several sources, such as workspaces. */
+export function combinedDayMinutes(
+    sources: Iterable<DayMinutesMap>,
+): DayMinutesMap {
+    const TOTALS: DayMinutesMap = new Map();
+    for (const SOURCE of sources) {
+        for (const [DAY_KEY, MINUTES] of SOURCE) {
+            addMinutes(TOTALS, DAY_KEY, MINUTES);
+        }
+    }
+    return TOTALS;
 }
 
 /**

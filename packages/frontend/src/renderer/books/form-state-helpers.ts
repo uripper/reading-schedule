@@ -2,6 +2,7 @@ import type { BookFormRefs, BookStatus } from "@reading-schedule/contracts";
 import { setDateInputValue, syncDateInputDisabled } from "../date_control.ts";
 import { COVER_PLACEHOLDER, WORDS_PER_PAGE } from "./constants.ts";
 import { resolveCoverSource } from "./cover-source.ts";
+import { pagesFromPercent, percentFromPages } from "./progress-rounding.ts";
 import { SHELF_SELECT_CREATE_NEW } from "./shelf.ts";
 import {
     BOOK_STATUS_DROPPED,
@@ -19,7 +20,6 @@ export const DEFAULT_MIN_BLOCKS = "1";
 export const DEFAULT_STATUS = BOOK_STATUS_TO_READ;
 
 const PROGRESS_MAX = 100;
-const PROGRESS_DECIMAL_SCALE = 10;
 
 /**
  * Updates the book cover preview image and empty-state class.
@@ -142,24 +142,25 @@ export function validatedStatusSelection(refs: BookFormRefs): BookStatus {
 }
 
 /**
- * Shows or hides finished-date controls based on selected status.
+ * Shows or hides the finish date and Read Again based on selected status.
  * @param refs - Form DOM references for the book dialog.
  * @param status - Current normalized status value.
  */
-function toggleFinishedAtInput(refs: BookFormRefs, status: BookStatus): void {
-    const { finishedAtField, finishedAtInput } = refs;
+function toggleReadControls(refs: BookFormRefs, status: BookStatus): void {
+    const { finishedAtField, finishedAtInput, readAgainBtn } = refs;
     const IS_READ = status === BOOK_STATUS_READ;
     finishedAtField.hidden = !IS_READ;
+    readAgainBtn.hidden = !IS_READ;
     syncDateInputDisabled(finishedAtInput, !IS_READ);
 }
 
 /**
- * Synchronizes finished-date field visibility with current status selection.
+ * Synchronizes finish date and Read Again controls with current status selection.
  * @param refs - Form DOM references for the book dialog.
  */
 export function syncFinishedAtFieldState(refs: BookFormRefs): void {
     const STATUS = validatedStatusSelection(refs);
-    toggleFinishedAtInput(refs, STATUS);
+    toggleReadControls(refs, STATUS);
 }
 
 function lengthInputs(refs: BookFormRefs): {
@@ -195,18 +196,14 @@ function normalizedPageProgress(
     pagesRead: number | null,
     progress: number,
 ): { pagesRead: number; progress: number } {
-    let nextPagesRead = pagesRead;
-    nextPagesRead ??= Math.round((progress / PROGRESS_MAX) * pagesTotal);
-    const CLAMPED_PAGES_READ = clamp(nextPagesRead, 0, pagesTotal);
-    const NORMALIZED_PROGRESS =
-        Math.round(
-            (CLAMPED_PAGES_READ / pagesTotal) *
-                PROGRESS_MAX *
-                PROGRESS_DECIMAL_SCALE,
-        ) / PROGRESS_DECIMAL_SCALE;
+    const CLAMPED_PAGES_READ = clamp(
+        pagesRead ?? pagesFromPercent(progress, pagesTotal),
+        0,
+        pagesTotal,
+    );
     return {
         pagesRead: CLAMPED_PAGES_READ,
-        progress: NORMALIZED_PROGRESS,
+        progress: percentFromPages(CLAMPED_PAGES_READ, pagesTotal),
     };
 }
 

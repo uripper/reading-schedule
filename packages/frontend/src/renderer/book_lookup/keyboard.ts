@@ -3,8 +3,6 @@ import type {
     HandleLookupKeydownArgs,
     SetActiveIndex,
 } from "../../types/types.ts";
-
-// TODO: Move these interfaces to packages/contracts
 interface LookupNavigationArgs {
     activeIndex: number;
     currentItems: readonly BookLookupItem[];

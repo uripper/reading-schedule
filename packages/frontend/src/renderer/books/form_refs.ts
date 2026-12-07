@@ -70,6 +70,9 @@ function scheduleRefs() {
         pagesReadInput: el<HTMLInputElement>("bookPagesReadInput"),
         pagesTotalInput: el<HTMLInputElement>("bookPagesTotalInput"),
         progressInput: el<HTMLInputElement>("bookProgressInput"),
+        readAgainBtn: el<HTMLButtonElement>("bookReadAgainBtn"),
+        seriesPriorityBtn: el<HTMLButtonElement>("bookSeriesPriorityBtn"),
+        seriesPriorityField: el("bookSeriesPriority"),
         scheduledDaysField: el("bookScheduledDaysField"),
     };
 }

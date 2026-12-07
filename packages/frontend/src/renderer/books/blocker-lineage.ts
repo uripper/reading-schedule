@@ -1,5 +1,8 @@
 import type { Book } from "../../types/types.ts";
 
+import { idsOnLoops, idsReaching, linkedIds } from "./blocker-graph.ts";
+import { schedulableBook } from "./status.ts";
+
 interface NextBlockedByOptions {
     book: Book;
     inheritedId: string | null;
@@ -111,30 +114,6 @@ export function booksAfterRemovingBook(
 }
 
 /**
- * Follows one book's "after" chain and reports whether it reaches a target.
- * @param startId - Book whose chain is followed.
- * @param targetId - Book being looked for.
- * @param blockerById - Each book's `blocked_by`, keyed by book id.
- * @returns `true` when the chain reaches the target.
- */
-function chainReaches(
-    startId: string,
-    targetId: string,
-    blockerById: Map<string, string>,
-): boolean {
-    const SEEN = new Set<string>();
-    let current = startId;
-    while (current !== "" && !SEEN.has(current)) {
-        if (current === targetId) {
-            return true;
-        }
-        SEEN.add(current);
-        current = blockerById.get(current) ?? "";
-    }
-    return false;
-}
-
-/**
  * Maps each book id to the id of the book it comes after.
  * @param books - Library books.
  * @returns `blocked_by` by book id; empty text when none.
@@ -165,11 +144,9 @@ export function blockedDescendantIds(
         return DESCENDANTS;
     }
     const BLOCKER_BY_ID = blockerIdsByBook(books);
-    for (const [ID, BLOCKER_ID] of BLOCKER_BY_ID) {
-        if (
-            ID !== TARGET_ID &&
-            chainReaches(BLOCKER_ID, TARGET_ID, BLOCKER_BY_ID)
-        ) {
+    const REACHING = idsReaching(BLOCKER_BY_ID, TARGET_ID);
+    for (const ID of BLOCKER_BY_ID.keys()) {
+        if (ID !== TARGET_ID && REACHING.has(ID)) {
             DESCENDANTS.add(ID);
         }
     }
@@ -197,16 +174,33 @@ function blockerChanged(book: Book, previous: Map<string, string>): boolean {
  */
 export function assertNoNewBlockerCycle(before: Book[], after: Book[]): void {
     const PREVIOUS = blockerIdsByBook(before);
-    const NEXT = blockerIdsByBook(after);
+    const ON_LOOP = idsOnLoops(blockerIdsByBook(after));
     for (const BOOK of after) {
         if (!blockerChanged(BOOK, PREVIOUS)) {
             continue;
         }
-        const ID = normalizedBookId(BOOK.book_id);
-        if (chainReaches(NEXT.get(ID) ?? "", ID, NEXT)) {
+        if (ON_LOOP.has(normalizedBookId(BOOK.book_id))) {
             throw new Error(
                 `"${BOOK.title}" can't come after a book that already comes after it. Choose another After Book.`,
             );
         }
     }
+}
+
+/**
+ * Lists the unread books in a book's series: every book linked to it by
+ * After Book, before or after, directly or through others.
+ * @param books - Library books.
+ * @param bookId - Any book in the series.
+ * @returns Ids of the unread books, including the book itself when unread.
+ */
+export function unreadSeriesIds(books: Book[], bookId: string): string[] {
+    const SERIES = linkedIds(blockerIdsByBook(books), normalizedBookId(bookId));
+    return books
+        .filter(
+            (book) =>
+                schedulableBook(book) &&
+                SERIES.has(normalizedBookId(book.book_id)),
+        )
+        .map((book) => book.book_id);
 }

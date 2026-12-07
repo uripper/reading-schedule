@@ -4,9 +4,10 @@ import type {
     BookDialogSubmitPayload,
     BookSubmitPayload,
 } from "../../types/types.ts";
-import { assertNoNewBlockerCycle } from "./blocker-lineage.ts";
+import { assertNoNewBlockerCycle, unreadSeriesIds } from "./blocker-lineage.ts";
 import {
     applyBulkBookSave,
+    applyBulkBookUpdates,
     isBulkBookSubmitPayload,
 } from "./bulk-edit-updates.ts";
 import { bookWithoutTransientCover, upsertBookById } from "./save.ts";
@@ -21,6 +22,13 @@ function nextBooksAfterSingleSave(
     let nextBooks = upsertBookById(books, SAVED_BOOK);
     if (payload.applyScheduledDaysToShelf) {
         nextBooks = applyScheduledDaysToShelfBooks(nextBooks, SAVED_BOOK);
+    }
+    if (payload.applyPriorityToSeries === true) {
+        nextBooks = applyBulkBookUpdates(
+            nextBooks,
+            unreadSeriesIds(nextBooks, SAVED_BOOK.book_id),
+            { priority: SAVED_BOOK.priority },
+        );
     }
     return nextBooks;
 }

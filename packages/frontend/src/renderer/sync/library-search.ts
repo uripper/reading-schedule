@@ -10,7 +10,6 @@ import { rankSyncLibrary } from "./matching.ts";
 import { bindSyncSearchKeys } from "./search-keys.ts";
 
 const MAX_SEARCH_RESULTS = 20;
-// audit-allow-local-types: Derived DOM references and dropdown state are renderer-private.
 type SearchNodes = ReturnType<typeof searchNodes>;
 
 /** Creates the input and its hidden listbox with unique accessible associations. */

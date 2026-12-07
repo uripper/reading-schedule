@@ -64,6 +64,7 @@ const PLANNER_SETTINGS_SCHEMA = z
         max_blocks_per_book_per_day: z.number().optional(),
         max_books_per_day: z.number().optional(),
         max_sessions_per_day: z.number().optional(),
+        min_books_per_day: z.number().optional(),
         minutes_by_weekday: MINUTES_BY_WEEKDAY_SCHEMA.optional(),
         minutes_per_day: z.number().nullable().optional(),
         plan_mode: z.string().optional(),
