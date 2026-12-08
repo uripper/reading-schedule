@@ -9,9 +9,9 @@ import { foldCollectionName } from "./collection.ts";
 const WORD_CHARACTER = /[\p{L}\p{N}]/u;
 const NOT_FOUND = -1;
 /** Rank of a match at the start of a word; lower ranks sort first. */
-export const WORD_START_RANK = 0;
+const WORD_START_RANK = 0;
 /** Rank of a match inside a word. */
-export const SUBSTRING_RANK = 1;
+const SUBSTRING_RANK = 1;
 type FoldedText = {
     folded: string;
     /** Original start and end of the character behind each folded unit. */
@@ -106,7 +106,6 @@ export function highlightedLabel(
     range: TextMatchRange | null,
 ): HTMLSpanElement {
     const LABEL = document.createElement("span");
-    LABEL.className = "menu-option-inline-label";
     if (range === null) {
         LABEL.textContent = text;
         return LABEL;

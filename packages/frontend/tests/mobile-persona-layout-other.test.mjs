@@ -175,3 +175,22 @@ layoutTest(
         assert.equal(RESULT, true);
     },
 );
+
+layoutTest(
+    "library organizer: the collections search is a full touch target",
+    async () => {
+        const RESULT = await measure(
+            "books",
+            360,
+            `(() => {
+                document.querySelector('#tab-books').insertAdjacentHTML('beforeend',
+                    '<div class="combobox-field"><input id="bookCollectionInput"></div>');
+                const height = document.querySelector('#bookCollectionInput')
+                    .getBoundingClientRect().height;
+                document.querySelector('#tab-books > .combobox-field').remove();
+                return height;
+            })()`,
+        );
+        assert.ok(RESULT >= 44, String(RESULT));
+    },
+);

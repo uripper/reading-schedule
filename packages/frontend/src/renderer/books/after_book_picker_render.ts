@@ -5,6 +5,7 @@
 import type { Book, BookFormRefs, PickerState } from "../../types/types.ts";
 import { syncFloatingMenu } from "../floating_menu.ts";
 import { optionLabel } from "./after_book_picker_helpers.ts";
+import { bookArtworkIdentity } from "./book-artwork-identity.ts";
 import { createCover } from "./cover-node.ts";
 import { bookCoverSrc } from "./model-normalize.ts";
 
@@ -55,6 +56,7 @@ function renderEmptyResults(refs: BookFormRefs): void {
  */
 function resultThumb(book: Book): HTMLElement {
     const COVER = createCover({
+        artwork: bookArtworkIdentity(book),
         loading: "lazy",
         src: bookCoverSrc(book),
         title: String(book.title || "Untitled"),
@@ -71,7 +73,7 @@ function resultThumb(book: Book): HTMLElement {
 function resultText(book: Book): HTMLSpanElement {
     const TEXT = document.createElement("span");
     const TITLE = document.createElement("span");
-    TITLE.className = "menu-option-title";
+    TITLE.className = "book-name book-name-small menu-option-title";
     TITLE.textContent = String(book.title || "Untitled");
     const AUTHOR = document.createElement("span");
     AUTHOR.className = "menu-option-meta";

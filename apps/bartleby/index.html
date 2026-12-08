@@ -12,7 +12,7 @@
     <a class="skip-link" href="#mainContent">Skip to main content</a>
     <div id="appLoadingOverlay" class="app-loading-overlay" role="status" aria-live="polite">
       <div class="app-loading-card">
-        <span class="app-loading-icon" aria-hidden="true"></span>
+        <span class="meter app-loading-meter" aria-hidden="true"></span>
         <span id="appLoadingText" class="app-loading-text">Loading Bartleby…</span>
       </div>
     </div>
@@ -124,13 +124,13 @@
         </div>
         <div class="today-stage">
           <div id="todayArtwork" class="today-artwork">
-            <canvas id="todayArtworkCanvas" class="today-artwork-canvas" aria-hidden="true"></canvas>
+            <canvas id="todayArtworkCanvas" class="landscape-stage today-artwork-canvas" aria-hidden="true"></canvas>
             <div id="todayStageCover" class="today-cover"></div>
           </div>
           <section id="todayFocusPanel" class="today-session is-empty" aria-labelledby="todayBookTitle">
             <header class="today-book">
               <p id="todayBookAuthor" class="today-author"></p>
-              <h2 id="todayBookTitle" class="today-title">No book selected</h2>
+              <h2 id="todayBookTitle" class="book-name today-title">No book selected</h2>
             </header>
             <p id="todayCarouselEmpty" class="empty" hidden>
               No sessions scheduled for today. Add books and update your plan to
@@ -165,7 +165,7 @@
                 </p>
               </div>
             </div>
-            <div id="todayProgressPanel" class="today-progress">
+            <div class="today-progress">
               <div class="ruler-frame">
                 <progress
                   id="todayProgressIndicator"
@@ -211,7 +211,7 @@
               </button>
               <button
                 id="todayLogSessionBtn"
-                class="btn btn-primary btn-large"
+                class="btn btn-primary btn-large btn-wide"
                 type="button"
                 aria-pressed="false"
               >
@@ -223,10 +223,10 @@
         <section id="todayCarouselSection" class="today-itinerary" aria-labelledby="todayReadingHeading">
           <div class="section-heading">
             <h2 id="todayReadingHeading" class="section-title">Today&apos;s reading</h2>
-            <p id="headerSessionsStatus" class="section-note">0 / 0 sessions</p>
+            <p id="headerSessionsStatus" class="hint-text">0 / 0 sessions</p>
             <button
               id="todayReplanBtn"
-              class="btn btn-compact today-replan"
+              class="btn btn-compact btn-link-narrow"
               type="button"
               title="Rebuild unfinished sessions for today"
             >
@@ -433,7 +433,7 @@
               </article>
             </div>
             <div class="settings-artwork">
-              <canvas id="settingsArtworkCanvas" aria-hidden="true"></canvas>
+              <canvas id="settingsArtworkCanvas" class="landscape-stage" aria-hidden="true"></canvas>
             </div>
           </div>
         </div>
@@ -456,7 +456,7 @@
         <div class="screen">
           <div class="books-toolbar"></div>
           <div id="booksGrid" class="books-grid" aria-live="polite"></div>
-          <canvas id="booksEmptyLandscape" class="books-empty-landscape" aria-hidden="true"></canvas>
+          <canvas id="booksEmptyLandscape" class="landscape-empty books-empty-landscape" aria-hidden="true"></canvas>
           <div id="booksEmpty" class="empty books-empty">
             No books yet. Add your first book to start planning.
           </div>
@@ -483,7 +483,7 @@
               <h2 class="schedule-date">
                 <button
                   id="calendarDayBtn"
-                  class="btn"
+                  class="btn btn-heading"
                   type="button"
                   aria-haspopup="dialog"
                   aria-expanded="false"
@@ -582,7 +582,7 @@
     >
       <form id="bookForm" class="book-form" method="dialog" novalidate>
         <div class="book-stage">
-          <canvas id="bookArtworkCanvas" class="book-stage-canvas" aria-hidden="true"></canvas>
+          <canvas id="bookArtworkCanvas" class="landscape-stage" aria-hidden="true"></canvas>
           <div id="bookCoverFan" class="book-cover-fan"></div>
           <div class="book-cover-field">
             <button
@@ -644,7 +644,7 @@
               role="listbox"
               aria-label="Book suggestions"
             ></div>
-            <p id="bookLookupMeta" class="section-note lookup-meta" role="status"></p>
+            <p id="bookLookupMeta" class="hint-text lookup-meta" role="status"></p>
           </div>
           <div id="bookDetailsFields" class="book-field-grid">
             <label class="book-field-wide"
@@ -659,9 +659,9 @@
             /></label>
           </div>
         </section>
-        <details id="bookProgressSection" class="item book-section" open>
+        <details class="item book-section" open>
           <summary class="book-section-toggle">
-            <h3 class="section-title">Reading Progress <span id="bookProgressValue" class="section-note">0%</span></h3>
+            <h3 class="section-title">Reading Progress <span id="bookProgressValue" class="hint-text">0%</span></h3>
           </summary>
           <div class="book-section-body">
             <progress id="bookProgressMeter" class="ruler" aria-label="Reading progress" max="100" value="0"></progress>
@@ -700,11 +700,11 @@
             </div>
           </div>
         </details>
-        <details id="bookShelfCollectionsSection" class="item book-section" open>
+        <details class="item book-section" open>
           <summary class="book-section-toggle"><h3 class="section-title">Bookshelf and Collections</h3></summary>
           <div id="bookShelfCollectionsFields" class="book-section-body book-field-grid"></div>
         </details>
-        <details id="bookSchedulingSection" class="item book-section" open>
+        <details class="item book-section" open>
           <summary class="book-section-toggle"><h3 class="section-title">Scheduling</h3></summary>
           <div id="bookSchedulingFields" class="book-section-body book-field-grid">
             <label
@@ -734,7 +734,7 @@
             <div class="book-field">
               <label for="bookDifficultyInput">Difficulty (1-10)</label>
               <div id="bookDifficultyStepper" class="stepper">
-                <button class="btn btn-compact btn-icon stepper-btn" type="button" data-step="-1" aria-label="Decrease difficulty">
+                <button class="btn btn-compact btn-icon" type="button" data-step="-1" aria-label="Decrease difficulty">
                   <span class="icon icon-minus" aria-hidden="true"></span>
                 </button>
                 <input
@@ -745,7 +745,7 @@
                   value="3"
                   inputmode="numeric"
                 />
-                <button class="btn btn-compact btn-icon stepper-btn" type="button" data-step="1" aria-label="Increase difficulty">
+                <button class="btn btn-compact btn-icon" type="button" data-step="1" aria-label="Increase difficulty">
                   <span class="icon icon-plus" aria-hidden="true"></span>
                 </button>
               </div>
@@ -836,7 +836,6 @@
         </label>
         <div class="dialog-actions">
           <button
-            id="bookShelfPromptCancelBtn"
             class="btn btn-quiet"
             type="submit"
             value="cancel"
@@ -844,7 +843,6 @@
             Cancel
           </button>
           <button
-            id="bookShelfPromptSaveBtn"
             class="btn btn-primary"
             type="submit"
             value="confirm"

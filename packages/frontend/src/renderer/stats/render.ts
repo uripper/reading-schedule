@@ -172,7 +172,7 @@ function stage(...panes: readonly HTMLElement[]): HTMLElement {
 /** Open country above the message, until there are books to count. */
 function renderEmpty(root: HTMLElement): void {
     const canvas = document.createElement("canvas");
-    canvas.className = "stats-artwork";
+    canvas.className = "landscape-empty stats-artwork";
     canvas.ariaHidden = "true";
     const message = "Add books to see long-term reading stats.";
     root.replaceChildren(canvas, textNode("p", "empty", [message]));

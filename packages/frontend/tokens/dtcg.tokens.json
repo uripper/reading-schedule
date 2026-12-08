@@ -75,6 +75,11 @@
         "wash": {
             "$type": "color",
             "$value": "color-mix(in srgb, var(--color-orchid) 20%, transparent)"
+        },
+        "track": {
+            "$description": "Behind the pages already read on a ruler.",
+            "$type": "color",
+            "$value": "color-mix(in srgb, {accent} 26%, {surface})"
         }
     },
     "danger": {
@@ -94,7 +99,7 @@
     "focus": {
         "ring": {
             "$type": "string",
-            "$value": "2px solid var(--color-orchid)"
+            "$value": "2px solid {accent}"
         },
         "offset": {
             "$type": "dimension",
@@ -102,7 +107,7 @@
         }
     },
     "rule": {
-        "$description": "Every edge is a one-pixel line; a mark is the two-pixel line on a selected item.",
+        "$description": "Every edge is a one-pixel line.",
         "$root": {
             "$type": "string",
             "$value": "1px solid {divider}"
@@ -110,10 +115,6 @@
         "field": {
             "$type": "string",
             "$value": "1px solid {field.border}"
-        },
-        "mark": {
-            "$type": "string",
-            "$value": "2px solid {accent}"
         },
         "width": {
             "$type": "dimension",
@@ -141,14 +142,6 @@
         },
         "size": {
             "$description": "No text renders below 1rem, so no size here may be smaller.",
-            "caption": {
-                "$type": "fontSize",
-                "$value": "1rem"
-            },
-            "meta": {
-                "$type": "fontSize",
-                "$value": "1rem"
-            },
             "label": {
                 "$type": "fontSize",
                 "$value": "1rem"
@@ -316,10 +309,6 @@
         "menu": {
             "$type": "dimension",
             "$value": "20rem"
-        },
-        "thumb": {
-            "$type": "dimension",
-            "$value": "3rem"
         }
     },
     "menu": {

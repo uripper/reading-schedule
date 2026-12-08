@@ -19,29 +19,16 @@ body:has(> main[aria-busy]) > .app-loading-overlay {
     justify-items: center;
 }
 
-.app-loading-icon {
+.app-loading-meter {
     width: 10rem;
-    height: var(--app-ruler-height);
-    background: repeating-linear-gradient(
-        to right,
-        var(--app-field-border) 0 1px,
-        transparent 1px var(--app-ruler-step)
-    );
-    border-bottom: var(--app-rule-field);
-    mask: none;
 }
 
-.app-loading-icon::after {
+.app-loading-meter::after {
     display: block;
-    width: 100%;
     height: 100%;
     content: "";
-    background: repeating-linear-gradient(
-        to right,
-        var(--app-accent) 0 1px,
-        transparent 1px var(--app-ruler-step)
-    );
-    animation: app-loading-read 1600ms steps(32) infinite;
+    background: var(--app-accent);
+    animation: app-loading-read 1600ms var(--app-motion-ease) infinite;
 }
 
 .app-loading-text {

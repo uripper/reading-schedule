@@ -60,11 +60,6 @@
     display: -webkit-box;
     overflow: hidden;
     -webkit-line-clamp: 2;
-    font-family: var(--app-font-title);
-    font-size: var(--app-font-size-title-card);
-    font-weight: var(--app-weight-medium);
-    line-height: var(--app-leading-tight);
-    overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
 }
 
@@ -130,14 +125,6 @@
         margin-bottom: 0;
         gap: var(--app-space-1) var(--app-space-2);
         align-items: center;
-    }
-
-    .today-replan,
-    .today-replan:hover {
-        padding-inline: 0;
-        color: var(--app-accent);
-        background: none;
-        border-color: transparent;
     }
 
     .itinerary {

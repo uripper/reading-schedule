@@ -110,11 +110,3 @@ export function preparedSyncSimilarity(
         wordSimilarity(query.words, candidate.words),
     );
 }
-
-/** Scores two normalized titles; prepare texts first when scoring one against many. */
-export function syncTitleSimilarity(query: string, candidate: string): number {
-    return preparedSyncSimilarity(
-        prepareSyncText(query),
-        prepareSyncText(candidate),
-    );
-}

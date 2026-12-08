@@ -7,7 +7,7 @@
     min-height: clamp(3.5rem, 9dvh, 5.25rem);
 }
 
-.page-title {
+h1 {
     font-size: var(--app-font-size-heading);
     font-weight: var(--app-weight-regular);
     line-height: var(--app-leading-tight);
@@ -27,15 +27,11 @@
     min-height: var(--app-size-compact);
 }
 
+h2,
 .section-title {
     font-size: var(--app-font-size-section);
     font-weight: var(--app-weight-semibold);
     line-height: var(--app-leading-tight);
-}
-
-.section-note {
-    font-size: var(--app-font-size-label);
-    color: var(--app-text-muted);
 }
 
 .section-heading > .btn {

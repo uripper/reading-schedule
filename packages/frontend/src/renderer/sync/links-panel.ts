@@ -37,7 +37,7 @@ function linkItem(
     const SOURCE = syncElement("span", syncSourceLabel(link));
     SOURCE.className = "sync-link-source hint-text";
     const TITLE = syncElement("span", link.title);
-    TITLE.className = "sync-link-title";
+    TITLE.className = "book-name sync-link-title";
     const UNLINK = syncButton("Unlink", () => {
         startUnlink(book.book_id, link, status);
     });

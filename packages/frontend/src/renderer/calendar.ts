@@ -117,7 +117,6 @@ export function renderCalendar(
     STATE.totalsByBookId = { ...totals };
     refreshDerivedRows(STATE, interactionHandlers.isSessionCompleted);
     STATE.index = Math.max(0, STATE.months.indexOf(PREVIOUS_MONTH_KEY));
-    STATE.expectedFinishHighlightDate = "";
     if (STATE.selectedDate === "") {
         applyTodayFocus(STATE);
     }

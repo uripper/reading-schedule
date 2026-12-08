@@ -30,13 +30,6 @@
     overflow: hidden;
 }
 
-.settings-artwork > canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-}
-
 .settings-section:not([hidden]) {
     animation: settings-turn var(--app-motion-base) var(--app-motion-ease);
 }
@@ -103,11 +96,6 @@
     color: var(--app-text);
 }
 
-.settings-link {
-    font-size: var(--app-font-size-label);
-    color: var(--app-text-muted);
-}
-
 .settings-row > input[type="number"] {
     flex: none;
     width: 6rem;
@@ -128,14 +116,6 @@
     display: flex;
     justify-content: flex-end;
     padding-block: var(--app-space-2) var(--app-space-3);
-}
-
-.settings-week > summary {
-    list-style: none;
-}
-
-.settings-week > summary::-webkit-details-marker {
-    display: none;
 }
 
 .settings-week > summary > .icon {

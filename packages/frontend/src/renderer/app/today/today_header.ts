@@ -1,6 +1,5 @@
 /** Formats the metrics beside the Today heading and the itinerary. */
 const ZERO_COUNT = 0;
-const MIN_GOAL_MINUTES = 1;
 const SINGLE_DAY_COUNT = 1;
 
 /**
@@ -77,49 +76,4 @@ export function formatHeaderSessionsText(
         scheduledSessionsRaw,
     );
     return `${COMPLETED} / ${SCHEDULED} sessions`;
-}
-
-/**
- * Checks whether today's logged minutes satisfy the daily goal.
- * @param todayMinutesRaw - Logged minutes for today.
- * @param goalMinutesRaw - Daily goal minutes.
- * @returns True when today's minutes meet or exceed the goal.
- */
-export function isHeaderGoalComplete(
-    todayMinutesRaw: number,
-    goalMinutesRaw: number,
-): boolean {
-    const GOAL_MINUTES = Math.max(
-        MIN_GOAL_MINUTES,
-        nonNegativeCount(goalMinutesRaw),
-    );
-    const TODAY_MINUTES = nonNegativeCount(todayMinutesRaw);
-    if (TODAY_MINUTES < GOAL_MINUTES) {
-        return false;
-    }
-    return true;
-}
-
-/**
- * Checks whether all scheduled sessions are completed.
- * @param completedSessionsRaw - Completed sessions count.
- * @param scheduledSessionsRaw - Scheduled sessions count.
- * @returns True when scheduled sessions exist and all are complete.
- */
-export function isHeaderSessionsComplete(
-    completedSessionsRaw: number,
-    scheduledSessionsRaw: number,
-): boolean {
-    const SCHEDULED = nonNegativeCount(scheduledSessionsRaw);
-    if (SCHEDULED === ZERO_COUNT) {
-        return false;
-    }
-    const COMPLETED = boundedCompletedSessions(
-        completedSessionsRaw,
-        scheduledSessionsRaw,
-    );
-    if (COMPLETED < SCHEDULED) {
-        return false;
-    }
-    return true;
 }

@@ -31,7 +31,7 @@ function optionId(index: number): string {
  * @param option - Collection row.
  * @returns Visible row text.
  */
-export function collectionOptionLabel(option: CollectionOption): string {
+function collectionOptionLabel(option: CollectionOption): string {
     if (option.kind === "create") {
         return `Create "${option.name}"`;
     }

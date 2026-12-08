@@ -22,6 +22,7 @@ function withFakeAnimationFrame(work) {
 
 function baseTrackBook(overrides = {}) {
     return {
+        artwork: { author: "Author", pagesTotal: 300, title: "Book 1" },
         author: "Author",
         bookId: "book-1",
         coverSrc: "",

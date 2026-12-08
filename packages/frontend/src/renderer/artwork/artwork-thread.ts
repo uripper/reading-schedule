@@ -1,6 +1,10 @@
 /** Chooses the thread that draws artwork: a worker, or the page without one. */
 import type { ArtworkCanvas } from "./artwork-layer.ts";
-import type { ArtworkRequest, ArtworkResponse } from "./artwork-messages.ts";
+import type {
+    ArtworkRequest,
+    ArtworkResponse,
+    CoverReading,
+} from "./artwork-messages.ts";
 import { ArtworkStudio } from "./artwork-studio.ts";
 import type { ThumbnailDrawing } from "./artwork-studio.ts";
 
@@ -35,6 +39,10 @@ export function studioOnPage(): ArtworkStudio {
 export class ArtworkWorker {
     readonly #worker: Worker;
     readonly #thumbnails = new Map<number, PendingThumbnail>();
+    readonly #covers = new Map<
+        number,
+        (reading: CoverReading | null) => void
+    >();
     readonly #failureListeners = new Set<() => void>();
     #nextId = 0;
     #hasFailed = false;
@@ -47,6 +55,9 @@ export class ArtworkWorker {
                 if (data.type === "thumbnail") {
                     this.#thumbnails.get(data.id)?.receive(data.bitmap);
                     this.#thumbnails.delete(data.id);
+                } else if (data.type === "cover") {
+                    this.#covers.get(data.id)?.(data.reading);
+                    this.#covers.delete(data.id);
                 }
             },
         );
@@ -85,6 +96,15 @@ export class ArtworkWorker {
         this.send({ drawing, id, type: "thumbnail" });
     }
 
+    /** Resolves to null if the worker cannot read the cover's pixels. */
+    public readCover(url: string): Promise<CoverReading | null> {
+        return new Promise((resolve) => {
+            const id = this.newId();
+            this.#covers.set(id, resolve);
+            this.send({ id, type: "cover", url });
+        });
+    }
+
     /** Hands everything unfinished to the page. */
     #fail(): void {
         this.#hasFailed = true;
@@ -93,6 +113,10 @@ export class ArtworkWorker {
             studioOnPage().thumbnail(drawing, receive);
         }
         this.#thumbnails.clear();
+        for (const settle of this.#covers.values()) {
+            settle(null);
+        }
+        this.#covers.clear();
         for (const listener of this.#failureListeners) {
             listener();
         }

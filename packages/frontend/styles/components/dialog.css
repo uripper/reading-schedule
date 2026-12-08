@@ -25,12 +25,6 @@ dialog {
     box-shadow: var(--app-shadow-float);
 }
 
-/* Its panes pad themselves. */
-dialog.book-dialog {
-    --dialog-gap: 0px;
-    --dialog-padding: 0px;
-}
-
 dialog::backdrop {
     background: var(--app-scrim);
 }

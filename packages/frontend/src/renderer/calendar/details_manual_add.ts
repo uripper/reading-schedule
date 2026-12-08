@@ -1,5 +1,6 @@
 import type { BuildManualSessionAddPanelArgs } from "../../types/types.ts";
 import { openTodayAddBookOverlay } from "../app/today/today_add_book_overlay.ts";
+import { bookArtworkIdentity } from "../books/book-artwork-identity.ts";
 import { bookCoverSrc } from "../books/model-normalize.ts";
 import { sortedManualBooks } from "./details_manual_add_helpers.ts";
 
@@ -38,6 +39,7 @@ function overlayOptions(args: BuildManualSessionAddPanelArgs) {
             coverSrc = bookCoverSrc(FULL_BOOK);
         }
         return {
+            artwork: bookArtworkIdentity(FULL_BOOK, book.title),
             bookId: book.bookId,
             coverSrc,
             title: book.title,
@@ -70,7 +72,6 @@ function hintNode(message: string): HTMLParagraphElement {
 
 function createManualAddPanel(): HTMLElement {
     const PANEL = document.createElement("section");
-    PANEL.className = "day-manual-add";
     return PANEL;
 }
 
@@ -79,7 +80,7 @@ function addBookButton(
 ): HTMLButtonElement {
     const BUTTON = document.createElement("button");
     BUTTON.type = "button";
-    BUTTON.className = "btn btn-primary";
+    BUTTON.className = "btn btn-primary btn-wide";
     BUTTON.textContent = ADD_BOOK_BUTTON_TEXT;
     BUTTON.onclick = () => {
         const OPTIONS = overlayOptions(args);

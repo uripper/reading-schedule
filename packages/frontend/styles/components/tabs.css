@@ -103,9 +103,3 @@
         transform: none;
     }
 }
-
-@media (width <= 920px) {
-    .tab-strip > .tab-link {
-        font-size: var(--app-font-size-label);
-    }
-}

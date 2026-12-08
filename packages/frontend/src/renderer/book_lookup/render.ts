@@ -117,7 +117,7 @@ function createCoverElement(item: BookLookupItem): HTMLElement {
 function createTextWrap(item: BookLookupItem): HTMLSpanElement {
     const TEXT_WRAP = document.createElement("span");
     const TITLE = document.createElement("span");
-    TITLE.className = "menu-option-title";
+    TITLE.className = "book-name book-name-small menu-option-title";
     TITLE.textContent = titleLabel(item);
 
     const META = document.createElement("span");

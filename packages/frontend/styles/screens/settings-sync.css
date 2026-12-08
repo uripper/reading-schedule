@@ -74,12 +74,7 @@
 }
 
 :is(.sync-row-title, .sync-link-title) {
-    font-family: var(--app-font-title);
-    font-size: var(--app-font-size-title-card);
-    font-weight: var(--app-weight-medium);
-    line-height: var(--app-leading-tight);
     color: var(--app-text);
-    overflow-wrap: anywhere;
 }
 
 .sync-row > .sync-row-cover {

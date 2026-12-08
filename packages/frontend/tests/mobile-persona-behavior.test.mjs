@@ -125,7 +125,6 @@ test("month planner: selecting a date updates the selected-day state", () => {
         },
     });
     assert.equal(STATE.selectedDate, "2026-12-07");
-    assert.equal(STATE.expectedFinishHighlightDate, "2026-12-07");
     assert.equal(renders, 1);
 });
 

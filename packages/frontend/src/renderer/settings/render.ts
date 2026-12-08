@@ -188,7 +188,7 @@ function spanNode(className: string, text: string): HTMLSpanElement {
 
 function readingSpeedLink(): HTMLAnchorElement {
     const LINK = document.createElement("a");
-    LINK.className = "settings-link";
+    LINK.className = "hint-text settings-link";
     LINK.rel = "noreferrer";
     LINK.target = "_blank";
     LINK.setAttribute("href", READING_SPEED_TEST_URL);

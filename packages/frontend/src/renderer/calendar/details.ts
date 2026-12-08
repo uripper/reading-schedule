@@ -81,7 +81,6 @@ function addPanel(args: DayArgs): HTMLElement {
 /** Renders the selected day and the action that adds a book to it. */
 export function renderCalendarDetails(args: DayDetailsArgs): void {
     const { interactionHandlers, state } = args;
-    const CALENDAR_STATE = state;
     const MODE = dayMode(state.selectedDate);
     const DAY = {
         ...args,
@@ -97,5 +96,4 @@ export function renderCalendarDetails(args: DayDetailsArgs): void {
         sessionsNode(DAY),
     );
     el("calendarDayAdd").replaceChildren(addPanel(DAY));
-    CALENDAR_STATE.expectedFinishHighlightDate = "";
 }

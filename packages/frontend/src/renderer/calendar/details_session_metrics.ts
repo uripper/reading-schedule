@@ -3,7 +3,6 @@
 /** Builds the first row of a metric. */
 export function metricLabel(text: string): HTMLSpanElement {
     const LABEL = document.createElement("span");
-    LABEL.className = "day-session-metric-label";
     LABEL.textContent = text;
     return LABEL;
 }

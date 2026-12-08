@@ -27,10 +27,7 @@ export function syncSourceLabel(record: SyncRecord): string {
 }
 
 /** Same provider and source book, on any device. */
-export function isSameSyncSource(
-    link: SyncRecord,
-    record: SyncRecord,
-): boolean {
+function isSameSyncSource(link: SyncRecord, record: SyncRecord): boolean {
     return (
         link.provider === record.provider && link.sourceId === record.sourceId
     );

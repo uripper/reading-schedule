@@ -34,7 +34,7 @@
             var(--app-accent) 0 1px,
             transparent 1px var(--app-ruler-step)
         ),
-        color-mix(in srgb, var(--app-accent) 26%, var(--app-surface));
+        var(--app-accent-track);
     transition: inline-size var(--app-motion-slow) var(--app-motion-ease);
 }
 
@@ -47,7 +47,7 @@
             var(--app-accent) 0 1px,
             transparent 1px var(--app-ruler-step)
         ),
-        color-mix(in srgb, var(--app-accent) 26%, var(--app-surface));
+        var(--app-accent-track);
 }
 
 .ruler[value="0"]::-webkit-progress-value {

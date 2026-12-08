@@ -1,9 +1,15 @@
+/** Keeps a canvas showing the landscape drawn from the current book's metadata. */
 import {
     cachedCoverPalette,
     coverPaletteKey,
     onCoverPalette,
 } from "./artwork-cover-colors.ts";
-/** Keeps a canvas showing the landscape drawn from the current book's metadata. */
+import {
+    hasSettledColors,
+    prepareCovers,
+    readCover,
+} from "./artwork-cover-reader.ts";
+import type { CoveredBook } from "./artwork-cover-reader.ts";
 import { artworkPixelFrame } from "./artwork-frame.ts";
 import type { PixelFrame } from "./artwork-layer.ts";
 import type { ArtworkPalette } from "./artwork-palettes.ts";
@@ -16,8 +22,8 @@ export type { ArtworkIdentity } from "./artwork-seed.ts";
 
 export interface BookArtwork {
     show(identity: ArtworkIdentity | null, coverSource?: string): void;
-    /** Plans landscapes that may be shown next, most likely first. */
-    prewarm(identities: readonly ArtworkIdentity[]): void;
+    /** Readies landscapes that may be shown next, most likely first. */
+    prewarm(books: readonly CoveredBook[]): void;
     destroy(): void;
 }
 
@@ -25,7 +31,8 @@ interface Landscape {
     readonly key: string;
     readonly identity: ArtworkIdentity | null;
     readonly coverSource: string;
-    readonly palette: ArtworkPalette | null;
+    /** Undefined while the cover is still being read. */
+    readonly palette: ArtworkPalette | null | undefined;
 }
 
 /** What a stage was last asked to draw. */
@@ -35,6 +42,21 @@ interface Drawn {
 }
 
 const RESIZE_SETTLE_MS = 140;
+/** A cover not read by now leaves the book in its own colors. */
+const COVER_WAIT_MS = 1500;
+
+/** Draws nothing in the wrong colors by leaving unread covers undefined. */
+function settledPalette(
+    identity: ArtworkIdentity | null,
+    coverSource: string,
+): ArtworkPalette | null | undefined {
+    if (identity === null) {
+        return null;
+    }
+    return hasSettledColors({ coverSource, identity })
+        ? cachedCoverPalette(identity, coverSource)
+        : undefined;
+}
 
 function prefersStillness(): boolean {
     return (
@@ -54,6 +76,7 @@ class ArtworkStage implements BookArtwork {
     #landscape: Landscape | null = null;
     #drawn: Drawn | null = null;
     #upcoming: readonly ArtworkIdentity[] = [];
+    #coverTimer: ReturnType<typeof setTimeout> | undefined = undefined;
     #settleTimer: ReturnType<typeof setTimeout> | undefined = undefined;
     #isDestroyed = false;
     readonly #stopPalette: () => void;
@@ -67,49 +90,71 @@ class ArtworkStage implements BookArtwork {
     }
 
     public show(identity: ArtworkIdentity | null, coverSource = ""): void {
-        const palette =
-            identity === null
-                ? null
-                : cachedCoverPalette(identity, coverSource);
         const key =
             identity === null
                 ? "bookless"
                 : `${artworkKey(identity)}|${coverSource}`;
         if (key !== this.#landscape?.key) {
+            clearTimeout(this.#coverTimer);
+            this.#coverTimer = undefined;
+            const palette = settledPalette(identity, coverSource);
             this.#landscape = { coverSource, identity, key, palette };
             this.#draw(this.#landscape, true);
         }
     }
 
     #handlePalette(key: string): void {
-        const landscape = this.#landscape;
-        if (
-            landscape?.identity === null ||
-            landscape === null ||
-            coverPaletteKey(landscape.identity, landscape.coverSource) !== key
-        ) {
-            return;
+        const { coverSource, identity } = this.#landscape ?? {};
+        if (identity && coverPaletteKey(identity, coverSource ?? "") === key) {
+            this.#settleColors(cachedCoverPalette(identity, coverSource ?? ""));
         }
-        const palette = cachedCoverPalette(
-            landscape.identity,
-            landscape.coverSource,
-        );
-        if (palette !== null && palette !== landscape.palette) {
-            this.#landscape = { ...landscape, palette };
+    }
+
+    /** Colors are settled once, so a drawn landscape never changes them. */
+    #settleColors(palette: ArtworkPalette | null): void {
+        if (this.#landscape !== null && this.#landscape.palette === undefined) {
+            clearTimeout(this.#coverTimer);
+            this.#landscape = { ...this.#landscape, palette };
             this.#draw(this.#landscape, true);
         }
     }
 
-    public prewarm(identities: readonly ArtworkIdentity[]): void {
-        this.#upcoming = identities;
+    /** Plans the landscape meanwhile, so it is drawn as soon as the cover is read. */
+    #awaitCover({ coverSource, identity }: Landscape, frame: PixelFrame): void {
+        if (identity === null || this.#coverTimer !== undefined) {
+            return;
+        }
+        this.#coverTimer = setTimeout(() => {
+            this.#settleColors(null);
+        }, COVER_WAIT_MS);
+        this.#surface?.prewarm(this.#planned(), frame);
+        readCover(identity, coverSource).catch((error: unknown) => {
+            reportError(error);
+        });
+    }
+
+    public prewarm(books: readonly CoveredBook[]): void {
+        this.#upcoming = books.map(({ identity }) => identity);
         const frame = artworkPixelFrame(this.#canvas);
         if (frame !== null) {
-            this.#surface?.prewarm(identities, frame);
+            this.#surface?.prewarm(this.#planned(), frame);
         }
+        prepareCovers(books).catch((error: unknown) => {
+            reportError(error);
+        });
+    }
+
+    /** Books to plan ahead, with a book still waiting for its cover first. */
+    #planned(): readonly ArtworkIdentity[] {
+        const { identity, palette } = this.#landscape ?? {};
+        return identity && palette === undefined
+            ? [identity, ...this.#upcoming]
+            : this.#upcoming;
     }
 
     public destroy(): void {
         this.#isDestroyed = true;
+        clearTimeout(this.#coverTimer);
         clearTimeout(this.#settleTimer);
         this.#observer.disconnect();
         this.#stopPalette();
@@ -193,10 +238,15 @@ class ArtworkStage implements BookArtwork {
         }
     }
 
-    /** A stage that is hidden, or still connecting, draws later. */
-    #draw({ identity, key, palette }: Landscape, mayAnimate: boolean): void {
+    /** A stage that is hidden, connecting, or without its colors draws later. */
+    #draw(landscape: Landscape, mayAnimate: boolean): void {
+        const { identity, key, palette } = landscape;
         const frame = artworkPixelFrame(this.#canvas);
         if (frame === null || this.#surface === null) {
+            return;
+        }
+        if (palette === undefined) {
+            this.#awaitCover(landscape, frame);
             return;
         }
         clearTimeout(this.#settleTimer);

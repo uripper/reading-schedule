@@ -28,7 +28,7 @@
     transition: opacity var(--app-motion-base) var(--app-motion-ease);
     mask: radial-gradient(
         circle at var(--contour-x, 50%) var(--contour-y, 50%),
-        black,
+        var(--app-text),
         transparent 70%
     );
 }

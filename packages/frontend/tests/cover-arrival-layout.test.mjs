@@ -48,6 +48,7 @@ const WATCH_SWITCHES = `(async (pauseMs, seed) => {
                 width + '" height="' + height + '"><!--' + seed + '--></svg>';
             renderTodayStage({
                 book: {
+                    artwork: { author: '', pagesTotal: 100, title },
                     author: '',
                     bookId: seed + index,
                     coverSrc: 'data:image/svg+xml,' + encodeURIComponent(svg),

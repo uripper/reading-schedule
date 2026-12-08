@@ -1,7 +1,10 @@
 /** Verifies that artwork is still drawn when its worker is missing or stops. */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { awaitWorker } from "../dist/renderer/artwork/artwork-thread.js";
+import {
+    ArtworkWorker,
+    awaitWorker,
+} from "../dist/renderer/artwork/artwork-thread.js";
 import { createBookArtwork } from "../dist/renderer/artwork/book-artwork.js";
 import { WorkQueue } from "../dist/renderer/artwork/work-queue.js";
 
@@ -128,6 +131,20 @@ test("a worker that never answers is given up", async (context) => {
     context.mock.timers.tick(10_000);
     assert.equal(await READY, null);
     assert.ok(WORKER.isTerminated);
+});
+
+test("a worker reads covers, and owes nothing once it dies", async () => {
+    const FAKE = new FakeWorker();
+    const WORKER = new ArtworkWorker(FAKE);
+    const READ = WORKER.readCover("http://bartleby.test/read.png");
+    const LOST = WORKER.readCover("http://bartleby.test/lost.png");
+    const [{ id, type, url }] = FAKE.sent;
+    assert.equal(type, "cover");
+    assert.equal(url, "http://bartleby.test/read.png");
+    FAKE.answer({ id, reading: { palette: null }, type: "cover" });
+    assert.deepEqual(await READ, { palette: null });
+    FAKE.dispatchEvent(new Event("error"));
+    assert.equal(await LOST, null);
 });
 
 test("a host that refuses to start workers is drawn by the page", async (context) => {

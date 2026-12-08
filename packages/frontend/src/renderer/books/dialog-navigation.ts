@@ -44,7 +44,7 @@ function createNavigationRoot(): BookDialogNavigationRefs {
     );
     const STATUS = document.createElement("span");
     STATUS.id = NAV_STATUS_ID;
-    STATUS.className = "section-note";
+    STATUS.className = "hint-text";
     const NEXT = createNavigationButton(
         NAV_NEXT_ID,
         "Save and edit next visible book",

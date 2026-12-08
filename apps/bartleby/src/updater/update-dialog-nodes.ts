@@ -45,10 +45,7 @@ function dialogHeader(): {
     HEADER.className = "dialog-header";
     const TITLE = textNode("h2", "dialog-title", "Update available");
     TITLE.id = DIALOG_TITLE_ID;
-    const CLOSE_BUTTON = buttonNode(
-        "btn-icon btn-quiet app-update-dialog-close",
-        "",
-    );
+    const CLOSE_BUTTON = buttonNode("btn-icon btn-quiet", "");
     const CLOSE_ICON = document.createElement("span");
     CLOSE_ICON.className = "icon icon-x";
     CLOSE_ICON.setAttribute("aria-hidden", "true");
@@ -70,7 +67,7 @@ function dialogProgress(): {
     );
     STATUS.setAttribute("aria-live", "polite");
     const PROGRESS = document.createElement("progress");
-    PROGRESS.className = "ruler";
+    PROGRESS.className = "meter";
     PROGRESS.hidden = true;
     PROGRESS.max = PERCENT_COMPLETE;
     return { progress: PROGRESS, status: STATUS };
@@ -117,14 +114,8 @@ function dialogActions(): {
 } {
     const ACTIONS = document.createElement("footer");
     ACTIONS.className = "dialog-actions";
-    const LATER_BUTTON = buttonNode(
-        "btn-quiet app-update-dialog-later",
-        "Later",
-    );
-    const INSTALL_BUTTON = buttonNode(
-        "btn-primary app-update-dialog-install",
-        "Download and install",
-    );
+    const LATER_BUTTON = buttonNode("btn-quiet", "Later");
+    const INSTALL_BUTTON = buttonNode("btn-primary", "Download and install");
     ACTIONS.append(LATER_BUTTON, INSTALL_BUTTON);
     return {
         actions: ACTIONS,

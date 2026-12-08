@@ -8,11 +8,6 @@
     gap: var(--app-space-3);
     align-items: center;
     min-height: 3.5rem;
-    list-style: none;
-}
-
-.book-section-toggle::-webkit-details-marker {
-    display: none;
 }
 
 .book-section-toggle > .section-title {
@@ -126,10 +121,6 @@ section.book-section-body {
 
 .book-status-field > label {
     flex: 1;
-}
-
-.book-status-field > .btn {
-    min-height: var(--app-size-control);
 }
 
 .is-bulk-book-form #bookReadAgainBtn {

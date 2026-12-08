@@ -64,7 +64,7 @@ function shouldReplan(loaded: WorkspaceLoad): boolean {
  * @param deps - Renderer wiring used to apply state and replan.
  * @param loaded - Workspace payload returned by the host.
  */
-export async function applyWorkspaceLoad(
+async function applyWorkspaceLoad(
     deps: WorkspaceSwitchDeps,
     loaded: WorkspaceLoad,
 ): Promise<void> {

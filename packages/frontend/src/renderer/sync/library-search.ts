@@ -15,14 +15,13 @@ type SearchNodes = ReturnType<typeof searchNodes>;
 /** Creates the input and its hidden listbox with unique accessible associations. */
 function searchNodes(title: string) {
     const ROOT = syncElement("div");
-    ROOT.className = "sync-library-search";
     const INPUT = syncElement("input");
     INPUT.type = "search";
     INPUT.placeholder = "Search library by title or author";
     INPUT.setAttribute("aria-label", `Search library for ${title}`);
     const RESULTS = syncElement("ul");
     RESULTS.id = `sync-library-${uid()}`;
-    RESULTS.className = "menu sync-library-results";
+    RESULTS.className = "menu";
     RESULTS.hidden = true;
     RESULTS.setAttribute("role", "listbox");
     RESULTS.setAttribute("aria-label", "Matching library books");
@@ -54,7 +53,7 @@ function resultOption(
     ITEM.className = "menu-option menu-option-inline";
     const TEXT = syncElement("span");
     const TITLE = syncElement("span", book.title);
-    TITLE.className = "menu-option-title";
+    TITLE.className = "book-name book-name-small menu-option-title";
     const AUTHOR = syncElement("span", book.author || "Unknown author");
     AUTHOR.className = "menu-option-meta";
     TEXT.append(TITLE, AUTHOR);

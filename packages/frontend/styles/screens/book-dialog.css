@@ -1,5 +1,8 @@
 /* Book dialog: the book on its own landscape, beside the form that describes it. */
 .book-dialog {
+    /* Its panes pad themselves. */
+    --dialog-gap: 0rem;
+    --dialog-padding: 0rem;
     --dialog-width: max(73.75rem, 68vw);
     --book-pane-padding: var(--app-space-6);
 
@@ -27,15 +30,11 @@
     border-inline-end: var(--app-rule);
 }
 
-.book-stage-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-}
-
 .book-cover-field,
 .book-cover-fan {
+    --stage-cover-width: min(58cqw, 46cqh);
+    --stage-cover-height: 69cqh;
+
     position: absolute;
     inset: 0;
     display: grid;
@@ -49,12 +48,6 @@
 .book-cover-field:has(> .book-cover-panel[hidden]),
 .book-cover-fan:empty {
     display: none;
-}
-
-.book-cover-field,
-.book-cover-fan {
-    --stage-cover-width: min(58cqw, 46cqh);
-    --stage-cover-height: 69cqh;
 }
 
 .book-cover-panel {
@@ -225,14 +218,13 @@
     .book-cover-field,
     .book-cover-fan {
         --stage-cover-height: calc(100cqh - 4.5rem);
-        --stage-cover-width: calc(var(--stage-cover-height) * 2 / 3);
+        --stage-cover-width: calc(
+            var(--stage-cover-height) * var(--app-cover-ratio)
+        );
     }
 
     .book-cover-fan > .cover {
         width: var(--stage-cover-width);
-    }
-
-    .book-cover-fan > .cover {
         translate: calc(var(--fan-shift) * 2) 0;
     }
 

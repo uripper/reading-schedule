@@ -19,11 +19,8 @@
     margin-top: var(--app-space-2);
     overflow: hidden;
     -webkit-line-clamp: 3;
-    font-family: var(--app-font-title);
     font-size: var(--app-font-size-title-hero);
-    font-weight: var(--app-weight-medium);
     line-height: var(--app-leading-title);
-    overflow-wrap: anywhere;
     text-wrap: balance;
     -webkit-box-orient: vertical;
 }
@@ -170,11 +167,6 @@
         margin: 0;
         background: none;
         border: 0;
-    }
-
-    .today-actions .btn-primary {
-        flex: 1;
-        padding-inline: var(--app-space-2);
     }
 }
 

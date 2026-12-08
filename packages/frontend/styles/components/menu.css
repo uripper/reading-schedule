@@ -79,10 +79,6 @@
 
 .menu-option-title {
     display: block;
-    font-family: var(--app-font-title);
-    font-size: var(--app-font-size-title-list);
-    font-weight: var(--app-weight-medium);
-    line-height: var(--app-leading-tight);
 }
 
 .menu-option-meta {

@@ -31,7 +31,7 @@ const UNIT_LABELS: Record<EndingUnit, string> = {
 /** Builds the unit selector, defaulting to percent when only percent is known. */
 function endingSelector(values: EndingMetricValues): HTMLSelectElement {
     const SELECTOR = document.createElement("select");
-    SELECTOR.className = "select-plain day-session-metric-label";
+    SELECTOR.className = "select-plain";
     SELECTOR.setAttribute("aria-label", "Ending progress unit");
     for (const [UNIT, LABEL] of Object.entries(UNIT_LABELS)) {
         const OPTION = document.createElement("option");

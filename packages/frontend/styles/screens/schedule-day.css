@@ -1,5 +1,7 @@
 /* A session: its book, its planned reading, and the button that completes it. */
 .day-session {
+    --figure-height: max(var(--app-size-target), var(--app-size-control));
+
     display: grid;
     grid-template-rows: 1fr auto auto;
     grid-template-columns: 8rem repeat(2, minmax(0, 10rem)) 1fr;
@@ -31,11 +33,7 @@
 }
 
 .day-session-title {
-    font-family: var(--app-font-title);
-    font-size: var(--app-font-size-title-card);
-    font-weight: var(--app-weight-medium);
     line-height: var(--app-leading-title);
-    overflow-wrap: anywhere;
 }
 
 .day-session-author {
@@ -50,10 +48,6 @@
     color: var(--app-text);
 }
 
-.day-session-menu > summary {
-    list-style: none;
-}
-
 .day-session-metric {
     align-self: end;
 }
@@ -66,40 +60,19 @@
 
 .day-session-figure {
     align-items: center;
-    min-height: max(2.75rem, var(--app-size-control));
+    min-height: var(--figure-height);
 }
 
 .day-session-metric-text {
     align-content: center;
-    min-height: max(2.75rem, var(--app-size-control));
-}
-
-.btn-session-edit {
-    flex-wrap: wrap;
-    gap: 0 var(--app-space-2);
-    align-content: center;
-    align-items: baseline;
-    justify-content: start;
-    width: 100%;
-    min-height: max(2.75rem, var(--app-size-control));
-    padding-inline: var(--app-space-3);
-    font-weight: var(--app-weight-regular);
-    cursor: text;
-}
-
-.btn-session-edit > .field-value {
-    line-height: var(--app-leading-tight);
-}
-
-.btn-session-edit > :not(.field-value) {
-    color: var(--app-text-muted);
+    min-height: var(--figure-height);
 }
 
 .day-session-figure > input {
     flex: 1;
     width: 0;
     min-width: 0;
-    min-height: max(2.75rem, var(--app-size-control));
+    min-height: var(--figure-height);
 }
 
 .btn-session-save {
@@ -109,7 +82,6 @@
 .btn-session-completion {
     grid-column: 2 / -1;
     justify-self: start;
-    min-height: 2.75rem;
 }
 
 @media (width > 1320px) {
@@ -139,11 +111,6 @@
 
     .day-session-metric > .day-session-metric-text {
         font-size: var(--app-font-size-label);
-    }
-
-    .btn-session-edit {
-        column-gap: var(--app-space-1);
-        padding-inline: var(--app-space-2);
     }
 
     .day-session-figure .field-value {

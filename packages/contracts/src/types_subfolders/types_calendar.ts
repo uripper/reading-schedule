@@ -208,7 +208,6 @@ export interface SubmitProgressUpdateArgs {
 export type CalendarDetailsState = CalendarStateSubset & {
     selectedDate: string;
     dates: Record<string, CalendarRowWithFinish[]>;
-    expectedFinishHighlightDate: string;
 };
 
 export interface RowNodeForModeArgs {
@@ -255,7 +254,6 @@ export interface CalendarHandlers {
 
 export interface CalendarRuntimeState {
     dates: Record<string, CalendarRowWithFinish[]>;
-    expectedFinishHighlightDate: string;
     index: number;
     monthCellKeys: string[];
     months: string[];

@@ -24,7 +24,7 @@ function note(
     const LABEL = document.createElement("span");
     LABEL.textContent = label;
     const TITLES = document.createElement("span");
-    TITLES.className = "day-note-titles";
+    TITLES.className = "book-name";
     TITLES.textContent = titles.join(", ");
     PAIR.append(LABEL, TITLES);
     NOTE.append(ICON, PAIR);

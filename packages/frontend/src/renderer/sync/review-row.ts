@@ -20,7 +20,7 @@ function sourceLabelNode(record: SyncReviewEntry["record"]) {
     CHECK.type = "checkbox";
     const NAME = syncElement("span");
     const TITLE = syncElement("span", record.title);
-    TITLE.className = "sync-row-title";
+    TITLE.className = "book-name sync-row-title";
     NAME.append(TITLE);
     if (record.author !== undefined) {
         const AUTHOR = syncElement("span", record.author);

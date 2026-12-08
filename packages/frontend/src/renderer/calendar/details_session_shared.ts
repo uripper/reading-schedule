@@ -6,6 +6,7 @@ import type {
     CalendarStateSubset,
     DetailInteractionHandlers,
 } from "../../types/types.ts";
+import { bookArtworkIdentity } from "../books/book-artwork-identity.ts";
 import { createCover } from "../books/cover-node.ts";
 import { bookCoverSrc } from "../books/model-normalize.ts";
 import type { EndingMetricValues } from "./details_session_ending.ts";
@@ -74,11 +75,7 @@ function sessionCover(title: string, book: Book | null): HTMLElement {
         src = bookCoverSrc(book);
     }
     return createCover({
-        artwork: {
-            author: book?.author ?? "",
-            pagesTotal: book?.pages_total ?? null,
-            title: book?.title ?? title,
-        },
+        artwork: bookArtworkIdentity(book, title),
         loading: "lazy",
         src,
         title,
@@ -90,7 +87,7 @@ function sessionHeading(title: string, author: string): HTMLElement {
     const HEADING = document.createElement("div");
     HEADING.className = "day-session-heading";
     const TITLE = document.createElement("strong");
-    TITLE.className = "day-session-title";
+    TITLE.className = "book-name day-session-title";
     TITLE.textContent = title;
     HEADING.append(TITLE);
     if (author.trim() !== "") {
@@ -121,7 +118,7 @@ export function sessionCompletionButton(
 ): HTMLButtonElement {
     const BUTTON = document.createElement("button");
     BUTTON.type = "button";
-    BUTTON.className = "btn btn-secondary btn-session-completion";
+    BUTTON.className = "btn btn-secondary btn-target btn-session-completion";
     BUTTON.textContent = "Complete session";
     BUTTON.setAttribute("aria-pressed", String(completed));
     if (completed) {
@@ -153,7 +150,7 @@ function removeSessionButton(
 ): HTMLButtonElement {
     const REMOVE_BUTTON = document.createElement("button");
     REMOVE_BUTTON.type = "button";
-    REMOVE_BUTTON.className = "btn btn-icon btn-danger btn-session-remove";
+    REMOVE_BUTTON.className = "btn btn-icon btn-danger";
     const ICON = document.createElement("span");
     ICON.className = "icon icon-x";
     ICON.setAttribute("aria-hidden", "true");

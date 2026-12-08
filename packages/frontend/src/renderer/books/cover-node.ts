@@ -1,4 +1,3 @@
-import { rememberCoverImage } from "../artwork/artwork-cover-colors.ts";
 /** Builds the shared book cover: its image, or its landscape and title. */
 import { createArtworkCover } from "../artwork/artwork-cover.ts";
 import type { ArtworkIdentity } from "../artwork/artwork-seed.ts";
@@ -76,13 +75,6 @@ export function createCover(options: CoverOptions): HTMLElement {
         },
         onLoad: (image) => {
             takeImageShape(COVER, image);
-            const identity = options.artwork;
-            if (identity !== undefined) {
-                setTimeout(
-                    () => rememberCoverImage(identity, options.src, image),
-                    0,
-                );
-            }
         },
     });
     reserveImageShape(COVER, IMAGE);

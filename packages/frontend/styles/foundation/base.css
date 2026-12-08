@@ -86,18 +86,6 @@ fieldset {
     border: 0;
 }
 
-h1 {
-    font-size: var(--app-font-size-heading);
-    font-weight: var(--app-weight-regular);
-    line-height: var(--app-leading-tight);
-}
-
-h2 {
-    font-size: var(--app-font-size-section);
-    font-weight: var(--app-weight-semibold);
-    line-height: var(--app-leading-tight);
-}
-
 h3 {
     font-size: var(--app-font-size-body);
     font-weight: var(--app-weight-semibold);
@@ -133,6 +121,14 @@ summary,
 select,
 label:has(input[type="checkbox"]) {
     cursor: pointer;
+}
+
+summary {
+    list-style: none;
+}
+
+summary::-webkit-details-marker {
+    display: none;
 }
 
 pre {

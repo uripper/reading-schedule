@@ -1,15 +1,21 @@
 /** Caches extracted cover colors and tells visible landscapes when they arrive. */
-import {
-    coverColorFromPixels,
-    paletteForColor,
-} from "./artwork-cover-palette.ts";
+import { RecentCache } from "./artwork-cache.ts";
+import { samplePalette } from "./artwork-cover-sample.ts";
 import type { ArtworkPalette } from "./artwork-palettes.ts";
 import { artworkKey } from "./artwork-seed.ts";
 import type { ArtworkIdentity } from "./artwork-seed.ts";
 
-const SAMPLE_SIDE = 64;
-const CACHE_LIMIT = 200;
-const PALETTES = new Map<string, ArtworkPalette | null>();
+interface CoverColors {
+    readonly palette: ArtworkPalette | null;
+    readonly bytes: number;
+}
+
+/** A source can be a whole image written out as a URL, so keys are counted too. */
+const CACHED_BYTES = 4 * 1024 * 1024;
+const BYTES_PER_CHARACTER = 2;
+const PALETTE_BYTES = 512;
+
+const COLORS = new RecentCache<CoverColors>(CACHED_BYTES, ({ bytes }) => bytes);
 const LISTENERS = new Set<(key: string) => void>();
 
 export function coverPaletteKey(
@@ -19,11 +25,19 @@ export function coverPaletteKey(
     return `${artworkKey(identity)}|${source}`;
 }
 
+/** Whether a cover's colors have been looked for, found or not. */
+export function isCoverRead(
+    identity: ArtworkIdentity,
+    source: string,
+): boolean {
+    return COLORS.get(coverPaletteKey(identity, source)) !== undefined;
+}
+
 export function cachedCoverPalette(
     identity: ArtworkIdentity,
     source: string,
 ): ArtworkPalette | null {
-    return PALETTES.get(coverPaletteKey(identity, source)) ?? null;
+    return COLORS.get(coverPaletteKey(identity, source))?.palette ?? null;
 }
 
 export function onCoverPalette(listener: (key: string) => void): () => void {
@@ -31,50 +45,31 @@ export function onCoverPalette(listener: (key: string) => void): () => void {
     return () => LISTENERS.delete(listener);
 }
 
-function extractPalette(image: HTMLImageElement): ArtworkPalette | null {
-    try {
-        const scale = Math.min(
-            1,
-            SAMPLE_SIDE / image.naturalWidth,
-            SAMPLE_SIDE / image.naturalHeight,
-        );
-        if (!Number.isFinite(scale) || scale <= 0) {
-            return null;
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.floor(image.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.floor(image.naturalHeight * scale));
-        const context = canvas.getContext("2d", { willReadFrequently: true });
-        if (context === null) {
-            return null;
-        }
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        const color = coverColorFromPixels(
-            context.getImageData(0, 0, canvas.width, canvas.height).data,
-        );
-        return color === null ? null : paletteForColor(color);
-    } catch {
-        // A cross-origin cover can display while blocking pixel access.
-        return null;
+/** Remembers a cover's palette, or that it has none. */
+export function rememberCoverPalette(
+    key: string,
+    palette: ArtworkPalette | null,
+): void {
+    const bytes = key.length * BYTES_PER_CHARACTER + PALETTE_BYTES;
+    COLORS.put(key, { bytes, palette });
+    for (const listener of LISTENERS) {
+        listener(key);
     }
 }
 
-/** Uses the image already loaded for display; canvas security errors recover to fallback. */
+/** Reads a loaded image on the page; canvas security errors recover to fallback. */
 export function rememberCoverImage(
     identity: ArtworkIdentity,
     source: string,
     image: HTMLImageElement,
 ): void {
-    const key = coverPaletteKey(identity, source);
-    if (PALETTES.has(key)) {
-        return;
-    }
-    const palette = extractPalette(image);
-    PALETTES.set(key, palette);
-    if (PALETTES.size > CACHE_LIMIT) {
-        PALETTES.delete(PALETTES.keys().next().value ?? key);
-    }
-    for (const listener of LISTENERS) {
-        listener(key);
+    if (!isCoverRead(identity, source)) {
+        const { naturalHeight: height, naturalWidth: width } = image;
+        rememberCoverPalette(
+            coverPaletteKey(identity, source),
+            samplePalette({ height, image, width }, () =>
+                document.createElement("canvas"),
+            ),
+        );
     }
 }

@@ -17,7 +17,7 @@ function closeOnBlur(menu: HTMLDetailsElement, event: FocusEvent): void {
 /** Builds the keyboard-accessible trigger for the disclosure. */
 function menuTrigger(): HTMLElement {
     const TRIGGER = document.createElement("summary");
-    TRIGGER.className = "btn btn-icon day-session-menu-trigger";
+    TRIGGER.className = "btn btn-icon";
     TRIGGER.setAttribute("aria-label", "Session actions");
     const ICON = document.createElement("span");
     ICON.className = "icon icon-ellipsis";

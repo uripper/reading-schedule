@@ -77,6 +77,23 @@ A change must not merge if:
 - Narrow unknown values before converting them to strings.
 - Prefer ECMAScript features over TypeScript-only ones when both work.
 
+## Visual Design
+
+A dark, literary design around book covers and generated landscapes: square corners, thin edges, flat fills, no decorative copy or badges.
+
+- **Source of truth.** Colors live in `packages/frontend/styles/palette.css`; `packages/frontend/tokens/dtcg.tokens.json` turns them into the `--app-*` roles, sizes, spacing, and breakpoints that stylesheets use. `styles/components/` defines each control once; `styles/screens/` only lays them out. Stylelint rejects colors, type, and breakpoints from anywhere else.
+- **Type.** Grenze sets book titles (`.book-name`), Ruda everything else. No text is under 16px; tell secondary text apart by color or weight. Lengths are rem, because the root grows on windows wider than 2000px; only lines and covers are px.
+- **Three depths.** Page (`--app-background`), then item (`--app-surface`), then control (`--app-raised`). Never a box in a box in a box.
+- **One item, one surface.** Each book, session, or group is an `.item`, parted from the next by a gap. One-pixel rules only part rows inside a group or edge a header, navigation, or dialog band.
+- **Button tiers.** `.btn-primary` is the one pink action of a view; `.btn-secondary`, in sage, is the main action of a repeated item; a plain `.btn` is outlined; `.btn-quiet` is text, for Cancel and its like. Screens place buttons; only `button.css` sizes them.
+- **Editable or not.** What can be edited sits in a raised well. A read-only value has no well and no underline.
+- **Pink** means a primary action, selection, progress, or focus. Selection, completion, and off states also change in shape or word, never in hue alone.
+- **Ticks** (`.ruler`) mean pages read in a book. Any other share is a `.meter` or a number.
+- **Covers** keep their own shape: never cropped, never above 600x900px, and never enlarged past their own pixels except a hero's 240px floor. Only the selected book tilts.
+- **Artwork.** `src/renderer/artwork/` grows the same landscape for a book every time: `artwork-seed.ts` seeds it from the book's details, `artwork-plan.ts` and `terrain.ts` shape it, and the colors come from the cover (`artwork-cover-palette.ts`) or a built-in palette. It is drawn off the main thread.
+- **Layout.** Breakpoints are 1320px, 920px (bottom navigation), and 480px. Touch targets are at least 44px. Check 320px and 3840px wide.
+- **Squint test.** Blur a screenshot by 8px: you should still be able to count the items, find the primary action, and see where each section starts.
+
 ## Documentation Policy
 
 - Update docs in the same PR when changing user-visible behavior, commands, configuration formats, or contracts.

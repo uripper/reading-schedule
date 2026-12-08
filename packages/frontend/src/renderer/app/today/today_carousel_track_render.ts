@@ -1,12 +1,12 @@
 /**
  * Renders the Today carousel track DOM and selected-book presentation.
  */
+import { artworkKey } from "../../artwork/artwork-seed.ts";
 import { createCover } from "../../books/cover-node.ts";
 import { el } from "../../dom.ts";
 import type { TodayCarouselModel } from "./today_carousel_model.ts";
 
 const ADD_BOOK_ITEM_ID = "__today-add-book__";
-const ADD_BOOK_ONLY_TRACK_CLASS = "is-add-book-only";
 const ADD_BOOK_LABEL = "Add book to Today";
 const ADD_BOOK_TEXT = "Add Book";
 
@@ -55,6 +55,7 @@ function itemContent(book: TodayCarouselTrackBook): string {
         book.title,
         book.author,
         book.coverSrc,
+        artworkKey(book.artwork),
         minutesText(book),
         isBookComplete(book),
     ].join("|");
@@ -98,27 +99,10 @@ function buildAddBookItem(onAddBook: () => void): HTMLButtonElement {
     const ICON = document.createElement("span");
     ICON.className = "icon icon-plus";
     ICON.setAttribute("aria-hidden", "true");
-    ITEM.append(ICON, itemText("itinerary-add-text", ADD_BOOK_TEXT));
+    const TEXT = document.createElement("span");
+    TEXT.textContent = ADD_BOOK_TEXT;
+    ITEM.append(ICON, TEXT);
     return ITEM;
-}
-
-function addBookOnlyTrackState(
-    model: TodayCarouselModel,
-    onAddBook?: () => void,
-): boolean {
-    return model.books.length === 0 && onAddBook !== undefined;
-}
-
-function syncTrackLayout(
-    track: HTMLElement,
-    model: TodayCarouselModel,
-    onAddBook?: () => void,
-): void {
-    const IS_ADD_BOOK_ONLY = addBookOnlyTrackState(model, onAddBook);
-    track.classList.toggle(ADD_BOOK_ONLY_TRACK_CLASS, IS_ADD_BOOK_ONLY);
-    if (IS_ADD_BOOK_ONLY) {
-        track.scrollLeft = 0;
-    }
 }
 
 function expectedIds(
@@ -143,7 +127,7 @@ function itemDetails(book: TodayCarouselTrackBook): HTMLSpanElement {
     const DETAILS = document.createElement("span");
     DETAILS.className = "itinerary-text";
     DETAILS.append(
-        itemText("itinerary-title", book.title),
+        itemText("book-name itinerary-title", book.title),
         itemText("itinerary-author", book.author),
         itemText("itinerary-minutes", minutesText(book)),
     );
@@ -160,6 +144,7 @@ function fillItem(item: HTMLButtonElement, book: TodayCarouselTrackBook): void {
     item.classList.toggle("is-done", isBookComplete(book));
     item.setAttribute("aria-label", `${book.title} by ${book.author}`);
     const COVER = createCover({
+        artwork: book.artwork,
         loading: "lazy",
         src: book.coverSrc,
         title: book.title,
@@ -251,7 +236,6 @@ export function renderTrackState(
         onAddBook,
         selectBook,
     });
-    syncTrackLayout(TRACK, model, onAddBook);
 
     applySelectedItemState(TRACK, model.selectedBookId);
 

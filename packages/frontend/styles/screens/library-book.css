@@ -55,8 +55,11 @@
 .book-cover-btn > .cover {
     width: min(
         100% - var(--cover-margin, 5rem),
-        max(var(--cover-natural-width, 240px), 240px),
-        var(--cover-box) * var(--cover-ratio, 2 / 3)
+        max(
+            var(--cover-natural-width, var(--app-cover-hero-floor)),
+            var(--app-cover-hero-floor)
+        ),
+        var(--cover-box) * var(--cover-ratio, var(--app-cover-ratio))
     );
     aspect-ratio: var(--cover-ratio, var(--app-cover-ratio));
 }
@@ -74,12 +77,8 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    font-family: var(--app-font-title);
-    font-size: var(--app-font-size-title-card);
-    font-weight: var(--app-weight-medium);
     line-height: var(--app-leading-title);
     text-wrap: pretty;
-    overflow-wrap: anywhere;
 }
 
 .book-subtitle {
@@ -195,11 +194,6 @@
     z-index: 2;
 }
 
-.book-actions > .btn {
-    inline-size: var(--app-size-target);
-    min-height: var(--app-size-target);
-}
-
 @media (pointer: coarse) {
     .book-card :is(.book-finish-btn, .book-link-btn) {
         min-height: var(--app-size-target);
@@ -213,10 +207,10 @@
 }
 
 /* On a phone a book lies on its side, its dates on one line below. */
-@media (width <= 560px) {
+@media (width <= 480px) {
     :is(.books-grid, .books-group-row) {
         --cover-box: 7.5rem;
-        --cover-margin: 0px;
+        --cover-margin: 0rem;
 
         gap: var(--app-space-3);
     }

@@ -5,8 +5,6 @@ import {
     formatGoalText,
     formatHeaderSessionsText,
     formatStreakText,
-    isHeaderGoalComplete,
-    isHeaderSessionsComplete,
 } from "../dist/renderer/app/today/today_header.js";
 
 test("header sessions text formats zero counts", () => {
@@ -29,15 +27,4 @@ test("header streak text counts days", () => {
 
 test("header goal text shows minutes read of the goal", () => {
     assert.equal(formatGoalText(12, 30), "12 / 30 min");
-});
-
-test("header completion helper computes goal completion", () => {
-    assert.equal(isHeaderGoalComplete(30, 30), true);
-    assert.equal(isHeaderGoalComplete(29, 30), false);
-});
-
-test("header completion helper computes sessions completion", () => {
-    assert.equal(isHeaderSessionsComplete(6, 7), false);
-    assert.equal(isHeaderSessionsComplete(7, 7), true);
-    assert.equal(isHeaderSessionsComplete(0, 0), false);
 });

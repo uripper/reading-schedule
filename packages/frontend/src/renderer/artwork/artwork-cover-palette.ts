@@ -10,7 +10,7 @@ export interface ArtworkColor {
 }
 
 /** Tuned values are kept together for subsequent color experiments. */
-export const COVER_COLOR = {
+const COVER_COLOR = {
     bins: 24,
     neighborWeight: 0.5,
     minimumCoverage: 0.005,

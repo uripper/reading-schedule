@@ -12,7 +12,6 @@ function createGroupSection(
     context: CardRenderContext,
 ): HTMLElement {
     const SECTION = document.createElement("section");
-    SECTION.className = "books-group";
     SECTION.dataset.groupKey = String(group.key || "");
     const HEADING = document.createElement("h2");
     HEADING.className = "section-title books-group-heading";

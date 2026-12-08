@@ -91,7 +91,6 @@ export function selectDate(args: {
         CALENDAR_STATE.months,
         monthKeyForDateKey(args.dateKey),
     );
-    CALENDAR_STATE.expectedFinishHighlightDate = args.dateKey;
     args.renderMonth();
     if (args.options?.focus === true) {
         focusSelectedDate(args.dateKey);

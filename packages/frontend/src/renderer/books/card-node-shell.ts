@@ -1,5 +1,6 @@
 /** Builds the shell nodes of a book card: root, cover, heading, and actions. */
 import type { Book, CardRenderContext } from "../../types/types.ts";
+import { bookArtworkIdentity } from "./book-artwork-identity.ts";
 import {
     estimatedFinishButton,
     finishedDateButton,
@@ -75,7 +76,7 @@ export function coverButtonForBook(
     COVER_BUTTON.type = "button";
     const SRC = bookCoverSrc(book);
     const COVER = createCover({
-        artwork: { author: book.author, pagesTotal: book.pages_total, title },
+        artwork: bookArtworkIdentity(book),
         loading: "lazy",
         src: SRC,
         title,
@@ -98,7 +99,7 @@ export function coverButtonForBook(
  */
 export function cardHeadingNode(title: string): HTMLHeadingElement {
     const HEADING = document.createElement("h3");
-    HEADING.className = "book-title";
+    HEADING.className = "book-name book-title";
     HEADING.textContent = title;
     HEADING.title = title;
     return HEADING;
@@ -147,7 +148,7 @@ export function cardSubtitleNode(book: Book): HTMLParagraphElement {
  */
 function editBookButton(bookId: string): HTMLButtonElement {
     const EDIT_BTN = document.createElement("button");
-    EDIT_BTN.className = "btn btn-icon edit-book-btn";
+    EDIT_BTN.className = "btn btn-icon btn-target edit-book-btn";
     EDIT_BTN.type = "button";
     EDIT_BTN.dataset.bookId = bookId;
     EDIT_BTN.setAttribute("aria-label", "Edit");

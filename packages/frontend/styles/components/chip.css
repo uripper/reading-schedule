@@ -85,3 +85,11 @@ button.chip:active {
 .combobox-field > input:focus-visible {
     outline: none;
 }
+
+/* The target fills the field's own padding, so the field grows no taller. */
+@media (width <= 920px), (pointer: coarse) {
+    .combobox-field > input {
+        min-height: var(--app-size-target);
+        margin-block: calc(-1 * var(--app-space-1));
+    }
+}

@@ -1,5 +1,6 @@
 /** Pictures what approving a synced book does: its cover and the progress on each side. */
 import type { Book, SyncRecord } from "@reading-schedule/contracts";
+import { bookArtworkIdentity } from "../books/book-artwork-identity.ts";
 import { createCover } from "../books/cover-node.ts";
 import { bookCoverSrc } from "../books/model-normalize.ts";
 import { syncElement } from "./dom.ts";
@@ -11,6 +12,7 @@ function coverOf(book: Book | undefined, record: SyncRecord): HTMLElement {
         return createCover({ loading: "lazy", src: "", title: record.title });
     }
     return createCover({
+        artwork: bookArtworkIdentity(book),
         loading: "lazy",
         src: bookCoverSrc(book),
         title: book.title,

@@ -1,4 +1,5 @@
 /** Picks a library book to read today. */
+import type { ArtworkIdentity } from "../../artwork/artwork-seed.ts";
 import { createCover } from "../../books/cover-node.ts";
 import { el } from "../../dom.ts";
 
@@ -11,6 +12,7 @@ const CLOSE_BUTTON_ID = "todayAddBookClose";
 
 export interface TodayAddBookOption {
     bookId: string;
+    artwork: ArtworkIdentity;
     coverSrc: string;
     title: string;
 }
@@ -118,6 +120,7 @@ function rowNode(
     ROW.setAttribute("aria-selected", String(isActive));
     ROW.append(
         createCover({
+            artwork: option.artwork,
             loading: "lazy",
             src: option.coverSrc,
             title: option.title,
@@ -125,7 +128,7 @@ function rowNode(
     );
 
     const TITLE = document.createElement("span");
-    TITLE.className = "itinerary-title";
+    TITLE.className = "book-name itinerary-title";
     TITLE.textContent = option.title;
     ROW.append(TITLE);
 

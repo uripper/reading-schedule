@@ -1,0 +1,12 @@
+/* A book's title, wherever it stands: the one use of the title face. */
+.book-name {
+    font-family: var(--app-font-title);
+    font-size: var(--app-font-size-title-card);
+    font-weight: var(--app-weight-medium);
+    line-height: var(--app-leading-tight);
+    overflow-wrap: anywhere;
+}
+
+.book-name-small {
+    font-size: var(--app-font-size-title-list);
+}

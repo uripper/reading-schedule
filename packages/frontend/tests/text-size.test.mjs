@@ -97,7 +97,7 @@ test("stylesheets take every text size from the tokens", () => {
     assert.deepEqual(WRONG, []);
 });
 
-for (const SCREEN of ["today", "books", "calendar", "stats", "settings"]) {
+for (const SCREEN of ["today", "books", "schedule", "stats", "settings"]) {
     layoutTest(`text on the ${SCREEN} screen is at least 16px`, async () => {
         for (const WIDTH of WIDTHS) {
             // oxlint-disable-next-line no-await-in-loop -- One page, resized in turn.

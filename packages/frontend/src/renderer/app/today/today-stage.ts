@@ -1,5 +1,4 @@
 /** Shows the selected book's landscape and cover on the Today stage. */
-import type { Book } from "../../../types/types.ts";
 import { createBookArtwork } from "../../artwork/book-artwork.ts";
 import type { BookArtwork } from "../../artwork/book-artwork.ts";
 import { createCover, whenCoverSized } from "../../books/cover-node.ts";
@@ -36,14 +35,7 @@ function showArtwork(active: TodayCarouselActiveItem | null): void {
         stageArtwork()?.show(null);
         return;
     }
-    stageArtwork()?.show(
-        {
-            author: active.book.author,
-            pagesTotal: active.pagesTotal,
-            title: active.book.title,
-        },
-        active.book.coverSrc,
-    );
+    stageArtwork()?.show(active.book.artwork, active.book.coverSrc);
 }
 
 /** Lets a settled cover play its exit; one still arriving goes at once. */
@@ -84,11 +76,7 @@ function showCover(active: TodayCarouselActiveItem | null): void {
 
 function stageCover(active: TodayCarouselActiveItem): HTMLElement {
     const COVER = createCover({
-        artwork: {
-            author: active.book.author,
-            pagesTotal: active.pagesTotal,
-            title: active.book.title,
-        },
+        artwork: active.book.artwork,
         loading: "eager",
         src: active.book.coverSrc,
         title: active.book.title,
@@ -130,19 +118,12 @@ export function renderTodayStage(active: TodayCarouselActiveItem | null): void {
 }
 
 /** Readies the other books' landscapes, those beside the selected one first. */
-export function prewarmTodayStage(
-    model: TodayCarouselModel,
-    library: readonly Book[],
-): void {
-    const ENTRIES = new Map(library.map((book) => [book.book_id, book]));
-    const IDENTITIES = neighbours(model.books, model.selectedBookId).map(
-        (book) => ({
-            author: book.author,
-            pagesTotal: ENTRIES.get(book.bookId)?.pages_total ?? null,
-            title: book.title,
-        }),
-    );
-    artwork?.prewarm(IDENTITIES);
+export function prewarmTodayStage(model: TodayCarouselModel): void {
+    const BOOKS = neighbours(model.books, model.selectedBookId).map((book) => ({
+        coverSource: book.coverSrc,
+        identity: book.artwork,
+    }));
+    artwork?.prewarm(BOOKS);
 }
 
 /** Orders the other books by their distance from the selected one. */

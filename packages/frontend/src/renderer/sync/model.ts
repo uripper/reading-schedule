@@ -65,10 +65,7 @@ const NEWER_LOCAL_PROGRESS_REASON =
     "Bartleby has a newer reading-progress update. Updating replaces it with the synced progress and time.";
 
 /** True when Bartleby recorded progress after the source's last reading time. */
-export function isBartlebyProgressNewer(
-    record: SyncRecord,
-    book: Book,
-): boolean {
+function isBartlebyProgressNewer(record: SyncRecord, book: Book): boolean {
     const SOURCE_TIME = syncReadTime(record.dateLastRead);
     const LOCAL_TIME = syncReadTime(book.progress_updated_at ?? "");
     if (SOURCE_TIME === null || LOCAL_TIME === null) {

@@ -29,9 +29,10 @@ function setEditing(
     EDIT.hidden = editing;
     EDIT.title = `Edit ${editor.label()}`;
     SAVE.title = `Save ${editor.label()}`;
+    const FIGURE = Array.from(EDIT.children, (part) => part.textContent);
     EDIT.setAttribute(
         "aria-label",
-        `${EDIT.title}, ${EDIT.textContent.trim()}`,
+        `${EDIT.title}, ${FIGURE.join(" ").trim()}`,
     );
     SAVE.setAttribute("aria-label", SAVE.title);
     if (editing) {
@@ -73,7 +74,7 @@ function bindEditorEvents(
 function editButton(): HTMLButtonElement {
     const EDIT = document.createElement("button");
     EDIT.type = "button";
-    EDIT.className = "btn btn-session-edit";
+    EDIT.className = "btn btn-figure btn-session-edit";
     return EDIT;
 }
 

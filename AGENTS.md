@@ -101,8 +101,8 @@ If a required command fails, the change is not done.
 
 ## 8) Design
 
-- Keep the existing design with new CSS.
-- Make sure that new code follows the Neobrutalist theming and design principles.
+- The app is a dark botanical, editorial design: square, flat, and quiet, with generated landscapes. Follow "Visual design" in `STYLEGUIDE.md`.
+- Compose screens from `packages/frontend/styles/components/`; a screen stylesheet only does layout.
 - Do not introduce new buttons, windows, or interactive elements without specific design approval.
 - Reuse existing design patterns and components whenever possible.
 

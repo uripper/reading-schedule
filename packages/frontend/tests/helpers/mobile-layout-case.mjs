@@ -12,7 +12,7 @@ const LAYOUT_FIXTURE = `(() => {
             .map((title, index) => '<button class="item itinerary-item ' +
                 (index === 0 ? 'is-selected' : '') + '" type="button">' +
                 '<span class="cover"><span class="cover-title">' + title + '</span></span>' +
-                '<span class="itinerary-text"><span class="itinerary-title">' + title +
+                '<span class="itinerary-text"><span class="book-name itinerary-title">' + title +
                 '</span></span></button>').join('');
         document.querySelector('#todayStageCover').innerHTML =
             '<span class="cover cover-hero cover-tilt"><span class="cover-title">Cover</span></span>';
@@ -32,7 +32,7 @@ const LAYOUT_FIXTURE = `(() => {
             '<article class="book-card item"><button class="book-cover-btn">' +
             '<span class="cover cover-standing"><span class="cover-title">Book cover</span></span>' +
             '</button><div class="book-meta"><div>' +
-            '<h3 class="book-title">Le Comte de Monte-Cristo</h3>' +
+            '<h3 class="book-name book-title">Le Comte de Monte-Cristo</h3>' +
             '<p class="book-subtitle">Alexandre Dumas</p></div>' +
             '<div class="book-stats"><p class="book-status">In progress</p><span class="book-pages">97 of 928 pages</span></div>' +
             '<div class="book-actions"><button class="btn btn-icon" aria-label="Edit"></button></div>' +

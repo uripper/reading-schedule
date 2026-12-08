@@ -1,11 +1,4 @@
 /* Rows inside one group, parted by one-pixel dividers; see item.css for items. */
-.rule {
-    height: 0;
-    margin: 0;
-    border: 0;
-    border-top: var(--app-rule);
-}
-
 .list {
     padding: 0;
     margin: 0;

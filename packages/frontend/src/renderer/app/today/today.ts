@@ -20,14 +20,11 @@ import {
     formatGoalText,
     formatHeaderSessionsText,
     formatStreakText,
-    isHeaderGoalComplete,
-    isHeaderSessionsComplete,
 } from "./today_header.ts";
 import { buildTodayScheduleSnapshot } from "./today_schedule.ts";
 
 /** Minimum goal minutes allowed when resolving Today progress targets. */
 const MIN_GOAL_MINUTES = 1;
-const COMPLETE_CLASS = "is-complete";
 
 /** Resolve the effective Today goal minutes from saved and fallback settings. */
 function resolvedGoalMinutes(
@@ -53,33 +50,23 @@ function getOptionalElement(id: string): HTMLElement | null {
  * Compute header goal metrics for today based on the provided activity map and goal minutes.
  * @example
  * renderHeaderGoalMetric(activityByDay, 60)
- * { goalComplete: false, goalProgressPercent: 75, todayMinutes: 45 }
+ * { goalProgressPercent: 75, todayMinutes: 45 }
  * @param activityByDay - Map of day keys to minutes of activity for each day.
  * @param goalMinutes - Goal time in minutes used to evaluate today's progress.
- * @returns Return object with whether the goal is complete, the progress percent toward the goal, and today's minutes.
+ * @returns Return object with the progress percent toward the goal and today's minutes.
  **/
 function renderHeaderGoalMetric(
     activityByDay: DayMinutesMap,
     goalMinutes: number,
 ): {
-    goalComplete: boolean;
     goalProgressPercent: number;
     todayMinutes: number;
 } {
     const TODAY_MINUTES = dayMinutesForKey(activityByDay, todayKey());
     return {
-        goalComplete: isHeaderGoalComplete(TODAY_MINUTES, goalMinutes),
         goalProgressPercent: goalProgressPercent(TODAY_MINUTES, goalMinutes),
         todayMinutes: TODAY_MINUTES,
     };
-}
-
-/** Return whether a Today snapshot has completed all scheduled sessions. */
-function headerSessionsComplete(snapshot: TodayScheduleSnapshot): boolean {
-    return isHeaderSessionsComplete(
-        snapshot.completedSessions,
-        snapshot.scheduledSessions,
-    );
 }
 
 /**
@@ -124,18 +111,13 @@ function renderHeaderStreakMetric(options: {
     streakNode.textContent = formatStreakText(STREAK);
 }
 
-/** Shows today's minutes against the goal, marked once the goal is met. */
-function applyGoalText(
-    goalMinutes: number,
-    todayMinutes: number,
-    goalComplete: boolean,
-): void {
+/** Shows today's minutes against the goal. */
+function applyGoalText(goalMinutes: number, todayMinutes: number): void {
     const GOAL_TEXT = getOptionalElement("todayGoalText");
     if (GOAL_TEXT === null) {
         return;
     }
     GOAL_TEXT.textContent = formatGoalText(todayMinutes, goalMinutes);
-    GOAL_TEXT.classList.toggle(COMPLETE_CLASS, goalComplete);
 }
 
 /** Fills the line beside the goal text. */
@@ -160,11 +142,7 @@ function applyHeaderGoalMetric(
     goalMinutes: number,
 ): void {
     const GOAL_METRIC = renderHeaderGoalMetric(activityByDay, goalMinutes);
-    applyGoalText(
-        goalMinutes,
-        GOAL_METRIC.todayMinutes,
-        GOAL_METRIC.goalComplete,
-    );
+    applyGoalText(goalMinutes, GOAL_METRIC.todayMinutes);
     applyGoalMeter(GOAL_METRIC.goalProgressPercent);
 }
 
@@ -184,10 +162,6 @@ function applyHeaderSessionsMetric(snapshot: TodayScheduleSnapshot): void {
     SESSIONS_STATUS.textContent = formatHeaderSessionsText(
         snapshot.completedSessions,
         snapshot.scheduledSessions,
-    );
-    SESSIONS_STATUS.classList.toggle(
-        COMPLETE_CLASS,
-        headerSessionsComplete(snapshot),
     );
 }
 

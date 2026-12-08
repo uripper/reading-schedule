@@ -1,9 +1,9 @@
 /** Sets the book being edited on its own landscape, as Today does with its session. */
 import type { Book, BookFormRefs } from "../../types/types.ts";
-import { rememberCoverImage } from "../artwork/artwork-cover-colors.ts";
 import { createArtworkCover } from "../artwork/artwork-cover.ts";
 import { createBookArtwork } from "../artwork/book-artwork.ts";
 import type { ArtworkIdentity, BookArtwork } from "../artwork/book-artwork.ts";
+import { bookArtworkIdentity } from "./book-artwork-identity.ts";
 import { createCover } from "./cover-node.ts";
 import { takeImageShape } from "./cover-shapes.ts";
 import { bookCoverSrc } from "./model-normalize.ts";
@@ -70,11 +70,7 @@ function printCoverTitle(refs: BookFormRefs): void {
 function fanCovers(books: readonly Book[]): void {
     const COVERS = books.slice(0, MAX_FANNED_COVERS).map((book) =>
         createCover({
-            artwork: {
-                author: book.author,
-                pagesTotal: book.pages_total,
-                title: book.title,
-            },
+            artwork: bookArtworkIdentity(book),
             loading: "lazy",
             src: bookCoverSrc(book),
             title: book.title,
@@ -95,7 +91,7 @@ function coverPreviewSource(refs: BookFormRefs): string {
     if (refs.coverPreview.classList.contains("is-empty")) {
         return "";
     }
-    return refs.coverPreview.currentSrc || refs.coverPreview.src || "";
+    return refs.coverPreview.src;
 }
 
 /** Draws the stage for books edited together: their covers on open ground. */
@@ -113,7 +109,6 @@ function onCoverPreviewLoad(refs: BookFormRefs): void {
     const identity = formIdentity(refs);
     const source = coverPreviewSource(refs);
     if (identity !== null && source !== "") {
-        setTimeout(() => rememberCoverImage(identity, source, coverPreview), 0);
         stageArtwork()?.show(identity, source);
     }
 }

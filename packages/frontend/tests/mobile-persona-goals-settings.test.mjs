@@ -3,10 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { bindDialogFocus } from "../dist/renderer/accessibility/a11y-dialog-focus.js";
-import {
-    formatHeaderSessionsText,
-    isHeaderGoalComplete,
-} from "../dist/renderer/app/today/today_header.js";
+import { formatHeaderSessionsText } from "../dist/renderer/app/today/today_header.js";
 import { bindSettingsSectionTabs } from "../dist/renderer/settings/section_tabs.js";
 import { statusBreakdown } from "../dist/renderer/stats/helpers.js";
 import { monthBars } from "../dist/renderer/stats/month-bars.js";
@@ -23,12 +20,6 @@ function withDom(run) {
         DOM.restore();
     }
 }
-
-test("goal reader: minutes crossing the goal update completion state", () => {
-    assert.equal(isHeaderGoalComplete(29, 30), false);
-    assert.equal(isHeaderGoalComplete(30, 30), true);
-    assert.equal(isHeaderGoalComplete(45, 30), true);
-});
 
 test("goal reader: metric text gives numbers beyond color", () => {
     assert.equal(formatHeaderSessionsText(2, 4), "2 / 4 sessions");

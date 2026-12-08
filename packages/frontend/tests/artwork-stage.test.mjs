@@ -1,7 +1,6 @@
 /** Exercises the artwork stage's drawing, animation, and resize behavior. */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { rememberCoverImage } from "../dist/renderer/artwork/artwork-cover-colors.js";
 import { createBookArtwork } from "../dist/renderer/artwork/book-artwork.js";
 
 const ULYSSES = { author: "James Joyce", pagesTotal: 730, title: "Ulysses" };
@@ -141,39 +140,6 @@ test("showing the same book again changes nothing", (context) => {
     assert.equal(STAGE.nextFrame, BEFORE);
 });
 
-test("a late cover recolors the selected book and an old cover cannot replace it", (context) => {
-    const STAGE = stageHarness(context, { reduced: true });
-    const CANVAS = fakeCanvas(120, 100);
-    const ARTWORK = createBookArtwork(CANVAS);
-    ARTWORK.show(ULYSSES, "new-cover");
-    STAGE.finishDrawing();
-    const originalCreate = globalThis.document.createElement.bind(
-        globalThis.document,
-    );
-    globalThis.document.createElement = () => ({
-        getContext: () => ({
-            drawImage: () => undefined,
-            getImageData: () => ({
-                data: new Uint8ClampedArray([115, 40, 155, 255]),
-            }),
-        }),
-    });
-    rememberCoverImage(ULYSSES, "old-cover", {
-        naturalHeight: 1,
-        naturalWidth: 1,
-    });
-    STAGE.finishDrawing();
-    assert.equal(CANVAS.draws(), 1);
-    rememberCoverImage(ULYSSES, "new-cover", {
-        naturalHeight: 1,
-        naturalWidth: 1,
-    });
-    globalThis.document.createElement = originalCreate;
-    STAGE.finishDrawing();
-    assert.equal(CANVAS.draws(), 2);
-    ARTWORK.destroy();
-});
-
 test("switching before a landscape is ready draws only the last one", (context) => {
     const STAGE = stageHarness(context);
     const ARTWORK = createBookArtwork(fakeCanvas(120, 100));
@@ -309,6 +275,6 @@ test("a canvas without a 2D context is left alone", (context) => {
     const ARTWORK = createBookArtwork(CANVAS);
     ARTWORK.show(ULYSSES);
     ARTWORK.show(null);
-    ARTWORK.prewarm([DUBLINERS]);
+    ARTWORK.prewarm([{ coverSource: "", identity: DUBLINERS }]);
     ARTWORK.destroy();
 });

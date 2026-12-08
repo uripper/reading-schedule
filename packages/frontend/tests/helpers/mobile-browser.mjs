@@ -1,9 +1,8 @@
 import { spawn } from "node:child_process";
-import { once } from "node:events";
 import { readFile, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { env } from "node:process";
+import process, { env } from "node:process";
 import { pathToFileURL } from "node:url";
 
 const pause = (milliseconds) =>
@@ -94,8 +93,37 @@ function launchChrome(directory) {
             `--user-data-dir=${directory}`,
             "about:blank",
         ],
-        { stdio: "ignore" },
+        { detached: true, stdio: "ignore" },
     );
+}
+
+/** Whether any process of Chromium's group is still running. */
+function isGroupAlive(chrome) {
+    try {
+        process.kill(-chrome.pid, 0);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+async function groupExit(chrome, attempts = 100) {
+    if (attempts > 0 && isGroupAlive(chrome)) {
+        await pause(20);
+        await groupExit(chrome, attempts - 1);
+    }
+}
+
+/**
+ * Stops Chromium and removes its profile. Its helper processes outlive the
+ * browser process and write to the profile, so all of them must exit first.
+ */
+async function discardBrowser(chrome, directory) {
+    if (chrome.pid !== undefined && isGroupAlive(chrome)) {
+        process.kill(-chrome.pid, "SIGKILL");
+        await groupExit(chrome);
+    }
+    await rm(directory, { recursive: true, force: true });
 }
 
 function browserControls(client, chrome, directory) {
@@ -122,11 +150,7 @@ function browserControls(client, chrome, directory) {
         },
         async close() {
             client.close();
-            chrome.kill("SIGTERM");
-            if (chrome.exitCode === null && chrome.signalCode === null) {
-                await once(chrome, "exit");
-            }
-            await rm(directory, { recursive: true, force: true });
+            await discardBrowser(chrome, directory);
         },
     };
 }
@@ -143,8 +167,7 @@ export async function openMobileBrowser() {
         await pause(250);
         return browserControls(CLIENT, CHROME, DIRECTORY);
     } catch (error) {
-        CHROME.kill("SIGTERM");
-        await rm(DIRECTORY, { recursive: true, force: true });
+        await discardBrowser(CHROME, DIRECTORY);
         throw error;
     }
 }

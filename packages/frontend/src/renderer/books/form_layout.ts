@@ -95,7 +95,7 @@ function createCollectionsField(): HTMLDivElement {
 function createShelfCollectionsHelp(): HTMLParagraphElement {
     const HELP = document.createElement("p");
     HELP.id = SHELF_HELP_ID;
-    HELP.className = "section-note book-field-wide";
+    HELP.className = "hint-text book-field-wide";
     HELP.textContent =
         "A book lives on one shelf but can be in any number of collections.";
     return HELP;
@@ -127,7 +127,7 @@ function createStatusSelectLabel(): HTMLLabelElement {
 function createReadAgainButton(): HTMLButtonElement {
     const BUTTON = document.createElement("button");
     BUTTON.id = "bookReadAgainBtn";
-    BUTTON.className = "btn btn-compact";
+    BUTTON.className = "btn btn-beside-field";
     BUTTON.type = "button";
     BUTTON.hidden = true;
     BUTTON.textContent = "Read Again";

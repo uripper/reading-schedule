@@ -2,7 +2,7 @@
 import { createBookArtwork } from "../artwork/book-artwork.ts";
 
 const CARTOGRAPHER = "Bartleby";
-const CANVAS_CLASS = "calendar-landscape";
+const CANVAS_CLASS = "landscape-empty";
 
 /** Fills the calendar with a landscape above the message. */
 export function showEmptyLandscape(calendar: HTMLElement, text: string): void {

@@ -232,7 +232,7 @@ export function renderTodayCarousel(args: TodayCarouselRenderArgs): void {
     renderCarouselTrack(MODEL, selectBook, ADD_BOOK_HANDLER);
     bindCarouselNavigation(MODEL, selectBook);
     renderTodayStage(MODEL.active);
-    prewarmTodayStage(MODEL, args.books);
+    prewarmTodayStage(MODEL);
     if (MODEL.active === null) {
         renderNoData({
             showAddBookAction: ADD_BOOK_HANDLER !== undefined,

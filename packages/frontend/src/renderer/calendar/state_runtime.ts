@@ -10,7 +10,6 @@ import type {
 export function createCalendarRuntimeState(): CalendarRuntimeState {
     return {
         dates: {},
-        expectedFinishHighlightDate: "",
         index: 0,
         monthCellKeys: [],
         months: [],

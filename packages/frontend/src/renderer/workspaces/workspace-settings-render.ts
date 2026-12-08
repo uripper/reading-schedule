@@ -116,7 +116,6 @@ function rowNode(
     const ITEM = document.createElement("li");
     ITEM.className = "item settings-workspace";
     ITEM.classList.toggle("is-selected", row.isActive);
-    ITEM.classList.toggle("is-archived", row.workspace.archived);
     const INFO = document.createElement("p");
     INFO.className = "settings-workspace-info";
     INFO.append(textNode("span", "", row.infoText));

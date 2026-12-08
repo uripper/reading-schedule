@@ -1,4 +1,5 @@
 import type { Book } from "../../../types/types.ts";
+import { bookArtworkIdentity } from "../../books/book-artwork-identity.ts";
 import { bookCoverSrc } from "../../books/model-normalize.ts";
 import { todayKey } from "../../sessions/utils.ts";
 import type { TodayAddBookOption } from "./today_add_book_overlay.ts";
@@ -71,6 +72,7 @@ function overlayOptions(
             coverSrc = bookCoverSrc(BOOK);
         }
         return {
+            artwork: bookArtworkIdentity(BOOK, candidate.title),
             bookId: candidate.bookId,
             coverSrc,
             title: candidate.title,

@@ -1,5 +1,10 @@
 /** Draws landscapes off the page's thread. */
-import type { ArtworkRequest, ArtworkResponse } from "./artwork-messages.ts";
+import { samplePalette } from "./artwork-cover-sample.ts";
+import type {
+    ArtworkRequest,
+    ArtworkResponse,
+    CoverReading,
+} from "./artwork-messages.ts";
 import { ArtworkStudio } from "./artwork-studio.ts";
 import type { ThumbnailDrawing } from "./artwork-studio.ts";
 
@@ -38,6 +43,27 @@ function sendThumbnail(id: number, drawing: ThumbnailDrawing): void {
     });
 }
 
+async function readCover(url: string): Promise<CoverReading | null> {
+    try {
+        const response = await fetch(url);
+        const image = await createImageBitmap(await response.blob());
+        const { height, width } = image;
+        const palette = samplePalette(
+            { height, image, width },
+            () => new OffscreenCanvas(0, 0),
+        );
+        image.close();
+        return { palette };
+    } catch {
+        return null;
+    }
+}
+
+async function sendCover(id: number, url: string): Promise<void> {
+    const reading = await readCover(url);
+    SCOPE.postMessage({ id, reading, type: "cover" }, []);
+}
+
 function handle(request: ArtworkRequest): void {
     switch (request.type) {
         case "open": {
@@ -57,6 +83,10 @@ function handle(request: ArtworkRequest): void {
         }
         case "prewarm": {
             STUDIO.prewarm(request.identities, request.frame);
+            break;
+        }
+        case "cover": {
+            sendCover(request.id, request.url).catch(reportError);
             break;
         }
         case "thumbnail": {
