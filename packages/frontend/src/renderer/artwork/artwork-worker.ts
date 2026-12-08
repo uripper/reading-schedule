@@ -1,5 +1,5 @@
 /** Draws landscapes off the page's thread. */
-import { samplePalette } from "./artwork-cover-sample.ts";
+import { samplePalette, shrinkBitmap } from "./artwork-cover-sample.ts";
 import type {
     ArtworkRequest,
     ArtworkResponse,
@@ -46,13 +46,14 @@ function sendThumbnail(id: number, drawing: ThumbnailDrawing): void {
 async function readCover(url: string): Promise<CoverReading | null> {
     try {
         const response = await fetch(url);
-        const image = await createImageBitmap(await response.blob());
-        const { height, width } = image;
+        const bitmap = await createImageBitmap(await response.blob());
+        const { height, width } = bitmap;
+        const image = shrinkBitmap(bitmap);
         const palette = samplePalette(
             { height, image, width },
             () => new OffscreenCanvas(0, 0),
         );
-        image.close();
+        bitmap.close();
         return { palette };
     } catch {
         return null;

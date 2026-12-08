@@ -6,6 +6,7 @@ import {
     prepareCovers,
     readCover,
 } from "../dist/renderer/artwork/artwork-cover-reader.js";
+import { halvedSizes } from "../dist/renderer/artwork/artwork-cover-sample.js";
 import { createBookArtwork } from "../dist/renderer/artwork/book-artwork.js";
 import { createCover } from "../dist/renderer/books/cover-node.js";
 import { installFakeDom } from "./helpers/fake-dom.mjs";
@@ -162,6 +163,16 @@ test("a remote cover, whose pixels are private, is not waited for", async (conte
     await PAGE.settle();
     assert.equal(PAGE.images.length, 0);
     assert.equal(PAGE.draws, 1);
+});
+
+test("a large cover is halved to just above its sample, and a small one kept", () => {
+    const SIZES = halvedSizes({ height: 1800, width: 1200 });
+    assert.deepEqual(
+        SIZES.map(({ width }) => width),
+        [600, 300, 150, 75],
+    );
+    assert.deepEqual(halvedSizes({ height: 60, width: 40 }), []);
+    assert.deepEqual(halvedSizes({ height: 0, width: 0 }), []);
 });
 
 test("a cover is read once however often it is asked for", async (context) => {
