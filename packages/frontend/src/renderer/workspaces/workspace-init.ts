@@ -20,6 +20,7 @@ import { bindWorkspaceSelector } from "./workspace-selector.ts";
 import { bindWorkspaceSettings } from "./workspace-settings.ts";
 import { setWorkspaceCatalog, workspaceCatalog } from "./workspace-store.ts";
 import { reloadActiveWorkspace, switchWorkspace } from "./workspace-switch.ts";
+import { bindSyncedLibrary } from "./workspace-sync-apply.ts";
 import { moveBooksToWorkspace } from "./workspace-transfer.ts";
 
 /**
@@ -53,6 +54,7 @@ export function initWorkspaces(
     bindBookDialogWorkspaceField(RUNTIME.moveBooks);
     bindLibraryMoveControl(RUNTIME.moveBooks);
     bindSaveRecovery(RUNTIME);
+    bindSyncedLibrary(RUNTIME);
     trackOtherWorkspaces(context, API);
     if (workspaceCatalog() === null) {
         RUNTIME.refreshCatalog().catch((): void => {

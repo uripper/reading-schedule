@@ -1,7 +1,7 @@
 //! Public merge behavior exercised through complete application snapshots.
 use serde_json::{json, Value};
 
-use super::merge::merge_states;
+use super::{merge::merge_states, portable::cloud_state};
 
 fn state(books: Vec<Value>) -> Value {
     json!({
@@ -175,4 +175,14 @@ fn moving_a_book_and_editing_it_elsewhere_keeps_one_merged_copy() {
     assert_eq!(home["snapshot"]["books"], json!([]));
     assert_eq!(club["snapshot"]["books"].as_array().unwrap().len(), 1);
     assert_eq!(club["snapshot"]["books"][0]["title"], "Edited on phone");
+}
+
+#[test]
+fn syncing_an_unchanged_library_changes_nothing() {
+    let mut local = state(vec![book("b"), book("a")]);
+    local["workspaces"][0]["snapshot"]["sessions"] =
+        json!([{"id": "y", "minutes": 5}, {"id": "x", "minutes": 9}]);
+    let cloud = cloud_state(&local);
+    let merged = merge_states(&cloud, &local, &cloud).unwrap();
+    assert_eq!(merged, local);
 }

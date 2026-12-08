@@ -74,6 +74,7 @@ pub fn run() {
             sync::commands::account_start_google_sign_in,
             sync::commands::account_complete_sign_in,
             sync::commands::account_sync_now,
+            sync::commands::account_apply_changes,
             sync::commands::account_sign_out,
             sync::commands::account_delete_cloud_data,
             commands::app_data_export,

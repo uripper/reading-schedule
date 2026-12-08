@@ -8,6 +8,7 @@ pub mod engine;
 pub mod initial;
 pub mod merge;
 pub mod portable;
+pub mod record_order;
 pub mod snapshot;
 pub mod vault;
 

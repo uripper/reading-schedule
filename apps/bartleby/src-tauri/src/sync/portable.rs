@@ -1,9 +1,11 @@
-//! Removes device-only data from snapshots before they are encrypted for upload.
+//! Removes device-only data from snapshots before they are uploaded.
 use std::collections::HashMap;
 
 use serde_json::Value;
 
 use crate::workspace_model;
+
+use super::record_order::{restore_order, sort_records};
 
 const LOCAL_PREFERENCES: &[&str] = &[
     "koboDatabasePath",
@@ -14,6 +16,7 @@ const LOCAL_PREFERENCES: &[&str] = &[
 /// Returns the syncable view of a complete application state.
 pub fn cloud_state(state: &Value) -> Value {
     let mut portable = state.clone();
+    sort_records(&mut portable);
     normalize_device_fields(&mut portable);
     remove_local_preferences(&mut portable);
     workspace_model::for_each_snapshot_mut(&mut portable, clear_cover_paths);
@@ -41,11 +44,12 @@ fn normalize_device_fields(state: &mut Value) {
 pub fn restore_local_fields(merged: &mut Value, local: &Value) {
     merged["active_workspace_id"] = local["active_workspace_id"].clone();
     restore_local_preferences(merged, local);
-    restore_revisions(merged, local);
     let paths = local_cover_paths(local);
     workspace_model::for_each_snapshot_mut(merged, |snapshot| {
         restore_cover_paths(snapshot, &paths)
     });
+    restore_order(merged, local);
+    restore_revisions(merged, local);
 }
 
 fn restore_revisions(merged: &mut Value, local: &Value) {

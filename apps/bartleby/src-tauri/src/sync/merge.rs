@@ -1,4 +1,4 @@
-//! Three-way merge of complete application snapshots after decrypting a vault.
+//! Three-way merge of complete application snapshots after downloading a vault.
 mod book_placement;
 
 use std::collections::{BTreeSet, HashMap};

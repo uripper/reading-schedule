@@ -3,6 +3,8 @@ import { finishAppStartLoading } from "./app/app-loading.ts";
 import { createAppBootstrapContext } from "./app/bootstrap-runtime.ts";
 import { initApp } from "./app/init/init-app.ts";
 
+export { applySyncedLibrary } from "./workspaces/index.ts";
+
 setLogLevel("debug");
 logDebug("Renderer runtime log level initialized.", {
     level: "debug",

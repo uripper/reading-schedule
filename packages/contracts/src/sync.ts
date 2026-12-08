@@ -8,7 +8,7 @@ export const ACCOUNT_STATUS_SCHEMA = z.strictObject({
 });
 export type AccountStatus = z.infer<typeof ACCOUNT_STATUS_SCHEMA>;
 
-/** True when sync changed this device's saved library and the view must reload. */
+/** True when changes from another device are waiting to be applied. */
 export const ACCOUNT_SYNC_RESULT_SCHEMA = z.boolean();
 
 const SYNC_MAX_PROGRESS_PERCENT = 100;

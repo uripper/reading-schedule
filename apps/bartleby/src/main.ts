@@ -55,7 +55,7 @@ async function bootstrapApp(): Promise<void> {
     const FRONTEND =
         await import("../../../packages/frontend/src/renderer/app.ts");
     try {
-        await startAccountSync(FRONTEND.flushPendingChanges);
+        await startAccountSync(FRONTEND);
     } catch (error) {
         logError("Account sync is unavailable.", error);
         const status = document.getElementById("accountStatus");

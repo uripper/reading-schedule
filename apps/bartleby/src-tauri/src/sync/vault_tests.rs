@@ -29,10 +29,7 @@ fn a_conflicting_upload_asks_the_reader_to_sync_again() {
         "Another device synced first. Sync again to combine the changes."
     );
     assert_eq!(
-        failure_message(
-            "Unable to upload the cloud copy",
-            StatusCode::BAD_GATEWAY
-        ),
+        failure_message("Unable to upload the cloud copy", StatusCode::BAD_GATEWAY),
         "Unable to upload the cloud copy (HTTP 502)."
     );
 }

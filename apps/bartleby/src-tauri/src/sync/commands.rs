@@ -33,6 +33,11 @@ pub async fn account_sync_now(
 }
 
 #[tauri::command]
+pub async fn account_apply_changes(app: AppHandle) -> Result<(), String> {
+    engine::apply_changes(&app)
+}
+
+#[tauri::command]
 pub fn account_sign_out(app: AppHandle) -> Result<(), String> {
     engine::sign_out(&app)
 }

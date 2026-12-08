@@ -1,5 +1,8 @@
 //! Coordinates account sign-in and one sync without exposing tokens to the web view.
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Mutex,
+};
 
 use serde::Serialize;
 use serde_json::Value;
@@ -18,6 +21,14 @@ use super::snapshot::{decode_snapshot, encode_snapshot};
 use super::vault::{VaultRow, VaultWrite};
 
 static SYNC_RUNNING: AtomicBool = AtomicBool::new(false);
+static WAITING: Mutex<Option<WaitingChanges>> = Mutex::new(None);
+
+/// Downloaded changes held until the screen has saved its own edits.
+struct WaitingChanges {
+    original: Value,
+    merged: Value,
+    base: SyncBase,
+}
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -96,6 +107,7 @@ pub async fn complete_sign_in(app: &AppHandle, url: &str) -> Result<(), String> 
 }
 
 pub fn sign_out(app: &AppHandle) -> Result<(), String> {
+    set_waiting(None)?;
     credentials::clear(app)?;
     super::base::remove_base(&app_paths::canonical_data_directory(app)?)
 }
@@ -105,13 +117,16 @@ pub async fn delete_cloud_data(app: &AppHandle) -> Result<(), String> {
     let client = SupabaseClient::configured()?;
     let session = refreshed_session(app, &client).await?;
     client.delete_vault(&session).await?;
+    set_waiting(None)?;
     let directory = app_paths::canonical_data_directory(app)?;
     super::base::remove_base(&directory)?;
     credentials::clear(app)
 }
 
+/// Returns whether changes from another device are waiting to be applied.
 pub async fn sync_now(app: &AppHandle, choice: Option<FirstSyncChoice>) -> Result<bool, String> {
     let _running = Running::acquire()?;
+    set_waiting(None)?;
     let client = SupabaseClient::configured()?;
     let session = refreshed_session(app, &client).await?;
     let directory = app_paths::canonical_data_directory(app)?;
@@ -147,16 +162,44 @@ pub async fn sync_now(app: &AppHandle, choice: Option<FirstSyncChoice>) -> Resul
             )
             .await?
     };
-    let changed = save_merged(&directory, &local, &merged)?;
-    save_base(
-        &directory,
-        &SyncBase {
-            user_id: session.account.user_id,
-            version,
-            state: portable,
-        },
-    )?;
-    Ok(changed)
+    let base = SyncBase {
+        user_id: session.account.user_id,
+        version,
+        state: portable,
+    };
+    let latest = state_store::with_state_write_lock(|| {
+        Ok(state_store::load_state_value_from_directory(&directory))
+    })?;
+    if local_update(&local, &latest, &merged)?.is_none() {
+        save_base(&directory, &base)?;
+        return Ok(false);
+    }
+    set_waiting(Some(WaitingChanges {
+        original: local,
+        merged,
+        base,
+    }))?;
+    Ok(true)
+}
+
+/// Saves downloaded changes; until this runs, the next sync simply repeats them.
+pub fn apply_changes(app: &AppHandle) -> Result<(), String> {
+    let _running = Running::acquire()?;
+    let Some(waiting) = set_waiting(None)? else {
+        return Ok(());
+    };
+    let directory = app_paths::canonical_data_directory(app)?;
+    state_store::with_state_write_lock(|| {
+        save_merged_locked(&directory, &waiting.original, &waiting.merged)
+    })?;
+    save_base(&directory, &waiting.base)
+}
+
+fn set_waiting(next: Option<WaitingChanges>) -> Result<Option<WaitingChanges>, String> {
+    let mut waiting = WAITING
+        .lock()
+        .map_err(|_| "Sync stopped unexpectedly. Restart Bartleby.".to_string())?;
+    Ok(std::mem::replace(&mut *waiting, next))
 }
 
 fn resolve(context: ResolveContext<'_>) -> Result<Resolved, String> {
@@ -225,33 +268,30 @@ fn required_session(app: &AppHandle) -> Result<StoredSession, String> {
     credentials::load_session(app)?.ok_or("Sign in before syncing.".to_string())
 }
 
-fn save_merged(
-    directory: &std::path::Path,
-    original: &Value,
-    merged: &Value,
-) -> Result<bool, String> {
-    state_store::with_state_write_lock(|| save_merged_locked(directory, original, merged))
-}
-
 fn save_merged_locked(
     directory: &std::path::Path,
     original: &Value,
     merged: &Value,
-) -> Result<bool, String> {
+) -> Result<(), String> {
     let latest = state_store::load_state_value_from_directory(directory);
-    if latest.is_null() {
-        state_store::persist_state_to_directory(directory, merged)?;
-        return Ok(true);
+    let Some(next) = local_update(original, &latest, merged)? else {
+        return Ok(());
+    };
+    if !latest.is_null() {
+        backup_local(directory, &latest)?;
     }
-    let latest = valid_local(&latest)?;
+    state_store::persist_state_to_directory(directory, &next).map(|_| ())
+}
+
+/// The library to save on this device, or none when it already matches.
+fn local_update(original: &Value, latest: &Value, merged: &Value) -> Result<Option<Value>, String> {
+    if latest.is_null() {
+        return Ok(Some(merged.clone()));
+    }
+    let latest = valid_local(latest)?;
     let mut next = reconcile_latest(original, &latest, merged)?;
     restore_local_fields(&mut next, &latest);
-    if next == latest {
-        return Ok(false);
-    }
-    backup_local(directory, &latest)?;
-    state_store::persist_state_to_directory(directory, &next)?;
-    Ok(true)
+    Ok((next != latest).then_some(next))
 }
 
 fn reconcile_latest(original: &Value, latest: &Value, merged: &Value) -> Result<Value, String> {

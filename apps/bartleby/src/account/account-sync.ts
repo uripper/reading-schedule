@@ -15,7 +15,12 @@ import { TAURI_COMMANDS } from "../runtime/tauri-commands.ts";
 import { createSignInLinks } from "./sign-in-links.ts";
 
 type SyncChoice = "keep_local" | "use_cloud";
-type FlushPendingChanges = () => Promise<boolean>;
+
+/** The running app's library, which sync saves from and updates in place. */
+interface LibraryScreen {
+    applySyncedLibrary: (save: () => Promise<void>) => Promise<boolean>;
+    flushPendingChanges: () => Promise<boolean>;
+}
 
 function node<T extends HTMLElement>(id: string): T {
     const found = document.getElementById(id);
@@ -57,11 +62,32 @@ async function refresh(): Promise<AccountStatus> {
     return status;
 }
 
-async function sync(
-    flush: FlushPendingChanges,
+let syncing = false;
+
+/** Skips a sync that would overlap one still running or waiting to be shown. */
+async function sync(library: LibraryScreen): Promise<void> {
+    if (syncing) {
+        return;
+    }
+    syncing = true;
+    try {
+        await runSync(library);
+    } finally {
+        syncing = false;
+    }
+}
+
+async function showSyncedChanges(library: LibraryScreen): Promise<boolean> {
+    return await library.applySyncedLibrary(async () => {
+        await invoke(TAURI_COMMANDS.accountApplyChanges);
+    });
+}
+
+async function runSync(
+    library: LibraryScreen,
     choice: SyncChoice | null = null,
 ): Promise<void> {
-    if (!(await flush())) {
+    if (!(await library.flushPendingChanges())) {
         message("Finish saving local changes before syncing.");
         return;
     }
@@ -70,8 +96,10 @@ async function sync(
         const changed = ACCOUNT_SYNC_RESULT_SCHEMA.parse(
             await invoke<unknown>(TAURI_COMMANDS.accountSyncNow, { choice }),
         );
-        if (changed) {
-            globalThis.location.reload();
+        if (changed && !(await showSyncedChanges(library))) {
+            message(
+                "Changes from another device will appear at the next sync.",
+            );
             return;
         }
         message("Library is up to date.");
@@ -81,11 +109,11 @@ async function sync(
             message(detail);
             return;
         }
-        await chooseFirstLibrary(flush);
+        await chooseFirstLibrary(library);
     }
 }
 
-async function chooseFirstLibrary(flush: FlushPendingChanges): Promise<void> {
+async function chooseFirstLibrary(library: LibraryScreen): Promise<void> {
     const choice = await chooseAction({
         title: "Choose a reading library",
         message:
@@ -97,7 +125,7 @@ async function chooseFirstLibrary(flush: FlushPendingChanges): Promise<void> {
         message("First sync paused until you choose a library.");
         return;
     }
-    await sync(flush, choice === "confirm" ? "use_cloud" : "keep_local");
+    await runSync(library, choice === "confirm" ? "use_cloud" : "keep_local");
 }
 
 function bindEmailForm(): void {
@@ -128,21 +156,21 @@ function bindGoogleSignIn(): void {
 
 async function completeSignInLink(
     url: string,
-    flush: FlushPendingChanges,
+    library: LibraryScreen,
 ): Promise<void> {
     message("Completing sign-in…");
     try {
         await invoke(TAURI_COMMANDS.accountCompleteSignIn, { url });
         await refresh();
-        await sync(flush);
+        await sync(library);
     } catch (error) {
         message(errorText(error));
     }
 }
 
-async function bindSignInLinks(flush: FlushPendingChanges): Promise<void> {
+async function bindSignInLinks(library: LibraryScreen): Promise<void> {
     const links = createSignInLinks(
-        (url) => completeSignInLink(url, flush),
+        (url) => completeSignInLink(url, library),
         globalThis.sessionStorage,
     );
     await onOpenUrl((urls) => {
@@ -156,9 +184,9 @@ async function bindSignInLinks(flush: FlushPendingChanges): Promise<void> {
     await Promise.all((urls ?? []).map((url) => links.resume(url)));
 }
 
-function bindActions(flush: FlushPendingChanges): void {
+function bindActions(library: LibraryScreen): void {
     node("accountSyncNow").addEventListener("click", () => {
-        sync(flush).catch((error: unknown) => message(errorText(error)));
+        sync(library).catch((error: unknown) => message(errorText(error)));
     });
     node("accountSignOut").addEventListener("click", () => {
         invoke(TAURI_COMMANDS.accountSignOut)
@@ -192,18 +220,16 @@ async function deleteCloudData(): Promise<void> {
 }
 
 /** Starts account controls and periodically reconciles signed-in devices. */
-export async function startAccountSync(
-    flush: FlushPendingChanges,
-): Promise<void> {
+export async function startAccountSync(library: LibraryScreen): Promise<void> {
     node("accountNativeControls").hidden = false;
     bindEmailForm();
     bindGoogleSignIn();
-    bindActions(flush);
+    bindActions(library);
     const status = await refresh();
-    await bindSignInLinks(flush);
+    await bindSignInLinks(library);
     if (status.email !== null) {
         globalThis.setTimeout(() => {
-            sync(flush).catch((error: unknown) => message(errorText(error)));
+            sync(library).catch((error: unknown) => message(errorText(error)));
         }, 10_000);
     }
     globalThis.setInterval(() => {
@@ -213,7 +239,7 @@ export async function startAccountSync(
         refresh()
             .then((current) => {
                 if (current.email !== null) {
-                    return sync(flush);
+                    return sync(library);
                 }
                 return undefined;
             })
