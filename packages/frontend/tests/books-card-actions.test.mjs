@@ -90,7 +90,10 @@ test("book cards keep Edit as the only command; Remove lives in the dialog", () 
         const ACTIONS = card.querySelector(".book-actions");
         const EDIT = ACTIONS.querySelector(".edit-book-btn");
         assert.deepEqual(ACTIONS.querySelectorAll("button"), [EDIT]);
-        assert.equal(EDIT.getAttribute("aria-label"), "Edit");
+        assert.equal(
+            EDIT.getAttribute("aria-label"),
+            `Edit ${bookFixture().title}`,
+        );
         assert.equal(card.querySelector(".remove-book-btn"), null);
         EDIT.click();
         card.querySelector(".book-cover-btn").click();

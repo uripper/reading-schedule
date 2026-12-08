@@ -242,6 +242,15 @@ function renderEmptyStateCopy(
     renderDefaultEmptyState(args);
 }
 
+/** Tells a screen reader how many books a search or filter leaves. */
+function announceBookCount(count: number): void {
+    const STATUS = document.getElementById("booksResultStatus");
+    const TEXT = count === 1 ? "1 book" : `${count} books`;
+    if (STATUS !== null && STATUS.textContent !== TEXT) {
+        STATUS.textContent = TEXT;
+    }
+}
+
 export function renderBooksController(args: RenderBooksControllerArgs): void {
     const { viewState } = args;
     const RENDER_REFS = resolveRenderableRefs(args.refs);
@@ -253,4 +262,5 @@ export function renderBooksController(args: RenderBooksControllerArgs): void {
     args.massEdit?.syncVisibleBooks(GRID_PARAMS.visibleBooks);
     renderBookGrid(buildRenderBookGridArgs(args, GRID_PARAMS));
     renderEmptyStateCopy(args, GRID_PARAMS);
+    announceBookCount(GRID_PARAMS.visibleBooks.length);
 }

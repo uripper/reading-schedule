@@ -79,7 +79,7 @@ function settingsFixture(dom) {
 test("settings reader: the default section is selected on entry", () => {
     withDom((dom) => {
         const SETTINGS = settingsFixture(dom);
-        assert.equal(SETTINGS.buttons[0].getAttribute("aria-selected"), "true");
+        assert.equal(SETTINGS.buttons[0].getAttribute("aria-current"), "true");
         assert.equal(SETTINGS.cards[0].hidden, false);
         assert.equal(SETTINGS.cards[1].hidden, true);
     });
@@ -91,7 +91,7 @@ test("settings reader: selecting Display shows only its settings", () => {
         SETTINGS.buttons[1].click();
         assert.equal(SETTINGS.cards[1].hidden, false);
         assert.equal(SETTINGS.cards[0].hidden, true);
-        assert.equal(SETTINGS.buttons[1].getAttribute("aria-selected"), "true");
+        assert.equal(SETTINGS.buttons[1].getAttribute("aria-current"), "true");
     });
 });
 
@@ -101,7 +101,7 @@ test("settings reader: switching sections leaves only one selected tab", () => {
         SETTINGS.buttons[2].click();
         assert.deepEqual(
             SETTINGS.buttons.map((button) =>
-                button.getAttribute("aria-selected"),
+                button.getAttribute("aria-current"),
             ),
             ["false", "false", "true"],
         );

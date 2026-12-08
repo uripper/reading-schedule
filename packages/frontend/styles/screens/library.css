@@ -29,6 +29,7 @@
 
 .books-cluster,
 .books-control {
+    position: relative;
     display: flex;
     flex: none;
     gap: var(--app-space-3);

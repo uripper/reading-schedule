@@ -163,7 +163,7 @@ function cardMetaNode({
         HEADING,
         cardStatsNode(book, context),
         cardFactsNode(book, context),
-        cardActionsNode(bookId),
+        cardActionsNode(bookId, title),
     );
     return META;
 }
@@ -176,6 +176,7 @@ function cardMetaNode({
  */
 function massEditSelectNode(
     bookId: string,
+    title: string,
     context: CardRenderContext,
 ): HTMLLabelElement | null {
     if (context.massEdit?.active !== true) {
@@ -188,7 +189,7 @@ function massEditSelectNode(
     INPUT.className = "book-mass-select";
     INPUT.dataset.bookId = bookId;
     INPUT.checked = context.massEdit.selectedBookIds.has(bookId);
-    INPUT.setAttribute("aria-label", "Select book for mass edit");
+    INPUT.setAttribute("aria-label", `Select ${title} for mass edit`);
     LABEL.append(INPUT);
     return LABEL;
 }
@@ -227,7 +228,7 @@ export function createCardNode(
     const CARD = cardRootNode(book, BOOK_ID);
     const COVER_BUTTON = coverButtonForBook(book, TITLE);
     const META = cardMetaNode({ book, bookId: BOOK_ID, context, title: TITLE });
-    const MASS_SELECT = massEditSelectNode(BOOK_ID, context);
+    const MASS_SELECT = massEditSelectNode(BOOK_ID, TITLE, context);
     applyMassEditState(CARD, BOOK_ID, context);
     if (MASS_SELECT !== null) {
         CARD.append(MASS_SELECT);

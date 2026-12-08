@@ -148,6 +148,7 @@ function browserControls(client, chrome, directory) {
             });
             await pause(30);
         },
+        command: client.command,
         async close() {
             client.close();
             await discardBrowser(chrome, directory);
@@ -157,14 +158,21 @@ function browserControls(client, chrome, directory) {
 
 /** Runs layout assertions against the real frontend HTML and CSS in Chromium. */
 export async function openMobileBrowser() {
+    return await openBrowser(async (client, directory) => {
+        const URL = await createFixture(directory);
+        await client.command("Page.navigate", { url: URL });
+        await pause(250);
+    });
+}
+
+/** Starts Chromium and lets the caller load a page into it. */
+export async function openBrowser(load) {
     const DIRECTORY = await mkdtemp(join(tmpdir(), "bartleby-mobile-test-"));
-    const URL = await createFixture(DIRECTORY);
     const CHROME = launchChrome(DIRECTORY);
     try {
         const PORT = await debugPort(DIRECTORY);
         const CLIENT = await connect(PORT);
-        await CLIENT.command("Page.navigate", { url: URL });
-        await pause(250);
+        await load(CLIENT, DIRECTORY);
         return browserControls(CLIENT, CHROME, DIRECTORY);
     } catch (error) {
         await discardBrowser(CHROME, DIRECTORY);

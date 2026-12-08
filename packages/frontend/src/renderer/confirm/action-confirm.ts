@@ -44,7 +44,7 @@ function appendTextNode(
 function titleBar(title: string): HTMLElement {
     const BAR = document.createElement("header");
     BAR.className = "dialog-header action-confirm-titlebar";
-    const TITLE = document.createElement("strong");
+    const TITLE = document.createElement("h2");
     TITLE.className = "dialog-title";
     TITLE.id = TITLE_ID;
     TITLE.textContent = title;
@@ -121,7 +121,7 @@ function createConfirmDialog(
         "",
     );
     CLOSE_BUTTON.append(closeIcon());
-    CLOSE_BUTTON.setAttribute("aria-label", "Cancel");
+    CLOSE_BUTTON.setAttribute("aria-label", "Close");
     TITLE_BAR.append(CLOSE_BUTTON);
     const BODY = dialogBody(options);
     const ACTIONS = dialogActions(options);

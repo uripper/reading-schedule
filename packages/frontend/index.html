@@ -455,7 +455,8 @@
         </div>
         <div class="screen">
           <div class="books-toolbar"></div>
-          <div id="booksGrid" class="books-grid" aria-live="polite"></div>
+          <output id="booksResultStatus" class="visually-hidden"></output>
+          <div id="booksGrid" class="books-grid"></div>
           <canvas id="booksEmptyLandscape" class="landscape-empty books-empty-landscape" aria-hidden="true"></canvas>
           <div id="booksEmpty" class="empty books-empty">
             No books yet. Add your first book to start planning.
@@ -477,7 +478,7 @@
           <h1 class="page-title">Schedule</h1>
           <div id="calendarControls" class="schedule-controls" hidden>
             <div class="schedule-day">
-              <button id="calendarPrevDayBtn" class="btn btn-icon" type="button" aria-label="Prev" title="Prev">
+              <button id="calendarPrevDayBtn" class="btn btn-icon" type="button" aria-label="Previous day" title="Previous day">
                 <span class="icon icon-chevron-left" aria-hidden="true"></span>
               </button>
               <h2 class="schedule-date">
@@ -489,12 +490,12 @@
                   aria-expanded="false"
                   aria-controls="calendar"
                 >
-                  <span id="calendarDayLabel" class="schedule-date-full"></span>
+                  <span id="calendarDayLabel" class="schedule-date-full" aria-live="polite"></span>
                   <span id="calendarDayShortLabel" class="schedule-date-short" aria-hidden="true"></span>
                   <span class="icon icon-chevron-down" aria-hidden="true"></span>
                 </button>
               </h2>
-              <button id="calendarNextDayBtn" class="btn btn-icon" type="button" aria-label="Next" title="Next">
+              <button id="calendarNextDayBtn" class="btn btn-icon" type="button" aria-label="Next day" title="Next day">
                 <span class="icon icon-chevron-right" aria-hidden="true"></span>
               </button>
             </div>
@@ -509,7 +510,7 @@
           aria-labelledby="calendarDayLabel"
           data-floating-width="content"
         ></div>
-        <div id="calendarDayDetails" class="day-details" aria-live="polite"></div>
+        <div id="calendarDayDetails" class="day-details"></div>
       </section>
     </main>
 

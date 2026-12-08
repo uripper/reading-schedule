@@ -51,6 +51,7 @@ export function minutesFormForSession(args: SessionCardArgs): HTMLElement {
             INPUT.value = String(MINUTES);
         },
         save: () => saveDuration(INPUT, args),
+        subject: args.row.title,
         value: VALUE,
     });
     return FORM;

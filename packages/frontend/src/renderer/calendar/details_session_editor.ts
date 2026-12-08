@@ -7,6 +7,8 @@ export interface SessionNumberEditor {
     label: () => string;
     resetInput: () => void;
     save: () => boolean;
+    /** Title of the book whose session is edited. */
+    subject: string;
     value: HTMLElement;
 }
 
@@ -32,9 +34,9 @@ function setEditing(
     const FIGURE = Array.from(EDIT.children, (part) => part.textContent);
     EDIT.setAttribute(
         "aria-label",
-        `${EDIT.title}, ${FIGURE.join(" ").trim()}`,
+        `${EDIT.title}, ${FIGURE.join(" ").trim()}: ${editor.subject}`,
     );
-    SAVE.setAttribute("aria-label", SAVE.title);
+    SAVE.setAttribute("aria-label", `${SAVE.title}: ${editor.subject}`);
     if (editing) {
         input.focus();
         input.select();

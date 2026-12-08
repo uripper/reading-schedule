@@ -25,6 +25,10 @@ dialog {
     box-shadow: var(--app-shadow-float);
 }
 
+dialog > p {
+    max-width: 65ch;
+}
+
 dialog::backdrop {
     background: var(--app-scrim);
 }

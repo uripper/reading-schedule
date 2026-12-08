@@ -146,13 +146,15 @@ section.book-section-body {
 
     .book-field-grid > .book-status-field,
     .book-field-grid > #bookFinishedAtField,
-    #bookOptionsSection .book-field {
+    #bookOptionsSection .book-field,
+    .book-field:has(> #bookPrioritySegments) {
         grid-column: 1 / -1;
     }
 
     .book-field .segmented-option,
     .book-field-wide .segmented-option {
+        flex: 1 1 0;
         min-width: 0;
-        padding-inline: var(--app-space-1);
+        padding-inline: 0;
     }
 }

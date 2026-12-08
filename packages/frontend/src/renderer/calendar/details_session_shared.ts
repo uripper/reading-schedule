@@ -60,7 +60,7 @@ export function baseSessionItem(
     HEADER.className = "day-session-header";
     HEADER.append(sessionHeading(row.title, book?.author ?? ""));
     if (book !== null) {
-        HEADER.append(sessionMenu(row.book_id));
+        HEADER.append(sessionMenu(row.book_id, row.title));
     }
     HEADER.append(
         removeSessionButton(row, interactionHandlers, rerenderDetails),
@@ -125,6 +125,7 @@ export function sessionCompletionButton(
         BUTTON.classList.remove("btn-secondary");
         BUTTON.textContent = "Mark session incomplete";
     }
+    BUTTON.setAttribute("aria-label", `${BUTTON.textContent}: ${row.title}`);
     BUTTON.onclick = () => {
         interactionHandlers.onSessionCompletionChanged({
             row,
@@ -155,7 +156,10 @@ function removeSessionButton(
     ICON.className = "icon icon-x";
     ICON.setAttribute("aria-hidden", "true");
     REMOVE_BUTTON.append(ICON);
-    REMOVE_BUTTON.setAttribute("aria-label", REMOVE_SESSION_LABEL);
+    REMOVE_BUTTON.setAttribute(
+        "aria-label",
+        `${REMOVE_SESSION_LABEL}: ${row.title}`,
+    );
     REMOVE_BUTTON.title = REMOVE_SESSION_LABEL;
     REMOVE_BUTTON.onclick = () => {
         confirmRemoveSession(row)

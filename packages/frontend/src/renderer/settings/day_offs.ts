@@ -29,11 +29,11 @@ function dayChip(day: string, remove: () => void): HTMLButtonElement {
     BUTTON.className = "chip";
     BUTTON.type = "button";
     BUTTON.dataset.day = day;
+    NAME.textContent = `${WEEKDAY.format(dateOf(day))} ${dateOf(day).getDate()}`;
     BUTTON.setAttribute(
         "aria-label",
-        `Remove ${FULL_DATE.format(dateOf(day))}`,
+        `Remove ${NAME.textContent}, ${FULL_DATE.format(dateOf(day))}`,
     );
-    NAME.textContent = `${WEEKDAY.format(dateOf(day))} ${dateOf(day).getDate()}`;
     BUTTON.append(NAME, removeIcon());
     BUTTON.addEventListener("click", remove);
     return BUTTON;

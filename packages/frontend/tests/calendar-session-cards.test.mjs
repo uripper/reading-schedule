@@ -176,7 +176,7 @@ test("duration editing keeps the label and cancels or saves in place", (context)
 
     assert.equal(value.textContent, "30");
     const NAME = action.getAttribute("aria-label");
-    assert.equal(NAME, "Edit duration, 30 minutes");
+    assert.equal(NAME, "Edit duration, 30 minutes: Metaphysics");
     assert.equal(input.hidden, true);
     action.click();
     assert.equal(input.hidden, false);

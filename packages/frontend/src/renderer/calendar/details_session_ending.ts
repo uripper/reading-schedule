@@ -11,6 +11,8 @@ export interface EndingMetricValues {
 }
 
 interface EndingMetricNodes {
+    /** Title of the book whose session ends. */
+    subject: string;
     figure: HTMLElement;
     form: HTMLFormElement;
     input: HTMLInputElement;
@@ -29,10 +31,13 @@ const UNIT_LABELS: Record<EndingUnit, string> = {
 };
 
 /** Builds the unit selector, defaulting to percent when only percent is known. */
-function endingSelector(values: EndingMetricValues): HTMLSelectElement {
+function endingSelector(
+    values: EndingMetricValues,
+    title: string,
+): HTMLSelectElement {
     const SELECTOR = document.createElement("select");
     SELECTOR.className = "select-plain";
-    SELECTOR.setAttribute("aria-label", "Ending progress unit");
+    SELECTOR.setAttribute("aria-label", `Ending progress unit: ${title}`);
     for (const [UNIT, LABEL] of Object.entries(UNIT_LABELS)) {
         const OPTION = document.createElement("option");
         OPTION.value = UNIT;
@@ -116,6 +121,7 @@ function bindEndingEditor(
             RESET_INPUT();
             return true;
         },
+        subject: nodes.subject,
         value: nodes.value,
     });
     nodes.selector.onchange = () => {
@@ -136,12 +142,13 @@ function endingInput(): HTMLInputElement {
 
 /** Shows the ending value and enables inline editing when a save callback is supplied. */
 export function endingMetric(
+    title: string,
     values: EndingMetricValues,
     save?: SaveEndingValue,
 ): HTMLElement {
     const FORM = document.createElement("form");
     FORM.className = "pair day-session-metric day-ending-metric";
-    const SELECTOR = endingSelector(values);
+    const SELECTOR = endingSelector(values, title);
     const VALUE = metricValue("");
     const INPUT = endingInput();
     const FIGURE = metricFigure(VALUE);
@@ -151,6 +158,7 @@ export function endingMetric(
         form: FORM,
         input: INPUT,
         selector: SELECTOR,
+        subject: title,
         value: VALUE,
     };
     syncEndingValue(NODES, values);

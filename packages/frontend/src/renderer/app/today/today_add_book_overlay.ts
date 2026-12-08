@@ -8,6 +8,8 @@ const NO_RESULTS_TEXT = "No matching books.";
 const DIALOG_ID = "todayAddBookDialog";
 const QUERY_INPUT_ID = "todayAddBookQuery";
 const RESULTS_ID = "todayAddBookResults";
+const TITLE_ID = "todayAddBookTitle";
+const ACTIVE_OPTION = "aria-activedescendant";
 const CLOSE_BUTTON_ID = "todayAddBookClose";
 
 export interface TodayAddBookOption {
@@ -42,14 +44,15 @@ function createDialogShell(): HTMLDialogElement {
     const DIALOG = document.createElement("dialog");
     DIALOG.id = DIALOG_ID;
     DIALOG.className = "today-add-dialog";
+    DIALOG.setAttribute("aria-labelledby", TITLE_ID);
     DIALOG.innerHTML = `
       <form method="dialog">
         <header class="dialog-header">
-          <h2 class="dialog-title">Add Book To Today</h2>
+          <h2 id="${TITLE_ID}" class="dialog-title">Add Book To Today</h2>
         </header>
         <p class="hint-text">Type to filter your library, then pick a book.</p>
         <label for="${QUERY_INPUT_ID}">Search library</label>
-        <input id="${QUERY_INPUT_ID}" type="search" autocomplete="off" placeholder="Start typing a title" />
+        <input id="${QUERY_INPUT_ID}" type="search" autocomplete="off" placeholder="Start typing a title" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="${RESULTS_ID}" />
         <div id="${RESULTS_ID}" class="list today-add-results" role="listbox" aria-label="Books to add"></div>
         <footer class="dialog-actions">
           <button id="${CLOSE_BUTTON_ID}" class="btn btn-quiet" type="button">Cancel</button>
@@ -117,6 +120,8 @@ function rowNode(
     ROW.type = "button";
     ROW.className = "list-row today-add-option";
     ROW.dataset.bookId = option.bookId;
+    ROW.id = `${RESULTS_ID}-${option.bookId}`;
+    ROW.setAttribute("role", "option");
     ROW.setAttribute("aria-selected", String(isActive));
     ROW.append(
         createCover({
@@ -155,6 +160,7 @@ function renderRows(refs: OverlayDomRefs): void {
     const VISIBLE = visibleOptions(refs.queryInput);
     if (VISIBLE.length === 0) {
         refs.results.replaceChildren(noResultsRow());
+        refs.queryInput.removeAttribute(ACTIVE_OPTION);
         return;
     }
     const ACTIVE_INDEX = normalizedActiveIndex(
@@ -165,6 +171,10 @@ function renderRows(refs: OverlayDomRefs): void {
         return rowNode(refs, option, index === ACTIVE_INDEX);
     });
     refs.results.replaceChildren(...NODES);
+    const ACTIVE_NODE = NODES[ACTIVE_INDEX];
+    if (ACTIVE_NODE !== undefined) {
+        refs.queryInput.setAttribute(ACTIVE_OPTION, ACTIVE_NODE.id);
+    }
 }
 
 function movedIndex(activeIndex: number, delta: number, total: number): number {

@@ -50,7 +50,10 @@ async function allowConfirmationToFinish() {
 
 function assertReplanDialogCopy(dialog) {
     const TITLE_BAR = dialog.querySelector(".action-confirm-titlebar");
-    assert.equal(TITLE_BAR.querySelector("strong").textContent, "Replan today");
+    assert.equal(
+        TITLE_BAR.querySelector(".dialog-title").textContent,
+        "Replan today",
+    );
     assert.equal(
         dialog.querySelector(".action-confirm-message").textContent,
         REPLAN_MESSAGE,

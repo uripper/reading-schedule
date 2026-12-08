@@ -39,7 +39,9 @@ function todayProgressEditor(
     if (completed) {
         values = { pages: book.pages_read, percent: book.progress_percent };
     }
-    return endingMetric(values, (updated) => saveEndingValue(args, updated));
+    return endingMetric(args.row.title, values, (updated) =>
+        saveEndingValue(args, updated),
+    );
 }
 
 /** Shows editable duration and progress alongside the completion action. */

@@ -1,6 +1,7 @@
 /** Renders the month that the Schedule's date opens. */
 import type { CalendarState, MonthActions } from "../../types/types.ts";
 import { el } from "../dom.ts";
+import { CALENDAR_COLUMN_COUNT } from "./constants.ts";
 import { mergeDisplayRows } from "./month-rows.ts";
 import { createDayButton, createWeekdayHeader } from "./month_day_button.ts";
 import { handleDayKeydown } from "./month_keyboard.ts";
@@ -55,10 +56,10 @@ function monthHeader(
     TITLE.className = "calendar-month-title";
     TITLE.setAttribute("aria-live", "polite");
     TITLE.textContent = monthLabel(monthKey);
-    const PREV = monthStepButton("icon-chevron-left", "Prev", () => {
+    const PREV = monthStepButton("icon-chevron-left", "Previous month", () => {
         stepMonth(state, actions, -1);
     });
-    const NEXT = monthStepButton("icon-chevron-right", "Next", () => {
+    const NEXT = monthStepButton("icon-chevron-right", "Next month", () => {
         stepMonth(state, actions, 1);
     });
     PREV.disabled = state.index === 0;
@@ -99,6 +100,19 @@ function dayButton(
     return BUTTON;
 }
 
+/** Groups days into the weeks that assistive technology counts as rows. */
+function weekRows(days: readonly HTMLElement[]): HTMLElement[] {
+    const ROWS: HTMLElement[] = [];
+    for (let start = 0; start < days.length; start += CALENDAR_COLUMN_COUNT) {
+        const ROW = document.createElement("div");
+        ROW.className = "calendar-week";
+        ROW.setAttribute("role", "row");
+        ROW.append(...days.slice(start, start + CALENDAR_COLUMN_COUNT));
+        ROWS.push(ROW);
+    }
+    return ROWS;
+}
+
 function monthGrid(
     state: CalendarState,
     actions: MonthActions,
@@ -114,8 +128,14 @@ function monthGrid(
     GRID.setAttribute("role", "grid");
     GRID.setAttribute("aria-label", `Schedule for ${monthLabel(monthKey)}`);
     GRID.append(
-        ...CELLS.map((date, index) =>
-            dayButton(state, actions, { date, firstDate: FIRST_DATE, index }),
+        ...weekRows(
+            CELLS.map((date, index) =>
+                dayButton(state, actions, {
+                    date,
+                    firstDate: FIRST_DATE,
+                    index,
+                }),
+            ),
         ),
     );
     return GRID;

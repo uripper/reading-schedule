@@ -134,6 +134,15 @@ function itemDetails(book: TodayCarouselTrackBook): HTMLSpanElement {
     return DETAILS;
 }
 
+/** Says all that an item shows, including whether it has been read. */
+function itemName(book: TodayCarouselTrackBook): string {
+    const NAME = `${book.title} by ${book.author}, ${minutesText(book)}`;
+    if (isBookComplete(book)) {
+        return `${NAME}, completed`;
+    }
+    return NAME;
+}
+
 /** Redraws an item in place, so a click already under way still lands on it. */
 function fillItem(item: HTMLButtonElement, book: TodayCarouselTrackBook): void {
     const CONTENT = itemContent(book);
@@ -142,7 +151,7 @@ function fillItem(item: HTMLButtonElement, book: TodayCarouselTrackBook): void {
     }
     item.dataset["content"] = CONTENT;
     item.classList.toggle("is-done", isBookComplete(book));
-    item.setAttribute("aria-label", `${book.title} by ${book.author}`);
+    item.setAttribute("aria-label", itemName(book));
     const COVER = createCover({
         artwork: book.artwork,
         loading: "lazy",

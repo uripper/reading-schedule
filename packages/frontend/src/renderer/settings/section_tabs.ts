@@ -21,12 +21,8 @@ function activateSectionCard(card: HTMLElement, section: string): void {
 function activateTabButton(button: HTMLElement, section: string): void {
     const TARGET_BUTTON = button;
     const ACTIVE = TARGET_BUTTON.dataset.settingsSectionTarget === section;
-    let ariaSelected = "false";
     TARGET_BUTTON.classList.toggle("is-active", ACTIVE);
-    if (ACTIVE) {
-        ariaSelected = "true";
-    }
-    TARGET_BUTTON.setAttribute("aria-selected", ariaSelected);
+    TARGET_BUTTON.setAttribute("aria-current", String(ACTIVE));
 }
 
 /**

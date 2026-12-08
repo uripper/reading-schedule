@@ -49,13 +49,13 @@ function finishDateNode(
         return null;
     }
     if (book.status === BOOK_STATUS_READ) {
-        return finishedDateButton(FINISH_DATE, context);
+        return finishedDateButton(FINISH_DATE, book.title, context);
     }
     if (
         book.status === BOOK_STATUS_IN_PROGRESS ||
         book.status === BOOK_STATUS_TO_READ
     ) {
-        return estimatedFinishButton(FINISH_DATE, context);
+        return estimatedFinishButton(FINISH_DATE, book.title, context);
     }
     return null;
 }
@@ -144,14 +144,15 @@ export function cardSubtitleNode(book: Book): HTMLParagraphElement {
 /**
  * Creates the edit button for a book card.
  * @param bookId - Book identifier used by card actions.
+ * @param title - Book title, which tells one Edit from another.
  * @returns Configured edit button element.
  */
-function editBookButton(bookId: string): HTMLButtonElement {
+function editBookButton(bookId: string, title: string): HTMLButtonElement {
     const EDIT_BTN = document.createElement("button");
     EDIT_BTN.className = "btn btn-icon btn-target edit-book-btn";
     EDIT_BTN.type = "button";
     EDIT_BTN.dataset.bookId = bookId;
-    EDIT_BTN.setAttribute("aria-label", "Edit");
+    EDIT_BTN.setAttribute("aria-label", `Edit ${title}`);
     const ICON = document.createElement("span");
     ICON.className = "icon icon-pencil";
     ICON.setAttribute("aria-hidden", "true");
@@ -162,12 +163,13 @@ function editBookButton(bookId: string): HTMLButtonElement {
 /**
  * Creates the corner of a book card, which holds its Edit command.
  * @param bookId - Book identifier used by the command.
+ * @param title - Book title, which names the command.
  * @returns Configured corner.
  */
-export function cardActionsNode(bookId: string): HTMLDivElement {
+export function cardActionsNode(bookId: string, title: string): HTMLDivElement {
     const ACTIONS = document.createElement("div");
     ACTIONS.className = "book-actions";
-    ACTIONS.append(editBookButton(bookId));
+    ACTIONS.append(editBookButton(bookId, title));
     return ACTIONS;
 }
 
