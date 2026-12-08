@@ -7,6 +7,8 @@ mod data_archive;
 #[cfg(desktop)]
 mod kobo;
 use bartleby_planner as native_planner;
+#[cfg(desktop)]
+use tauri::Manager;
 mod plan_cache;
 mod plan_response;
 mod state_recover_cli;
@@ -17,6 +19,8 @@ mod window_zoom;
 mod workspace_commands;
 mod workspace_model;
 mod workspaces;
+#[cfg(any(target_os = "linux", all(debug_assertions, windows)))]
+use tauri_plugin_deep_link::DeepLinkExt;
 
 pub use native_planner::benchmark::run_planner_benchmark;
 pub use state_recover_cli::recover_state_from_args;
@@ -41,15 +45,22 @@ pub fn run() {
     let builder = tauri::Builder::default().manage(plan_cache::PlanCacheState::default());
     #[cfg(desktop)]
     let builder = builder.manage(window_zoom::ZoomState::default());
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        focus_existing_window(app);
+    }));
     // Rust writes backups through it; no capability exposes it to the web view.
     #[cfg(mobile)]
     let builder = builder.plugin(tauri_plugin_fs::init());
     builder
+        .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_keyring_store::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|_app| {
+            #[cfg(any(target_os = "linux", all(debug_assertions, windows)))]
+            _app.deep_link().register_all()?;
             #[cfg(all(desktop, not(debug_assertions)))]
             _app.handle()
                 .plugin(tauri_plugin_updater::Builder::new().build())?;
@@ -59,9 +70,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             sync::commands::account_status,
-            sync::commands::account_request_code,
-            sync::commands::account_verify_code,
-            sync::commands::account_enter_recovery_key,
+            sync::commands::account_request_email_link,
+            sync::commands::account_start_google_sign_in,
+            sync::commands::account_complete_sign_in,
             sync::commands::account_sync_now,
             sync::commands::account_sign_out,
             sync::commands::account_delete_cloud_data,
@@ -98,4 +109,11 @@ pub fn run() {
         ])
         .run(context)
         .expect("error while running tauri application");
+}
+
+#[cfg(desktop)]
+fn focus_existing_window(app: &tauri::AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.set_focus();
+    }
 }

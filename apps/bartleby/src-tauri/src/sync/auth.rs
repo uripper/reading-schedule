@@ -4,7 +4,8 @@ use serde::Deserialize;
 use serde_json::json;
 use uuid::Uuid;
 
-use super::credentials::StoredSession;
+use super::auth_flow::{challenge, redirect_url, AuthAttempt};
+use super::credentials::{Session, StoredSession};
 
 const URL_ENV: &str = "BARTLEBY_SUPABASE_URL";
 const KEY_ENV: &str = "BARTLEBY_SUPABASE_PUBLISHABLE_KEY";
@@ -45,50 +46,78 @@ impl SupabaseClient {
         })
     }
 
-    /// Sends a six-digit email code; the project email templates must use `{{ .Token }}`.
-    pub async fn request_code(&self, email: &str) -> Result<(), String> {
+    /// Sends the existing Supabase email link back to this app with a PKCE code.
+    pub async fn request_email_link(
+        &self,
+        email: &str,
+        attempt: &AuthAttempt,
+    ) -> Result<(), String> {
         validate_email(email)?;
+        let redirect = redirect_url(&attempt.state);
+        let endpoint = format!(
+            "{}?redirect_to={}",
+            self.endpoint("/auth/v1/otp"),
+            urlencoding::encode(&redirect)
+        );
         let response = self
             .http
-            .post(self.endpoint("/auth/v1/otp"))
+            .post(endpoint)
             .header("apikey", &self.publishable_key)
-            .json(&json!({"email": email, "create_user": true}))
+            .json(&json!({
+                "email": email,
+                "create_user": true,
+                "code_challenge": challenge(&attempt.verifier),
+                "code_challenge_method": "s256"
+            }))
             .send()
             .await
             .map_err(|_| "Unable to contact Supabase. Check your connection.".to_string())?;
-        successful(response, "Unable to send the sign-in code")
+        successful(response, "Unable to send the sign-in link")
             .await
             .map(|_| ())
     }
 
-    /// Exchanges an email code for a session kept only in the OS keyring.
-    pub async fn verify_code(&self, email: &str, code: &str) -> Result<StoredSession, String> {
-        validate_code(code)?;
+    pub fn google_authorize_url(&self, attempt: &AuthAttempt) -> String {
+        let redirect = redirect_url(&attempt.state);
+        format!(
+            "{}?provider=google&redirect_to={}&code_challenge={}&code_challenge_method=s256",
+            self.endpoint("/auth/v1/authorize"),
+            urlencoding::encode(&redirect),
+            urlencoding::encode(&challenge(&attempt.verifier))
+        )
+    }
+
+    /// Exchanges the short-lived callback code without exposing tokens to the web view.
+    pub async fn exchange_code(
+        &self,
+        code: &str,
+        attempt: &AuthAttempt,
+    ) -> Result<Session, String> {
         let response = self
             .http
-            .post(self.endpoint("/auth/v1/verify"))
+            .post(self.endpoint("/auth/v1/token?grant_type=pkce"))
             .header("apikey", &self.publishable_key)
-            .json(&json!({"email": email, "token": code, "type": "email"}))
+            .json(&json!({"auth_code": code, "code_verifier": attempt.verifier}))
             .send()
             .await
             .map_err(|_| "Unable to contact Supabase. Check your connection.".to_string())?;
-        let body = successful(response, "Unable to verify the sign-in code").await?;
+        let body = successful(response, "Unable to complete sign-in").await?;
         parse_session(&body)
     }
 
     /// Rotates a refresh token before using the Data API.
-    pub async fn refresh(&self, session: &StoredSession) -> Result<StoredSession, String> {
+    pub async fn refresh(&self, account: &StoredSession) -> Result<Session, String> {
         let response = self
             .http
             .post(self.endpoint("/auth/v1/token?grant_type=refresh_token"))
             .header("apikey", &self.publishable_key)
-            .json(&json!({"refresh_token": session.refresh_token}))
+            .json(&json!({"refresh_token": account.refresh_token}))
             .send()
             .await
             .map_err(|_| "Unable to refresh sign-in. Check your connection.".to_string())?;
         let body = successful(response, "Sign-in expired; sign in again").await?;
         let refreshed = parse_session(&body)?;
-        check_account(&refreshed, session)?;
+        check_account(&refreshed.account, account)?;
         Ok(refreshed)
     }
 
@@ -123,13 +152,6 @@ fn validate_email(email: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn validate_code(code: &str) -> Result<(), String> {
-    if code.len() != 6 || !code.bytes().all(|byte| byte.is_ascii_digit()) {
-        return Err("Enter the six-digit code from your email.".to_string());
-    }
-    Ok(())
-}
-
 fn check_account(refreshed: &StoredSession, previous: &StoredSession) -> Result<(), String> {
     if refreshed.user_id != previous.user_id {
         return Err("The signed-in account changed. Sign in again before syncing.".to_string());
@@ -149,7 +171,7 @@ async fn successful(response: reqwest::Response, action: &str) -> Result<String,
 }
 
 /// Validates the Auth response before any token is saved.
-pub fn parse_session(body: &str) -> Result<StoredSession, String> {
+pub fn parse_session(body: &str) -> Result<Session, String> {
     let parsed: AuthResponse = serde_json::from_str(body)
         .map_err(|_| "Supabase returned an invalid sign-in response.".to_string())?;
     Uuid::parse_str(&parsed.user.id)
@@ -160,10 +182,12 @@ pub fn parse_session(body: &str) -> Result<StoredSession, String> {
     {
         return Err("Supabase returned an incomplete sign-in response.".to_string());
     }
-    Ok(StoredSession {
-        user_id: parsed.user.id,
-        email: parsed.user.email,
+    Ok(Session {
+        account: StoredSession {
+            user_id: parsed.user.id,
+            email: parsed.user.email,
+            refresh_token: parsed.refresh_token,
+        },
         access_token: parsed.access_token,
-        refresh_token: parsed.refresh_token,
     })
 }

@@ -1,17 +1,18 @@
 import {
-    ACCOUNT_SIGN_IN_RESULT_SCHEMA,
     ACCOUNT_STATUS_SCHEMA,
     ACCOUNT_SYNC_RESULT_SCHEMA,
-    type AccountSignInResult,
     type AccountStatus,
 } from "@reading-schedule/contracts";
-/** Account controls for the native encrypted vault. Tokens stay in Rust. */
+/** Account controls for the native sync engine. Tokens stay in Rust. */
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrent, onOpenUrl } from "@tauri-apps/plugin-deep-link";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import {
     chooseAction,
     confirmDestructiveAction,
 } from "../../../../packages/frontend/src/renderer/confirm/action-confirm.ts";
 import { TAURI_COMMANDS } from "../runtime/tauri-commands.ts";
+import { createSignInLinks } from "./sign-in-links.ts";
 
 type SyncChoice = "keep_local" | "use_cloud";
 type FlushPendingChanges = () => Promise<boolean>;
@@ -43,20 +44,15 @@ async function refresh(): Promise<AccountStatus> {
     );
     node("accountEmailForm").hidden =
         status.email !== null || !status.configured;
-    node("accountCodeForm").hidden = true;
-    node("accountRecoveryForm").hidden =
-        status.email === null || status.hasRecoveryKey;
+    node("accountGoogleSignIn").hidden =
+        status.email !== null || !status.configured;
     node("accountSyncActions").hidden = status.email === null;
     if (!status.configured) {
         message("Sync is not configured in this build.");
     } else if (status.email === null) {
-        message("Sign in to sync your encrypted reading library.");
-    } else if (!status.hasRecoveryKey) {
-        message(
-            `Signed in as ${status.email}. Enter your recovery key to unlock the cloud copy.`,
-        );
+        message("Sign in to sync your library.");
     } else {
-        message(`Signed in as ${status.email}. Encrypted sync is ready.`);
+        message(`Signed in as ${status.email}. Sync is ready.`);
     }
     return status;
 }
@@ -69,7 +65,7 @@ async function sync(
         message("Finish saving local changes before syncing.");
         return;
     }
-    message("Syncing encrypted library…");
+    message("Syncing library…");
     try {
         const changed = ACCOUNT_SYNC_RESULT_SCHEMA.parse(
             await invoke<unknown>(TAURI_COMMANDS.accountSyncNow, { choice }),
@@ -78,7 +74,7 @@ async function sync(
             globalThis.location.reload();
             return;
         }
-        message("Encrypted library is up to date.");
+        message("Library is up to date.");
     } catch (error) {
         const detail = errorText(error);
         if (!detail.startsWith("FIRST_SYNC_CONFLICT:")) {
@@ -110,67 +106,54 @@ function bindEmailForm(): void {
         (event) => {
             event.preventDefault();
             const email = node<HTMLInputElement>("accountEmail").value.trim();
-            invoke(TAURI_COMMANDS.accountRequestCode, { email })
+            invoke(TAURI_COMMANDS.accountRequestEmailLink, { email })
                 .then(() => {
-                    node("accountCodeForm").hidden = false;
-                    message("Check your email for a six-digit sign-in code.");
+                    message(
+                        "Check your email and open the sign-in link on this device.",
+                    );
                 })
                 .catch((error: unknown) => message(errorText(error)));
         },
     );
 }
 
-function bindCodeForm(flush: FlushPendingChanges): void {
-    node<HTMLFormElement>("accountCodeForm").addEventListener(
-        "submit",
-        (event) => {
-            event.preventDefault();
-            const email = node<HTMLInputElement>("accountEmail").value.trim();
-            const code = node<HTMLInputElement>("accountCode").value.trim();
-            invoke<unknown>(TAURI_COMMANDS.accountVerifyCode, {
-                email,
-                code,
-            })
-                .then((raw) => handleSignInResult(raw, flush))
-                .catch((error: unknown) => message(errorText(error)));
-        },
-    );
+function bindGoogleSignIn(): void {
+    node("accountGoogleSignIn").addEventListener("click", () => {
+        invoke<string>(TAURI_COMMANDS.accountStartGoogleSignIn)
+            .then((url) => openUrl(url))
+            .then(() => message("Complete Google sign-in in your browser."))
+            .catch((error: unknown) => message(errorText(error)));
+    });
 }
 
-async function handleSignInResult(
-    raw: unknown,
+async function completeSignInLink(
+    url: string,
     flush: FlushPendingChanges,
 ): Promise<void> {
-    const result: AccountSignInResult =
-        ACCOUNT_SIGN_IN_RESULT_SCHEMA.parse(raw);
-    await refresh();
-    if (result.recoveryKey !== null) {
-        node("accountRecoveryDisplay").hidden = false;
-        node("accountNewRecoveryKey").textContent = result.recoveryKey;
-        message("Save your recovery key before syncing another device.");
-    } else if (result.needsRecoveryKey) {
-        message("Enter your recovery key to unlock the cloud copy.");
-    } else {
+    message("Completing sign-in…");
+    try {
+        await invoke(TAURI_COMMANDS.accountCompleteSignIn, { url });
+        await refresh();
         await sync(flush);
+    } catch (error) {
+        message(errorText(error));
     }
 }
 
-function bindRecoveryForm(flush: FlushPendingChanges): void {
-    node<HTMLFormElement>("accountRecoveryForm").addEventListener(
-        "submit",
-        (event) => {
-            event.preventDefault();
-            const recoveryKey =
-                node<HTMLInputElement>("accountRecoveryKey").value.trim();
-            invoke(TAURI_COMMANDS.accountEnterRecoveryKey, { recoveryKey })
-                .then(async () => {
-                    node<HTMLInputElement>("accountRecoveryKey").value = "";
-                    await refresh();
-                    await sync(flush);
-                })
-                .catch((error: unknown) => message(errorText(error)));
-        },
+async function bindSignInLinks(flush: FlushPendingChanges): Promise<void> {
+    const links = createSignInLinks(
+        (url) => completeSignInLink(url, flush),
+        globalThis.sessionStorage,
     );
+    await onOpenUrl((urls) => {
+        for (const url of urls) {
+            links
+                .open(url)
+                .catch((error: unknown) => message(errorText(error)));
+        }
+    });
+    const urls = await getCurrent();
+    await Promise.all((urls ?? []).map((url) => links.resume(url)));
 }
 
 function bindActions(flush: FlushPendingChanges): void {
@@ -179,11 +162,7 @@ function bindActions(flush: FlushPendingChanges): void {
     });
     node("accountSignOut").addEventListener("click", () => {
         invoke(TAURI_COMMANDS.accountSignOut)
-            .then(() => {
-                node("accountRecoveryDisplay").hidden = true;
-                node("accountNewRecoveryKey").textContent = "";
-                return refresh();
-            })
+            .then(() => refresh())
             .catch((error: unknown) => message(errorText(error)));
     });
     node("accountDeleteCloudData").addEventListener("click", () => {
@@ -195,7 +174,7 @@ async function deleteCloudData(): Promise<void> {
     const confirmed = await confirmDestructiveAction({
         title: "Delete Bartleby cloud data?",
         message:
-            "This removes your encrypted Bartleby cloud copy. Your local library and shared sign-in account remain.",
+            "This removes your Bartleby cloud copy. Your local library and shared sign-in account remain.",
         confirmLabel: "Delete cloud copy",
     });
     if (!confirmed) {
@@ -203,8 +182,6 @@ async function deleteCloudData(): Promise<void> {
     }
     try {
         await invoke(TAURI_COMMANDS.accountDeleteCloudData);
-        node("accountRecoveryDisplay").hidden = true;
-        node("accountNewRecoveryKey").textContent = "";
         await refresh();
         message(
             "Bartleby cloud data deleted. Your local library is still here.",
@@ -220,11 +197,11 @@ export async function startAccountSync(
 ): Promise<void> {
     node("accountNativeControls").hidden = false;
     bindEmailForm();
-    bindCodeForm(flush);
-    bindRecoveryForm(flush);
+    bindGoogleSignIn();
     bindActions(flush);
     const status = await refresh();
-    if (status.email !== null && status.hasRecoveryKey) {
+    await bindSignInLinks(flush);
+    if (status.email !== null) {
         globalThis.setTimeout(() => {
             sync(flush).catch((error: unknown) => message(errorText(error)));
         }, 10_000);
@@ -235,7 +212,7 @@ export async function startAccountSync(
         }
         refresh()
             .then((current) => {
-                if (current.email !== null && current.hasRecoveryKey) {
+                if (current.email !== null) {
                     return sync(flush);
                 }
                 return undefined;

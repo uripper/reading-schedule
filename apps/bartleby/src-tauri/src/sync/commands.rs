@@ -1,7 +1,7 @@
 //! Narrow Tauri boundary for account controls.
 use tauri::AppHandle;
 
-use super::engine::{self, AccountStatus, SignInResult};
+use super::engine::{self, AccountStatus};
 use super::initial::FirstSyncChoice;
 
 #[tauri::command]
@@ -10,25 +10,18 @@ pub fn account_status(app: AppHandle) -> Result<AccountStatus, String> {
 }
 
 #[tauri::command]
-pub async fn account_request_code(email: String) -> Result<(), String> {
-    engine::request_code(&email).await
+pub async fn account_request_email_link(app: AppHandle, email: String) -> Result<(), String> {
+    engine::request_email_link(&app, &email).await
 }
 
 #[tauri::command]
-pub async fn account_verify_code(
-    app: AppHandle,
-    email: String,
-    code: String,
-) -> Result<SignInResult, String> {
-    engine::verify_code(&app, &email, &code).await
+pub fn account_start_google_sign_in(app: AppHandle) -> Result<String, String> {
+    engine::start_google_sign_in(&app)
 }
 
 #[tauri::command]
-pub async fn account_enter_recovery_key(
-    app: AppHandle,
-    recovery_key: String,
-) -> Result<(), String> {
-    engine::enter_recovery_key(&app, &recovery_key).await
+pub async fn account_complete_sign_in(app: AppHandle, url: String) -> Result<(), String> {
+    engine::complete_sign_in(&app, &url).await
 }
 
 #[tauri::command]

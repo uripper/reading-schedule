@@ -3,9 +3,9 @@
  */
 export const TAURI_COMMANDS = {
     accountStatus: "account_status",
-    accountRequestCode: "account_request_code",
-    accountVerifyCode: "account_verify_code",
-    accountEnterRecoveryKey: "account_enter_recovery_key",
+    accountRequestEmailLink: "account_request_email_link",
+    accountStartGoogleSignIn: "account_start_google_sign_in",
+    accountCompleteSignIn: "account_complete_sign_in",
     accountSyncNow: "account_sync_now",
     accountSignOut: "account_sign_out",
     accountDeleteCloudData: "account_delete_cloud_data",

@@ -260,7 +260,8 @@ $exclude = @(
   'node_modules',
   'dist',
   'build',
-  'target'
+  'target',
+  'jniLibs'
 )
 Invoke-TimedStep "Initial source sync" {
   Sync-SourceTree -From $SourcePath -To $InstallPath -ExcludedDirs $exclude

@@ -44,6 +44,10 @@
     },
     "identifier": "com.bartleby.app",
     "plugins": {
+        "deep-link": {
+            "desktop": { "schemes": ["bartleby"] },
+            "mobile": [{ "scheme": ["bartleby"], "appLink": false }]
+        },
         "updater": {
             "endpoints": [
                 "https://github.com/uripper/Bartleby/releases/latest/download/latest.json"

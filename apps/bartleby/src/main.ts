@@ -60,7 +60,8 @@ async function bootstrapApp(): Promise<void> {
         logError("Account sync is unavailable.", error);
         const status = document.getElementById("accountStatus");
         if (status !== null) {
-            status.textContent = "Account sync is unavailable on this device.";
+            status.textContent =
+                "Bartleby couldn't start account sync. Restart the app and try again.";
         }
     }
     if (IS_MOBILE) {

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 for (const SHELL of ["../index.html", "../../../apps/bartleby/index.html"]) {
-    test(`${SHELL} places encrypted account sync controls under Account`, () => {
+    test(`${SHELL} places account sync controls under Account`, () => {
         const HTML = readFileSync(new URL(SHELL, import.meta.url), "utf8");
 
         assert.match(
@@ -18,13 +18,14 @@ for (const SHELL of ["../index.html", "../../../apps/bartleby/index.html"]) {
         assert.match(ACCOUNT, /id="accountNativeControls"[^>]*hidden/u);
         for (const ID of [
             "accountEmail",
-            "accountCode",
-            "accountRecoveryKey",
+            "accountGoogleSignIn",
             "accountSyncNow",
             "accountSignOut",
             "accountDeleteCloudData",
         ]) {
             assert.match(ACCOUNT, new RegExp(`id="${ID}"`, "u"));
         }
+        assert.doesNotMatch(ACCOUNT, /id="accountCode"/u);
+        assert.doesNotMatch(ACCOUNT, /recovery/iu);
     });
 }

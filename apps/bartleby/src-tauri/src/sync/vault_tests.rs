@@ -1,4 +1,4 @@
-//! A vault read yields at most one positive-version ciphertext.
+//! A vault read yields at most one positive-version snapshot.
 use reqwest::StatusCode;
 
 use super::vault::{failure_message, parse_vault_rows};
@@ -6,11 +6,11 @@ use super::vault::{failure_message, parse_vault_rows};
 #[test]
 fn parses_missing_or_single_vault() {
     assert!(parse_vault_rows("[]").unwrap().is_none());
-    let row = parse_vault_rows(r#"[{"version":2,"ciphertext":"v1:opaque"}]"#)
+    let row = parse_vault_rows(r#"[{"version":2,"ciphertext":"v2:encoded"}]"#)
         .unwrap()
         .unwrap();
     assert_eq!(row.version, 2);
-    assert_eq!(row.ciphertext, "v1:opaque");
+    assert_eq!(row.snapshot, "v2:encoded");
 }
 
 #[test]
@@ -25,11 +25,14 @@ fn rejects_multiple_or_invalid_vaults() {
 #[test]
 fn a_conflicting_upload_asks_the_reader_to_sync_again() {
     assert_eq!(
-        failure_message("Unable to upload the encrypted copy", StatusCode::CONFLICT),
+        failure_message("Unable to upload the cloud copy", StatusCode::CONFLICT),
         "Another device synced first. Sync again to combine the changes."
     );
     assert_eq!(
-        failure_message("Unable to upload the encrypted copy", StatusCode::BAD_GATEWAY),
-        "Unable to upload the encrypted copy (HTTP 502)."
+        failure_message(
+            "Unable to upload the cloud copy",
+            StatusCode::BAD_GATEWAY
+        ),
+        "Unable to upload the cloud copy (HTTP 502)."
     );
 }
