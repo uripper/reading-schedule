@@ -32,6 +32,15 @@ pub fn app_data_import(
     state_store::with_state_write_lock(|| data_archive::import_app_data(&app, &payload_json))
 }
 
+/// Saves a backup where the reader chooses; false if they leave the save screen.
+#[cfg(mobile)]
+#[tauri::command]
+pub async fn app_data_save(app: tauri::AppHandle) -> Result<bool, String> {
+    tauri::async_runtime::spawn_blocking(move || data_archive::save_app_data(&app))
+        .await
+        .map_err(|error| format!("Backup task join error: {error}"))?
+}
+
 #[tauri::command]
 pub async fn books_search(
     query: String,

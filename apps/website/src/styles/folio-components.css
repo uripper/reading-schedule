@@ -90,10 +90,6 @@
     z-index: 12;
 }
 
-.codex-scene:nth-of-type(7) {
-    z-index: 11;
-}
-
 .codex-scene--manifesto {
     place-items: end start;
     padding: clamp(2.5rem, 6vw, 6rem);

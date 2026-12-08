@@ -23,3 +23,8 @@ try {
 export async function flushPendingState(): Promise<boolean> {
     return await CONTEXT.flushPendingState();
 }
+
+/** Saves queued edits before a cloud sync reads the native snapshot. */
+export async function flushPendingChanges(): Promise<boolean> {
+    return await CONTEXT.flushPendingChanges();
+}

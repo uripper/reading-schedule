@@ -4,6 +4,7 @@
 
 import type { DownloadCard } from "../types/site-content.ts";
 import {
+    ANDROID_DOWNLOAD_URL,
     DOWNLOAD_SECTION_URL,
     MACOS_APPLE_SILICON_DOWNLOAD_URL,
     MACOS_INTEL_DOWNLOAD_URL,
@@ -38,6 +39,17 @@ export const DOWNLOAD_CARDS: readonly DownloadCard[] = [
             },
         ],
         platform: "macOS",
+    },
+    {
+        actions: [
+            {
+                ariaLabel: "Download Bartleby for Android",
+                href: ANDROID_DOWNLOAD_URL,
+                label: "Download",
+                variant: "primary",
+            },
+        ],
+        platform: "Android",
     },
     {
         actions: [

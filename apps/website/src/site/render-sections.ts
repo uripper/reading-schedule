@@ -1,5 +1,5 @@
 /**
- * Renders the landing page as one scroll-driven codex.
+ * Renders the landing page: a scroll-driven codex, then downloads.
  */
 
 import type {
@@ -114,18 +114,18 @@ function renderDownloadCard(card: DownloadCard): string {
     ]);
 }
 
-function renderDownloadScene(downloads: readonly DownloadCard[]): string {
+function renderDownloadSection(downloads: readonly DownloadCard[]): string {
     const DOWNLOAD_MARKUP = downloads.map((card) => {
         return renderDownloadCard(card);
     });
 
     return joinMarkup([
-        '<article class="codex-scene codex-scene--download" data-codex-scene>',
+        '<section class="section-shell download-section" id="download">',
         "<h2>Get Bartleby.</h2>",
         '<div class="codex-downloads">',
         joinMarkup(DOWNLOAD_MARKUP),
         "</div>",
-        "</article>",
+        "</section>",
     ]);
 }
 
@@ -137,13 +137,11 @@ function renderCodex(content: RenderSectionsContent): string {
         renderManifestoScene(),
         ...FEATURE_MARKUP,
         renderWorkflowScene(content.workflow),
-        renderDownloadScene(content.downloads),
     ];
 
     return joinMarkup([
         '<section class="codex-scroll" id="features" data-codex-scroll>',
         '<span class="codex-anchor codex-anchor--workflow" id="workflow"></span>',
-        '<span class="codex-anchor codex-anchor--download" id="download"></span>',
         '<div class="codex-stage" data-codex-stage>',
         '<div class="codex-stage__pages">',
         '<div class="codex-stage__edge" aria-hidden="true"></div>',
@@ -174,6 +172,7 @@ function renderFooter(currentYear: number): string {
 export function renderSections(content: RenderSectionsContent): string {
     return joinMarkup([
         renderCodex(content),
+        renderDownloadSection(content.downloads),
         renderFooter(content.currentYear),
     ]);
 }

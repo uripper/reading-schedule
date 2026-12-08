@@ -39,6 +39,7 @@ interface PlanSuccessArgs {
     deadlineWarning: RunPlanGenerationArgs["deadlineWarning"];
     onSuccess: RunPlanGenerationArgs["onSuccess"];
     setStatus: RunPlanGenerationArgs["setStatus"];
+    showDeadlineWarning: RunPlanGenerationArgs["showDeadlineWarning"];
     statusSuccessMessage: string;
     successAnnouncement: string;
 }
@@ -84,6 +85,7 @@ async function handlePlanSuccess({
     deadlineWarning,
     onSuccess,
     setStatus,
+    showDeadlineWarning,
     statusSuccessMessage,
     successAnnouncement,
 }: PlanSuccessArgs): Promise<void> {
@@ -97,9 +99,11 @@ async function handlePlanSuccess({
         status: data.summary?.status ?? null,
     });
     applyPlanResultStatus({
+        addLog,
         data,
         deadlineWarning: deadlineWarning?.(),
         setStatus,
+        showDeadlineWarning,
         statusSuccessMessage,
     });
 
@@ -189,6 +193,7 @@ function planSuccessArgs(
         deadlineWarning: args.deadlineWarning,
         onSuccess: args.onSuccess,
         setStatus: args.setStatus,
+        showDeadlineWarning: args.showDeadlineWarning,
         statusSuccessMessage: messages.statusSuccessMessage,
         successAnnouncement: messages.successAnnouncement,
     };

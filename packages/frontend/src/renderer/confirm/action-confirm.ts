@@ -11,6 +11,8 @@ interface ActionConfirmOptions {
     confirmLabel: string;
     confirmStyle?: "danger";
     field?: ActionConfirmField;
+    /** Button focused first; Cancel unless set. */
+    initialFocus?: "confirm";
     message: string;
     title: string;
     warning?: string;
@@ -28,7 +30,10 @@ interface ConfirmDialogNodes {
     dialog: HTMLDialogElement;
 }
 
-type FinishConfirm = (confirmed: boolean) => void;
+/** Which button answered a dialog; "dismiss" is its X, Escape, or back. */
+export type ActionChoice = "cancel" | "confirm" | "dismiss";
+
+type FinishConfirm = (choice: ActionChoice) => void;
 
 function appendTextNode(
     parent: HTMLElement,
@@ -162,17 +167,17 @@ function bindConfirmDialogEvents(
     finish: FinishConfirm,
 ): void {
     nodes.cancelButton.addEventListener("click", () => {
-        finish(false);
+        finish("cancel");
     });
     nodes.closeButton.addEventListener("click", () => {
-        finish(false);
+        finish("dismiss");
     });
     nodes.confirmButton.addEventListener("click", () => {
-        finish(true);
+        finish("confirm");
     });
     nodes.dialog.addEventListener("cancel", (event) => {
         event.preventDefault();
-        finish(false);
+        finish("dismiss");
     });
 }
 
@@ -191,43 +196,71 @@ function bindFieldEnter(
 
 function finishOnce(
     nodes: ConfirmDialogNodes,
-    resolve: (value: boolean) => void,
+    resolve: (value: ActionChoice) => void,
 ): FinishConfirm {
     let resolved = false;
-    return (confirmed: boolean): void => {
+    return (choice: ActionChoice): void => {
         if (resolved) {
             return;
         }
         resolved = true;
         closeDialog(nodes.dialog);
         removeDialog(nodes.dialog);
-        resolve(confirmed);
+        resolve(choice);
     };
 }
 
+function focusInitialButton(
+    nodes: ConfirmDialogNodes,
+    options: ActionConfirmOptions,
+): void {
+    if (options.initialFocus === "confirm") {
+        nodes.confirmButton.focus();
+        return;
+    }
+    nodes.cancelButton.focus();
+}
+
 /**
- * Opens the shared confirmation dialog and resolves with the selected action.
+ * Opens the shared dialog and tells its two buttons and dismissal apart.
  * @param options - Dialog copy and optional warning text.
- * @returns Whether the user confirmed the action.
+ * @returns How the reader answered.
  */
-export function confirmAction(options: ActionConfirmOptions): Promise<boolean> {
+export function chooseAction(
+    options: ActionConfirmOptions,
+): Promise<ActionChoice> {
     return new Promise((resolve) => {
         const NODES = createConfirmDialog(options);
         const FINISH = finishOnce(NODES, resolve);
         const FIELD = options.field;
-        bindConfirmDialogEvents(NODES, (confirmed) => {
-            if (!confirmed || FIELD === undefined || FIELD.accepts()) {
-                FINISH(confirmed);
+        bindConfirmDialogEvents(NODES, (choice) => {
+            if (
+                choice !== "confirm" ||
+                FIELD === undefined ||
+                FIELD.accepts()
+            ) {
+                FINISH(choice);
             }
         });
         openDialog(NODES.dialog);
         if (FIELD === undefined) {
-            NODES.cancelButton.focus();
+            focusInitialButton(NODES, options);
             return;
         }
         bindFieldEnter(FIELD.input, NODES.confirmButton);
         FIELD.input.focus();
     });
+}
+
+/**
+ * Opens the shared confirmation dialog.
+ * @param options - Dialog copy and optional warning text.
+ * @returns Whether the user confirmed the action.
+ */
+export async function confirmAction(
+    options: ActionConfirmOptions,
+): Promise<boolean> {
+    return (await chooseAction(options)) === "confirm";
 }
 
 /**

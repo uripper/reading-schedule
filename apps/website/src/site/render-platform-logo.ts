@@ -5,9 +5,11 @@
 import type { DownloadCard } from "../types/site-content.ts";
 import { escapeHtml } from "./render-helpers.ts";
 
-const MAC_OS_PLATFORM: DownloadCard["platform"] = "macOS";
+const MAC_OS_PLATFORM = "macOS";
 
-function getPlatformLogoSource(platform: DownloadCard["platform"]): string {
+type ImageLogoPlatform = Exclude<DownloadCard["platform"], "Android">;
+
+function getPlatformLogoSource(platform: ImageLogoPlatform): string {
     if (platform === "Linux") {
         return "/LinuxLogo.png";
     }
@@ -19,7 +21,7 @@ function getPlatformLogoSource(platform: DownloadCard["platform"]): string {
     return "/WindowsLogo.png";
 }
 
-function platformLogoClass(platform: DownloadCard["platform"]): string {
+function platformLogoClass(platform: ImageLogoPlatform): string {
     if (platform === "Windows") {
         return "platform-logo platform-logo--windows";
     }
@@ -32,9 +34,13 @@ function platformLogoClass(platform: DownloadCard["platform"]): string {
 }
 
 /**
- * Returns the logo image markup for one platform.
+ * Returns the logo markup for one platform. Android is set in type.
  */
 export function renderPlatformLogo(platform: DownloadCard["platform"]): string {
+    if (platform === "Android") {
+        return '<span class="platform-logo platform-logo--android">Android</span>';
+    }
+
     const PLATFORM_SOURCE = getPlatformLogoSource(platform);
     const PLATFORM_CLASS = platformLogoClass(platform);
 

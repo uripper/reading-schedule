@@ -1,8 +1,9 @@
 /**
  * Manages per-version release notes in `changelog/<target>/<version>.md`.
  *
- * Targets are `desktop`, `website`, and `mobile`. Each file holds the notes
- * body only (no version title): the release name already carries the version.
+ * Targets are `desktop`, which also covers the phone app, and `website`. Each
+ * file holds the notes body only (no version title): the release name already
+ * carries the version.
  * Write user-facing changes grouped under `## New`, `## Improvements`,
  * `## Fixes`, and `## Chores` (maintenance with no visible effect); the
  * desktop file becomes the GitHub release body and the notes shown in the
@@ -27,7 +28,7 @@ const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const REPOSITORY_ROOT = path.resolve(SCRIPT_DIRECTORY, "..");
 const CHANGELOG_DIRECTORY = "changelog";
 const NOTES_EXTENSION = ".md";
-const RELEASE_TARGETS = ["desktop", "website", "mobile"];
+const RELEASE_TARGETS = ["desktop", "website"];
 const DRAFT_MARKER = "release-notes:draft";
 const HTML_COMMENT_PATTERN = /<!--[\s\S]*?-->/g;
 const ARGUMENT_SEPARATOR = "--";

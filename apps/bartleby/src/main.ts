@@ -4,10 +4,12 @@
 
 import "../../../packages/frontend/styles.css";
 import "./styles/update-dialog.css";
+import { closeTopDialog } from "../../../packages/frontend/src/renderer/accessibility/close-top-dialog.ts";
 import {
     logError,
     logInfo,
 } from "../../../packages/frontend/src/types/logger.ts";
+import { startAccountSync } from "./account/account-sync.ts";
 import { IS_MOBILE } from "./runtime/native-platform.ts";
 import {
     installTauriPlannerApi,
@@ -42,12 +44,28 @@ function startStateMaintenance(): void {
     );
 }
 
+/** Lets MainActivity.kt offer the back button to the app before leaving it. */
+function installBackButton(): void {
+    Object.assign(globalThis, { bartlebyHandleBack: () => closeTopDialog() });
+}
+
 /** Installs native adapters and starts the shared frontend runtime. */
 async function bootstrapApp(): Promise<void> {
     installTauriPlannerApi();
     const FRONTEND =
         await import("../../../packages/frontend/src/renderer/app.ts");
-    if (!IS_MOBILE) {
+    try {
+        await startAccountSync(FRONTEND.flushPendingChanges);
+    } catch (error) {
+        logError("Account sync is unavailable.", error);
+        const status = document.getElementById("accountStatus");
+        if (status !== null) {
+            status.textContent = "Account sync is unavailable on this device.";
+        }
+    }
+    if (IS_MOBILE) {
+        installBackButton();
+    } else {
         startTauriUpdater({
             flushPendingState: FRONTEND.flushPendingState,
         });

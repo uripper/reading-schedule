@@ -9,6 +9,8 @@ export const ROADMAP_PAGE_URL = "./roadmap.html";
 export const FEATURES_SECTION_URL = `${HOME_PAGE_URL}#features`;
 export const WORKFLOW_SECTION_URL = `${HOME_PAGE_URL}#workflow`;
 export const DOWNLOAD_SECTION_URL = "#download";
+export const ANDROID_DOWNLOAD_URL =
+    "https://github.com/uripper/Bartleby/releases/latest/download/Bartleby.apk";
 export const MACOS_APPLE_SILICON_DOWNLOAD_URL =
     "https://github.com/uripper/Bartleby/releases/latest/download/Bartleby.aarch64.dmg";
 export const MACOS_INTEL_DOWNLOAD_URL =

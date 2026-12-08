@@ -26,7 +26,7 @@ export interface WorkflowStep {
 
 export interface DownloadCard {
     readonly actions: readonly ActionLink[];
-    readonly platform: "Linux" | "Windows" | "macOS";
+    readonly platform: "Android" | "Linux" | "Windows" | "macOS";
 }
 
 export interface HeroContent {

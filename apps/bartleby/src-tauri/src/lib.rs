@@ -11,6 +11,7 @@ mod plan_cache;
 mod plan_response;
 mod state_recover_cli;
 mod state_store;
+pub mod sync;
 #[cfg(desktop)]
 mod window_zoom;
 mod workspace_commands;
@@ -40,8 +41,12 @@ pub fn run() {
     let builder = tauri::Builder::default().manage(plan_cache::PlanCacheState::default());
     #[cfg(desktop)]
     let builder = builder.manage(window_zoom::ZoomState::default());
+    // Rust writes backups through it; no capability exposes it to the web view.
+    #[cfg(mobile)]
+    let builder = builder.plugin(tauri_plugin_fs::init());
     builder
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_keyring_store::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|_app| {
@@ -53,8 +58,17 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            sync::commands::account_status,
+            sync::commands::account_request_code,
+            sync::commands::account_verify_code,
+            sync::commands::account_enter_recovery_key,
+            sync::commands::account_sync_now,
+            sync::commands::account_sign_out,
+            sync::commands::account_delete_cloud_data,
             commands::app_data_export,
             commands::app_data_import,
+            #[cfg(mobile)]
+            commands::app_data_save,
             commands::books_search,
             commands::cover_download,
             commands::cover_import,

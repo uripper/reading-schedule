@@ -2,8 +2,16 @@
  * Typed Tauri command names used by the Bartleby frontend adapter.
  */
 export const TAURI_COMMANDS = {
+    accountStatus: "account_status",
+    accountRequestCode: "account_request_code",
+    accountVerifyCode: "account_verify_code",
+    accountEnterRecoveryKey: "account_enter_recovery_key",
+    accountSyncNow: "account_sync_now",
+    accountSignOut: "account_sign_out",
+    accountDeleteCloudData: "account_delete_cloud_data",
     appDataExport: "app_data_export",
     appDataImport: "app_data_import",
+    appDataSave: "app_data_save",
     booksSearch: "books_search",
     coverDownload: "cover_download",
     coverImport: "cover_import",

@@ -429,7 +429,29 @@
               </article>
               <article class="settings-section" data-settings-section="account" hidden>
                 <h2>Account</h2>
-                <p class="empty">Coming soon!</p>
+                <p id="accountStatus" class="empty" role="status">Encrypted sync is available in the desktop and mobile apps.</p>
+                <div id="accountNativeControls" hidden>
+                <form id="accountEmailForm" class="item settings-group">
+                  <label class="settings-row"><span class="settings-label">Email</span><input id="accountEmail" type="email" autocomplete="email" required /></label>
+                  <div class="settings-actions"><button class="btn btn-primary" type="submit">Send sign-in code</button></div>
+                </form>
+                <form id="accountCodeForm" class="item settings-group" hidden>
+                  <label class="settings-row"><span class="settings-label">Email code</span><input id="accountCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required /></label>
+                  <div class="settings-actions"><button class="btn btn-primary" type="submit">Sign in</button></div>
+                </form>
+                <div id="accountRecoveryDisplay" class="item settings-group" hidden>
+                  <p>Save this recovery key. Another device needs it to unlock your reading library. Bartleby cannot recover it.</p>
+                  <output id="accountNewRecoveryKey"></output>
+                </div>
+                <form id="accountRecoveryForm" class="item settings-group" hidden>
+                  <label class="settings-row"><span class="settings-label">Recovery key</span><input id="accountRecoveryKey" type="text" autocomplete="off" spellcheck="false" required /></label>
+                  <div class="settings-actions"><button class="btn btn-primary" type="submit">Unlock cloud copy</button></div>
+                </form>
+                <div id="accountSyncActions" class="item settings-group" hidden>
+                  <div class="settings-actions"><button id="accountSyncNow" class="btn btn-primary" type="button">Sync now</button><button id="accountSignOut" class="btn" type="button">Sign out</button></div>
+                  <div class="settings-actions"><button id="accountDeleteCloudData" class="btn" type="button">Delete Bartleby cloud data</button></div>
+                </div>
+                </div>
               </article>
             </div>
             <div class="settings-artwork">
