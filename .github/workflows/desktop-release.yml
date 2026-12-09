@@ -15,6 +15,9 @@ on:
       - packages/planner/**
       - pnpm-lock.yaml
       - scripts/check-dependency-versions.mjs
+  # Rebuilds the current version into its draft release, for example after a
+  # platform build failed. Refuses to touch a version that is already published.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -56,15 +59,21 @@ jobs:
         id: version
         shell: bash
         env:
+          EVENT_NAME: ${{ github.event_name }}
           PREVIOUS_COMMIT: ${{ github.event.before }}
         run: |
           set -euo pipefail
           CURRENT_VERSION="$(node -p "require('./package.json').version")"
+          echo "current=${CURRENT_VERSION}" >> "${GITHUB_OUTPUT}"
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            echo "changed=true" >> "${GITHUB_OUTPUT}"
+            echo "Manual run; releasing ${CURRENT_VERSION}."
+            exit 0
+          fi
           PREVIOUS_VERSION="$(
             git show "${PREVIOUS_COMMIT}:package.json" |
               node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version"
           )"
-          echo "current=${CURRENT_VERSION}" >> "${GITHUB_OUTPUT}"
           if [[ "${CURRENT_VERSION}" == "${PREVIOUS_VERSION}" ]]; then
             echo "changed=false" >> "${GITHUB_OUTPUT}"
             echo "Desktop version is unchanged at ${CURRENT_VERSION}; skipping release."
