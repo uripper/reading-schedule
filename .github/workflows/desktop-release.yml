@@ -35,14 +35,16 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
+          # pnpm is not installed in this job, so skip the automatic pnpm cache.
+          package-manager-cache: false
 
       - name: Verify centralized version
         run: node ./scripts/set-app-version.mjs --check
@@ -109,7 +111,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check public sync configuration
         env:
@@ -129,10 +131,10 @@ jobs:
             patchelf
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -249,13 +251,13 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -283,6 +285,8 @@ jobs:
         env:
           BARTLEBY_SUPABASE_URL: ${{ vars.BARTLEBY_SUPABASE_URL }}
           BARTLEBY_SUPABASE_PUBLISHABLE_KEY: ${{ vars.BARTLEBY_SUPABASE_PUBLISHABLE_KEY }}
+        # Windows runners default to PowerShell, which has no `test`.
+        shell: bash
         run: |
           test -n "$BARTLEBY_SUPABASE_URL"
           test -n "$BARTLEBY_SUPABASE_PUBLISHABLE_KEY"
@@ -319,20 +323,20 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
