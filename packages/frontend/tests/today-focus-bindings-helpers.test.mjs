@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-    afterSessionText,
-    setLogButtonState,
-} from "../dist/renderer/app/today/today_carousel_panel.js";
+    afterSessionSummary,
+    projectedPercent,
+} from "../dist/renderer/app/today/today-after-session.js";
+import { setLogButtonState } from "../dist/renderer/app/today/today_carousel_panel.js";
 
 function mockElement() {
     const CALLS = [];
@@ -40,11 +41,53 @@ function withMockDom(elements, action) {
     }
 }
 
-test("afterSessionText formats placeholder pages and rounded percent", () => {
+function estimate(overrides = {}) {
+    return {
+        afterPagesRead: 583,
+        afterPercent: 18.5,
+        pagesRead: 567,
+        pagesTotal: 3149,
+        progressPercent: 18,
+        ...overrides,
+    };
+}
+
+test("the session estimate gives the page reached and the pages gained", () => {
+    assert.deepEqual(afterSessionSummary(estimate()), {
+        gain: "+16 pages",
+        value: "583",
+    });
     assert.equal(
-        afterSessionText({ afterPagesRead: null, afterPercent: 12.34 }),
-        "-- pages • 12.3%",
+        afterSessionSummary(estimate({ afterPagesRead: 568 })).gain,
+        "+1 page",
     );
+});
+
+test("a session that gains nothing shows no gain", () => {
+    assert.equal(
+        afterSessionSummary(estimate({ afterPagesRead: 567 })).gain,
+        "",
+    );
+});
+
+test("a book without pages is estimated in percent", () => {
+    assert.deepEqual(
+        afterSessionSummary(
+            estimate({
+                afterPagesRead: null,
+                afterPercent: 12.34,
+                pagesRead: null,
+                progressPercent: 10,
+            }),
+        ),
+        { gain: "+2.3%", value: "12.3%" },
+    );
+});
+
+test("the ruler marks the estimate only when it lies ahead", () => {
+    assert.equal(projectedPercent(estimate()), 18.5);
+    assert.equal(projectedPercent(estimate({ afterPercent: 140 })), 100);
+    assert.equal(projectedPercent(estimate({ afterPercent: 18 })), null);
 });
 
 test("setLogButtonState updates a tiny mocked DOM", () => {

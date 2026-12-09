@@ -2,11 +2,15 @@
  * Renders and resets the active Today carousel control panel.
  */
 import { el } from "../../dom.ts";
+import {
+    afterSessionSummary,
+    projectedPercent,
+} from "./today-after-session.ts";
 import { logSessionButtonText } from "./today_carousel_actions.ts";
 import type { TodayCarouselActiveItem } from "./today_carousel_model.ts";
 import { formatPagesTotalText } from "./today_carousel_progress.ts";
 
-const EDIT_MINUTES_LABEL = "Edit planned minutes";
+const EMPTY_CLASS = "is-empty";
 
 /**
  * Updates the primary Today action button text and completion styling.
@@ -32,25 +36,13 @@ export function setProgressInputsDisabled(completed: boolean): void {
 }
 
 /**
- * Enables or disables the Today log/remove action buttons together.
- * @param disabled - Whether the action buttons should be disabled.
+ * Enables or disables the planned minutes and the log/remove buttons together.
+ * @param disabled - Whether the controls should be disabled.
  */
 export function setActionButtonsDisabled(disabled: boolean): void {
     el<HTMLButtonElement>("todayLogSessionBtn").disabled = disabled;
+    el<HTMLInputElement>("todayMinutesInput").disabled = disabled;
     el<HTMLButtonElement>("todayRemoveSessionBtn").disabled = disabled;
-}
-
-/**
- * Enables or disables the Today planned-minutes edit button.
- * @param disabled - Whether the button should be disabled.
- */
-export function setMinutesEditDisabled(disabled: boolean): void {
-    const EDIT_BUTTON = el<HTMLButtonElement>("todayMinutesEditBtn");
-    EDIT_BUTTON.disabled = disabled;
-    if (disabled) {
-        EDIT_BUTTON.dataset.mode = "edit";
-        EDIT_BUTTON.setAttribute("aria-label", EDIT_MINUTES_LABEL);
-    }
 }
 
 /**
@@ -59,55 +51,56 @@ export function setMinutesEditDisabled(disabled: boolean): void {
 export function clearNoDataHandlers(): void {
     el<HTMLButtonElement>("todayLogSessionBtn").onclick = null;
     el<HTMLButtonElement>("todayRemoveSessionBtn").onclick = null;
-    el<HTMLButtonElement>("todayMinutesEditBtn").onclick = null;
     el<HTMLInputElement>("todayMinutesInput").oninput = null;
     el<HTMLInputElement>("todayMinutesInput").onkeydown = null;
+    el<HTMLInputElement>("todayMinutesInput").onblur = null;
     el<HTMLInputElement>("todayPagesInput").oninput = null;
     el<HTMLInputElement>("todayPercentInput").oninput = null;
     el<HTMLInputElement>("todayPercentInput").onblur = null;
 }
 
-/**
- * Formats the projected post-session progress summary for the active row.
- * @param active - Active carousel item.
- * @returns Display text for the after-session summary.
- */
-export function afterSessionText(active: TodayCarouselActiveItem): string {
-    let pages = "--";
-    if (active.afterPagesRead !== null) {
-        pages = String(active.afterPagesRead);
+/** Shows the book's name and where the session is expected to end. */
+export function renderActivePanel(active: TodayCarouselActiveItem): void {
+    const AFTER = afterSessionSummary(active);
+    el("todayFocusPanel").classList.remove(EMPTY_CLASS);
+    setText("todayBookTitle", active.book.title);
+    setText("todayBookAuthor", active.book.author);
+    setText("todayAfterSessionValue", AFTER.value);
+    setText("todayAfterSessionGain", AFTER.gain);
+    setText(
+        "todayProgressPagesTotalText",
+        formatPagesTotalText(active.pagesTotal),
+    );
+    setText("todayRulerTotalText", rulerTotalText(active.pagesTotal));
+    renderProjectedMark(projectedPercent(active));
+}
+
+/** Leaves only a message in the panel when no session is selected. */
+export function renderEmptyPanel(title: string): void {
+    el("todayFocusPanel").classList.add(EMPTY_CLASS);
+    setText("todayBookTitle", title);
+    setText("todayBookAuthor", "");
+    setText("todayAfterSessionValue", "");
+    setText("todayAfterSessionGain", "");
+    setText("todayProgressPagesTotalText", "");
+    setText("todayRulerTotalText", "");
+    renderProjectedMark(null);
+}
+
+function rulerTotalText(pagesTotal: number | null): string {
+    if (pagesTotal === null) {
+        return "";
     }
-    const PERCENT = `${Math.round(active.afterPercent * 10) / 10}%`;
-    return `${pages} pages • ${PERCENT}`;
+    return `${formatPagesTotalText(pagesTotal)} pages`;
 }
 
-/**
- * Renders the after-session summary text block.
- * @param text - Preformatted after-session summary text.
- */
-export function renderAfterSessionText(text: string): void {
-    const AFTER_SESSION = el<HTMLElement>("todayAfterSessionText");
-    const LABEL = document.createElement("span");
-    LABEL.className = "today-after-session-label";
-    LABEL.textContent = "After Session:";
-    const VALUES = document.createElement("span");
-    VALUES.className = "today-after-session-values";
-    VALUES.textContent = text;
-    AFTER_SESSION.replaceChildren(LABEL, VALUES);
+function setText(id: string, text: string): void {
+    el(id).textContent = text;
 }
 
-/**
- * Updates the page-total progress summary for the active Today book.
- * @param active - Active carousel item.
- */
-export function renderProgressSummary(active: TodayCarouselActiveItem): void {
-    el<HTMLElement>("todayProgressPagesTotalText").textContent =
-        formatPagesTotalText(active.pagesTotal);
-    el<HTMLProgressElement>("todayProgressIndicator").value =
-        active.progressPercent;
-}
-
-/** Resets the visual progress indicator when no Today session is selected. */
-export function resetProgressIndicator(): void {
-    el<HTMLProgressElement>("todayProgressIndicator").value = 0;
+/** Moves the dashed line on the ruler to the page the session should reach. */
+function renderProjectedMark(percent: number | null): void {
+    const MARK = el("todayRulerMark");
+    MARK.hidden = percent === null;
+    MARK.style.setProperty("--ruler-projected", String(percent ?? 0));
 }

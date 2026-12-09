@@ -11,24 +11,23 @@ file is `packages/frontend/public/assets/licenses/OFL-<family>.txt`.
 
 | Family | Files | License file |
 |---|---|---|
-| Archivo (all widths) | `Archivo*`, `Archivo_*` | `OFL-archivo.txt` |
-| Archivo Black | `ArchivoBlack*` | `OFL-archivoblack.txt` |
-| Archivo Narrow | `ArchivoNarrow*` | `OFL-archivonarrow.txt` |
-| Plus Jakarta Sans | `PlusJakartaSans*` | `OFL-plusjakartasans.txt` |
-| Space Mono | `SpaceMono*` | `OFL-spacemono.txt` |
+| Grenze | `grenze-*` | `OFL-grenze.txt` |
+| Ruda | `ruda-*` | `OFL-ruda.txt` |
 
 ## Icons
 
-The book status icons in `packages/frontend/styles/books-card.css` are
-Material Icons glyphs (`pause`, `play_arrow`, `check`, `close`) by Google,
-licensed under the Apache License, Version 2.0
-(`Apache-2.0-material-icons.txt`). Source:
-https://github.com/google/material-design-icons
-
 The UI icons in `packages/frontend/public/assets/icons/` (wired up in
 `packages/frontend/styles/icons.css`) are Lucide icons, stroke width
-increased, licensed under the ISC License (`ISC-lucide.txt`); portions are
+adjusted, licensed under the ISC License (`ISC-lucide.txt`); portions are
 from Feather (MIT). Source: https://lucide.dev
+
+## Certificate data
+
+The Android app bundles the Mozilla root certificate list from the
+`webpki-root-certs` crate to check HTTPS connections. The data is licensed
+under the Community Data License Agreement – Permissive, Version 2.0
+(`CDLA-Permissive-2.0-webpki-root-certs.txt`). Source:
+https://github.com/rustls/webpki-roots
 
 ## Package dependencies
 

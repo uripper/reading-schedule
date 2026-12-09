@@ -3,23 +3,18 @@ import { SCHEDULED_DAY_CLASS } from "./form_scheduled_days.ts";
 import { BOOK_WEEKDAYS } from "./scheduled_days.ts";
 
 /**
- * Creates one weekday toggle: cream when off, accent with a check when on.
+ * Creates one weekday toggle.
  * @param weekday - Weekday key shown on the button.
  * @returns Toggle button, on by default.
  */
 function scheduledDayButton(weekday: string): HTMLButtonElement {
     const BUTTON = document.createElement("button");
     BUTTON.type = "button";
-    BUTTON.className = `btn btn-compact ${SCHEDULED_DAY_CLASS}`;
+    BUTTON.className = `segmented-option ${SCHEDULED_DAY_CLASS}`;
     BUTTON.value = weekday;
     BUTTON.dataset.bookWeekday = weekday;
     BUTTON.setAttribute("aria-pressed", "true");
-    const ICON = document.createElement("span");
-    ICON.className = "icon icon-check book-scheduled-day-check";
-    ICON.setAttribute("aria-hidden", "true");
-    const TEXT = document.createElement("span");
-    TEXT.textContent = weekday;
-    BUTTON.append(ICON, TEXT);
+    BUTTON.textContent = weekday;
     return BUTTON;
 }
 
@@ -30,11 +25,11 @@ function scheduledDayButton(weekday: string): HTMLButtonElement {
 export function createScheduledDaysField(): HTMLFieldSetElement {
     const FIELDSET = document.createElement("fieldset");
     FIELDSET.id = "bookScheduledDaysField";
-    FIELDSET.className = "book-scheduled-days";
+    FIELDSET.className = "book-field-wide";
     const LEGEND = document.createElement("legend");
     LEGEND.textContent = "Scheduled Days";
     const DAYS = document.createElement("div");
-    DAYS.className = "book-scheduled-days-grid";
+    DAYS.className = "segmented";
     DAYS.append(...BOOK_WEEKDAYS.map(scheduledDayButton));
     FIELDSET.append(LEGEND, DAYS);
     return FIELDSET;
@@ -47,7 +42,7 @@ export function createScheduledDaysField(): HTMLFieldSetElement {
  */
 export function createApplyScheduledDaysToShelfLabel(): HTMLLabelElement {
     const LABEL = document.createElement("label");
-    LABEL.className = "toggle-row book-apply-days-toggle";
+    LABEL.className = "toggle-row book-field-wide";
     const INPUT = document.createElement("input");
     INPUT.id = "bookApplyScheduledDaysToShelfInput";
     INPUT.type = "checkbox";

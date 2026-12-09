@@ -150,6 +150,7 @@ function buildStreakAndFinishStats(args: {
     StatsSnapshot,
     | "currentStreakDays"
     | "finishedThisYearCount"
+    | "monthlyFinished"
     | "monthlyFinishes"
     | "plannedFinishCount"
     | "projectedFinishCount"
@@ -160,6 +161,10 @@ function buildStreakAndFinishStats(args: {
             args.activitySummary.goalMinutes,
         ),
         finishedThisYearCount: args.finishSummary.finishDays.length,
+        monthlyFinished: monthlyFinishCounts(
+            args.finishSummary.finishDays,
+            new Map(),
+        ),
         monthlyFinishes: monthlyFinishCounts(
             args.finishSummary.finishDays,
             args.finishSummary.planned.monthByBookId,

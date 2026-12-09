@@ -14,7 +14,7 @@ function submitError(): HTMLElement {
     CONTAINER.className = "book-submit-error";
     const MESSAGE = createErrorMessage();
     CONTAINER.append(MESSAGE, createErrorHelpButton());
-    FORM.append(CONTAINER);
+    (FORM.querySelector(".book-form-foot") ?? FORM).append(CONTAINER);
     return MESSAGE;
 }
 

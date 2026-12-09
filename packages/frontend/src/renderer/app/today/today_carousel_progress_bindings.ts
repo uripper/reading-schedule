@@ -12,7 +12,7 @@ import {
 import { progressDraft, setProgressDraft } from "./today_carousel_state.ts";
 
 const EMPTY_TEXT = "";
-const PROGRESS_ENTRY_CLASS = "has-progress-entry";
+const RULER_ID = "todayProgressIndicator";
 
 /** Returns the row-local draft for the active session. */
 function currentDraft(
@@ -29,20 +29,22 @@ function liveDraft(): TodayProgressDraft {
     };
 }
 
-/** Returns whether either progress field contains a user draft. */
-function hasProgressEntry(draft: TodayProgressDraft): boolean {
-    return (
-        draft.pagesText.trim() !== EMPTY_TEXT ||
-        draft.percentText.trim() !== EMPTY_TEXT
-    );
+/** Fills the ruler to the percentage on screen, following edits as they are typed. */
+function renderRuler(percentText: string): void {
+    const RULER = document.getElementById(RULER_ID);
+    if (RULER !== null) {
+        (RULER as HTMLProgressElement).value =
+            Number.parseFloat(percentText) || 0;
+    }
 }
 
-/** Applies the paired entered-value color state to the progress panel. */
-function applyProgressEntryState(draft: TodayProgressDraft): void {
-    el<HTMLElement>("todayProgressPanel").classList.toggle(
-        PROGRESS_ENTRY_CLASS,
-        hasProgressEntry(draft),
-    );
+/** Sizes the inline percentage field to the digits it shows. */
+function renderPercent(valueText: string, hintText: string): void {
+    const PERCENT_INPUT = el<HTMLInputElement>("todayPercentInput");
+    PERCENT_INPUT.value = valueText;
+    PERCENT_INPUT.placeholder = hintText;
+    PERCENT_INPUT.size = Math.max(1, (valueText || hintText).length);
+    renderRuler(valueText || hintText);
 }
 
 /**
@@ -61,15 +63,9 @@ function applyProgressInputViewModel(active: TodayCarouselActiveItem): void {
         pagesTotal: active.pagesTotal,
     });
     const PAGES_INPUT = el<HTMLInputElement>("todayPagesInput");
-    const PERCENT_INPUT = el<HTMLInputElement>("todayPercentInput");
     PAGES_INPUT.value = VIEW_MODEL.pagesText;
     PAGES_INPUT.placeholder = VIEW_MODEL.pagesPlaceholder;
-    PERCENT_INPUT.value = VIEW_MODEL.percentText;
-    PERCENT_INPUT.placeholder = VIEW_MODEL.percentPlaceholder;
-    applyProgressEntryState({
-        pagesText: VIEW_MODEL.pagesText,
-        percentText: VIEW_MODEL.percentText,
-    });
+    renderPercent(VIEW_MODEL.percentText, VIEW_MODEL.percentPlaceholder);
     if (VIEW_MODEL.pagesMax === EMPTY_TEXT) {
         PAGES_INPUT.removeAttribute("max");
         return;
@@ -116,13 +112,8 @@ export function bindTodayProgressInputs(active: TodayCarouselActiveItem): void {
 /** Clears progress values, hints, bounds, and entered-value styling. */
 export function resetTodayProgressInputs(): void {
     const PAGES_INPUT = el<HTMLInputElement>("todayPagesInput");
-    const PERCENT_INPUT = el<HTMLInputElement>("todayPercentInput");
     PAGES_INPUT.value = EMPTY_TEXT;
     PAGES_INPUT.placeholder = EMPTY_TEXT;
     PAGES_INPUT.removeAttribute("max");
-    PERCENT_INPUT.value = EMPTY_TEXT;
-    PERCENT_INPUT.placeholder = EMPTY_TEXT;
-    el<HTMLElement>("todayProgressPanel").classList.remove(
-        PROGRESS_ENTRY_CLASS,
-    );
+    renderPercent(EMPTY_TEXT, EMPTY_TEXT);
 }

@@ -14,7 +14,7 @@ const { collectSettingsForm } =
 const { fillSettingsForm } =
     await import("../dist/renderer/settings/serialize_fill.js");
 const { renderGrid } = await import("../dist/renderer/settings/render.js");
-const { renderWeekdayGrid } =
+const { showUsualMinutes, renderWeekdayGrid } =
     await import("../dist/renderer/settings/weekday-minutes.js");
 const {
     DEFAULT_MAX_BLOCKS_PER_BOOK_PER_DAY,
@@ -235,6 +235,20 @@ test("rendered weekday overrides include explicit custom checkboxes", () => {
 
     assert.ok(HARNESS.document.getElementById(weekdayMinutesEnabledId("Mon")));
     assert.ok(HARNESS.document.getElementById(weekdayMinutesInputId("Mon")));
+});
+
+test("a weekday without minutes of its own shows the usual ones", () => {
+    appendNode("input", "minutes_per_day").value = "30";
+    const GRID = appendNode("div", "weekdayGrid");
+    renderWeekdayGrid();
+    const [MONDAY, TUESDAY] = GRID.children;
+    MONDAY.querySelector(".field-number").value = "60";
+
+    showUsualMinutes();
+
+    assert.equal(MONDAY.querySelector(".field-number").value, "60");
+    assert.equal(TUESDAY.querySelector(".field-number").value, "");
+    assert.equal(TUESDAY.querySelector(".field-number").placeholder, "30");
 });
 
 test("shared desktop html only ships simplified settings controls", () => {

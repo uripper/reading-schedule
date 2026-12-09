@@ -1,0 +1,40 @@
+/* Rows inside one group, parted by one-pixel dividers; see item.css for items. */
+.list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    border-top: var(--app-rule);
+}
+
+.list-row {
+    display: flex;
+    gap: var(--app-space-3);
+    align-items: center;
+    width: 100%;
+    min-height: var(--app-size-target);
+    padding: var(--app-space-3) 0;
+    color: inherit;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-bottom: var(--app-rule);
+}
+
+:is(button, a).list-row {
+    text-decoration: none;
+    transition: background-color var(--app-motion-fast) var(--app-motion-ease);
+}
+
+:is(button, a).list-row:hover {
+    background: var(--app-surface-hover);
+}
+
+.list-row:is(.is-selected, [aria-selected="true"]) {
+    background: var(--app-surface-selected);
+    box-shadow: inset 0.25rem 0 var(--app-accent);
+}
+
+.empty {
+    max-width: 46ch;
+    color: var(--app-text-muted);
+}

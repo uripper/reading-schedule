@@ -70,3 +70,8 @@ doc-valid-idents = [
 ]
 disallowed-types = ["std::collections::BTreeMap"]
 msrv = "1.94.0"
+
+disallowed-methods = [
+    { path = "reqwest::Client::new", reason = "use crate::https, which works on Android" },
+    { path = "reqwest::Client::builder", reason = "use crate::https, which works on Android" },
+]

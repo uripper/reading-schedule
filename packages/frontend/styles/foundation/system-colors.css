@@ -1,0 +1,62 @@
+/*
+ * Windows high contrast replaces every color, so anything told only by a fill
+ * disappears. Icons, bars, and choices are drawn again in the system's colors.
+ */
+@media (forced-colors: active) {
+    .icon,
+    .btn-primary[aria-pressed="true"]::before,
+    .day-planned,
+    .timeline-segment.is-finished,
+    input[type="checkbox"].switch::after {
+        background-color: CanvasText;
+    }
+
+    progress:is(.meter, .ruler) {
+        background: Canvas;
+        border: 1px solid CanvasText;
+        forced-color-adjust: none;
+    }
+
+    progress:is(.meter, .ruler):not([value="0"])::-webkit-progress-value {
+        background: Highlight;
+    }
+
+    .tab-link::after,
+    .mobile-tab::before {
+        background-color: Highlight;
+    }
+
+    :is(input[type="checkbox"], input[type="radio"]):checked {
+        background-color: Highlight;
+        border-color: Highlight;
+    }
+
+    input[type="checkbox"]:checked::after,
+    input[type="checkbox"].switch:checked::after {
+        background-color: HighlightText;
+    }
+
+    .segmented-option:is([aria-pressed="true"], [aria-checked="true"]),
+    .chip[aria-pressed="true"],
+    .day.is-selected,
+    .flatpickr-day:is(.selected, .startRange, .endRange) {
+        color: HighlightText;
+        background-color: Highlight;
+        forced-color-adjust: none;
+    }
+
+    .day.is-selected :is(.icon, .day-planned) {
+        background-color: HighlightText;
+    }
+
+    :is(.item, .list-row):is(.is-selected, [aria-selected="true"]),
+    .tab-index > .tab-link.is-active {
+        border: 2px solid Highlight;
+    }
+
+    /* Fields mark focus with their edge, which the system repaints. */
+    .menu-option.is-active,
+    :root:root :focus-visible:not(main, .panel) {
+        outline: 2px solid Highlight;
+    }
+}

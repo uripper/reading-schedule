@@ -229,6 +229,7 @@ const BUILD_CALENDAR_HANDLERS = (
     const SCHEDULE_MUTATION_HANDLERS = BUILD_SCHEDULE_MUTATION_HANDLERS(args);
     return {
         getBookById: (bookId) => args.getBookById(bookId),
+        isDayOff: (dateKey) => args.isDayOff?.(dateKey) ?? false,
         isSessionCompleted: (sessionKey) =>
             IS_COMPLETED(args.state.scheduleCompletions, sessionKey),
         listSessionBooks: () => manualSessionBooks(args.collectAllBooks()),

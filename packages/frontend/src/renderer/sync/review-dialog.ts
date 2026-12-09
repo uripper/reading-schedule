@@ -4,7 +4,7 @@ import type {
     SyncReviewPresentation,
 } from "@reading-schedule/contracts";
 import { bindDialogFocus } from "../accessibility/a11y-dialog-focus.ts";
-import { syncButton, syncElement, syncErrorMessage } from "./dom.ts";
+import { syncButton, syncElement, syncErrorMessage, syncIcon } from "./dom.ts";
 import { skippedRecordsMessage } from "./messages.ts";
 import { bindSyncRowActions } from "./review-actions.ts";
 import { bindSyncRowCollisions } from "./review-collisions.ts";
@@ -14,30 +14,33 @@ type ReviewNodes = ReturnType<typeof createReviewNodes>;
 /** Builds the dialog shell with an accessible result area. */
 function createDialogShell(sourceLabel: string) {
     const DIALOG = syncElement("dialog");
-    DIALOG.className = "sync-review";
+    DIALOG.className = "sync-review dialog-full";
     DIALOG.setAttribute("aria-labelledby", "sync-review-title");
     const TITLE = syncElement("h2", `Update progress from ${sourceLabel}?`);
     TITLE.id = "sync-review-title";
+    TITLE.className = "dialog-title";
     const STATUS = syncElement("p");
+    STATUS.className = "sync-review-status";
     STATUS.setAttribute("role", "status");
     const ACTIONS = syncElement("div");
-    ACTIONS.className = "sync-actions";
+    ACTIONS.className = "dialog-actions";
     DIALOG.append(dialogHeader(DIALOG, TITLE, sourceLabel));
     return { actions: ACTIONS, dialog: DIALOG, status: STATUS };
 }
 
-/** Uses the app's shared X at the top right of the review title. */
+/** Uses the app's shared close icon at the top right of the review title. */
 function dialogHeader(
     dialog: HTMLDialogElement,
     title: HTMLElement,
     sourceLabel: string,
 ): HTMLElement {
     const HEADER = syncElement("header");
-    HEADER.className = "sync-review-header";
-    const CLOSE = syncButton("X", () => {
+    HEADER.className = "dialog-header";
+    const CLOSE = syncButton("", () => {
         dialog.close();
     });
-    CLOSE.classList.add("btn-cancel", "btn-icon", "sync-review-close");
+    CLOSE.classList.add("btn-quiet", "btn-icon", "sync-review-close");
+    CLOSE.append(syncIcon("x"));
     CLOSE.setAttribute("aria-label", `Close ${sourceLabel} sync`);
     HEADER.append(title, CLOSE);
     return HEADER;
@@ -50,7 +53,7 @@ function createReviewNodes(options: SyncReviewPresentation) {
         createSyncReviewRow(entry, options.books),
     );
     const LIST = syncElement("ul");
-    LIST.className = "sync-review-list";
+    LIST.className = "item-list sync-review-list";
     bindSyncRowCollisions(ROWS);
     LIST.append(...ROWS.map((row) => row.element));
     if (options.invalidRows > 0) {
@@ -145,11 +148,12 @@ function selectionButtons(nodes: ReviewNodes): HTMLButtonElement[] {
         if (selected) {
             label = "Select all";
         }
-        return syncButton(label, () => {
+        const BUTTON = syncButton(label, () => {
             for (const ROW of nodes.rows) {
                 ROW.selectSafe(selected);
             }
         });
+        return BUTTON;
     });
 }
 
@@ -162,8 +166,8 @@ function bindActions(
     const UPDATE = syncButton("Update selected", () => {
         runApply(NODES, apply);
     });
-    UPDATE.classList.add("sync-update-selected");
-    NODES.actions.append(UPDATE, ...selectionButtons(NODES));
+    UPDATE.classList.add("btn-primary", "sync-update-selected");
+    NODES.actions.append(...selectionButtons(NODES), UPDATE);
     NODES.dialog.addEventListener("cancel", (event) => {
         if (NODES.dialog.dataset.busy === "true") {
             event.preventDefault();

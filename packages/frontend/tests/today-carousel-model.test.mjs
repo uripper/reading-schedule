@@ -17,6 +17,7 @@ import {
     setProgressDraft,
     setSelectedBookId,
 } from "../dist/renderer/app/today/today_carousel_state.js";
+import { bookArtworkIdentity } from "../dist/renderer/books/book-artwork-identity.js";
 import { sessionKeyFor } from "../dist/renderer/calendar/utils.js";
 import { todayKey } from "../dist/renderer/sessions/utils.js";
 
@@ -128,6 +129,40 @@ test("buildTodayCarouselModel falls back when pinned row was removed", () => {
 
     assert.equal(MODEL.selectedBookId, "book-1");
     assert.equal(MODEL.active?.row.rowKey, sessionKeyFor(FIRST));
+});
+
+test("a book wears the same landscape on Today as in the library", () => {
+    const BOOK = { ...book("book-1"), author: "", pages_total: 783 };
+    const MODEL = buildTodayCarouselModel({
+        books: [BOOK],
+        lastResult: plannerResult([
+            row({ bookId: "book-1", sessionIndex: 1, title: "Book 1" }),
+        ]),
+        pinnedRowKeyByBookId: {},
+        scheduleCompletions: {},
+        selectedBookId: "book-1",
+    });
+    assert.deepEqual(MODEL.books[0].artwork, bookArtworkIdentity(BOOK));
+    assert.deepEqual(MODEL.active?.book.artwork, bookArtworkIdentity(BOOK));
+});
+
+test("completing a session near the end of 50 books keeps that book selected", () => {
+    const ROWS = Array.from({ length: 50 }, (_, index) =>
+        row({ bookId: `book-${index}`, sessionIndex: index + 1 }),
+    );
+    const COMPLETED = ROWS[48];
+    const MODEL = buildTodayCarouselModel({
+        books: ROWS.map((entry) => book(entry.book_id)),
+        lastResult: plannerResult(ROWS),
+        pinnedRowKeyByBookId: {},
+        scheduleCompletions: { [sessionKeyFor(COMPLETED)]: true },
+        selectedBookId: "book-48",
+    });
+
+    assert.equal(MODEL.books.length, 50);
+    assert.equal(MODEL.selectedBookId, "book-48");
+    assert.equal(MODEL.active?.book.bookId, "book-48");
+    assert.equal(MODEL.active?.row.completed, true);
 });
 
 test("clearTodayCarouselRowState removes only state for the deleted row", () => {

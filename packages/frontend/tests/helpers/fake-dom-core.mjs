@@ -75,7 +75,11 @@ export class FakeElement {
         this.classList = new FakeClassList(this);
         this.dataset = {};
         this.handlers = new Map();
-        this.style = {};
+        this.style = {
+            setProperty(name, value) {
+                this[name] = value;
+            },
+        };
         this._className = "";
         this._id = "";
         this.disabled = false;
@@ -116,6 +120,12 @@ export class FakeElement {
         const HANDLERS = this.handlers.get(type) ?? [];
         HANDLERS.push(handler);
         this.handlers.set(type, HANDLERS);
+    }
+
+    prepend(...nodes) {
+        const REST = this.children;
+        this.append(...nodes);
+        this.children = [...new Set([...nodes, ...REST])];
     }
 
     append(...nodes) {
@@ -209,6 +219,15 @@ export class FakeElement {
         return MATCHES;
     }
 
+    remove() {
+        if (this.parentElement !== null) {
+            this.parentElement.children = this.parentElement.children.filter(
+                (child) => child !== this,
+            );
+            this.parentElement = null;
+        }
+    }
+
     replaceChildren(...nodes) {
         this.children = [];
         this.append(...nodes);
@@ -230,6 +249,10 @@ export class FakeElement {
 
     removeAttribute(name) {
         this.attributes.delete(name);
+    }
+
+    scrollIntoView() {
+        this.scrolledIntoView = true;
     }
 
     setAttribute(name, value) {

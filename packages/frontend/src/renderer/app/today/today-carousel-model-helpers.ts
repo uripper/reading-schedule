@@ -3,6 +3,7 @@ import type {
     CalendarRowWithFinish,
     PlannerScheduleRow,
 } from "../../../types/types.ts";
+import { bookArtworkIdentity } from "../../books/book-artwork-identity.ts";
 import { bookCoverSrc } from "../../books/model-normalize.ts";
 import { isScheduleRowCompleted, sessionKeyFor } from "../../calendar/utils.ts";
 import type {
@@ -145,7 +146,9 @@ function carouselBookItem(options: {
         pinnedRowKey: EMPTY_TEXT,
         sessions: options.sessions,
     });
+    const TITLE = resolveBookTitle(FIRST_SESSION.row, options.book);
     return {
+        artwork: bookArtworkIdentity(options.book, TITLE),
         author: resolveAuthor(options.book),
         bookId: options.bookId,
         coverSrc: bookCoverSource(options.book),
@@ -155,7 +158,7 @@ function carouselBookItem(options: {
                 options.pinnedRowKeyByBookId[options.bookId] ?? EMPTY_TEXT,
             sessions: options.sessions,
         }),
-        title: resolveBookTitle(FIRST_SESSION.row, options.book),
+        title: TITLE,
     };
 }
 

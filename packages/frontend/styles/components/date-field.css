@@ -1,0 +1,92 @@
+/* stylelint-disable selector-class-pattern */
+/* Date fields and the flatpickr calendar they open. */
+.date-input-shell {
+    position: relative;
+    display: grid;
+    grid-auto-columns: auto;
+    grid-auto-flow: column;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--app-space-2);
+    align-items: center;
+}
+
+label > .date-input-shell {
+    margin-top: var(--app-space-1);
+}
+
+.date-input-shell.is-open {
+    z-index: 60;
+}
+
+.date-input-shell.is-open .date-input-field {
+    border-color: var(--app-accent);
+}
+
+.date-input-shell > .flatpickr-wrapper {
+    position: relative;
+    display: inline-block;
+    min-width: 0;
+}
+
+.flatpickr-calendar {
+    position: absolute;
+    top: calc(100% + var(--app-menu-offset));
+    left: 0;
+    display: none;
+    visibility: hidden;
+    width: min(24rem, calc(100vw - 2rem));
+    container-type: inline-size;
+    text-align: center;
+    background: var(--app-surface);
+    padding: var(--app-space-2);
+    border: var(--app-rule-field);
+    box-shadow: var(--app-shadow-float);
+}
+
+dialog .flatpickr-calendar {
+    max-width: calc(100% - 2 * var(--app-space-2));
+}
+
+.flatpickr-calendar.open,
+.flatpickr-calendar.inline {
+    z-index: 720;
+    display: inline-block;
+    visibility: visible;
+}
+
+.flatpickr-weekdays,
+.flatpickr-weekdaycontainer {
+    display: flex;
+    flex: 1;
+}
+
+.flatpickr-weekdaycontainer > .flatpickr-weekday {
+    flex: 1;
+}
+
+.flatpickr-days {
+    position: relative;
+    display: flex;
+    width: 100%;
+}
+
+.dayContainer {
+    width: 100%;
+    min-width: 100%;
+}
+
+.flatpickr-day.flatpickr-disabled {
+    cursor: not-allowed;
+}
+
+.date-picker-range .flatpickr-day.inRange {
+    color: var(--app-text);
+    background: var(--app-accent-wash);
+}
+
+.date-picker-range-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--app-space-2) var(--app-space-3);
+    border-top: var(--app-rule);
+}

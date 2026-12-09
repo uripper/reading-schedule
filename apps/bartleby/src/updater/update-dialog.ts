@@ -1,5 +1,5 @@
 /**
- * Builds and manages Bartleby's neobrutalist application-update dialog.
+ * Builds and manages Bartleby's application-update dialog.
  */
 
 import type {

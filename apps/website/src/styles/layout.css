@@ -74,7 +74,7 @@
 
 .codex-scroll {
     position: relative;
-    height: 1000svh;
+    height: 850svh;
 }
 
 .codex-anchor {
@@ -82,15 +82,10 @@
     left: 0;
     width: 1px;
     height: 1px;
-    scroll-margin-top: 4.75rem;
 }
 
 .codex-anchor--workflow {
-    top: 714svh;
-}
-
-.codex-anchor--download {
-    top: 857svh;
+    top: calc(100% - 100svh);
 }
 
 .codex-stage {

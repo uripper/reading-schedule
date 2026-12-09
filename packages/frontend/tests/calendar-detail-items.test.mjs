@@ -77,7 +77,6 @@ function builders(calls) {
 function state(rows) {
     return {
         dates: { "2026-02-24": rows },
-        expectedFinishHighlightDate: "",
         rows,
         selectedDate: "2026-02-24",
         totalsByBookId: {},

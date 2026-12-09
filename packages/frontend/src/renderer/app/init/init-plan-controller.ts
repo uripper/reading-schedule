@@ -11,6 +11,7 @@ import {
     collectBooks,
     setBookScheduleRows,
 } from "../../books/controller.ts";
+import { createDeadlineNotice } from "../../books/deadline-notice.ts";
 import { renderCalendar } from "../../calendar.ts";
 import { addLog } from "../../help.ts";
 import { collectSettings } from "../../settings.ts";
@@ -75,6 +76,7 @@ export function buildPlanController(appContext: AppBootstrapContext) {
         setLastResult: BINDINGS.setLastResult,
         setScheduleCompletions: BINDINGS.setScheduleCompletions,
         setStatus: appContext.setStatus,
+        showDeadlineWarning: createDeadlineNotice(),
         totalsFromSummary,
         updateTodayView: BINDINGS.updateTodayView,
         ...stateSelectors(appContext),

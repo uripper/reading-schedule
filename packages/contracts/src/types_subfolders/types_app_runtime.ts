@@ -141,6 +141,8 @@ export interface DashboardRuntime {
     applyExperienceSettings(): void;
     /** Recomputes and renders dashboard sections from current runtime state. */
     updateDashboards(): void;
+    /** Renders Today alone from current runtime state. */
+    updateToday(): void;
 }
 
 /** Runtime callbacks invoked during initialization and tab interactions. */

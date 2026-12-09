@@ -129,9 +129,9 @@ export function minutesEditor(): MinutesEditorState | null {
 }
 
 /**
- * Opens the inline minutes editor for a Today row.
+ * Keeps unsaved planned minutes for a Today row.
  * @param rowKey - Stable row identity key.
- * @param valueText - Initial minutes text to display.
+ * @param valueText - Minutes text being edited.
  */
 export function openMinutesEditor(rowKey: string, valueText: string): void {
     const ROW_KEY = normalizeKeyText(rowKey);
@@ -149,20 +149,6 @@ export function openMinutesEditor(rowKey: string, valueText: string): void {
  */
 export function closeMinutesEditor(): void {
     UI_STATE.minutesEditor = null;
-}
-
-/**
- * Updates the live text for the currently open minutes editor.
- * @param valueText - Latest user-entered minutes text.
- */
-export function setMinutesEditorValue(valueText: string): void {
-    if (UI_STATE.minutesEditor === null) {
-        return;
-    }
-    UI_STATE.minutesEditor = {
-        rowKey: UI_STATE.minutesEditor.rowKey,
-        valueText: valueText.trim(),
-    };
 }
 
 /**

@@ -1,0 +1,25 @@
+/* Stepper: minus, the value, plus, on one underline. */
+.stepper {
+    display: grid;
+    grid-template-columns: auto minmax(3ch, 1fr) auto;
+    align-items: center;
+    background: var(--app-raised);
+    border-bottom: var(--app-rule-field);
+}
+
+.stepper:focus-within {
+    border-bottom-color: var(--app-accent);
+}
+
+.stepper > input[type="number"] {
+    text-align: center;
+    border: 0;
+}
+
+.stepper > .btn {
+    border-color: transparent;
+}
+
+.stepper > .btn:hover {
+    color: var(--app-accent);
+}

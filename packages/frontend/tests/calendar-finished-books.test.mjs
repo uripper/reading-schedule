@@ -3,7 +3,7 @@ import test from "node:test";
 
 import {
     buildCompletedBookRowsByDate,
-    finishedBooksSummaryText,
+    uniqueFinishedTitles,
 } from "../dist/renderer/calendar/finished_books.js";
 
 test("buildCompletedBookRowsByDate groups rows by finished date", () => {
@@ -43,8 +43,8 @@ test("buildCompletedBookRowsByDate deduplicates repeated session-book ids", () =
     assert.equal(ROWS_BY_DATE["2026-02-17"]?.length, 1);
 });
 
-test("finishedBooksSummaryText returns de-duplicated summary text", () => {
-    const SUMMARY = finishedBooksSummaryText([
+test("uniqueFinishedTitles lists each title once", () => {
+    const TITLES = uniqueFinishedTitles([
         {
             book_id: "book-1",
             date: "2026-02-17",
@@ -68,11 +68,11 @@ test("finishedBooksSummaryText returns de-duplicated summary text", () => {
         },
     ]);
 
-    assert.equal(SUMMARY, "Finished: Oedipus Rex, The Bacchae");
+    assert.deepEqual(TITLES, ["Oedipus Rex", "The Bacchae"]);
 });
 
-test("finishedBooksSummaryText returns empty text when rows are untitled", () => {
-    const SUMMARY = finishedBooksSummaryText([
+test("uniqueFinishedTitles is empty when rows are untitled", () => {
+    const TITLES = uniqueFinishedTitles([
         {
             book_id: "book-1",
             date: "2026-02-17",
@@ -82,5 +82,5 @@ test("finishedBooksSummaryText returns empty text when rows are untitled", () =>
         },
     ]);
 
-    assert.equal(SUMMARY, "");
+    assert.deepEqual(TITLES, []);
 });

@@ -91,6 +91,8 @@ export interface AppCalendarInteractionArgs extends SharedUpdateArgs {
     configureCalendarInteractions(handlers?: Partial<CalendarHandlers>): void;
     /** Returns book by id from current runtime state. */
     getBookById(this: void, bookId: string): Book | null;
+    /** Whether the reader takes the day off; no day is off when omitted. */
+    isDayOff?(this: void, dateKey: string): boolean;
     /** Optional callback fired after book progress has been updated. */
     onProgressUpdated?(this: void, book: UpdatedBook): void;
     /** Optional callback fired when a session completion toggle is applied. */

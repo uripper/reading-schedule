@@ -256,6 +256,11 @@ export interface PlannerApi {
     /** Available only on hosts that can read a locally mounted Kobo database. */
     readKoboProgress?(this: void, databasePath: string): Promise<KoboSnapshot>;
     resolveCoverSrc(src: string | undefined): string;
+    /**
+     * Saves a backup through the host's save screen, resolving false if the
+     * reader leaves it. Absent on hosts where the browser can save files.
+     */
+    saveAppData?(this: void): Promise<boolean>;
     sample(): Promise<Pick<PlannerStateSnapshot, "settings" | "books">>;
     saveState(state: PlannerStateSnapshot): Promise<PlannerSaveResult>;
     saveUploadedCover(

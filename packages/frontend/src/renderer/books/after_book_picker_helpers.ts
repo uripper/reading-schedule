@@ -60,7 +60,7 @@ export function lookupResultTarget(event: Event): HTMLElement | null {
     if (!(event.target instanceof HTMLElement)) {
         return null;
     }
-    return event.target.closest(".book-result");
+    return event.target.closest(".menu-option");
 }
 
 /**

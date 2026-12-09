@@ -31,7 +31,8 @@ coverage/
 packages/frontend/styles/generated/
 apps/*/dist/
 apps/*/dist-tests/
-apps/*/src-tauri/gen/
+apps/*/src-tauri/gen/*
+!apps/bartleby/src-tauri/gen/android/
 apps/*/src-tauri/target/
 packages/*/dist/
 packages/*/target/

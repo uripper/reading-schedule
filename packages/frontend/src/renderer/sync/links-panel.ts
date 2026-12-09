@@ -4,10 +4,10 @@ import type {
     SyncImportStore,
     SyncRecord,
 } from "@reading-schedule/contracts";
-import { syncButton, syncElement } from "./dom.ts";
+import { syncButton, syncElement, syncIcon } from "./dom.ts";
 import { confirmSyncUnlink, unlinkSyncSource } from "./links-unlink.ts";
 import { syncSourceLabel } from "./links.ts";
-import { syncReadDateLabel, syncRecordName } from "./review-conflicts.ts";
+import { syncReadDateLabel } from "./review-conflicts.ts";
 
 const PANEL_ID = "bookSyncLinks";
 const UNLINK_FAILED = "Could not unlink this source. Retry.";
@@ -33,14 +33,16 @@ function linkItem(
     status: HTMLElement,
 ): HTMLLIElement {
     const ITEM = syncElement("li");
-    const SOURCE = syncElement("strong", syncSourceLabel(link));
-    SOURCE.className = "sync-link-source";
-    const TITLE = syncElement("span", syncRecordName(link));
-    TITLE.className = "sync-link-title";
+    ITEM.className = "sync-link";
+    const SOURCE = syncElement("span", syncSourceLabel(link));
+    SOURCE.className = "sync-link-source hint-text";
+    const TITLE = syncElement("span", link.title);
+    TITLE.className = "book-name sync-link-title";
     const UNLINK = syncButton("Unlink", () => {
         startUnlink(book.book_id, link, status);
     });
-    UNLINK.classList.add("btn-remove");
+    UNLINK.classList.add("btn-danger");
+    UNLINK.prepend(syncIcon("x"));
     UNLINK.setAttribute("aria-label", `Unlink ${syncSourceLabel(link)}`);
     ITEM.append(SOURCE, TITLE, readingDetails(link), UNLINK);
     return ITEM;
@@ -49,11 +51,12 @@ function linkItem(
 /** Keeps progress and last-read date separate so they can wrap on narrow screens. */
 function readingDetails(link: SyncRecord): HTMLDivElement {
     const DETAILS = syncElement("div");
-    DETAILS.className = "sync-link-details";
-    const PROGRESS = syncElement("span", `${link.percentRead}% read`);
-    PROGRESS.className = "sync-link-progress";
+    DETAILS.className = "sync-link-details hint-text";
+    if (link.author !== undefined) {
+        DETAILS.append(syncElement("span", link.author));
+    }
     DETAILS.append(
-        PROGRESS,
+        syncElement("span", `${link.percentRead}% read`),
         syncElement(
             "span",
             `Last read ${syncReadDateLabel(link.dateLastRead)}`,
@@ -125,9 +128,16 @@ function panelContent(book: Book | null, status: HTMLElement): HTMLElement {
 function sourceList(book: Book | null, status: HTMLElement): HTMLElement {
     const LINKS = book?.sync_links ?? [];
     if (book === null || LINKS.length === 0) {
-        return syncElement("p", "No synced sources");
+        return emptyState();
     }
     const LIST = syncElement("ul");
+    LIST.className = "list";
     LIST.append(...LINKS.map((link) => linkItem(book, link, status)));
     return LIST;
+}
+
+function emptyState(): HTMLParagraphElement {
+    const EMPTY = syncElement("p", "No synced sources");
+    EMPTY.className = "empty";
+    return EMPTY;
 }

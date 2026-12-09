@@ -41,10 +41,7 @@ function showEmptyState(
     books: RenderBookGridOptions["books"],
 ): void {
     const EMPTY_STATE = empty;
-    EMPTY_STATE.style.display = "block";
-    if (books.length > 0) {
-        EMPTY_STATE.style.display = "none";
-    }
+    EMPTY_STATE.hidden = books.length > 0;
 }
 
 function bindBookActions(args: {

@@ -1,0 +1,241 @@
+/*
+ * Buttons. .btn-primary is the view's one pink action; .btn-secondary, in pale
+ * sage, is the main action of a repeated item; a plain .btn is raised and
+ * outlined; .btn-quiet is text. .btn-danger warns on hover.
+ */
+.btn {
+    position: relative;
+    display: inline-flex;
+    gap: var(--app-space-2);
+    align-items: center;
+    justify-content: center;
+    min-height: var(--app-size-control);
+    padding: var(--app-space-1) var(--app-space-4);
+    font-size: var(--app-font-size-label);
+    font-weight: var(--app-weight-medium);
+    line-height: var(--app-leading-tight);
+    color: var(--app-text);
+    text-align: center;
+    text-decoration: none;
+    background: var(--app-raised);
+    border: var(--app-rule-field);
+    border-radius: 0;
+    transition:
+        color var(--app-motion-fast) var(--app-motion-ease),
+        background-color var(--app-motion-fast) var(--app-motion-ease),
+        border-color var(--app-motion-fast) var(--app-motion-ease),
+        translate var(--app-motion-fast) var(--app-motion-ease);
+}
+
+.btn:where(:not(:disabled, [aria-disabled="true"])):hover {
+    color: var(--app-text);
+    background: var(--app-raised-hover);
+    border-color: var(--app-text);
+}
+
+.btn:where(:not(:disabled, [aria-disabled="true"])):active {
+    translate: 0 2px;
+}
+
+.btn:is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.6;
+}
+
+.btn-compact {
+    min-height: var(--app-size-compact);
+    padding-inline: var(--app-space-3);
+}
+
+.btn-large {
+    min-height: 3rem;
+    padding-inline: 1.75rem;
+    font-size: var(--app-font-size-body);
+}
+
+.btn-primary {
+    font-weight: var(--app-weight-bold);
+    color: var(--app-accent-ink);
+    background: var(--app-accent);
+    border-color: var(--app-accent);
+}
+
+.btn-primary:where(:not(:disabled, [aria-disabled="true"])):hover {
+    color: var(--app-accent-ink);
+    background: var(--app-accent-hover);
+    border-color: var(--app-accent-hover);
+}
+
+.btn-secondary {
+    font-weight: var(--app-weight-semibold);
+    color: var(--app-accent-ink);
+    background: var(--app-text-muted);
+    border-color: var(--app-text-muted);
+}
+
+.btn-secondary:where(:not(:disabled, [aria-disabled="true"])):hover {
+    color: var(--app-accent-ink);
+    background: var(--app-text);
+}
+
+/* A primary action already taken, such as a completed session, can be undone. */
+.btn-primary[aria-pressed="true"],
+.btn-primary[aria-pressed="true"]:hover {
+    color: var(--app-accent);
+    background: transparent;
+    border-color: var(--app-accent);
+}
+
+.btn-primary[aria-pressed="true"]::before {
+    width: 1.25em;
+    height: 1.25em;
+    content: "";
+    background: currentcolor;
+    mask: var(--icon-check) center / contain no-repeat;
+}
+
+.btn-quiet {
+    padding-inline: 0;
+    font-weight: var(--app-weight-regular);
+    color: var(--app-text-muted);
+    background: linear-gradient(currentcolor, currentcolor) 0
+        calc(50% + 0.75em) / 0 1px no-repeat;
+    border-color: transparent;
+    transition:
+        color var(--app-motion-fast) var(--app-motion-ease),
+        background-size var(--app-motion-base) var(--app-motion-ease),
+        translate var(--app-motion-fast) var(--app-motion-ease);
+}
+
+.btn-quiet:where(:not(:disabled, [aria-disabled="true"])):hover {
+    color: var(--app-text);
+    background: linear-gradient(currentcolor, currentcolor) 0
+        calc(50% + 0.75em) / 100% 1px no-repeat;
+    border-color: transparent;
+}
+
+/* Focused text is underlined: a ring around bare words would look like a button. */
+.btn-quiet:focus-visible:where(:not(.btn-icon)) {
+    color: var(--app-accent);
+    background: linear-gradient(currentcolor, currentcolor) 0
+        calc(50% + 0.75em) / 100% 2px no-repeat;
+    outline-color: transparent;
+}
+
+.btn-danger:where(:not(:disabled, [aria-disabled="true"])):hover {
+    color: var(--app-danger);
+    border-color: var(--app-danger);
+}
+
+.btn-quiet.btn-danger:where(:not(:disabled, [aria-disabled="true"])):hover {
+    border-color: transparent;
+}
+
+.btn-primary.btn-danger:where(:not(:disabled, [aria-disabled="true"])):hover {
+    color: var(--app-accent-ink);
+    background: var(--app-danger);
+}
+
+.btn-icon {
+    inline-size: var(--app-size-control);
+    padding: 0;
+}
+
+.btn-icon.btn-compact {
+    inline-size: var(--app-size-compact);
+}
+
+.btn-icon.btn-quiet {
+    background: none;
+}
+
+@media (pointer: coarse) {
+    .btn {
+        min-height: var(--app-size-target);
+    }
+
+    .btn-icon {
+        min-inline-size: var(--app-size-target);
+    }
+}
+
+/* A button that stands at least a touch target tall with any pointer. */
+.btn-target {
+    min-height: var(--app-size-target);
+}
+
+.btn-icon.btn-target {
+    inline-size: var(--app-size-target);
+}
+
+/* A button as tall as the field beside it. */
+.btn-beside-field {
+    min-height: var(--app-size-control);
+    padding-inline: var(--app-space-3);
+}
+
+/* A button whose label is a heading. */
+.btn-heading {
+    gap: var(--app-space-3);
+    font-size: var(--app-font-size-title-list);
+    font-weight: var(--app-weight-semibold);
+}
+
+/* A figure and its unit, pressed to edit them. */
+.btn-figure {
+    flex-wrap: wrap;
+    gap: 0 var(--app-space-2);
+    align-content: center;
+    align-items: baseline;
+    justify-content: start;
+    width: 100%;
+    min-height: max(var(--app-size-target), var(--app-size-control));
+    padding-inline: var(--app-space-3);
+    font-weight: var(--app-weight-regular);
+    cursor: text;
+}
+
+.btn-figure > .field-value {
+    line-height: var(--app-leading-tight);
+}
+
+.btn-figure > :not(.field-value) {
+    color: var(--app-text-muted);
+}
+
+@media (width <= 920px) {
+    .btn-heading {
+        gap: var(--app-space-2);
+        justify-content: space-between;
+        width: 100%;
+        padding-inline: var(--app-space-2);
+        font-size: var(--app-font-size-label);
+        text-align: start;
+    }
+
+    .btn-figure {
+        column-gap: var(--app-space-1);
+        padding-inline: var(--app-space-2);
+    }
+
+    /* A button that fills its row on a phone. */
+    .btn-wide {
+        flex: 1;
+        width: 100%;
+        padding-inline: var(--app-space-2);
+    }
+
+    /* An outlined button that is pink text on a phone. */
+    .btn-link-narrow,
+    .btn-link-narrow:hover {
+        padding-inline: 0;
+        color: var(--app-accent);
+        background: none;
+        border-color: transparent;
+    }
+}
+
+@media (forced-colors: active) {
+    .btn:focus-visible {
+        outline-color: Highlight;
+    }
+}

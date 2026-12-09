@@ -71,6 +71,20 @@ jobs:
           echo "changed=true" >> "${GITHUB_OUTPUT}"
           echo "Desktop version changed from ${PREVIOUS_VERSION} to ${CURRENT_VERSION}."
 
+      # Fails now rather than after every desktop build has finished.
+      - name: Verify Android signing secrets
+        if: steps.version.outputs.changed == 'true'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${ANDROID_KEYSTORE_BASE64}" || -z "${ANDROID_KEYSTORE_PASSWORD}" ]]; then
+            echo "::error::Add the ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD secrets."
+            exit 1
+          fi
+
       - name: Read desktop release notes
         id: notes
         if: steps.version.outputs.changed == 'true'
@@ -96,6 +110,14 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Check public sync configuration
+        env:
+          BARTLEBY_SUPABASE_URL: ${{ vars.BARTLEBY_SUPABASE_URL }}
+          BARTLEBY_SUPABASE_PUBLISHABLE_KEY: ${{ vars.BARTLEBY_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$BARTLEBY_SUPABASE_URL"
+          test -n "$BARTLEBY_SUPABASE_PUBLISHABLE_KEY"
 
       - name: Install desktop system dependencies
         run: |
@@ -257,10 +279,20 @@ jobs:
       # Uploads installers and updater signatures only. latest.json is built
       # once in publish-release, after every platform has uploaded, because
       # parallel jobs merging into it can overwrite each other's entries.
+      - name: Check public sync configuration
+        env:
+          BARTLEBY_SUPABASE_URL: ${{ vars.BARTLEBY_SUPABASE_URL }}
+          BARTLEBY_SUPABASE_PUBLISHABLE_KEY: ${{ vars.BARTLEBY_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$BARTLEBY_SUPABASE_URL"
+          test -n "$BARTLEBY_SUPABASE_PUBLISHABLE_KEY"
+
       - name: Build signed update into draft release
         uses: tauri-apps/tauri-action@v1
         env:
           APPLE_SIGNING_IDENTITY: ${{ matrix.apple_signing_identity }}
+          BARTLEBY_SUPABASE_URL: ${{ vars.BARTLEBY_SUPABASE_URL }}
+          BARTLEBY_SUPABASE_PUBLISHABLE_KEY: ${{ vars.BARTLEBY_SUPABASE_PUBLISHABLE_KEY }}
           GITHUB_TOKEN: ${{ secrets.BARTLEBY_RELEASE_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
@@ -274,11 +306,113 @@ jobs:
           tauriScript: pnpm tauri
           uploadUpdaterJson: false
 
-  publish-release:
-    name: Publish complete desktop update
+  release-android:
+    name: Release Android
     needs:
       - create-release
       - detect-version
+      - validate-desktop
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    env:
+      NDK_VERSION: 29.0.14206865
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Android NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" \
+            --install "ndk;${NDK_VERSION}" < /dev/null
+          test -d "${ANDROID_HOME}/ndk/${NDK_VERSION}"
+          echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "${GITHUB_ENV}"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Cache Rust build outputs
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            apps/bartleby/src-tauri -> target
+            packages/planner -> target
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build signed APK
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/bartleby.keystore
+          BARTLEBY_SUPABASE_URL: ${{ vars.BARTLEBY_SUPABASE_URL }}
+          BARTLEBY_SUPABASE_PUBLISHABLE_KEY: ${{ vars.BARTLEBY_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$BARTLEBY_SUPABASE_URL"
+          test -n "$BARTLEBY_SUPABASE_PUBLISHABLE_KEY"
+          trap 'rm -f "${ANDROID_KEYSTORE_PATH}"' EXIT
+          base64 --decode <<< "${ANDROID_KEYSTORE_BASE64}" > "${ANDROID_KEYSTORE_PATH}"
+          pnpm -C apps/bartleby run tauri android build \
+            --apk --target aarch64 --ci -- --locked
+          cp apps/bartleby/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk \
+            "${RUNNER_TEMP}/Bartleby.apk"
+
+      - name: Verify APK signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 | sort --version-sort | tail -n 1)"
+          "${BUILD_TOOLS}/apksigner" verify --print-certs "${RUNNER_TEMP}/Bartleby.apk"
+
+      - name: Upload APK into draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.BARTLEBY_RELEASE_TOKEN }}
+          RELEASE_ID: ${{ needs.create-release.outputs.id }}
+        run: |
+          set -euo pipefail
+          EXISTING_ID="$(
+            gh api "repos/uripper/Bartleby/releases/${RELEASE_ID}/assets" \
+              --paginate --jq '.[] | select(.name == "Bartleby.apk") | .id'
+          )"
+          if [[ -n "${EXISTING_ID}" ]]; then
+            gh api -X DELETE "repos/uripper/Bartleby/releases/assets/${EXISTING_ID}"
+          fi
+          gh api -X POST \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            --input "${RUNNER_TEMP}/Bartleby.apk" \
+            --silent \
+            "https://uploads.github.com/repos/uripper/Bartleby/releases/${RELEASE_ID}/assets?name=Bartleby.apk"
+
+  publish-release:
+    name: Publish complete update
+    needs:
+      - create-release
+      - detect-version
+      - release-android
       - release-desktop
     runs-on: ubuntu-22.04
     timeout-minutes: 10

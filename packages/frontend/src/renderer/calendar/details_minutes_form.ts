@@ -1,7 +1,11 @@
 /** Renders and saves inline duration edits for a Schedule session. */
 import { normalizedManualMinutes } from "../app/calendar_interactions/calendar_interactions_manual_helpers.ts";
 import { bindSessionNumberEditor } from "./details_session_editor.ts";
-import { metricLabel, metricValue } from "./details_session_metrics.ts";
+import {
+    metricFigure,
+    metricLabel,
+    metricValue,
+} from "./details_session_metrics.ts";
 import type { SessionCardArgs } from "./details_session_shared.ts";
 import { parseOptionalNumber } from "./utils.ts";
 
@@ -26,24 +30,28 @@ function saveDuration(input: HTMLInputElement, args: SessionCardArgs): boolean {
 /** Builds a compact duration summary with a numeric minutes editor. */
 export function minutesFormForSession(args: SessionCardArgs): HTMLElement {
     const FORM = document.createElement("form");
-    FORM.className = "day-session-metric";
+    FORM.className = "pair day-session-metric";
     const MINUTES = normalizedManualMinutes(args.row.minutes);
-    const VALUE = metricValue(`${MINUTES} minutes`);
+    const VALUE = metricValue(String(MINUTES));
+    const UNIT = document.createElement("span");
+    UNIT.textContent = "minutes";
     const INPUT = document.createElement("input");
     INPUT.type = "number";
-    INPUT.className = "day-session-input";
     INPUT.min = String(MIN_MINUTES);
     INPUT.required = true;
     INPUT.value = String(MINUTES);
     INPUT.setAttribute("aria-label", "Duration (minutes)");
-    FORM.append(metricLabel("Duration"), VALUE, INPUT);
+    const FIGURE = metricFigure(VALUE, UNIT);
+    FORM.append(metricLabel("Duration"), FIGURE);
     bindSessionNumberEditor(FORM, {
+        figure: FIGURE,
         input: INPUT,
         label: () => "duration",
         resetInput: () => {
             INPUT.value = String(MINUTES);
         },
         save: () => saveDuration(INPUT, args),
+        subject: args.row.title,
         value: VALUE,
     });
     return FORM;

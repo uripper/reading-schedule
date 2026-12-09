@@ -13,6 +13,7 @@ import {
     DEFAULT_WPM_BASE,
 } from "./defaults.ts";
 import { allFieldDefinitions, inputEl, selectEl } from "./field_io.ts";
+import { showUsualMinutes } from "./weekday-minutes.ts";
 
 /**
  * Normalizes arbitrary settings value to text for form controls.
@@ -89,6 +90,7 @@ export function fillSettingsForm(
     setDayOffs: (nextDayOffs: string[]) => void,
 ): void {
     populateSettingsFields(settings);
+    showUsualMinutes();
     setDayOffs(normalizedDayOffs(settings));
 }
 

@@ -69,7 +69,7 @@ test("completing a session opens a popup with the page field focused", (context)
     complete();
 
     assert.equal(
-        popup(BODY).querySelector("strong").textContent,
+        popup(BODY).querySelector(".dialog-title").textContent,
         "What page did you reach?",
     );
     assert.equal(field(BODY).focusCalls, 1);

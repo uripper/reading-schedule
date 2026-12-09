@@ -1,9 +1,8 @@
 /*
- * Shared UI icons. The SVGs in assets/icons are Lucide icons
- * (ISC License, https://lucide.dev) with a heavier stroke. They are applied
- * as masks so every icon follows currentColor.
+ * Lucide icons (ISC License, https://lucide.dev) from assets/icons, applied as
+ * masks so every icon follows currentColor.
  *
- * Markup: <span class="icon icon-flame" aria-hidden="true"></span>.
+ * Markup: <span class="icon icon-check" aria-hidden="true"></span>.
  * Pseudo-elements: set `mask: var(--icon-<name>) center / contain no-repeat`
  * with `background: currentcolor`.
  */
@@ -13,6 +12,9 @@
     --icon-book-check: url("../assets/icons/book-check.svg");
     --icon-book-open: url("../assets/icons/book-open.svg");
     --icon-bookmark: url("../assets/icons/bookmark.svg");
+    --icon-calendar-days: url("../assets/icons/calendar-days.svg");
+    --icon-calendar-range: url("../assets/icons/calendar-range.svg");
+    --icon-chart-column: url("../assets/icons/chart-column.svg");
     --icon-check: url("../assets/icons/check.svg");
     --icon-chevron-down: url("../assets/icons/chevron-down.svg");
     --icon-chevron-left: url("../assets/icons/chevron-left.svg");
@@ -20,18 +22,17 @@
     --icon-chevron-up: url("../assets/icons/chevron-up.svg");
     --icon-circle-alert: url("../assets/icons/circle-alert.svg");
     --icon-circle-check: url("../assets/icons/circle-check.svg");
-    --icon-circle-x: url("../assets/icons/circle-x.svg");
     --icon-ellipsis: url("../assets/icons/ellipsis.svg");
-    --icon-flame: url("../assets/icons/flame.svg");
-    --icon-layers: url("../assets/icons/layers.svg");
+    --icon-flag: url("../assets/icons/flag.svg");
+    --icon-library: url("../assets/icons/library.svg");
     --icon-loader-circle: url("../assets/icons/loader-circle.svg");
     --icon-minus: url("../assets/icons/minus.svg");
     --icon-pencil: url("../assets/icons/pencil.svg");
     --icon-plus: url("../assets/icons/plus.svg");
     --icon-search: url("../assets/icons/search.svg");
-    --icon-square-check: url("../assets/icons/square-check-big.svg");
-    --icon-trash: url("../assets/icons/trash-2.svg");
+    --icon-sliders-horizontal: url("../assets/icons/sliders-horizontal.svg");
     --icon-x: url("../assets/icons/x.svg");
+    --icon-trash: url("../assets/icons/trash-2.svg");
 }
 
 .icon {
@@ -44,12 +45,44 @@
     mask: var(--icon) center / contain no-repeat;
 }
 
+.icon-book-check {
+    --icon: var(--icon-book-check);
+}
+
+.icon-book-open {
+    --icon: var(--icon-book-open);
+}
+
+.icon-bookmark {
+    --icon: var(--icon-bookmark);
+}
+
+.icon-today {
+    --icon: var(--icon-calendar-range);
+}
+
+.icon-schedule {
+    --icon: var(--icon-calendar-days);
+}
+
+.icon-stats {
+    --icon: var(--icon-chart-column);
+}
+
+.icon-settings {
+    --icon: var(--icon-sliders-horizontal);
+}
+
 .icon-arrow-down {
     --icon: var(--icon-arrow-down);
 }
 
 .icon-arrow-up {
     --icon: var(--icon-arrow-up);
+}
+
+.icon-chevron-down {
+    --icon: var(--icon-chevron-down);
 }
 
 .icon-chevron-left {
@@ -64,16 +97,28 @@
     --icon: var(--icon-check);
 }
 
+.icon-circle-check {
+    --icon: var(--icon-circle-check);
+}
+
 .icon-ellipsis {
     --icon: var(--icon-ellipsis);
 }
 
-.icon-flame {
-    --icon: var(--icon-flame);
+.icon-flag {
+    --icon: var(--icon-flag);
+}
+
+.icon-library {
+    --icon: var(--icon-library);
 }
 
 .icon-minus {
     --icon: var(--icon-minus);
+}
+
+.icon-pencil {
+    --icon: var(--icon-pencil);
 }
 
 .icon-plus {

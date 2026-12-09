@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { SITE_CONTENT } from "../src/content/site-content.ts";
 import { DOWNLOAD_CARDS } from "../src/content/site-download-surface.ts";
 import {
+    ANDROID_DOWNLOAD_URL,
     MACOS_APPLE_SILICON_DOWNLOAD_URL,
     MACOS_INTEL_DOWNLOAD_URL,
     WINDOWS_DOWNLOAD_URL,
@@ -16,7 +17,7 @@ import { renderRoadmapPage } from "../src/site/render-roadmap.ts";
 import { renderSite } from "../src/site/render-site.ts";
 import { resolveSitePage } from "../src/site/resolve-site-page.ts";
 
-const CODEX_NON_FEATURE_SCENE_COUNT = 3;
+const CODEX_NON_FEATURE_SCENE_COUNT = 2;
 const TESTS_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const WEBSITE_ROOT_DIRECTORY = path.join(TESTS_DIRECTORY, "..", "..");
 const WEBSITE_ICON_PATH = path.join(
@@ -77,6 +78,35 @@ test("macOS download card links both supported architectures", () => {
         MACOS_APPLE_SILICON_DOWNLOAD_URL,
     );
     assert.equal(MAC_OS_CARD.actions[1]?.href, MACOS_INTEL_DOWNLOAD_URL);
+});
+
+test("Android download card links the release APK", () => {
+    const ANDROID_CARD = DOWNLOAD_CARDS.find((card) => {
+        return card.platform === "Android";
+    });
+
+    assert.ok(ANDROID_CARD);
+    assert.equal(ANDROID_CARD.actions[0]?.href, ANDROID_DOWNLOAD_URL);
+    assert.match(
+        ANDROID_DOWNLOAD_URL,
+        /\/releases\/latest\/download\/Bartleby\.apk$/,
+    );
+    assert.match(renderPlatformLogo("Android"), />Android</);
+});
+
+test("downloads follow How it works as a section outside the page turns", () => {
+    const LANDING_MARKUP = renderSite(SITE_CONTENT, TEST_YEAR);
+    const DOWNLOAD_SECTION = LANDING_MARKUP.match(
+        /<section[^>]*id="download"[^>]*>.*?<\/section>/s,
+    );
+
+    assert.ok(DOWNLOAD_SECTION);
+    assert.match(DOWNLOAD_SECTION[0], /Download Bartleby for Windows/);
+    assert.doesNotMatch(DOWNLOAD_SECTION[0], /data-codex-scene/);
+    assert.ok(
+        LANDING_MARKUP.indexOf("codex-scene--workflow") <
+            LANDING_MARKUP.indexOf(DOWNLOAD_SECTION[0]),
+    );
 });
 
 test("renderRoadmapPage renders alternating roadmap cards with details", () => {

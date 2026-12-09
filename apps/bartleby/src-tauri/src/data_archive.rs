@@ -64,6 +64,31 @@ pub fn export_app_data(app: &AppHandle) -> Result<AppDataExport, String> {
     })
 }
 
+#[cfg(mobile)]
+pub fn save_app_data(app: &AppHandle) -> Result<bool, String> {
+    use std::io::Write;
+    use tauri_plugin_dialog::DialogExt;
+    use tauri_plugin_fs::{FsExt, OpenOptions};
+
+    let export = export_app_data(app)?;
+    let Some(file_path) = app
+        .dialog()
+        .file()
+        .set_file_name(&export.file_name)
+        .add_filter("Bartleby backups", &["json"])
+        .blocking_save_file()
+    else {
+        return Ok(false);
+    };
+    let mut options = OpenOptions::new();
+    options.write(true).truncate(true);
+    app.fs()
+        .open(file_path, options)
+        .and_then(|mut file| file.write_all(export.payload_json.as_bytes()))
+        .map_err(|error| format!("Unable to write the backup: {error}"))?;
+    Ok(true)
+}
+
 pub fn import_app_data(app: &AppHandle, payload_json: &str) -> Result<AppDataImportResult, String> {
     let data_directory = app_paths::canonical_data_directory(app)?;
     import_archive::import_archive_json_to_directory(&data_directory, payload_json)

@@ -6,7 +6,9 @@ const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPT_DIR, "..");
 const TOKEN_SOURCE_PATH = path.join(ROOT, "tokens", "dtcg.tokens.json");
 const OUTPUT_CSS_PATH = path.join(ROOT, "styles", "generated", "tokens.css");
-const SEMANTIC_PREFIX = "semantic.";
+const COMPACT_BREAKPOINT = "breakpoint.compact";
+const MOTION_TOKENS = ["motion.fast", "motion.base", "motion.slow"];
+const ROOT_KEY = "$root";
 
 function isObject(value) {
     if (value === null) {
@@ -23,115 +25,77 @@ function isTokenLeaf(node) {
 }
 
 function tokenBranchEntries(node) {
-    return Object.entries(node).filter(([key]) => !key.startsWith("$"));
+    return Object.entries(node).filter(
+        ([key]) => key === ROOT_KEY || !key.startsWith("$"),
+    );
 }
 
-function flattenTokens(node, pathParts = [], output = new Map()) {
+/** Collects leaf values by dotted path; a `$root` leaf takes its group's path. */
+function tokenEntries(node, readLeaf, pathParts = []) {
     if (!isObject(node)) {
-        return output;
+        return [];
     }
     if (isTokenLeaf(node)) {
-        output.set(pathParts.join("."), node.$value);
-        return output;
+        const VALUE = readLeaf(node);
+        return VALUE === undefined ? [] : [[pathParts.join("."), VALUE]];
     }
-    for (const [KEY, VALUE] of tokenBranchEntries(node)) {
-        flattenTokens(VALUE, [...pathParts, KEY], output);
-    }
-    return output;
-}
-
-function resolveAlias(rawValue, resolve) {
-    if (typeof rawValue !== "string") {
-        return rawValue;
-    }
-    const ALIAS = rawValue.match(/^\{([^}]+)\}$/);
-    if (!ALIAS) {
-        return rawValue;
-    }
-    return resolve(ALIAS[1]);
-}
-
-function resolveToken(context, pathKey, stack) {
-    if (context.cache.has(pathKey)) {
-        return context.cache.get(pathKey);
-    }
-    if (stack.has(pathKey)) {
-        throw new Error(
-            `Circular token alias detected: ${[...stack, pathKey].join(" -> ")}`,
-        );
-    }
-    if (!context.flatMap.has(pathKey)) {
-        throw new Error(`Unknown token alias: ${pathKey}`);
-    }
-    stack.add(pathKey);
-    const RESOLVED_VALUE = resolveAlias(
-        context.flatMap.get(pathKey),
-        (nextKey) => {
-            return resolveToken(context, nextKey, stack);
-        },
-    );
-    stack.delete(pathKey);
-    context.cache.set(pathKey, RESOLVED_VALUE);
-    return RESOLVED_VALUE;
-}
-
-function resolvedEntries(flatMap) {
-    const RESOLUTION_CONTEXT = { cache: new Map(), flatMap };
-    return [...flatMap.keys()]
-        .sort((left, right) => left.localeCompare(right))
-        .map((pathKey) => {
-            const VALUE = resolveToken(RESOLUTION_CONTEXT, pathKey, new Set());
-            return [pathKey, VALUE];
-        });
+    return tokenBranchEntries(node).flatMap(([key, value]) => {
+        const PARTS = key === ROOT_KEY ? pathParts : [...pathParts, key];
+        return tokenEntries(value, readLeaf, PARTS);
+    });
 }
 
 function cssVarName(tokenPath) {
-    return `--token-${tokenPath.replaceAll(".", "-")}`;
-}
-
-function appVarName(tokenPath) {
     return `--app-${tokenPath.replaceAll(".", "-")}`;
 }
 
-function semanticEntries(tokenEntries, prefix) {
-    return tokenEntries
-        .filter(([key]) => key.startsWith(prefix))
-        .map(([key, value]) => [key.replace(prefix, ""), value]);
+/** Turns `{token.path}` references into the matching custom property. */
+function cssValue(value, knownPaths) {
+    return String(value).replaceAll(/\{([^}]+)\}/g, (_match, tokenPath) => {
+        if (!knownPaths.has(tokenPath)) {
+            throw new Error(`Unknown token alias: ${tokenPath}`);
+        }
+        return `var(${cssVarName(tokenPath)})`;
+    });
 }
 
-function rootTokenLines(tokenEntries, semanticTokenEntries) {
+function declarations(values, knownPaths, indent) {
+    return [...values]
+        .filter(([key]) => !key.startsWith("breakpoint."))
+        .map(
+            ([key, value]) =>
+                `${indent}${cssVarName(key)}: ${cssValue(value, knownPaths)};`,
+        );
+}
+
+function mediaRoot(query, lines) {
+    return [`@media ${query} {`, "  :root {", ...lines, "  }", "}", ""];
+}
+
+function cssLines(source) {
+    const VALUES = new Map(tokenEntries(source, (leaf) => leaf.$value));
+    const COMPACT = new Map(
+        tokenEntries(source, (leaf) => leaf.$extensions?.compact),
+    );
+    const STILL = MOTION_TOKENS.map((key) => [key, "0ms"]);
     return [
         "/* Auto-generated from tokens/dtcg.tokens.json. Do not edit by hand. */",
         ":root {",
-        ...tokenEntries.map(
-            ([key, value]) => `  ${cssVarName(key)}: ${value};`,
-        ),
-        ...semanticTokenEntries.map(
-            ([key, value]) => `  ${appVarName(key)}: ${value};`,
-        ),
+        ...declarations(VALUES, VALUES, "  "),
         "}",
         "",
-    ];
-}
-
-function reducedMotionLines() {
-    return [
-        "@media (prefers-reduced-motion: reduce) {",
-        "  :root {",
-        "    --token-motion-duration-fast: 0ms;",
-        "    --token-motion-duration-base: 0ms;",
-        "    --token-motion-duration-slow: 0ms;",
-        "  }",
+        ...mediaRoot(
+            `(width <= ${VALUES.get(COMPACT_BREAKPOINT)})`,
+            declarations(COMPACT, VALUES, "    "),
+        ),
+        ...mediaRoot(
+            "(prefers-reduced-motion: reduce)",
+            declarations(STILL, VALUES, "    "),
+        ),
+        ':root[data-reduce-motion="true"] {',
+        ...declarations(STILL, VALUES, "  "),
         "}",
         "",
-    ];
-}
-
-function cssLines(tokenEntries) {
-    const SEMANTIC_ENTRIES = semanticEntries(tokenEntries, SEMANTIC_PREFIX);
-    return [
-        ...rootTokenLines(tokenEntries, SEMANTIC_ENTRIES),
-        ...reducedMotionLines(),
     ].join("\n");
 }
 
@@ -141,10 +105,8 @@ function writeFile(filePath, content) {
 }
 
 const SOURCE = JSON.parse(fs.readFileSync(TOKEN_SOURCE_PATH, "utf8"));
-const FLAT_TOKENS = flattenTokens(SOURCE);
-const TOKEN_ENTRIES = resolvedEntries(FLAT_TOKENS);
 
-writeFile(OUTPUT_CSS_PATH, cssLines(TOKEN_ENTRIES));
+writeFile(OUTPUT_CSS_PATH, cssLines(SOURCE));
 process.stdout.write(
     `Built frontend tokens: ${path.relative(ROOT, OUTPUT_CSS_PATH)}\n`,
 );

@@ -1,0 +1,200 @@
+/*
+ * Settings: an index of sections, the open section as blocks of
+ * settings, and beside it the landscape that section's name grows into.
+ */
+.settings {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    gap: var(--app-space-6);
+    padding-bottom: var(--app-space-8);
+}
+
+.settings > .tab-index {
+    align-self: start;
+}
+
+.settings-stage {
+    display: grid;
+    grid-template-columns: clamp(42.5rem, 44vw, 53.75rem) minmax(0, 1fr);
+    gap: var(--app-space-6);
+    min-height: 21.25rem;
+}
+
+.settings-pane {
+    min-width: 0;
+}
+
+.settings-artwork {
+    position: relative;
+    overflow: hidden;
+}
+
+.settings-section:not([hidden]) {
+    animation: settings-turn var(--app-motion-base) var(--app-motion-ease);
+}
+
+@keyframes settings-turn {
+    from {
+        opacity: 0;
+        translate: var(--app-space-3) 0;
+    }
+}
+
+.settings-section > h2 {
+    margin-bottom: var(--app-space-4);
+}
+
+.settings-section > h3 {
+    margin-block: var(--app-space-8) var(--app-space-4);
+    font-size: var(--app-font-size-section);
+}
+
+.settings-section > .item + .item,
+.settings-section > .item + .item-list {
+    margin-top: var(--app-space-6);
+}
+
+.settings-section .empty {
+    padding-top: var(--app-space-4);
+}
+
+.settings-group {
+    padding-block: var(--app-space-1);
+}
+
+/* One setting: what it is at the start, its control at the end. */
+.settings-row {
+    display: flex;
+    gap: var(--app-space-2) var(--app-space-6);
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4rem;
+    padding-block: var(--app-space-3);
+    font-size: var(--app-font-size-body);
+    color: var(--app-text);
+}
+
+.settings-row:not(:first-child),
+.settings-week > .settings-row {
+    border-top: var(--app-rule);
+}
+
+.settings-label {
+    display: grid;
+    flex: 1;
+    gap: var(--app-space-1);
+    justify-items: start;
+    max-width: 54ch;
+}
+
+.settings-label:not(:has(*)),
+.settings-label > :first-child,
+.settings-week > summary,
+.settings-name {
+    font-weight: var(--app-weight-semibold);
+    color: var(--app-text);
+}
+
+.settings-row > input[type="number"] {
+    flex: none;
+    width: 6rem;
+    margin: 0;
+    text-align: end;
+}
+
+.settings-row > input[type="text"] {
+    flex: 0 1 20rem;
+    margin: 0;
+}
+
+.settings-row > select {
+    margin: 0;
+}
+
+.settings-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-block: var(--app-space-2) var(--app-space-3);
+}
+
+.settings-week > summary > .icon {
+    transition: rotate var(--app-motion-base) var(--app-motion-ease);
+}
+
+.settings-week[open] > summary > .icon {
+    rotate: 90deg;
+}
+
+.settings-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--app-space-3);
+    padding-bottom: var(--app-space-4);
+}
+
+.settings-weekday {
+    display: grid;
+    gap: var(--app-space-2);
+}
+
+.settings-weekday > .toggle-row {
+    gap: var(--app-space-2);
+}
+
+.settings-weekday > input {
+    text-align: center;
+}
+
+.settings-weekday:has(input:disabled) > .toggle-row {
+    color: var(--app-text-muted);
+}
+
+@media (width <= 1320px) {
+    .settings-stage {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .settings-artwork {
+        display: none;
+    }
+}
+
+@media (width <= 920px) {
+    .settings {
+        display: block;
+    }
+
+    .settings > .tab-index {
+        margin: 0 calc(-1 * var(--app-gutter)) var(--app-space-4);
+        padding-inline: var(--app-gutter);
+    }
+
+    .settings-stage {
+        display: block;
+    }
+
+    .settings-section > h2 {
+        display: none;
+    }
+}
+
+@media (width <= 480px) {
+    .settings-weekdays {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .settings-weekday {
+        grid-template-columns: minmax(0, 1fr) 6rem;
+        gap: var(--app-space-3);
+        align-items: center;
+        min-height: 3.25rem;
+    }
+
+    /* Padding makes the target; the margins keep it tucked under its label. */
+    .settings-link {
+        padding-block: var(--app-space-3);
+        margin-block: calc(-1 * var(--app-space-3));
+    }
+}

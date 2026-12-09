@@ -1,0 +1,159 @@
+/* Library: a search, what to show, and how to order it, over a grid of books. */
+.books-actions {
+    flex-direction: row-reverse;
+    gap: var(--app-space-4);
+}
+
+.books-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-3) var(--app-space-6);
+    align-items: center;
+}
+
+.books-control-search {
+    flex: 1 1 16rem;
+    max-width: 32rem;
+    padding-inline-end: var(--app-space-3);
+    border: var(--app-rule-field);
+}
+
+.books-secondary-controls {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: var(--app-space-3) var(--app-space-8);
+    align-items: center;
+    justify-content: space-between;
+}
+
+.books-cluster,
+.books-control {
+    position: relative;
+    display: flex;
+    flex: none;
+    gap: var(--app-space-3);
+    align-items: center;
+    white-space: nowrap;
+}
+
+.books-control > .books-control-select {
+    max-width: 13rem;
+    margin-top: 0;
+}
+
+/* The order's direction belongs to the sort beside it. */
+.books-sort-direction-btn {
+    --icon-size: 1.125rem;
+
+    gap: 0;
+    margin-inline: calc(-1 * var(--app-space-3) - 1px) var(--app-space-3);
+}
+
+.books-sort-direction-btn > .icon {
+    opacity: 0.35;
+}
+
+.books-sort-direction-btn[data-direction="asc"] .is-asc,
+.books-sort-direction-btn[data-direction="desc"] .is-desc {
+    opacity: 1;
+}
+
+.books-grid.is-grouped {
+    display: grid;
+    gap: calc(2 * var(--app-space-6));
+    padding-top: var(--app-space-3);
+}
+
+.books-group-heading {
+    padding-bottom: var(--app-space-4);
+}
+
+/* Until there are books to show: a landscape over its message. */
+.books-empty {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-4) var(--app-space-6);
+    align-items: center;
+    max-width: none;
+}
+
+.books-empty-landscape:has(+ .books-empty[hidden]) {
+    display: none;
+}
+
+#tab-books > .screen:has(> .books-empty:not([hidden])) {
+    grid-template-rows: auto auto minmax(15rem, 1fr) auto;
+    align-content: stretch;
+}
+
+/* While books are picked, the bar docks at the foot of the window. */
+.books-mass-edit-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    gap: var(--app-space-4);
+    align-items: center;
+    padding: var(--app-space-3) var(--app-gutter);
+    margin: auto calc(-1 * var(--app-gutter)) 0;
+    background: var(--app-surface);
+    border-top: var(--app-rule);
+}
+
+.books-mass-edit-bar > .btn-primary {
+    order: 1;
+}
+
+.books-mass-edit-bar > #booksMassEditAddVisibleBtn {
+    margin-inline-end: auto;
+}
+
+@media (width <= 1320px) {
+    .books-control-search {
+        flex-basis: 100%;
+        max-width: none;
+    }
+}
+
+@media (width <= 920px) {
+    .books-controls {
+        display: block;
+    }
+
+    .books-secondary-controls {
+        flex-wrap: nowrap;
+        gap: var(--app-space-6);
+        padding-block: var(--app-space-3);
+        padding-inline: var(--app-gutter);
+        margin-inline: calc(-1 * var(--app-gutter));
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .books-grid.is-grouped {
+        gap: var(--app-space-8);
+        padding-top: 0;
+    }
+
+    .books-mass-edit-bar {
+        bottom: calc(var(--app-size-nav) + env(safe-area-inset-bottom));
+        padding-block: var(--app-space-2);
+    }
+
+    .books-actions {
+        padding-block: var(--app-space-2);
+    }
+}
+
+@media (width <= 480px) {
+    .books-mass-edit-bar {
+        flex-wrap: wrap;
+        gap: var(--app-space-1) var(--app-space-3);
+    }
+
+    .books-mass-edit-bar > .btn-primary {
+        flex: 1;
+        white-space: nowrap;
+    }
+}

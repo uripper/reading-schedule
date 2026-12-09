@@ -10,7 +10,6 @@ import type {
 export function createCalendarRuntimeState(): CalendarRuntimeState {
     return {
         dates: {},
-        expectedFinishHighlightDate: "",
         index: 0,
         monthCellKeys: [],
         months: [],
@@ -28,6 +27,7 @@ export function createCalendarRuntimeState(): CalendarRuntimeState {
 function defaultCalendarHandlers(): CalendarHandlers {
     return {
         getBookById: () => null,
+        isDayOff: () => false,
         isSessionCompleted: () => false,
         listSessionBooks: () => [],
         onManualSessionAdded: () => false,
@@ -68,6 +68,7 @@ function resolvedPrimaryHandlers(
             handlers.getBookById,
             defaults.getBookById,
         ),
+        isDayOff: resolvedHandler(handlers.isDayOff, defaults.isDayOff),
         isSessionCompleted: resolvedHandler(
             handlers.isSessionCompleted,
             defaults.isSessionCompleted,

@@ -9,8 +9,10 @@ interface ActionConfirmField {
 interface ActionConfirmOptions {
     cancelLabel?: string;
     confirmLabel: string;
-    confirmStyle?: "remove" | "replan";
+    confirmStyle?: "danger";
     field?: ActionConfirmField;
+    /** Button focused first; Cancel unless set. */
+    initialFocus?: "confirm";
     message: string;
     title: string;
     warning?: string;
@@ -28,7 +30,10 @@ interface ConfirmDialogNodes {
     dialog: HTMLDialogElement;
 }
 
-type FinishConfirm = (confirmed: boolean) => void;
+/** Which button answered a dialog; "dismiss" is its X, Escape, or back. */
+export type ActionChoice = "cancel" | "confirm" | "dismiss";
+
+type FinishConfirm = (choice: ActionChoice) => void;
 
 function appendTextNode(
     parent: HTMLElement,
@@ -43,8 +48,9 @@ function appendTextNode(
 
 function titleBar(title: string): HTMLElement {
     const BAR = document.createElement("header");
-    BAR.className = "action-confirm-titlebar";
-    const TITLE = document.createElement("strong");
+    BAR.className = "dialog-header action-confirm-titlebar";
+    const TITLE = document.createElement("h2");
+    TITLE.className = "dialog-title";
     TITLE.id = TITLE_ID;
     TITLE.textContent = title;
     BAR.append(TITLE);
@@ -59,16 +65,23 @@ function buttonNode(className: string, label: string): HTMLButtonElement {
     return BUTTON;
 }
 
+function closeIcon(): HTMLElement {
+    const ICON = document.createElement("span");
+    ICON.className = "icon icon-x";
+    ICON.setAttribute("aria-hidden", "true");
+    return ICON;
+}
+
 function appendWarning(body: HTMLElement, warning: string | undefined): void {
     if (warning === undefined) {
         return;
     }
-    appendTextNode(body, "action-confirm-warning", warning);
+    appendTextNode(body, "dialog-warning action-confirm-warning", warning);
 }
 
 function dialogBody(options: ActionConfirmOptions): HTMLElement {
     const BODY = document.createElement("section");
-    BODY.className = "action-confirm-body";
+    BODY.className = "dialog-body";
     appendTextNode(BODY, "action-confirm-message", options.message);
     appendWarning(BODY, options.warning);
     BODY.append(...(options.field?.nodes ?? []));
@@ -81,13 +94,13 @@ function dialogActions(options: ActionConfirmOptions): {
     confirmButton: HTMLButtonElement;
 } {
     const ACTIONS = document.createElement("footer");
-    ACTIONS.className = "action-confirm-actions";
+    ACTIONS.className = "dialog-actions";
     const CANCEL_BUTTON = buttonNode(
-        "btn btn-cancel action-confirm-btn action-confirm-cancel",
+        "btn btn-quiet action-confirm-cancel",
         options.cancelLabel ?? CANCEL_LABEL,
     );
     const CONFIRM_BUTTON = buttonNode(
-        "btn btn-primary action-confirm-btn action-confirm-accept",
+        "btn btn-primary action-confirm-accept",
         options.confirmLabel,
     );
     if (options.confirmStyle !== undefined) {
@@ -109,10 +122,11 @@ function createConfirmDialog(
     DIALOG.setAttribute("aria-labelledby", TITLE_ID);
     const TITLE_BAR = titleBar(options.title);
     const CLOSE_BUTTON = buttonNode(
-        "btn btn-icon btn-cancel action-confirm-close",
-        "X",
+        "btn btn-icon btn-quiet action-confirm-close",
+        "",
     );
-    CLOSE_BUTTON.setAttribute("aria-label", "Cancel");
+    CLOSE_BUTTON.append(closeIcon());
+    CLOSE_BUTTON.setAttribute("aria-label", "Close");
     TITLE_BAR.append(CLOSE_BUTTON);
     const BODY = dialogBody(options);
     const ACTIONS = dialogActions(options);
@@ -153,17 +167,17 @@ function bindConfirmDialogEvents(
     finish: FinishConfirm,
 ): void {
     nodes.cancelButton.addEventListener("click", () => {
-        finish(false);
+        finish("cancel");
     });
     nodes.closeButton.addEventListener("click", () => {
-        finish(false);
+        finish("dismiss");
     });
     nodes.confirmButton.addEventListener("click", () => {
-        finish(true);
+        finish("confirm");
     });
     nodes.dialog.addEventListener("cancel", (event) => {
         event.preventDefault();
-        finish(false);
+        finish("dismiss");
     });
 }
 
@@ -182,43 +196,71 @@ function bindFieldEnter(
 
 function finishOnce(
     nodes: ConfirmDialogNodes,
-    resolve: (value: boolean) => void,
+    resolve: (value: ActionChoice) => void,
 ): FinishConfirm {
     let resolved = false;
-    return (confirmed: boolean): void => {
+    return (choice: ActionChoice): void => {
         if (resolved) {
             return;
         }
         resolved = true;
         closeDialog(nodes.dialog);
         removeDialog(nodes.dialog);
-        resolve(confirmed);
+        resolve(choice);
     };
 }
 
+function focusInitialButton(
+    nodes: ConfirmDialogNodes,
+    options: ActionConfirmOptions,
+): void {
+    if (options.initialFocus === "confirm") {
+        nodes.confirmButton.focus();
+        return;
+    }
+    nodes.cancelButton.focus();
+}
+
 /**
- * Opens the shared confirmation dialog and resolves with the selected action.
+ * Opens the shared dialog and tells its two buttons and dismissal apart.
  * @param options - Dialog copy and optional warning text.
- * @returns Whether the user confirmed the action.
+ * @returns How the reader answered.
  */
-export function confirmAction(options: ActionConfirmOptions): Promise<boolean> {
+export function chooseAction(
+    options: ActionConfirmOptions,
+): Promise<ActionChoice> {
     return new Promise((resolve) => {
         const NODES = createConfirmDialog(options);
         const FINISH = finishOnce(NODES, resolve);
         const FIELD = options.field;
-        bindConfirmDialogEvents(NODES, (confirmed) => {
-            if (!confirmed || FIELD === undefined || FIELD.accepts()) {
-                FINISH(confirmed);
+        bindConfirmDialogEvents(NODES, (choice) => {
+            if (
+                choice !== "confirm" ||
+                FIELD === undefined ||
+                FIELD.accepts()
+            ) {
+                FINISH(choice);
             }
         });
         openDialog(NODES.dialog);
         if (FIELD === undefined) {
-            NODES.cancelButton.focus();
+            focusInitialButton(NODES, options);
             return;
         }
         bindFieldEnter(FIELD.input, NODES.confirmButton);
         FIELD.input.focus();
     });
+}
+
+/**
+ * Opens the shared confirmation dialog.
+ * @param options - Dialog copy and optional warning text.
+ * @returns Whether the user confirmed the action.
+ */
+export async function confirmAction(
+    options: ActionConfirmOptions,
+): Promise<boolean> {
+    return (await chooseAction(options)) === "confirm";
 }
 
 /**
@@ -231,7 +273,7 @@ export function confirmDestructiveAction(
 ): Promise<boolean> {
     return confirmAction({
         ...options,
-        confirmStyle: "remove",
+        confirmStyle: "danger",
         warning: DESTRUCTIVE_WARNING,
     });
 }

@@ -68,7 +68,7 @@ export async function resolveTransferConflicts(
     }
     const REMOVE_LINKS = await confirmAction({
         confirmLabel: "Remove links and move",
-        confirmStyle: "remove",
+        confirmStyle: "danger",
         message: `Remove these After Book links and move only the selected books? ${LINES}.`,
         title: "Remove reading order links?",
     });

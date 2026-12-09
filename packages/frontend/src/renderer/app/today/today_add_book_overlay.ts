@@ -1,3 +1,6 @@
+/** Picks a library book to read today. */
+import type { ArtworkIdentity } from "../../artwork/artwork-seed.ts";
+import { createCover } from "../../books/cover-node.ts";
 import { el } from "../../dom.ts";
 
 const EMPTY_TEXT = "";
@@ -5,10 +8,13 @@ const NO_RESULTS_TEXT = "No matching books.";
 const DIALOG_ID = "todayAddBookDialog";
 const QUERY_INPUT_ID = "todayAddBookQuery";
 const RESULTS_ID = "todayAddBookResults";
+const TITLE_ID = "todayAddBookTitle";
+const ACTIVE_OPTION = "aria-activedescendant";
 const CLOSE_BUTTON_ID = "todayAddBookClose";
 
 export interface TodayAddBookOption {
     bookId: string;
+    artwork: ArtworkIdentity;
     coverSrc: string;
     title: string;
 }
@@ -38,17 +44,18 @@ function createDialogShell(): HTMLDialogElement {
     const DIALOG = document.createElement("dialog");
     DIALOG.id = DIALOG_ID;
     DIALOG.className = "today-add-dialog";
+    DIALOG.setAttribute("aria-labelledby", TITLE_ID);
     DIALOG.innerHTML = `
-      <form class="today-add-dialog-form" method="dialog">
-        <header class="today-add-dialog-header">
-          <h2 class="today-add-title">Add Book To Today</h2>
-          <p class="today-add-subtitle">Type to filter your library, then pick a book.</p>
+      <form method="dialog">
+        <header class="dialog-header">
+          <h2 id="${TITLE_ID}" class="dialog-title">Add Book To Today</h2>
         </header>
-        <label class="today-add-query-label" for="${QUERY_INPUT_ID}">Search library</label>
-        <input id="${QUERY_INPUT_ID}" class="today-add-query" type="search" autocomplete="off" placeholder="Start typing a title" />
-        <div id="${RESULTS_ID}" class="today-add-results" role="listbox" aria-label="Books to add"></div>
-        <footer class="today-add-footer">
-          <button id="${CLOSE_BUTTON_ID}" class="btn btn-cancel" type="button">Cancel</button>
+        <p class="hint-text">Type to filter your library, then pick a book.</p>
+        <label for="${QUERY_INPUT_ID}">Search library</label>
+        <input id="${QUERY_INPUT_ID}" type="search" autocomplete="off" placeholder="Start typing a title" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="${RESULTS_ID}" />
+        <div id="${RESULTS_ID}" class="list today-add-results" role="listbox" aria-label="Books to add"></div>
+        <footer class="dialog-actions">
+          <button id="${CLOSE_BUTTON_ID}" class="btn btn-quiet" type="button">Cancel</button>
         </footer>
       </form>
     `;
@@ -94,23 +101,9 @@ function visibleOptions(queryInput: HTMLInputElement): TodayAddBookOption[] {
 
 function noResultsRow(): HTMLElement {
     const ROW = document.createElement("p");
-    ROW.className = "today-add-empty";
+    ROW.className = "empty";
     ROW.textContent = NO_RESULTS_TEXT;
     return ROW;
-}
-
-function optionCover(option: TodayAddBookOption): HTMLElement {
-    if (option.coverSrc !== EMPTY_TEXT) {
-        const IMG = document.createElement("img");
-        IMG.className = "today-add-cover";
-        IMG.src = option.coverSrc;
-        IMG.alt = EMPTY_TEXT;
-        return IMG;
-    }
-    const FALLBACK = document.createElement("span");
-    FALLBACK.className = "today-add-cover today-add-cover-fallback";
-    FALLBACK.textContent = option.title.slice(0, 1).toUpperCase() || "+";
-    return FALLBACK;
 }
 
 function pickAndClose(refs: OverlayDomRefs, bookId: string): void {
@@ -125,14 +118,22 @@ function rowNode(
 ): HTMLButtonElement {
     const ROW = document.createElement("button");
     ROW.type = "button";
-    ROW.className = "today-add-option";
+    ROW.className = "list-row today-add-option";
     ROW.dataset.bookId = option.bookId;
-    ROW.classList.toggle("is-active", isActive);
+    ROW.id = `${RESULTS_ID}-${option.bookId}`;
+    ROW.setAttribute("role", "option");
     ROW.setAttribute("aria-selected", String(isActive));
-    ROW.append(optionCover(option));
+    ROW.append(
+        createCover({
+            artwork: option.artwork,
+            loading: "lazy",
+            src: option.coverSrc,
+            title: option.title,
+        }),
+    );
 
     const TITLE = document.createElement("span");
-    TITLE.className = "today-add-option-title";
+    TITLE.className = "book-name itinerary-title";
     TITLE.textContent = option.title;
     ROW.append(TITLE);
 
@@ -159,6 +160,7 @@ function renderRows(refs: OverlayDomRefs): void {
     const VISIBLE = visibleOptions(refs.queryInput);
     if (VISIBLE.length === 0) {
         refs.results.replaceChildren(noResultsRow());
+        refs.queryInput.removeAttribute(ACTIVE_OPTION);
         return;
     }
     const ACTIVE_INDEX = normalizedActiveIndex(
@@ -169,6 +171,10 @@ function renderRows(refs: OverlayDomRefs): void {
         return rowNode(refs, option, index === ACTIVE_INDEX);
     });
     refs.results.replaceChildren(...NODES);
+    const ACTIVE_NODE = NODES[ACTIVE_INDEX];
+    if (ACTIVE_NODE !== undefined) {
+        refs.queryInput.setAttribute(ACTIVE_OPTION, ACTIVE_NODE.id);
+    }
 }
 
 function movedIndex(activeIndex: number, delta: number, total: number): number {

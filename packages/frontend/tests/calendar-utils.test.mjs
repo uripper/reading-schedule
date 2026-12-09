@@ -35,3 +35,13 @@ test("dateHeading formats day keys using local calendar date", () => {
     const EXPECTED = headingFormatter().format(LOCAL_DATE);
     assert.equal(dateHeading("2026-02-23"), EXPECTED);
 });
+
+test("dateHeading can shorten the weekday and month", () => {
+    const EXPECTED = new Date(2026, 1, 23).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        weekday: "short",
+        year: "numeric",
+    });
+    assert.equal(dateHeading("2026-02-23", "short"), EXPECTED);
+});

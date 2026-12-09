@@ -15,10 +15,10 @@ function closeOnBlur(menu: HTMLDetailsElement, event: FocusEvent): void {
 }
 
 /** Builds the keyboard-accessible trigger for the disclosure. */
-function menuTrigger(): HTMLElement {
+function menuTrigger(title: string): HTMLElement {
     const TRIGGER = document.createElement("summary");
-    TRIGGER.className = "btn btn-icon btn-quiet day-session-menu-trigger";
-    TRIGGER.setAttribute("aria-label", "Session actions");
+    TRIGGER.className = "btn btn-icon";
+    TRIGGER.setAttribute("aria-label", `Session actions: ${title}`);
     const ICON = document.createElement("span");
     ICON.className = "icon icon-ellipsis";
     ICON.setAttribute("aria-hidden", "true");
@@ -33,7 +33,7 @@ function libraryAction(
 ): HTMLButtonElement {
     const LIBRARY = document.createElement("button");
     LIBRARY.type = "button";
-    LIBRARY.className = "btn btn-primary day-session-library";
+    LIBRARY.className = "menu-option menu-option-inline";
     LIBRARY.textContent = "See book in library";
     const MENU = menu;
     LIBRARY.onclick = () => {
@@ -44,10 +44,10 @@ function libraryAction(
 }
 
 /** Builds the single-action overflow menu for a session with a Library book. */
-export function sessionMenu(bookId: string): HTMLDetailsElement {
+export function sessionMenu(bookId: string, title: string): HTMLDetailsElement {
     const MENU = document.createElement("details");
     MENU.className = "day-session-menu";
-    const TRIGGER = menuTrigger();
+    const TRIGGER = menuTrigger(title);
     MENU.addEventListener("focusout", (event) => {
         closeOnBlur(MENU, event);
     });
@@ -57,11 +57,13 @@ export function sessionMenu(bookId: string): HTMLDetailsElement {
             TRIGGER.focus();
         }
     };
-    const ACTION = libraryAction(bookId, MENU);
-    ACTION.dataset.floatingWidth = CONTENT_WIDTH;
+    const ACTIONS = document.createElement("div");
+    ACTIONS.className = "menu";
+    ACTIONS.dataset.floatingWidth = CONTENT_WIDTH;
+    ACTIONS.append(libraryAction(bookId, MENU));
     MENU.addEventListener("toggle", () => {
-        syncFloatingMenu(ACTION, TRIGGER, MENU.open);
+        syncFloatingMenu(ACTIONS, TRIGGER, MENU.open);
     });
-    MENU.append(TRIGGER, ACTION);
+    MENU.append(TRIGGER, ACTIONS);
     return MENU;
 }

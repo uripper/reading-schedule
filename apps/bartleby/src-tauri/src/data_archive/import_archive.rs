@@ -18,9 +18,9 @@ pub(super) fn import_archive_json_to_directory(
     payload_json: &str,
 ) -> Result<AppDataImportResult, String> {
     let archive = parse_archive(payload_json)?;
-    let stage_directory = stage_directory_path(data_directory)?;
-    write_archive_to_directory(&stage_directory, &archive)?;
-    let import_result = apply_staged_archive(data_directory, &stage_directory)
+    let stage_directory = stage_directory_path(data_directory);
+    let import_result = write_archive_to_directory(&stage_directory, &archive)
+        .and_then(|()| apply_staged_archive(data_directory, &stage_directory))
         .map(|verification| app_data_import_result(&archive, verification));
     let _ = fs::remove_dir_all(&stage_directory);
     import_result
@@ -141,15 +141,9 @@ fn apply_staged_archive(
     Ok(import_verify::active_workspace_counts(&persisted_state))
 }
 
-fn stage_directory_path(data_directory: &Path) -> Result<PathBuf, String> {
-    let parent_directory = data_directory
-        .parent()
-        .ok_or_else(|| "Unable to locate app data parent directory.".to_string())?;
-    let directory_name = data_directory
-        .file_name()
-        .and_then(|value| value.to_str())
-        .ok_or_else(|| "Unable to resolve app data directory name.".to_string())?;
-    Ok(parent_directory.join(format!("{directory_name}.import-stage-{}", Uuid::new_v4())))
+/// Inside the data directory, because Android apps cannot write beside it.
+fn stage_directory_path(data_directory: &Path) -> PathBuf {
+    data_directory.join(format!("import-stage-{}", Uuid::new_v4()))
 }
 
 fn sync_staged_cover_files(stage_directory: &Path, data_directory: &Path) -> Result<(), String> {

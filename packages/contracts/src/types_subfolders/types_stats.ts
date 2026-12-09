@@ -13,6 +13,9 @@ export interface StatsSnapshot {
     completionRatePercent: number;
     currentStreakDays: number;
     finishedThisYearCount: number;
+    /** Books already read in each month, without planned finishes. */
+    monthlyFinished: number[];
+    /** Books already read plus planned finishes in each month. */
     monthlyFinishes: number[];
     plannedFinishCount: number;
     projectedFinishCount: number;

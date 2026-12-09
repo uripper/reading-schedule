@@ -1,0 +1,36 @@
+/* The library picker that adds a book to today. */
+.today-add-dialog > form {
+    display: grid;
+    gap: var(--app-space-2);
+}
+
+.today-add-results {
+    max-height: 45dvh;
+    margin-top: var(--app-space-2);
+    overflow: auto;
+    border-bottom: var(--app-rule);
+}
+
+.today-add-results > .empty {
+    padding-block: var(--app-space-4);
+}
+
+.today-add-option {
+    padding: 0.375rem var(--app-space-3);
+}
+
+.today-add-option > .cover {
+    width: 2.5rem;
+}
+
+.today-add-option:last-child {
+    border-bottom: 0;
+}
+
+.today-add-dialog .dialog-header {
+    margin-bottom: 0;
+}
+
+.today-add-dialog .dialog-actions {
+    padding-top: var(--app-space-2);
+}

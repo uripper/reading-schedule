@@ -1,0 +1,45 @@
+/* Segmented control: options joined into one raised strip; the chosen one is filled. */
+.segmented {
+    display: inline-flex;
+    min-width: 0;
+    background: var(--app-raised);
+    border: var(--app-rule-field);
+}
+
+.segmented-option {
+    flex: 1 0 auto;
+    min-width: var(--app-size-compact);
+    min-height: calc(var(--app-size-control) - 2px);
+    padding: 0 var(--app-space-3);
+    font-size: var(--app-font-size-label);
+    color: var(--app-text-muted);
+    background: transparent;
+    border: 0;
+    border-inline-start: var(--app-rule);
+    transition:
+        color var(--app-motion-fast) var(--app-motion-ease),
+        background-color var(--app-motion-fast) var(--app-motion-ease);
+}
+
+.segmented-option:first-child {
+    border-inline-start: 0;
+}
+
+.segmented-option:hover {
+    color: var(--app-text);
+    background: var(--app-raised-hover);
+}
+
+.segmented-option:is(
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-checked="true"]
+) {
+    font-weight: var(--app-weight-semibold);
+    color: var(--app-accent-ink);
+    background: var(--app-text-muted);
+}
+
+.segmented-option:focus-visible {
+    outline-offset: -2px;
+}

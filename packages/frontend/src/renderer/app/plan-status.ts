@@ -37,22 +37,26 @@ function incompletePlanMessage(data: PlannerRunData): string {
  * @param args - Planner data and status sink.
  */
 export function applyPlanResultStatus(args: {
+    addLog: RunPlanGenerationArgs["addLog"];
     data: PlannerRunData;
     /** Names books that will miss their deadlines; empty when none will. */
     deadlineWarning?: string | undefined;
     setStatus: RunPlanGenerationArgs["setStatus"];
+    showDeadlineWarning?: RunPlanGenerationArgs["showDeadlineWarning"];
     statusSuccessMessage: string;
 }): void {
     if (args.data.summary?.status === INCOMPLETE_STATUS_NAME) {
         args.setStatus(incompletePlanMessage(args.data), true, "error");
         return;
     }
-    const MESSAGE = successMessage(args.data, args.statusSuccessMessage);
+    args.setStatus(
+        successMessage(args.data, args.statusSuccessMessage),
+        false,
+        "success",
+    );
     const WARNING = args.deadlineWarning ?? "";
-    if (WARNING !== "" && MESSAGE !== EMPTY_TODAY_MESSAGE) {
-        // The update itself succeeded, so only the text is shown as a problem.
-        args.setStatus(WARNING, true, "success");
-        return;
+    if (WARNING !== "") {
+        args.addLog(WARNING);
     }
-    args.setStatus(MESSAGE, false, "success");
+    args.showDeadlineWarning?.(WARNING);
 }

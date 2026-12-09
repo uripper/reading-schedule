@@ -139,7 +139,10 @@ function searchRow(row, query) {
 function chooseResult(row, title) {
     const RESULT = row.element
         .querySelectorAll("li")
-        .find((item) => item.textContent.includes(title));
+        .find(
+            (item) =>
+                item.querySelector(".menu-option-title").textContent === title,
+        );
     assert.ok(RESULT);
     RESULT.click();
 }

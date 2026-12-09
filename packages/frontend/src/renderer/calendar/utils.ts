@@ -165,19 +165,38 @@ function parseDayKey(dateKey: string): Date | null {
 }
 
 /**
+ * Moves a day key by whole days.
+ * @param dateKey - Day key in `YYYY-MM-DD` format.
+ * @param days - Days to move, negative for earlier.
+ * @returns Moved day key, or the same text when it is not a day.
+ */
+export function shiftedDayKey(dateKey: string, days: number): string {
+    const DATE = parseDayKey(dateKey);
+    if (DATE === null) {
+        return dateKey;
+    }
+    DATE.setDate(DATE.getDate() + days);
+    return dayKey(DATE);
+}
+
+/**
  * Formats date key for calendar details heading.
  * @param dateKey - Day key in `YYYY-MM-DD` format.
+ * @param names - Whether the weekday and month are spelled out.
  * @returns Human-readable heading string.
  */
-export function dateHeading(dateKey: string): string {
+export function dateHeading(
+    dateKey: string,
+    names: "long" | "short" = "long",
+): string {
     const DATE = parseDayKey(dateKey);
     if (DATE === null) {
         return dateKey;
     }
     const FORMATTER = new Intl.DateTimeFormat(undefined, {
         day: "numeric",
-        month: "long",
-        weekday: "long",
+        month: names,
+        weekday: names,
         year: "numeric",
     });
     return FORMATTER.format(DATE);

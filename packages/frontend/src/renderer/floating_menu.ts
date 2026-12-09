@@ -24,9 +24,9 @@ const OPEN_CLASS = "has-items";
 const POPOVER_ATTR = "popover";
 const POPOVER_MODE = "manual";
 const POPOVER_OPEN_SELECTOR = ":popover-open";
-const OFFSET_TOKEN = "--token-control-menuOffset";
-const PADDING_TOKEN = "--token-control-menuViewportPadding";
-const MAX_HEIGHT_TOKEN = "--token-control-menuMaxHeight";
+const OFFSET_TOKEN = "--app-menu-offset";
+const PADDING_TOKEN = "--app-menu-margin";
+const MAX_HEIGHT_TOKEN = "--app-size-menu";
 const FALLBACK_OFFSET_PX = 4;
 const FALLBACK_PADDING_PX = 8;
 const FALLBACK_MAX_HEIGHT_PX = 320;
@@ -46,8 +46,14 @@ type MenuMetrics = {
     paddingPx: number;
 };
 
+function rootFontPixels(): number {
+    return Number.parseFloat(
+        getComputedStyle(document.documentElement).fontSize,
+    );
+}
+
 /**
- * Reads a pixel-valued design token from the menu's computed style.
+ * Reads a design token's length, in pixels, from the menu's computed style.
  * @param menu - Menu element inheriting the tokens.
  * @param name - Custom property name.
  * @param fallbackPx - Value used when the token is missing.
@@ -58,13 +64,15 @@ function tokenPixels(
     name: string,
     fallbackPx: number,
 ): number {
-    const VALUE = Number.parseFloat(
-        getComputedStyle(menu).getPropertyValue(name),
-    );
-    if (Number.isFinite(VALUE)) {
-        return VALUE;
+    const TEXT = getComputedStyle(menu).getPropertyValue(name).trim();
+    const VALUE = Number.parseFloat(TEXT);
+    if (!Number.isFinite(VALUE)) {
+        return fallbackPx;
     }
-    return fallbackPx;
+    if (TEXT.endsWith("rem")) {
+        return VALUE * rootFontPixels();
+    }
+    return VALUE;
 }
 
 /**

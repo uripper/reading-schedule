@@ -9,6 +9,7 @@ const EMPTY_INDEX = -1;
 const HOME_INDEX = 0;
 const STEP_PREVIOUS = -1;
 const STEP_NEXT = 1;
+const SWIPE_MIN_PX = 40;
 
 /**
  * Callback used when the carousel selects a different book.
@@ -25,18 +26,13 @@ type TrackNavigationActions = {
  * @param index - Current selected index.
  * @param delta - Signed movement amount.
  * @param total - Total selectable books.
- * @returns Wrapped index inside the valid range.
+ * @returns Adjacent index, wrapping between the first and last books.
  */
-function wrappedIndex(index: number, delta: number, total: number): number {
+function adjacentIndex(index: number, delta: number, total: number): number {
     if (total <= 0) {
         return HOME_INDEX;
     }
-    const NEXT_INDEX = index + delta;
-    let wrapped = NEXT_INDEX % total;
-    if (wrapped < 0) {
-        wrapped += total;
-    }
-    return wrapped;
+    return (index + delta + total) % total;
 }
 
 /**
@@ -71,7 +67,10 @@ function moveSelection(
         return;
     }
     const CURRENT_INDEX = selectedIndex(model);
-    const NEXT_INDEX = wrappedIndex(CURRENT_INDEX, delta, model.books.length);
+    const NEXT_INDEX = adjacentIndex(CURRENT_INDEX, delta, model.books.length);
+    if (NEXT_INDEX === CURRENT_INDEX) {
+        return;
+    }
     const BOOK_ID = bookIdAt(model, NEXT_INDEX);
     if (BOOK_ID === null) {
         return;
@@ -143,15 +142,35 @@ function bindTrackKeydown(args: {
     };
 }
 
-function bindTrackButtons(args: {
-    previousButton: HTMLButtonElement;
-    nextButton: HTMLButtonElement;
-    actions: TrackNavigationActions;
-}): void {
-    const PREVIOUS_BUTTON = args.previousButton;
-    const NEXT_BUTTON = args.nextButton;
-    PREVIOUS_BUTTON.onclick = args.actions.selectPrevious;
-    NEXT_BUTTON.onclick = args.actions.selectNext;
+/** Moves the selection when the reader swipes the artwork sideways. */
+function bindArtworkSwipe(actions: TrackNavigationActions): void {
+    const ARTWORK = document.getElementById("todayArtwork");
+    if (ARTWORK === null) {
+        return;
+    }
+    let start: { x: number; y: number } | null = null;
+    ARTWORK.onpointerdown = (event) => {
+        start = null;
+        if (event.pointerType !== "mouse") {
+            start = { x: event.clientX, y: event.clientY };
+        }
+    };
+    ARTWORK.onpointerup = (event) => {
+        if (start === null) {
+            return;
+        }
+        const ACROSS = event.clientX - start.x;
+        const DOWN = event.clientY - start.y;
+        start = null;
+        if (Math.abs(ACROSS) < Math.max(SWIPE_MIN_PX, Math.abs(DOWN))) {
+            return;
+        }
+        if (ACROSS < 0) {
+            actions.selectNext();
+            return;
+        }
+        actions.selectPrevious();
+    };
 }
 
 function carouselNavigationActions(
@@ -169,7 +188,7 @@ function carouselNavigationActions(
 }
 
 /**
- * Binds keyboard and previous/next navigation controls for the Today carousel.
+ * Binds arrow keys and swipes for the Today carousel.
  * @param model - Current carousel model.
  * @param selectBook - Selection callback for moving between books.
  */
@@ -177,15 +196,9 @@ export function bindCarouselNavigation(
     model: TodayCarouselModel,
     selectBook: SelectTodayBook,
 ): void {
-    const PREV = el<HTMLButtonElement>("todayCarouselPrev");
-    const NEXT = el<HTMLButtonElement>("todayCarouselNext");
     const TRACK = el<HTMLElement>("todayCarouselTrack");
     const ACTIONS = carouselNavigationActions(model, selectBook);
-    bindTrackButtons({
-        actions: ACTIONS,
-        nextButton: NEXT,
-        previousButton: PREV,
-    });
+    bindArtworkSwipe(ACTIONS);
     bindTrackKeydown({
         actions: ACTIONS,
         model,

@@ -1,7 +1,8 @@
 import type { BookFormRefs, BookStatus } from "@reading-schedule/contracts";
 import { setDateInputValue, syncDateInputDisabled } from "../date_control.ts";
-import { COVER_PLACEHOLDER, WORDS_PER_PAGE } from "./constants.ts";
-import { resolveCoverSource } from "./cover-source.ts";
+import { WORDS_PER_PAGE } from "./constants.ts";
+import { reserveImageShape } from "./cover-shapes.ts";
+import { isLocalAssetSource, resolveCoverSource } from "./cover-source.ts";
 import { pagesFromPercent, percentFromPages } from "./progress-rounding.ts";
 import { SHELF_SELECT_CREATE_NEW } from "./shelf.ts";
 import {
@@ -29,13 +30,13 @@ const PROGRESS_MAX = 100;
 export function setCoverPreview(refs: BookFormRefs, src: string): void {
     const PREVIEW = refs.coverPreview;
     const RESOLVED_SRC = resolveCoverSource(src);
-    const HAS_SRC = RESOLVED_SRC !== "";
-    if (HAS_SRC) {
-        PREVIEW.src = RESOLVED_SRC;
-    } else {
-        PREVIEW.src = COVER_PLACEHOLDER;
+    PREVIEW.crossOrigin = isLocalAssetSource(RESOLVED_SRC) ? "anonymous" : null;
+    PREVIEW.src = RESOLVED_SRC;
+    const PANEL = PREVIEW.parentElement;
+    if (RESOLVED_SRC !== "" && PANEL) {
+        reserveImageShape(PANEL, PREVIEW);
     }
-    PREVIEW.classList.toggle("is-empty", !HAS_SRC);
+    PREVIEW.classList.toggle("is-empty", RESOLVED_SRC === "");
 }
 
 /**

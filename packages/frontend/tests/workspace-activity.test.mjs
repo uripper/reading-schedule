@@ -153,5 +153,5 @@ test("the header shows every workspace's minutes against the daily goal", (conte
         sessions: [{ ended_at: new Date().toISOString(), minutes: 20 }],
     });
 
-    assert.equal(FIND("todayGoalText").textContent, "30/30 Minutes");
+    assert.equal(FIND("todayGoalText").textContent, "30 / 30 min");
 });

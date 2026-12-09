@@ -118,6 +118,8 @@ export interface PlanCommonArgs extends PlannerInputCollectors {
     plannerApi: Pick<PlannerApi, "generate">;
     /** Status callback used to publish user-visible loading or error messages. */
     setStatus: SetStatus;
+    /** Shows the late-book warning, or withdraws it when the message is empty. */
+    showDeadlineWarning?(this: void, message: string): void;
 }
 
 /** Inputs required to run plan generation with status and announcement handling. */

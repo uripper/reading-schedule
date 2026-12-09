@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="color-scheme" content="dark" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Bartleby</title>
     <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
     <link rel="stylesheet" href="styles.css" />
@@ -12,321 +12,277 @@
     <a class="skip-link" href="#mainContent">Skip to main content</a>
     <div id="appLoadingOverlay" class="app-loading-overlay" role="status" aria-live="polite">
       <div class="app-loading-card">
-        <span class="icon app-loading-icon" aria-hidden="true"></span>
+        <span class="meter app-loading-meter" aria-hidden="true"></span>
         <span id="appLoadingText" class="app-loading-text">Loading Bartleby…</span>
       </div>
     </div>
 
     <header class="app-header" role="banner">
-      <div class="neo-brand-wrap">
-        <img class="neo-brand-logo" src="assets/logo.svg" alt="Bartleby logo" width="94" height="92" />
-        <p class="neo-brand-text">BARTLEBY</p>
+      <div class="brand">
+        <img class="brand-logo" src="assets/logo.svg" alt="Bartleby logo" width="94" height="92" />
+        <p class="brand-name">Bartleby</p>
       </div>
-      <div class="neo-metrics" aria-label="Today Metrics">
-        <section id="headerStreakMetric" class="neo-metric neo-metric-streak">
-          <span id="headerStreakFlame" class="neo-metric-icon" aria-hidden="true">
-            <span class="icon icon-flame"></span>
-          </span>
-          <p id="streakText" class="neo-metric-streak-value">
-            <span class="neo-metric-streak-value">0</span>
-            <span class="neo-metric-streak-text">Day Streak</span>
-          </p>
-        </section>
-        <section class="neo-metric neo-metric-goal">
-          <span
-            id="headerGoalIndicator"
-            class="neo-metric-indicator"
-            aria-hidden="true"
-          ></span>
-          <div class="neo-metric-copy">
-            <p class="neo-metric-title">Daily Goal</p>
-            <p id="todayGoalText" class="neo-metric-value">
-              0/30 Minutes
-            </p>
-          </div>
-        </section>
-        <section id="headerSessionsMetric" class="neo-metric neo-metric-sessions">
-          <span
-            id="headerSessionsIndicator"
-            class="neo-metric-indicator"
-            aria-hidden="true"
-          ></span>
-          <div class="neo-metric-copy">
-            <p class="neo-metric-title">Sessions</p>
-            <div id="headerSessionsDots" class="neo-session-dots"></div>
-            <p id="headerSessionsStatus" class="visually-hidden">0/0 logged</p>
-          </div>
-        </section>
-      </div>
-      <div class="neo-header-actions">
-        <label id="workspaceSelectWrap" class="workspace-select-wrap" hidden>
-          <span class="workspace-select-label">Workspace</span>
-          <select id="workspaceSelect" class="workspace-select"></select>
+      <nav class="tabs" role="tablist" aria-label="Main Tabs" id="primaryTabs">
+        <button
+          id="tab-btn-today"
+          class="tab tab-link is-active"
+          type="button"
+          data-tab="today"
+          role="tab"
+          aria-selected="true"
+          aria-controls="tab-today"
+          tabindex="0"
+        >
+          Today
+        </button>
+        <button
+          id="tab-btn-books"
+          class="tab tab-link"
+          type="button"
+          data-tab="books"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-books"
+          tabindex="-1"
+        >
+          Library
+        </button>
+        <button
+          id="tab-btn-schedule"
+          class="tab tab-link"
+          type="button"
+          data-tab="schedule"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-schedule"
+          tabindex="-1"
+        >
+          Schedule
+        </button>
+        <button
+          id="tab-btn-stats"
+          class="tab tab-link"
+          type="button"
+          data-tab="stats"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-stats"
+          tabindex="-1"
+        >
+          Stats
+        </button>
+        <button
+          id="tab-btn-settings"
+          class="tab tab-link"
+          type="button"
+          data-tab="settings"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-settings"
+          tabindex="-1"
+        >
+          Settings
+        </button>
+      </nav>
+      <div class="header-actions">
+        <label id="workspaceSelectWrap" hidden>
+          <span class="visually-hidden">Workspace</span>
+          <select id="workspaceSelect" class="workspace-select select-plain"></select>
         </label>
-        <button id="helpBtn" class="btn btn-primary neo-help-btn" type="button">
+        <button id="helpBtn" class="btn btn-quiet" type="button">
           Help/Logs
         </button>
         <output id="status" class="visually-hidden" aria-live="polite"></output>
       </div>
     </header>
 
-    <nav class="tabs" role="tablist" aria-label="Main Tabs" id="primaryTabs">
-      <button
-        id="tab-btn-today"
-        class="tab is-active"
-        type="button"
-        data-tab="today"
-        role="tab"
-        aria-selected="true"
-        aria-controls="tab-today"
-        tabindex="0"
-      >
-        Today
-      </button>
-      <button
-        id="tab-btn-books"
-        class="tab"
-        type="button"
-        data-tab="books"
-        role="tab"
-        aria-selected="false"
-        aria-controls="tab-books"
-        tabindex="-1"
-      >
-        Library
-      </button>
-      <button
-        id="tab-btn-schedule"
-        class="tab"
-        type="button"
-        data-tab="schedule"
-        role="tab"
-        aria-selected="false"
-        aria-controls="tab-schedule"
-        tabindex="-1"
-      >
-        Schedule
-      </button>      
-      <button
-        id="tab-btn-stats"
-        class="tab"
-        type="button"
-        data-tab="stats"
-        role="tab"
-        aria-selected="false"
-        aria-controls="tab-stats"
-        tabindex="-1"
-      >
-        Stats
-      </button>
-      <button
-        id="tab-btn-settings"
-        class="tab"
-        type="button"
-        data-tab="settings"
-        role="tab"
-        aria-selected="false"
-        aria-controls="tab-settings"
-        tabindex="-1"
-      >
-        Settings
-      </button>
-    </nav>
-
     <main id="mainContent" tabindex="-1">
       <section
         id="tab-today"
-        class="panel is-active"
+        class="panel is-active today"
         role="tabpanel"
         aria-labelledby="tab-btn-today"
         tabindex="-1"
       >
-        <div id="todayCarouselSection" class="today-carousel-shell">
-          <div class="today-carousel-row">
-            <button
-              id="todayCarouselPrev"
-              class="btn btn-compact today-carousel-nav"
-              type="button"
-              aria-label="Previous book"
-            >
-              <span class="icon icon-chevron-left" aria-hidden="true"></span>
-            </button>
-            <div
-              id="todayCarouselTrack"
-              class="today-carousel-track"
-              tabindex="0"
-              role="listbox"
-              aria-label="Today's scheduled books"
-            ></div>
-            <button
-              id="todayCarouselNext"
-              class="btn btn-compact today-carousel-nav"
-              type="button"
-              aria-label="Next book"
-            >
-              <span class="icon icon-chevron-right" aria-hidden="true"></span>
-            </button>
+        <div class="page-heading">
+          <h1 class="page-title">Today</h1>
+          <div class="page-heading-aside today-metrics" aria-label="Today Metrics" role="group">
+            <p id="headerStreakMetric">
+              Streak <strong id="streakText">0 days</strong>
+            </p>
+            <p class="today-goal">
+              Daily goal <strong id="todayGoalText">0 / 30 min</strong>
+              <progress
+                id="todayGoalMeter"
+                class="meter"
+                max="100"
+                value="0"
+                aria-label="Daily goal"
+              ></progress>
+            </p>
           </div>
-          <p id="todayCarouselEmpty" class="hint-text" hidden>
-            No sessions scheduled for today. Add books and update your plan to
-            see today&apos;s carousel.
-          </p>
-          <p id="todayActiveBookBar" class="today-active-book-bar">
-            No book selected
-          </p>
-          <section id="todayFocusPanel" class="today-focus-panel">
-            <article id="todayMinutesOval" class="today-session-time">
-              <p class="today-control-label">Planned time</p>
-              <div class="today-minutes-value-row">
-                <span id="todayMinutesValue" class="today-minutes-value">0</span>
-                <input
-                  id="todayMinutesInput"
-                  class="today-minutes-inline-input"
-                  type="number"
-                  min="0"
-                  step="1"
-                  hidden
-                  aria-label="Planned minutes"
-                />
-                <button
-                  id="todayMinutesEditBtn"
-                  class="btn btn-icon btn-quiet today-minutes-edit-btn"
-                  type="button"
-                  aria-label="Edit planned minutes"
-                  data-mode="edit"
-                ></button>
-                <span class="today-minutes-unit" aria-hidden="true">min</span>
+        </div>
+        <div class="today-stage">
+          <div id="todayArtwork" class="today-artwork">
+            <canvas id="todayArtworkCanvas" class="landscape-stage today-artwork-canvas" aria-hidden="true"></canvas>
+            <div id="todayStageCover" class="today-cover"></div>
+          </div>
+          <section id="todayFocusPanel" class="today-session is-empty" aria-labelledby="todayBookTitle">
+            <header class="today-book">
+              <p id="todayBookAuthor" class="today-author"></p>
+              <h2 id="todayBookTitle" class="book-name today-title">No book selected</h2>
+            </header>
+            <p id="todayCarouselEmpty" class="empty" hidden>
+              No sessions scheduled for today. Add books and update your plan to
+              see today&apos;s carousel.
+            </p>
+            <div class="today-measures">
+              <label class="today-planned" for="todayMinutesInput">
+                <span>Planned time</span>
+                <span class="field-figure">
+                  <input
+                    id="todayMinutesInput"
+                    type="number"
+                    min="0"
+                    step="1"
+                    aria-label="Planned minutes"
+                  />
+                  <span class="today-unit">minutes</span>
+                </span>
+              </label>
+              <label class="today-position" for="todayPagesInput">
+                <span>Current page</span>
+                <span class="field-figure">
+                  <input id="todayPagesInput" type="number" min="0" step="1" />
+                  <span class="today-total">of <span id="todayProgressPagesTotalText">--</span></span>
+                </span>
+              </label>
+              <div class="today-after">
+                <p>After session</p>
+                <p class="field-figure">
+                  <span id="todayAfterSessionValue" class="field-value"></span>
+                  <span id="todayAfterSessionGain" class="today-gain"></span>
+                </p>
               </div>
-              <p id="todayAfterSessionText" class="today-after-session-text">
-                After session: --
-              </p>
-            </article>
-            <article id="todayProgressPanel" class="today-progress-panel">
-              <div class="today-progress-heading">
-                <p class="today-control-label">Reading progress</p>
-                <span>Current position</span>
+            </div>
+            <div class="today-progress">
+              <div class="ruler-frame">
+                <progress
+                  id="todayProgressIndicator"
+                  class="ruler"
+                  max="100"
+                  value="0"
+                  aria-label="Current reading progress"
+                ></progress>
+                <span id="todayRulerMark" class="ruler-mark" aria-hidden="true" hidden></span>
               </div>
-              <div class="today-progress-fields">
-                <label class="today-progress-field" for="todayPagesInput">
-                  <span>Current page</span>
-                  <span
-                    id="todayProgressPagesChip"
-                    class="today-progress-chip"
-                  >
-                    <input
-                      id="todayPagesInput"
-                      class="today-progress-pages-input"
-                      type="number"
-                      min="0"
-                      step="1"
-                    />
-                    <span class="today-progress-pages-separator">of</span>
-                    <span id="todayProgressPagesTotalText">--</span>
-                  </span>
+              <div class="ruler-caption">
+                <label class="today-percent" for="todayPercentInput">
+                  <input
+                    id="todayPercentInput"
+                    class="field-inline"
+                    type="text"
+                    size="1"
+                    inputmode="decimal"
+                    pattern="[0-9]*([.,][0-9]*)?"
+                    aria-describedby="todayPercentInputHint"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />% complete
                 </label>
-                <label class="today-progress-field" for="todayPercentInput">
-                  <span>Complete</span>
-                  <span
-                    id="todayProgressPercentChip"
-                    class="today-progress-chip"
-                  >
-                    <input
-                      id="todayPercentInput"
-                      class="today-progress-percent-input"
-                      type="text"
-                      inputmode="decimal"
-                      pattern="[0-9]*([.,][0-9]*)?"
-                      aria-describedby="todayPercentInputHint"
-                      autocomplete="off"
-                      spellcheck="false"
-                    />
-                    <span class="today-progress-percent-suffix">%</span>
-                  </span>
-                </label>
+                <span id="todayRulerTotalText"></span>
               </div>
               <span id="todayPercentInputHint" class="visually-hidden">
                 Enter a percentage from 0 to 100. A decimal point or comma can
                 be used.
               </span>
-              <progress
-                id="todayProgressIndicator"
-                class="today-progress-indicator"
-                max="100"
-                value="0"
-                aria-label="Current reading progress"
-              ></progress>
-            </article>
-            <div class="today-focus-actions">
+            </div>
+            <div
+              class="today-actions"
+              role="group"
+              aria-label="Current session actions"
+            >
               <button
-                id="todayReplanBtn"
-                class="btn btn-replan today-replan-btn"
+                id="todayRemoveSessionBtn"
+                class="btn btn-quiet btn-danger"
                 type="button"
-                title="Rebuild unfinished sessions for today"
               >
-                Replan Today
+                Remove session
               </button>
-              <div
-                class="today-session-actions"
-                role="group"
-                aria-label="Current session actions"
+              <button
+                id="todayLogSessionBtn"
+                class="btn btn-primary btn-large btn-wide"
+                type="button"
+                aria-pressed="false"
               >
-                <button
-                  id="todayRemoveSessionBtn"
-                  class="btn btn-remove today-remove-session-btn"
-                  type="button"
-                >
-                  Remove session
-                </button>
-                <button
-                  id="todayLogSessionBtn"
-                  class="btn btn-complete today-log-session-btn"
-                  type="button"
-                  aria-pressed="false"
-                >
-                  Complete session
-                </button>
-              </div>
+                Complete session
+              </button>
             </div>
           </section>
         </div>
+        <section id="todayCarouselSection" class="today-itinerary" aria-labelledby="todayReadingHeading">
+          <div class="section-heading">
+            <h2 id="todayReadingHeading" class="section-title">Today&apos;s reading</h2>
+            <p id="headerSessionsStatus" class="hint-text">0 / 0 sessions</p>
+            <button
+              id="todayReplanBtn"
+              class="btn btn-compact btn-link-narrow"
+              type="button"
+              title="Rebuild unfinished sessions for today"
+            >
+              Replan today
+            </button>
+          </div>
+          <div
+            id="todayCarouselTrack"
+            class="itinerary"
+            tabindex="0"
+            role="listbox"
+            aria-label="Today's scheduled books"
+          ></div>
+        </section>
       </section>
 
       <section
         id="tab-stats"
-        class="panel neo-screen-panel neo-screen-stats"
+        class="panel"
         role="tabpanel"
         aria-labelledby="tab-btn-stats"
         tabindex="-1"
         hidden
       >
-        <div class="stats-shell neo-screen-content">
-          <div id="statsDashboard" aria-live="polite"></div>
+        <div class="page-heading">
+          <h1 class="page-title">Stats</h1>
         </div>
+        <div id="statsDashboard" class="screen stats" aria-live="polite"></div>
       </section>
 
       <section
         id="tab-settings"
-        class="panel neo-screen-panel neo-screen-settings"
+        class="panel"
         role="tabpanel"
         aria-labelledby="tab-btn-settings"
         tabindex="-1"
         hidden
       >
-        <div class="settings-shell neo-screen-content">
+        <div class="page-heading">
+          <h1 class="page-title">Settings</h1>
+        </div>
+        <div class="settings">
           <nav
             id="settingsSectionTabs"
-            class="settings-section-tabs"
+            class="tab-strip tab-index"
             aria-label="Settings sections"
           >
             <button
-              class="settings-section-tab is-active"
+              class="settings-section-tab tab-link is-active"
               type="button"
               data-settings-section-target="plan-budget"
             >
               Reading Plan
             </button>
             <button
-              class="settings-section-tab"
+              class="settings-section-tab tab-link"
               type="button"
               data-settings-section-target="days-off"
             >
@@ -334,7 +290,7 @@
             </button>
             <button
               id="workspacesSettingsTab"
-              class="settings-section-tab"
+              class="settings-section-tab tab-link"
               type="button"
               data-settings-section-target="workspaces"
               hidden
@@ -342,7 +298,7 @@
               Workspaces
             </button>
             <button
-              class="settings-section-tab"
+              class="settings-section-tab tab-link"
               type="button"
               data-settings-section-target="experience"
             >
@@ -350,7 +306,7 @@
             </button>
             <button
               id="syncSettingsTab"
-              class="settings-section-tab"
+              class="settings-section-tab tab-link"
               type="button"
               data-settings-section-target="sync"
               hidden
@@ -358,188 +314,239 @@
               Sync
             </button>
             <button
-              class="settings-section-tab"
+              class="settings-section-tab tab-link"
               type="button"
               data-settings-section-target="account"
             >
               Account
             </button>
           </nav>
-          <div class="settings-layout">
-            <article class="settings-card" data-settings-section="plan-budget">
-              <h2>Reading Plan</h2>
-              <div id="planGrid" class="settings-grid settings-plan-grid"></div>
-              <div class="settings-divider" aria-hidden="true"></div>
-              <div id="minutesGrid" class="settings-grid settings-minutes-grid"></div>
-              <details class="settings-details">
-                <summary>Custom weekday minutes</summary>
-                <div id="weekdayGrid" class="weekday-custom-grid"></div>
-              </details>
-            </article>
-            <article class="settings-card" data-settings-section="days-off" hidden>
-              <h2>Days Off</h2>
-              <div class="day-off-actions">
-                <input id="dayOffPicker" type="text" />
-                <button id="addDayOffBtn" class="btn" type="button">
-                  Add Days Off
-                </button>
-              </div>
-              <div id="dayOffList" class="chip-list"></div>
-            </article>
-            <article
-              class="settings-card"
-              data-settings-section="workspaces"
-              hidden
-            >
-              <h2>Workspaces</h2>
-              <p id="workspaceSettingsEmpty" class="hint-text" hidden>
-                Workspaces become available after the first save.
-              </p>
-              <ul
-                id="workspaceSettingsList"
-                class="workspace-settings-list"
-                aria-label="Workspaces"
-              ></ul>
-              <h3>New Workspace</h3>
-              <form id="workspaceCreateForm" class="workspace-create-form">
-                <div class="settings-grid">
-                  <label
-                    >Name<input
+          <div class="settings-stage">
+            <div class="settings-pane">
+              <article class="settings-section" data-settings-section="plan-budget">
+                <h2>Reading Plan</h2>
+                <div id="planGrid" class="item settings-group"></div>
+                <div class="item settings-group">
+                <div id="minutesGrid"></div>
+                <details class="settings-week">
+                  <summary class="settings-row">
+                    Custom weekday minutes
+                    <span class="icon icon-chevron-right" aria-hidden="true"></span>
+                  </summary>
+                  <div id="weekdayGrid" class="settings-weekdays"></div>
+                </details>
+                </div>
+              </article>
+              <article class="settings-section" data-settings-section="days-off" hidden>
+                <h2>Days Off</h2>
+                <div class="item settings-days">
+                  <input id="dayOffPicker" type="text" />
+                  <button id="addDayOffBtn" class="btn btn-primary" type="button">
+                    Add Days Off
+                  </button>
+                </div>
+                <div id="dayOffList" class="item-list"></div>
+              </article>
+              <article
+                class="settings-section"
+                data-settings-section="workspaces"
+                hidden
+              >
+                <h2>Workspaces</h2>
+                <p id="workspaceSettingsEmpty" class="hint-text" hidden>
+                  Workspaces become available after the first save.
+                </p>
+                <ul
+                  id="workspaceSettingsList"
+                  class="item-list"
+                  aria-label="Workspaces"
+                ></ul>
+                <h3>New Workspace</h3>
+                <form id="workspaceCreateForm" class="item settings-group">
+                  <label class="settings-row">
+                    <span class="settings-label">Name</span>
+                    <input
                       id="workspaceCreateName"
                       type="text"
                       maxlength="80"
                       autocomplete="off"
                       required
-                  /></label>
-                  <label
-                    >Start with plan settings from<select
-                      id="workspaceCreateSource"
-                    ></select
-                  ></label>
+                    />
+                  </label>
+                  <label class="settings-row">
+                    <span class="settings-label">Start with plan settings from</span>
+                    <select id="workspaceCreateSource"></select>
+                  </label>
+                  <div class="settings-actions">
+                    <button
+                      id="workspaceCreateSubmit"
+                      class="btn btn-primary"
+                      type="submit"
+                    >
+                      <span class="icon icon-plus" aria-hidden="true"></span>
+                      Create Workspace
+                    </button>
+                  </div>
+                </form>
+              </article>
+              <article
+                class="settings-section"
+                data-settings-section="experience"
+                hidden
+              >
+                <h2>Experience</h2>
+                <div class="item settings-group">
+                <label class="settings-row">
+                  <span class="settings-label">Daily Goal Minutes</span>
+                  <input
+                      id="dailyGoalInput"
+                      type="number"
+                      min="1"
+                      max="600"
+                      step="1"
+                      value="30"
+                    />
+                </label>
+                <label class="settings-row">
+                  <span class="settings-label">Reduce Motion</span>
+                  <input id="reduceMotionToggle" class="switch" type="checkbox" />
+                </label>
+                <label class="settings-row">
+                  <span class="settings-label">Daily Reminder</span>
+                  <input id="reminderEnabledToggle" class="switch" type="checkbox" />
+                </label>
+                <label class="settings-row">
+                  <span class="settings-label">Reminder Time</span>
+                  <input id="reminderTimeInput" type="time" value="20:00" />
+                </label>
                 </div>
-                <button
-                  id="workspaceCreateSubmit"
-                  class="btn btn-primary"
-                  type="submit"
-                >
-                  <span class="icon icon-plus" aria-hidden="true"></span>
-                  Create Workspace
-                </button>
-              </form>
-            </article>
-            <article
-              class="settings-card"
-              data-settings-section="experience"
-              hidden
-            >
-              <h2>Experience</h2>
-              <div class="settings-grid">
-                <label
-                  >Daily Goal Minutes<input
-                    id="dailyGoalInput"
-                    type="number"
-                    min="1"
-                    max="600"
-                    step="1"
-                    value="30"
-                /></label>
-                <label class="toggle-row"
-                  ><input id="reduceMotionToggle" type="checkbox" /> Reduce
-                  Motion</label
-                >
-                <label class="toggle-row"
-                  ><input id="reminderEnabledToggle" type="checkbox" /> Daily
-                  Reminder</label
-                >
-                <label
-                  >Reminder Time<input
-                    id="reminderTimeInput"
-                    type="time"
-                    value="20:00"
-                /></label>
-              </div>
-              <h3>Books Display</h3>
-              <div id="displayGrid" class="settings-grid"></div>
-            </article>
-            <article class="settings-card" data-settings-section="sync" hidden>
-              <h2>Sync</h2>
-              <div id="syncProviders"></div>
-            </article>
-            <article class="settings-card" data-settings-section="account" hidden>
-              <h2>Account</h2>
-              <p class="sync-coming-soon">Coming soon!</p>
-            </article>
+                <h3>Books Display</h3>
+                <div id="displayGrid" class="item settings-group"></div>
+              </article>
+              <article class="settings-section" data-settings-section="sync" hidden>
+                <h2>Sync</h2>
+                <div id="syncProviders"></div>
+              </article>
+              <article class="settings-section" data-settings-section="account" hidden>
+                <h2>Account</h2>
+                <p id="accountStatus" class="empty" role="status">Sync is available in the desktop and mobile apps.</p>
+                <div id="accountNativeControls" hidden>
+                <div class="item settings-group">
+                  <div class="settings-actions"><button id="accountGoogleSignIn" class="btn btn-primary" type="button">Sign in with Google</button></div>
+                </div>
+                <form id="accountEmailForm" class="item settings-group">
+                  <label class="settings-row"><span class="settings-label">Email</span><input id="accountEmail" type="email" autocomplete="email" required /></label>
+                  <div class="settings-actions"><button class="btn" type="submit">Send sign-in link</button></div>
+                </form>
+                <div id="accountSyncActions" class="item settings-group" hidden>
+                  <div class="settings-actions"><button id="accountSyncNow" class="btn btn-primary" type="button">Sync now</button><button id="accountSignOut" class="btn" type="button">Sign out</button></div>
+                  <div class="settings-actions"><button id="accountDeleteCloudData" class="btn" type="button">Delete Bartleby cloud data</button></div>
+                </div>
+                </div>
+              </article>
+            </div>
+            <div class="settings-artwork">
+              <canvas id="settingsArtworkCanvas" class="landscape-stage" aria-hidden="true"></canvas>
+            </div>
           </div>
         </div>
       </section>
 
       <section
         id="tab-books"
-        class="panel neo-screen-panel neo-screen-books"
+        class="panel"
         role="tabpanel"
         aria-labelledby="tab-btn-books"
         tabindex="-1"
         hidden
       >
-        <div class="neo-screen-content">
-          <div class="row books-toolbar wrap-row">
-            <div class="books-toolbar-actions">
-              <button
-                id="addBookBtn"
-                class="btn btn-primary btn-add-book books-toolbar-add-btn"
-                type="button"
-              >
-                Add Book
-              </button>
-            </div>
-            <span class="hint-text">Click a book card to edit details.</span>
+        <div class="page-heading">
+          <h1 class="page-title">Library</h1>
+          <div id="booksActions" class="page-heading-aside books-actions">
+            <button id="addBookBtn" class="btn btn-primary" type="button">Add Book</button>
           </div>
-          <div id="booksGrid" class="books-grid" aria-live="polite"></div>
-          <p id="booksEmpty" class="books-empty">
-            No books yet. Add your first book to start planning.
-          </p>
         </div>
+        <div class="screen">
+          <div class="books-toolbar"></div>
+          <output id="booksResultStatus" class="visually-hidden"></output>
+          <div id="booksGrid" class="books-grid"></div>
+          <canvas id="booksEmptyLandscape" class="landscape-empty books-empty-landscape" aria-hidden="true"></canvas>
+          <div id="booksEmpty" class="empty books-empty">
+            No books yet. Add your first book to start planning.
+          </div>
+        </div>
+        <div id="booksMassEditBar" class="books-mass-edit-bar" hidden></div>
       </section>
 
 
       <section
         id="tab-schedule"
-        class="panel neo-screen-panel neo-screen-schedule"
+        class="panel schedule"
         role="tabpanel"
         aria-labelledby="tab-btn-schedule"
         tabindex="-1"
         hidden
       >
-        <div class="neo-screen-content">
-          <div id="calendarControls" class="row wrap-row"></div>
-          <div class="schedule-layout">
-            <div id="calendar" class="calendar"></div>
-            <aside id="calendarDayDetails" class="day-details" aria-live="polite">
-              <h2>Selected Day</h2>
-              <p class="hint-text">
-                Select a day in the schedule grid to view details.
-              </p>
-            </aside>
+        <div class="page-heading schedule-heading">
+          <h1 class="page-title">Schedule</h1>
+          <div id="calendarControls" class="schedule-controls" hidden>
+            <div class="schedule-day">
+              <button id="calendarPrevDayBtn" class="btn btn-icon" type="button" aria-label="Previous day" title="Previous day">
+                <span class="icon icon-chevron-left" aria-hidden="true"></span>
+              </button>
+              <h2 class="schedule-date">
+                <button
+                  id="calendarDayBtn"
+                  class="btn btn-heading"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                  aria-controls="calendar"
+                >
+                  <span id="calendarDayLabel" class="schedule-date-full" aria-live="polite"></span>
+                  <span id="calendarDayShortLabel" class="schedule-date-short" aria-hidden="true"></span>
+                  <span class="icon icon-chevron-down" aria-hidden="true"></span>
+                </button>
+              </h2>
+              <button id="calendarNextDayBtn" class="btn btn-icon" type="button" aria-label="Next day" title="Next day">
+                <span class="icon icon-chevron-right" aria-hidden="true"></span>
+              </button>
+            </div>
+            <button id="calendarTodayBtn" class="btn" type="button" title="Jump to today">Today</button>
           </div>
+          <div id="calendarDayAdd" class="schedule-add"></div>
         </div>
+        <div
+          id="calendar"
+          class="menu calendar"
+          role="dialog"
+          aria-labelledby="calendarDayLabel"
+          data-floating-width="content"
+        ></div>
+        <div id="calendarDayDetails" class="day-details"></div>
       </section>
     </main>
 
     <nav class="mobile-nav" aria-label="Primary">
-      <button class="tab mobile-tab is-active" data-tab="today" type="button">
+      <button class="tab mobile-tab is-active" data-tab="today" type="button" aria-current="page">
+        <span class="icon icon-today" aria-hidden="true"></span>
         Today
       </button>
+      <button class="tab mobile-tab" data-tab="books" type="button">
+        <span class="icon icon-library" aria-hidden="true"></span>
+        Library
+      </button>
+      <button class="tab mobile-tab" data-tab="schedule" type="button">
+        <span class="icon icon-schedule" aria-hidden="true"></span>
+        Schedule
+      </button>
       <button class="tab mobile-tab" data-tab="stats" type="button">
+        <span class="icon icon-stats" aria-hidden="true"></span>
         Stats
       </button>
       <button class="tab mobile-tab" data-tab="settings" type="button">
+        <span class="icon icon-settings" aria-hidden="true"></span>
         Settings
-      </button>
-      <button class="tab mobile-tab" data-tab="books" type="button">
-        Books
-      </button>
-      <button class="tab mobile-tab" data-tab="schedule" type="button">
-        Schedule
       </button>
     </nav>
 
@@ -552,15 +559,16 @@
 
     <dialog
       id="helpDialog"
-      class="help-dialog"
       aria-labelledby="helpDialogHeading"
     >
-      <h2 id="helpDialogHeading">Help</h2>
+      <header class="dialog-header">
+        <h2 id="helpDialogHeading" class="dialog-title">Help</h2>
+      </header>
       <p>
         Use Settings and Books tabs and Bartleby updates the calendar plan
         automatically.
       </p>
-      <div id="helpDialogDataActions" class="row wrap-row help-dialog-actions">
+      <div id="helpDialogDataActions" class="row wrap-row">
         <button id="helpExportDataBtn" class="btn" type="button">
           Export Data
         </button>
@@ -576,100 +584,102 @@
       </div>
       <h3>Logs</h3>
       <pre id="logOutput"></pre>
-      <div class="row">
-        <button id="closeHelpBtn" class="btn btn-cancel" type="button">Close</button>
+      <div class="dialog-actions">
+        <button id="closeHelpBtn" class="btn btn-quiet" type="button">Close</button>
       </div>
     </dialog>
 
     <dialog
       id="bookDialog"
-      class="book-dialog"
+      class="book-dialog dialog-full"
       aria-labelledby="bookDialogTitle"
     >
       <form id="bookForm" class="book-form" method="dialog" novalidate>
-        <header class="book-dialog-header">
-          <h2 id="bookDialogTitle">Add Book</h2>
+        <div class="book-stage">
+          <canvas id="bookArtworkCanvas" class="landscape-stage" aria-hidden="true"></canvas>
+          <div id="bookCoverFan" class="book-cover-fan"></div>
+          <div class="book-cover-field">
+            <button
+              id="bookCoverPanel"
+              class="cover cover-artwork cover-hero cover-tilt book-cover-panel"
+              type="button"
+              tabindex="0"
+              aria-label="Upload custom cover, or paste an image"
+            >
+              <span id="bookCoverTitle" class="cover-title" aria-hidden="true"></span>
+              <img id="bookCoverPreview" alt="Book cover preview" src="" />
+            </button>
+            <p class="book-cover-upload-hint">
+              Click the cover to upload, or paste an image.
+            </p>
+            <input
+              id="bookCoverUploadInput"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              hidden
+            />
+          </div>
+        </div>
+        <header class="dialog-header book-dialog-header">
+          <h2 id="bookDialogTitle" class="dialog-title">Add Book</h2>
         </header>
         <input id="bookFormId" type="hidden" />
         <input id="bookFormCoverUrl" type="hidden" />
         <input id="bookFormCoverLocal" type="hidden" />
-        <section class="book-form-section" aria-labelledby="bookDetailsHeading">
-          <h3 id="bookDetailsHeading">Book Details</h3>
-          <div class="book-details-layout">
-            <div class="book-cover-field">
-              <button
-                id="bookCoverPanel"
-                class="book-cover-panel"
-                type="button"
-                tabindex="0"
-                aria-label="Upload custom cover, or paste an image"
-              >
-                <img id="bookCoverPreview" alt="Book cover preview" src="" />
-              </button>
-              <p class="book-cover-upload-hint">
-                Click the cover to upload, or paste an image.
-              </p>
+        <div class="book-sections">
+        <section class="item book-section-body" aria-label="Book Details">
+          <div class="book-search-panel">
+            <label for="bookSearchInput">Find Book (Open Library)</label>
+            <div class="field-search">
               <input
-                id="bookCoverUploadInput"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                hidden
+                id="bookSearchInput"
+                type="text"
+                autocomplete="off"
+                enterkeyhint="search"
+                placeholder="Search by title or author"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="bookSearchResults"
+                aria-haspopup="listbox"
               />
+              <button
+                id="bookSearchBtn"
+                class="btn btn-compact btn-icon btn-quiet"
+                type="button"
+                aria-label="Search Open Library"
+              >
+                <span class="icon icon-search" aria-hidden="true"></span>
+              </button>
             </div>
-            <div class="book-details-fields">
-              <div class="book-search-panel">
-                <label for="bookSearchInput">Find Book (Open Library)</label>
-                <div class="book-search-controls">
-                  <input
-                    id="bookSearchInput"
-                    type="text"
-                    autocomplete="off"
-                    enterkeyhint="search"
-                    placeholder="Search by title or author"
-                    role="combobox"
-                    aria-autocomplete="list"
-                    aria-expanded="false"
-                    aria-controls="bookSearchResults"
-                    aria-haspopup="listbox"
-                  />
-                  <button
-                    id="bookSearchBtn"
-                    class="btn btn-compact btn-icon btn-quiet"
-                    type="button"
-                    aria-label="Search Open Library"
-                  >
-                    <span class="icon icon-search" aria-hidden="true"></span>
-                  </button>
-                </div>
-                <div
-                  id="bookSearchResults"
-                  class="book-search-results"
-                  role="listbox"
-                  aria-label="Book suggestions"
-                ></div>
-                <p id="bookLookupMeta" class="lookup-meta" role="status"></p>
-              </div>
-              <div id="bookDetailsFields" class="book-field-grid">
-                <label
-                  >Title<input
-                    id="bookTitleInput"
-                    required
-                    placeholder="Book title"
-                /></label>
-                <label
-                  >Author<input id="bookFormAuthor" placeholder="Author name"
-                /></label>
-              </div>
-            </div>
+            <div
+              id="bookSearchResults"
+              class="menu"
+              role="listbox"
+              aria-label="Book suggestions"
+            ></div>
+            <p id="bookLookupMeta" class="hint-text lookup-meta" role="status"></p>
+          </div>
+          <div id="bookDetailsFields" class="book-field-grid">
+            <label class="book-field-wide"
+              >Title<input
+                id="bookTitleInput"
+                class="field-title"
+                required
+                placeholder="Book title"
+            /></label>
+            <label class="book-field-wide"
+              >Author<input id="bookFormAuthor" placeholder="Author name"
+            /></label>
           </div>
         </section>
-        <details id="bookProgressSection" class="book-form-section" open>
+        <details class="item book-section" open>
           <summary class="book-section-toggle">
-            <h3>Reading Progress <span id="bookProgressValue">0%</span></h3>
+            <h3 class="section-title">Reading Progress <span id="bookProgressValue" class="hint-text">0%</span></h3>
           </summary>
           <div class="book-section-body">
-            <progress id="bookProgressMeter" aria-label="Reading progress" max="100" value="0"></progress>
-            <div class="book-field-grid book-progress-fields">
+            <progress id="bookProgressMeter" class="ruler" aria-label="Reading progress" max="100" value="0"></progress>
+            <div class="book-field-grid">
               <label
                 >Total Pages<input
                   id="bookPagesTotalInput"
@@ -696,7 +706,7 @@
                     step="0.1"
                     value="0"
                 /></label>
-                <div class="segmented book-progress-units" role="group" aria-label="Progress unit">
+                <div class="segmented" role="group" aria-label="Progress unit">
                   <button id="bookProgressPagesBtn" class="segmented-option" type="button" aria-pressed="true">Pages</button>
                   <button id="bookProgressPercentBtn" class="segmented-option" type="button" aria-label="Percent" aria-pressed="false">%</button>
                 </div>
@@ -704,12 +714,12 @@
             </div>
           </div>
         </details>
-        <details id="bookShelfCollectionsSection" class="book-form-section" open>
-          <summary class="book-section-toggle"><h3>Bookshelf and Collections</h3></summary>
+        <details class="item book-section" open>
+          <summary class="book-section-toggle"><h3 class="section-title">Bookshelf and Collections</h3></summary>
           <div id="bookShelfCollectionsFields" class="book-section-body book-field-grid"></div>
         </details>
-        <details id="bookSchedulingSection" class="book-form-section" open>
-          <summary class="book-section-toggle"><h3>Scheduling</h3></summary>
+        <details class="item book-section" open>
+          <summary class="book-section-toggle"><h3 class="section-title">Scheduling</h3></summary>
           <div id="bookSchedulingFields" class="book-section-body book-field-grid">
             <label
               >Max minutes / day<span class="input-suffix-field"
@@ -721,10 +731,10 @@
                 /><span class="input-suffix" aria-hidden="true">min</span></span
               ></label
             >
-            <div class="book-control-field" role="group" aria-labelledby="bookPriorityLabel">
-              <span id="bookPriorityLabel" class="book-field-label">Priority (1 highest, 5 lowest)</span>
+            <div class="book-field" role="group" aria-labelledby="bookPriorityLabel">
+              <span id="bookPriorityLabel" class="field-label">Priority (1 highest, 5 lowest)</span>
               <input id="bookPriorityInput" type="hidden" value="3" />
-              <div id="bookPrioritySegments" class="segmented book-priority-segments">
+              <div id="bookPrioritySegments" class="segmented">
                 <button class="segmented-option" type="button" value="1" aria-pressed="false">1</button>
                 <button class="segmented-option" type="button" value="2" aria-pressed="false">2</button>
                 <button class="segmented-option" type="button" value="3" aria-pressed="true">3</button>
@@ -735,10 +745,10 @@
                 <button id="bookSeriesPriorityBtn" class="segmented-option" type="button" aria-pressed="false"></button>
               </div>
             </div>
-            <div class="book-control-field">
-              <label class="book-field-label" for="bookDifficultyInput">Difficulty (1-10)</label>
+            <div class="book-field">
+              <label for="bookDifficultyInput">Difficulty (1-10)</label>
               <div id="bookDifficultyStepper" class="stepper">
-                <button class="btn btn-compact btn-icon stepper-btn" type="button" data-step="-1" aria-label="Decrease difficulty">
+                <button class="btn btn-compact btn-icon" type="button" data-step="-1" aria-label="Decrease difficulty">
                   <span class="icon icon-minus" aria-hidden="true"></span>
                 </button>
                 <input
@@ -749,7 +759,7 @@
                   value="3"
                   inputmode="numeric"
                 />
-                <button class="btn btn-compact btn-icon stepper-btn" type="button" data-step="1" aria-label="Increase difficulty">
+                <button class="btn btn-compact btn-icon" type="button" data-step="1" aria-label="Increase difficulty">
                   <span class="icon icon-plus" aria-hidden="true"></span>
                 </button>
               </div>
@@ -759,20 +769,21 @@
             /></label>
           </div>
         </details>
-        <details id="bookOptionsSection" class="book-form-section">
-          <summary class="book-section-toggle"><h3>Additional Options</h3></summary>
+        <details id="bookOptionsSection" class="item book-section">
+          <summary class="book-section-toggle"><h3 class="section-title">Additional Options</h3></summary>
           <div class="book-section-body">
             <div class="book-field-grid">
               <label
                 >Estimated Words<input
                   id="bookWordsInput"
+                  class="field-number"
                   type="text"
                   inputmode="numeric"
                   autocomplete="off"
                   placeholder="e.g. 85,000"
               /></label>
-              <div class="book-after-book-picker">
-                <label class="book-field-label" for="bookAfterBookInput">After Book</label>
+              <div class="book-field">
+                <label for="bookAfterBookInput">After Book</label>
                 <div class="input-action-field">
                   <input
                     id="bookAfterBookInput"
@@ -798,7 +809,7 @@
                 <input id="bookBlockedByInput" type="hidden" />
                 <div
                   id="bookAfterBookResults"
-                  class="book-search-results"
+                  class="menu"
                   role="listbox"
                   aria-label="After book options"
                 ></div>
@@ -807,44 +818,45 @@
             <section id="bookSyncLinks" class="sync-links" aria-label="Synced sources" hidden></section>
           </div>
         </details>
-        <div class="row wrap-row book-form-actions">
-          <button id="removeBookBtn" class="btn btn-quiet book-remove-btn" type="button" hidden>
-            <span class="icon icon-trash" aria-hidden="true"></span>Remove book
+        </div>
+        <div class="book-form-foot">
+        <div class="dialog-actions book-form-actions">
+          <button id="removeBookBtn" class="btn btn-quiet btn-danger" type="button" hidden>
+            Remove book
           </button>
-          <button id="cancelBookBtn" class="btn btn-cancel" type="button">Cancel</button>
+          <button id="cancelBookBtn" class="btn btn-quiet" type="button">Cancel</button>
           <button id="saveBookBtn" class="btn btn-primary" type="submit">
             Save Book
           </button>
+        </div>
         </div>
       </form>
     </dialog>
 
     <dialog
       id="bookShelfPromptDialog"
-      class="book-shelf-prompt-dialog"
       aria-labelledby="bookShelfPromptTitle"
     >
       <form
         id="bookShelfPromptForm"
-        class="book-shelf-prompt-form"
         method="dialog"
       >
-        <h2 id="bookShelfPromptTitle">Create New Shelf</h2>
+        <div class="dialog-header">
+          <h2 id="bookShelfPromptTitle" class="dialog-title">Create New Shelf</h2>
+        </div>
         <label
           >Shelf Name
           <input id="bookShelfPromptInput" placeholder="e.g. History" />
         </label>
-        <div class="row wrap-row">
+        <div class="dialog-actions">
           <button
-            id="bookShelfPromptCancelBtn"
-            class="btn btn-cancel"
+            class="btn btn-quiet"
             type="submit"
             value="cancel"
           >
             Cancel
           </button>
           <button
-            id="bookShelfPromptSaveBtn"
             class="btn btn-primary"
             type="submit"
             value="confirm"

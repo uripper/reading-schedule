@@ -100,6 +100,6 @@ test("the cover upload hint sits below the cover button", () => {
     );
     assert.match(
         SHELL,
-        /id="bookCoverPanel"[^>]*>\s*<img id="bookCoverPreview"[^>]*>\s*<\/button>\s*<p class="book-cover-upload-hint">/u,
+        /id="bookCoverPanel"[^>]*>\s*<span id="bookCoverTitle"[^>]*><\/span>\s*<img id="bookCoverPreview"[^>]*>\s*<\/button>\s*<p class="book-cover-upload-hint">/u,
     );
 });

@@ -1,32 +1,30 @@
 /**
  * "Move to workspace" control for the Library mass-edit selection.
  *
- * It sits beside the floating Edit Books button while books are selected and more
+ * It sits beside Edit Books in the docked bar while books are selected and more
  * than one workspace exists: select books, pick a destination, then the transfer
  * flow resolves After Book links and offers undo. Single books can also be moved
  * from the Workspace field in Edit Book.
  */
 import type { WorkspaceRuntime } from "../../types/types.ts";
 import { onMassEditSelectionChanged } from "../books/mass-edit-selection.ts";
+import { el } from "../dom.ts";
 import { fillWorkspaceOptions } from "./workspace-selector.ts";
 import {
     onWorkspaceCatalogChanged,
     otherUsableWorkspaces,
 } from "./workspace-store.ts";
 
-const WRAP_CLASS = "books-mass-edit-move";
 const SELECT_ID = "booksMassEditMoveSelect";
 
-/** Builds the hidden control once and appends it to the page. */
+/** Builds the hidden control once and appends it to the mass-edit bar. */
 function createControl(): HTMLSelectElement {
     const LABEL = document.createElement("label");
-    LABEL.className = WRAP_CLASS;
     LABEL.hidden = true;
     const SELECT = document.createElement("select");
     SELECT.id = SELECT_ID;
-    SELECT.className = "btn";
     LABEL.append(SELECT);
-    document.body.append(LABEL);
+    el("booksMassEditBar").append(LABEL);
     return SELECT;
 }
 

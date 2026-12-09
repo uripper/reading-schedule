@@ -31,7 +31,7 @@ function optionId(index: number): string {
  * @param option - Collection row.
  * @returns Visible row text.
  */
-export function collectionOptionLabel(option: CollectionOption): string {
+function collectionOptionLabel(option: CollectionOption): string {
     if (option.kind === "create") {
         return `Create "${option.name}"`;
     }
@@ -53,7 +53,7 @@ function optionIcon(option: CollectionOption): HTMLSpanElement {
     if (option.kind === "existing") {
         name = "icon-check";
     }
-    ICON.className = `icon book-result-icon ${name}`;
+    ICON.className = `icon menu-option-icon ${name}`;
     ICON.setAttribute("aria-hidden", "true");
     return ICON;
 }
@@ -73,7 +73,7 @@ function optionButton(
     const BUTTON = document.createElement("button");
     const TEXT = collectionOptionLabel(option);
     BUTTON.type = "button";
-    BUTTON.className = `book-result book-collection-option is-${option.kind}`;
+    BUTTON.className = `menu-option book-collection-option is-${option.kind}`;
     BUTTON.classList.toggle("is-active", index === activeIndex);
     BUTTON.id = optionId(index);
     BUTTON.tabIndex = -1;
@@ -149,7 +149,7 @@ export function renderCollectionResults(
 function collectionChip(name: string): HTMLButtonElement {
     const CHIP = document.createElement("button");
     CHIP.type = "button";
-    CHIP.className = `btn btn-compact ${CHIP_CLASS}`;
+    CHIP.className = `chip ${CHIP_CLASS}`;
     CHIP.dataset[CHIP_NAME_KEY] = name;
     CHIP.title = `Remove from ${name}`;
     CHIP.setAttribute("aria-label", `Remove from ${name}`);

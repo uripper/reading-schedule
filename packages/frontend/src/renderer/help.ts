@@ -1,6 +1,7 @@
 import type { PlannerApi, PlannerApiGlobal } from "../types/types.ts";
 import { bindDialogFocus } from "./accessibility/a11y.ts";
 import { errorMessage } from "./app/plan-errors.ts";
+import { exportBackup } from "./backup-export.ts";
 import { el } from "./dom.ts";
 import {
     importHasVisiblePlannerData,
@@ -14,7 +15,7 @@ const MAX_LOG_LINES = 250;
 
 type HelpDataActionsApi = Pick<
     PlannerApi,
-    "exportAppData" | "importAppData" | "loadState"
+    "exportAppData" | "importAppData" | "loadState" | "saveAppData"
 >;
 type AppDataImportResult = Awaited<
     ReturnType<HelpDataActionsApi["importAppData"]>
@@ -30,30 +31,6 @@ interface HelpDataActionRefs {
 interface HelpDialogOptions {
     beforeImport?(): Promise<void>;
 }
-
-interface SaveFilePickerAcceptType {
-    accept: Record<string, string[]>;
-    description?: string;
-}
-
-interface SaveFilePickerOptions {
-    suggestedName?: string;
-    types?: SaveFilePickerAcceptType[];
-}
-
-interface SaveFilePickerWriter {
-    close(): Promise<void>;
-    write(data: string): Promise<void>;
-}
-
-interface SaveFilePickerHandle {
-    createWritable(): Promise<SaveFilePickerWriter>;
-}
-
-type SavePickerFunction = (
-    options?: SaveFilePickerOptions,
-) => Promise<SaveFilePickerHandle>;
-type ExportSaveResult = "saved" | "downloaded" | "canceled";
 
 function ts(): string {
     return new Date().toLocaleTimeString();
@@ -115,81 +92,13 @@ function dataActionErrorMessage(error: unknown): string {
     return errorMessage(error);
 }
 
-function savePicker(): SavePickerFunction | null {
-    const GLOBAL = globalThis as typeof globalThis & {
-        showSaveFilePicker?: SavePickerFunction;
-    };
-    if (typeof GLOBAL.showSaveFilePicker !== "function") {
-        return null;
-    }
-    return GLOBAL.showSaveFilePicker;
-}
-
-function pickerCanceled(error: unknown): boolean {
-    return error instanceof DOMException && error.name === "AbortError";
-}
-
-function downloadArchive(fileName: string, payloadJson: string): void {
-    const BLOB = new Blob([payloadJson], {
-        type: "application/json",
-    });
-    const OBJECT_URL = URL.createObjectURL(BLOB);
-    const LINK = document.createElement("a");
-    LINK.download = fileName;
-    LINK.href = OBJECT_URL;
-    LINK.hidden = true;
-    document.body.append(LINK);
-    LINK.click();
-    globalThis.setTimeout(() => {
-        URL.revokeObjectURL(OBJECT_URL);
-        LINK.remove();
-    }, 0);
-}
-
-async function saveArchive(
-    fileName: string,
-    payloadJson: string,
-): Promise<ExportSaveResult> {
-    const SAVE_PICKER = savePicker();
-    if (SAVE_PICKER === null) {
-        downloadArchive(fileName, payloadJson);
-        return "downloaded";
-    }
-    try {
-        const HANDLE = await SAVE_PICKER({
-            suggestedName: fileName,
-            types: [
-                {
-                    accept: {
-                        "application/json": [".json"],
-                    },
-                    description: "Bartleby backups",
-                },
-            ],
-        });
-        const WRITER = await HANDLE.createWritable();
-        await WRITER.write(payloadJson);
-        await WRITER.close();
-        return "saved";
-    } catch (error) {
-        if (pickerCanceled(error)) {
-            return "canceled";
-        }
-        throw error;
-    }
-}
-
 async function exportAppDataBackup(
     api: HelpDataActionsApi,
     refs: HelpDataActionRefs,
 ): Promise<void> {
     setDataActionsBusy(refs, true);
     try {
-        const EXPORT_RESULT = await api.exportAppData();
-        const SAVE_RESULT = await saveArchive(
-            EXPORT_RESULT.fileName,
-            EXPORT_RESULT.payloadJson,
-        );
+        const SAVE_RESULT = await exportBackup(api);
         if (SAVE_RESULT === "canceled") {
             return;
         }

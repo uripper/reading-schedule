@@ -1,0 +1,109 @@
+/*
+ * Book covers. A cover takes its image's shape, so it is never cropped: the
+ * screen sets a width, or a height with an automatic width. A book without an
+ * image wears its landscape, with its title where there is room to read it.
+ */
+.cover {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 100%;
+    aspect-ratio: var(--cover-ratio, var(--app-cover-ratio));
+    overflow: hidden;
+    container-type: inline-size;
+}
+
+.cover > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: scale-down;
+}
+
+.cover-title {
+    display: grid;
+    place-content: start;
+    width: 100%;
+    padding: 7cqw 8cqw 8cqw;
+    font-family: var(--app-font-title);
+    font-size: clamp(var(--app-font-size-label), 12cqw, 3rem);
+    font-weight: var(--app-weight-medium);
+    line-height: var(--app-leading-title);
+    color: var(--app-text);
+    text-align: start;
+    overflow-wrap: anywhere;
+    border-top: var(--app-rule-field);
+}
+
+@container (width < 120px) {
+    .cover > .cover-title {
+        display: none;
+    }
+}
+
+/*
+ * The one large cover on a stage, inside --cover-fit-width by --cover-fit-height.
+ * It stays within its own pixels, except that a tiny image grows to the floor.
+ */
+.cover-hero {
+    width: min(
+        clamp(
+            var(--app-cover-hero-floor),
+            var(--cover-natural-width, var(--app-cover-max-width)),
+            var(--app-cover-max-width)
+        ),
+        var(--app-cover-max-height) * var(--cover-ratio, var(--app-cover-ratio)),
+        var(--cover-fit-width),
+        var(--cover-fit-height) * var(--cover-ratio, var(--app-cover-ratio))
+    );
+}
+
+.cover-hero > img {
+    object-fit: contain;
+}
+
+.cover-tilt {
+    rotate: var(--app-cover-tilt);
+    box-shadow: var(--app-shadow-cover);
+    transition:
+        rotate var(--app-motion-slow) var(--app-motion-ease),
+        scale var(--app-motion-slow) var(--app-motion-ease);
+}
+
+.cover-tilt:hover,
+:is(button, a):hover > .cover-tilt {
+    rotate: 0deg;
+    scale: 1.015;
+}
+
+/* A cover that straightens into the tilt when its button is hovered. */
+:is(button, a):hover > .cover:not(.cover-tilt) {
+    rotate: var(--app-cover-tilt);
+}
+
+:is(button, a) > .cover:not(.cover-tilt) {
+    transition: rotate var(--app-motion-base) var(--app-motion-ease);
+}
+
+/* A cover standing on a shelf: fixed boxes keep the row's feet level. */
+.cover-standing {
+    aspect-ratio: var(--app-cover-ratio);
+}
+
+.cover-standing > img {
+    object-position: bottom;
+}
+
+/* A book without an image wears its own landscape, with its title on a label. */
+.cover-artwork {
+    display: flex;
+    flex-direction: column;
+    background: var(--app-background);
+    border: var(--app-rule-field);
+}
+
+.cover-artwork > canvas {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+}

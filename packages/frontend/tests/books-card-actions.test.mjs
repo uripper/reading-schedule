@@ -87,9 +87,13 @@ test("book cards keep Edit as the only command; Remove lives in the dialog", () 
     try {
         const { card, root } = renderedCard(ENVIRONMENT);
         const EVENTS = bindAndCaptureEvents(root);
-        const STACK = card.querySelector(".book-card-command-stack");
-        const EDIT = STACK.querySelector(".edit-book-btn");
-        assert.deepEqual(STACK.children, [EDIT]);
+        const ACTIONS = card.querySelector(".book-actions");
+        const EDIT = ACTIONS.querySelector(".edit-book-btn");
+        assert.deepEqual(ACTIONS.querySelectorAll("button"), [EDIT]);
+        assert.equal(
+            EDIT.getAttribute("aria-label"),
+            `Edit ${bookFixture().title}`,
+        );
         assert.equal(card.querySelector(".remove-book-btn"), null);
         EDIT.click();
         card.querySelector(".book-cover-btn").click();
@@ -109,7 +113,7 @@ test("to-read cards hide progress; in-progress cards show the bar and pages", ()
     const ENVIRONMENT = installFakeDom();
     try {
         const TO_READ = createCardNode(bookFixture(), cardContext());
-        assert.equal(TO_READ.querySelector(".book-card-progress"), null);
+        assert.equal(TO_READ.querySelector(".ruler"), null);
         assert.equal(
             statLines(TO_READ).some((line) => line.includes("%")),
             false,
@@ -123,7 +127,7 @@ test("to-read cards hide progress; in-progress cards show the bar and pages", ()
             },
             cardContext(),
         );
-        assert.equal(READING.querySelector(".book-card-progress").value, 40);
+        assert.equal(READING.querySelector(".ruler").value, 40);
         assert.ok(
             statLines(READING).some((line) => line.includes("42/105 pages")),
         );
@@ -165,24 +169,24 @@ test("finish dates read as a US date in an en-US locale", (context) => {
     assert.equal(formatFinishDate(FINISH_DATE), "Jun 14, 2026");
 });
 
-function chipLines(chip) {
-    return chip.children.map((line) => line.textContent);
+function finishLines(button) {
+    return button.children.map((line) => line.textContent);
 }
 
-test("read cards show a clickable finished date in the actions row", () => {
+test("read cards show a clickable finished date", () => {
     const ENVIRONMENT = installFakeDom();
     try {
         const BOOK = { ...bookFixture(), status: "read" };
         const NAVIGATED_DATES = [];
         const CARD = createCardNode(BOOK, cardContext(NAVIGATED_DATES));
-        const ACTIONS = CARD.querySelector(".book-actions");
-        const BADGE = ACTIONS.querySelector(".book-finished-btn");
+        const FINISH = CARD.querySelector(".book-finish");
+        const BADGE = FINISH.querySelector(".book-finished-btn");
         assert.ok(BADGE);
         BADGE.click();
         assert.deepEqual(NAVIGATED_DATES, [FINISH_DATE]);
-        assert.deepEqual(chipLines(BADGE), ["Finished", FINISH_DATE_TEXT]);
-        assert.equal(ACTIONS.querySelector(".book-estimated-finish-btn"), null);
-        assert.equal(ACTIONS.children[0], BADGE);
+        assert.deepEqual(finishLines(BADGE), ["Finished", FINISH_DATE_TEXT]);
+        assert.equal(FINISH.querySelector(".book-estimated-finish-btn"), null);
+        assert.equal(FINISH.children[0], BADGE);
     } finally {
         ENVIRONMENT.restore();
     }
@@ -192,15 +196,15 @@ test("to-read cards show the estimated finish control instead of a badge", () =>
     const ENVIRONMENT = installFakeDom();
     try {
         const CARD = createCardNode(bookFixture(), cardContext());
-        const ACTIONS = CARD.querySelector(".book-actions");
-        const ESTIMATE = ACTIONS.querySelector(".book-estimated-finish-btn");
+        const FINISH = CARD.querySelector(".book-finish");
+        const ESTIMATE = FINISH.querySelector(".book-estimated-finish-btn");
         assert.ok(ESTIMATE);
-        assert.deepEqual(chipLines(ESTIMATE), [
+        assert.deepEqual(finishLines(ESTIMATE), [
             "Est. Finish",
             FINISH_DATE_TEXT,
         ]);
         assert.match(ESTIMATE.getAttribute("aria-label"), /14.*2026/u);
-        assert.equal(ACTIONS.querySelector(".book-finished-btn"), null);
+        assert.equal(FINISH.querySelector(".book-finished-btn"), null);
     } finally {
         ENVIRONMENT.restore();
     }
@@ -224,6 +228,37 @@ test("mass-edit cards clear selected highlight when a checkbox is unchecked", ()
         CHECKBOX.checked = false;
         CHECKBOX.dispatch("change");
         assert.equal(card.classList.contains("is-mass-selected"), false);
+    } finally {
+        ENVIRONMENT.restore();
+    }
+});
+
+test("a card names its status beside an icon of its own", () => {
+    const ENVIRONMENT = installFakeDom();
+    try {
+        const ICONS = ["to_read", "in_progress", "read", "dropped"].map(
+            (status) =>
+                createCardNode(
+                    { ...bookFixture(), status },
+                    cardContext(),
+                ).querySelector(".book-status").children[0].className,
+        );
+        assert.equal(new Set(ICONS).size, ICONS.length);
+    } finally {
+        ENVIRONMENT.restore();
+    }
+});
+
+test("a card labels its shelf and shows its percent apart from its pages", () => {
+    const ENVIRONMENT = installFakeDom();
+    try {
+        const CARD = createCardNode(
+            { ...bookFixture(), progress_percent: 40, status: "in_progress" },
+            { ...cardContext(), showShelfMeta: true },
+        );
+        assert.equal(CARD.querySelector(".book-percent").textContent, "40.0%");
+        const SHELF = CARD.querySelector(".book-facts").children[1];
+        assert.equal(SHELF.children[0].textContent, "Shelf");
     } finally {
         ENVIRONMENT.restore();
     }
