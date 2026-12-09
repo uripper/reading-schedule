@@ -18,7 +18,7 @@ import {
 } from "../../calendar.ts";
 import { bindHelpDialog } from "../../help.ts";
 import { startKoboSync } from "../../kobo/runtime.ts";
-import { collectSettings, initSettingsGrid } from "../../settings.ts";
+import { collectSettings, initSettingsGrid, isDayOff } from "../../settings.ts";
 import { bindDesktopShortcuts } from "../../shortcuts/desktop_shortcuts.ts";
 import { activateTab, bindTabs } from "../../tabs.ts";
 import { initWorkspaces } from "../../workspaces/index.ts";
@@ -83,6 +83,9 @@ function configureTodayUi(
         onSessionRemoved: calendarHandlers.onSessionRemoved,
         rerender: (): void => {
             context.dashboards.updateDashboards();
+        },
+        rerenderToday: (): void => {
+            context.dashboards.updateToday();
         },
         setStatus: context.setStatus,
     });
@@ -155,6 +158,7 @@ function buildCalendarInteractionArgs(options: {
         collectSettings,
         configureCalendarInteractions,
         getBookById,
+        isDayOff,
         onProgressUpdated: options.handleScheduleMutation,
         onScheduleRowsUpdated: options.updateDashboards,
         onSessionCompletionUpdated: options.handleScheduleMutation,

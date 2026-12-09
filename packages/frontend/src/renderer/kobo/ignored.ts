@@ -21,7 +21,7 @@ export function visibleKoboRecords(
 async function confirmKoboIgnore(record: SyncRecord): Promise<boolean> {
     return await confirmAction({
         confirmLabel: "Ignore book",
-        confirmStyle: "remove",
+        confirmStyle: "danger",
         message: `Ignore “${record.title}”?`,
         title: "Ignore Kobo book?",
         warning:

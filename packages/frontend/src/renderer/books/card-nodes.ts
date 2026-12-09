@@ -3,6 +3,7 @@ import type { Book, CardRenderContext } from "../../types/types.ts";
 import { afterBookLinkButton } from "./card-navigation-buttons.ts";
 import {
     cardActionsNode,
+    cardFinishNode,
     cardHeadingNode,
     cardRootNode,
     cardStatusNode,
@@ -12,13 +13,13 @@ import {
 import { scrollToBookCard } from "./card_scroll_target.ts";
 import {
     blockerMeta,
-    metaLabel,
-    progressLabel,
+    bookFacts,
+    pagesLabel,
+    percentLabel,
     wordsLabel,
 } from "./presenters.ts";
 import { BOOK_STATUS_TO_READ } from "./status_catalog.ts";
 
-const PRE_LINE_WHITESPACE = "pre-line";
 const PROGRESS_MAX_PERCENT = 100;
 const MASS_EDITABLE_CLASS = "is-mass-editable";
 const MASS_SELECTED_CLASS = "is-mass-selected";
@@ -28,26 +29,6 @@ type CardMetaNodeArgs = {
     bookId: string;
     context: CardRenderContext;
 };
-
-type CardStatLine = {
-    text: string;
-    preserveLineBreaks: boolean;
-};
-
-/**
- * Builds meta label text for the stats section.
- * @param book - Book model used for metadata lookup.
- * @param context - Shared render context for metadata options and lookups.
- * @returns Meta label text or an empty string.
- */
-function baseMetaText(book: Book, context: CardRenderContext): string {
-    return metaLabel(book, {
-        finishDate: context.finishDateByBookId[book.book_id],
-        showBlockerMeta: false,
-        showShelfMeta: context.showShelfMeta,
-        titleById: context.titleById,
-    });
-}
 
 /**
  * Progress shows from In Progress onward; a To Read book has none to show.
@@ -65,7 +46,7 @@ function showsProgress(book: Book): boolean {
  */
 function cardProgressNode(book: Book): HTMLProgressElement {
     const BAR = document.createElement("progress");
-    BAR.className = "book-card-progress";
+    BAR.className = "ruler ruler-small";
     BAR.max = PROGRESS_MAX_PERCENT;
     BAR.value = Number(book.progress_percent) || 0;
     BAR.setAttribute("aria-label", "Reading progress");
@@ -73,66 +54,40 @@ function cardProgressNode(book: Book): HTMLProgressElement {
 }
 
 /**
- * Builds the list of stat lines shown inside a card.
- * @param book - Book model used for progress and word labels.
- * @param metaText - Meta label text already resolved for the card.
- * @param showWordCount - Whether the word-count line should be shown.
- * @returns Ordered stat-line descriptors for rendering.
+ * Creates one part of the card's text.
+ * @param className - Part class.
+ * @param text - Part text.
+ * @returns Configured span element.
  */
-function cardStatLines(
-    book: Book,
-    metaText: string,
-    showWordCount: boolean,
-): CardStatLine[] {
-    const LINES: CardStatLine[] = [];
-    if (showsProgress(book)) {
-        LINES.push({ preserveLineBreaks: false, text: progressLabel(book) });
-    }
-    if (showWordCount) {
-        LINES.push({ preserveLineBreaks: false, text: wordsLabel(book) });
-    }
-    if (metaText !== "") {
-        LINES.push({ preserveLineBreaks: true, text: metaText });
-    }
-    return LINES;
-}
-
-/**
- * Creates one rendered stat line.
- * @param line - Stat line descriptor to render.
- * @returns Configured stat span element.
- */
-function cardStatLineNode(line: CardStatLine): HTMLSpanElement {
+function cardTextNode(className: string, text: string): HTMLSpanElement {
     const SPAN = document.createElement("span");
-    SPAN.textContent = line.text;
-    if (line.preserveLineBreaks) {
-        SPAN.style.whiteSpace = PRE_LINE_WHITESPACE;
-    }
+    SPAN.className = className;
+    SPAN.textContent = text;
     return SPAN;
 }
 
 /**
- * Appends stat line nodes into the stats container.
- * @param stats - Stats wrapper element.
- * @param lines - Lines to render inside the wrapper.
+ * Creates a label over its value. A value with a remark takes a row of its own.
+ * @param label - What the value is.
+ * @param value - The value.
+ * @returns Configured pair.
  */
-function appendCardStatLines(
-    stats: HTMLDivElement,
-    lines: CardStatLine[],
-): void {
-    for (const LINE of lines) {
-        stats.append(cardStatLineNode(LINE));
-    }
+function cardFactNode(label: string, value: string): HTMLDivElement {
+    const FACT = document.createElement("div");
+    FACT.className = "pair";
+    FACT.classList.toggle("is-wide", value.includes(" · "));
+    FACT.append(cardTextNode("", label), cardTextNode("", value));
+    return FACT;
 }
 
 /**
  * Appends blocker navigation metadata when available.
- * @param stats - Stats wrapper element.
+ * @param facts - Facts wrapper element.
  * @param book - Book model whose blocker metadata is rendered.
  * @param context - Shared render context for cross-book lookups.
  */
 function appendBlockerButton(
-    stats: HTMLDivElement,
+    facts: HTMLDivElement,
     book: Book,
     context: CardRenderContext,
 ): void {
@@ -143,25 +98,50 @@ function appendBlockerButton(
     if (BLOCKER === null) {
         return;
     }
-    stats.append(afterBookLinkButton(BLOCKER, scrollToBookCard));
+    facts.append(afterBookLinkButton(BLOCKER, scrollToBookCard));
 }
+
 /**
- * Builds the stats section for one book card.
- * @param book - Book model used for progress/meta labels.
- * @param context - Shared render context for metadata options and lookups.
+ * Builds the status and progress of one book card.
+ * @param book - Book model used for progress and word labels.
+ * @param context - Shared render context for metadata options.
  * @returns Configured stats wrapper element.
  */
 function cardStatsNode(book: Book, context: CardRenderContext): HTMLDivElement {
     const STATS = document.createElement("div");
     STATS.className = "book-stats";
-    const META_TEXT = baseMetaText(book, context);
-    const STAT_LINES = cardStatLines(book, META_TEXT, context.showWordCount);
+    STATS.append(cardStatusNode(book.status));
     if (showsProgress(book)) {
-        STATS.append(cardProgressNode(book));
+        STATS.append(
+            cardTextNode("book-percent", percentLabel(book)),
+            cardProgressNode(book),
+            cardTextNode("book-pages", pagesLabel(book)),
+        );
     }
-    appendCardStatLines(STATS, STAT_LINES);
-    appendBlockerButton(STATS, book, context);
+    if (context.showWordCount) {
+        STATS.append(cardTextNode("book-words", wordsLabel(book)));
+    }
     return STATS;
+}
+
+/**
+ * Builds the dates, shelf, and place in the queue of one book card.
+ * @param book - Book model to describe.
+ * @param context - Shared render context for metadata options and lookups.
+ * @returns Configured facts wrapper element.
+ */
+function cardFactsNode(book: Book, context: CardRenderContext): HTMLDivElement {
+    const FACTS = document.createElement("div");
+    FACTS.className = "book-facts";
+    FACTS.append(
+        cardFinishNode(book, context),
+        ...bookFacts(book, {
+            finishDate: context.finishDateByBookId[book.book_id],
+            showShelfMeta: context.showShelfMeta,
+        }).map(({ label, value }) => cardFactNode(label, value)),
+    );
+    appendBlockerButton(FACTS, book, context);
+    return FACTS;
 }
 
 /**
@@ -177,12 +157,13 @@ function cardMetaNode({
 }: CardMetaNodeArgs): HTMLDivElement {
     const META = document.createElement("div");
     META.className = "book-meta";
+    const HEADING = document.createElement("div");
+    HEADING.append(cardHeadingNode(title), cardSubtitleNode(book));
     META.append(
-        cardHeadingNode(title),
-        cardSubtitleNode(book),
-        cardStatusNode(book.status),
+        HEADING,
         cardStatsNode(book, context),
-        cardActionsNode(book, bookId, context),
+        cardFactsNode(book, context),
+        cardActionsNode(bookId, title),
     );
     return META;
 }
@@ -195,6 +176,7 @@ function cardMetaNode({
  */
 function massEditSelectNode(
     bookId: string,
+    title: string,
     context: CardRenderContext,
 ): HTMLLabelElement | null {
     if (context.massEdit?.active !== true) {
@@ -207,10 +189,8 @@ function massEditSelectNode(
     INPUT.className = "book-mass-select";
     INPUT.dataset.bookId = bookId;
     INPUT.checked = context.massEdit.selectedBookIds.has(bookId);
-    INPUT.setAttribute("aria-label", "Select book for mass edit");
-    const INDICATOR = document.createElement("span");
-    INDICATOR.className = "book-mass-select-indicator";
-    LABEL.append(INPUT, INDICATOR);
+    INPUT.setAttribute("aria-label", `Select ${title} for mass edit`);
+    LABEL.append(INPUT);
     return LABEL;
 }
 
@@ -248,7 +228,7 @@ export function createCardNode(
     const CARD = cardRootNode(book, BOOK_ID);
     const COVER_BUTTON = coverButtonForBook(book, TITLE);
     const META = cardMetaNode({ book, bookId: BOOK_ID, context, title: TITLE });
-    const MASS_SELECT = massEditSelectNode(BOOK_ID, context);
+    const MASS_SELECT = massEditSelectNode(BOOK_ID, TITLE, context);
     applyMassEditState(CARD, BOOK_ID, context);
     if (MASS_SELECT !== null) {
         CARD.append(MASS_SELECT);

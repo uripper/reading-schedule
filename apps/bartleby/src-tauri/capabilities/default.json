@@ -4,10 +4,9 @@
     "identifier": "default",
     "permissions": [
         "core:default",
+        "deep-link:default",
         "dialog:allow-open",
-        "opener:default",
-        "process:allow-restart",
-        "updater:default"
+        "opener:default"
     ],
     "windows": ["main"]
 }

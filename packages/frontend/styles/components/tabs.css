@@ -1,0 +1,105 @@
+/*
+ * Tabs marked by a pink line: the header's screens and any row of sections
+ * inside a screen. The line leaves toward the newly chosen tab and enters from
+ * the old one, so it reads as a single line sliding.
+ */
+.tab-strip {
+    display: flex;
+    gap: var(--app-space-6);
+    overflow: auto hidden;
+    scrollbar-width: none;
+    border-bottom: var(--app-rule);
+}
+
+.tab-link {
+    position: relative;
+    flex: none;
+    min-height: var(--app-size-target);
+    padding: 0 0.1875rem;
+    overflow: hidden;
+    font-size: var(--app-font-size-label);
+    color: var(--app-text-muted);
+    white-space: nowrap;
+    background: transparent;
+    border: 0;
+    transition: color var(--app-motion-fast) var(--app-motion-ease);
+}
+
+.tab-link::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: 0.1875rem;
+    content: "";
+    background: var(--app-accent);
+    transform: translateX(101%);
+    transition: transform var(--app-motion-base) var(--app-motion-ease);
+}
+
+.tab-link.is-active ~ .tab-link::after {
+    transform: translateX(-101%);
+}
+
+.tab-link:hover {
+    color: var(--app-text);
+}
+
+.tab-link.is-active {
+    font-weight: var(--app-weight-semibold);
+    color: var(--app-accent);
+}
+
+.tab-link.is-active::after {
+    transform: none;
+}
+
+.tab-link:focus-visible {
+    outline-offset: -2px;
+}
+
+/* Sections of one screen: each a block, the open one raised. */
+.tab-index {
+    gap: var(--app-space-1);
+    border-bottom: 0;
+}
+
+.tab-index > .tab-link {
+    padding-inline: var(--app-space-4);
+    color: var(--app-text);
+    background: var(--app-surface);
+}
+
+.tab-index > .tab-link:hover {
+    background: var(--app-surface-hover);
+}
+
+.tab-index > .tab-link.is-active {
+    color: var(--app-text);
+    background: var(--app-raised);
+}
+
+/* The same tabs as an index down the side of a wide window, marked at the start. */
+@media (width > 920px) {
+    .tab-index {
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .tab-index > .tab-link {
+        text-align: start;
+    }
+
+    .tab-index > .tab-link::after {
+        inset: 0 auto 0 0;
+        width: 0.25rem;
+        height: auto;
+        transform: translateY(101%);
+    }
+
+    .tab-index > .tab-link.is-active ~ .tab-link::after {
+        transform: translateY(-101%);
+    }
+
+    .tab-index > .tab-link.is-active::after {
+        transform: none;
+    }
+}

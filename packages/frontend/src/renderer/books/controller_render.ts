@@ -14,6 +14,7 @@ import {
     resolveRenderableRefs,
     visibleBooksForView,
 } from "./controller_render_helpers.ts";
+import { showEmptyLibraryLandscape } from "./empty-landscape.ts";
 import { groupsForEstimatedFinish } from "./estimated_finish_groups.ts";
 import { finishDatesByBookId } from "./finish-dates.ts";
 import { GROUP_BY_NONE, groupBooks } from "./grouping.ts";
@@ -209,7 +210,7 @@ function renderFilteredEmptyState(args: RenderBooksControllerArgs): void {
     MESSAGE.textContent = "No books found with current filters.";
     const BUTTON = document.createElement("button");
     BUTTON.type = "button";
-    BUTTON.className = "btn books-empty-clear";
+    BUTTON.className = "btn";
     BUTTON.textContent = "Clear Filters";
     BUTTON.onclick = () => {
         clearBookFilters(args.refs, args.viewState);
@@ -233,11 +234,21 @@ function renderEmptyStateCopy(
     if (params.visibleBooks.length > 0) {
         return;
     }
+    showEmptyLibraryLandscape();
     if (args.books.length > 0 && hasActiveFilters(args.viewState)) {
         renderFilteredEmptyState(args);
         return;
     }
     renderDefaultEmptyState(args);
+}
+
+/** Tells a screen reader how many books a search or filter leaves. */
+function announceBookCount(count: number): void {
+    const STATUS = document.getElementById("booksResultStatus");
+    const TEXT = count === 1 ? "1 book" : `${count} books`;
+    if (STATUS !== null && STATUS.textContent !== TEXT) {
+        STATUS.textContent = TEXT;
+    }
 }
 
 export function renderBooksController(args: RenderBooksControllerArgs): void {
@@ -251,4 +262,5 @@ export function renderBooksController(args: RenderBooksControllerArgs): void {
     args.massEdit?.syncVisibleBooks(GRID_PARAMS.visibleBooks);
     renderBookGrid(buildRenderBookGridArgs(args, GRID_PARAMS));
     renderEmptyStateCopy(args, GRID_PARAMS);
+    announceBookCount(GRID_PARAMS.visibleBooks.length);
 }

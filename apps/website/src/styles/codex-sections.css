@@ -125,17 +125,23 @@
     line-height: 1.45;
 }
 
-.codex-scene--download {
-    position: absolute;
+.download-section {
+    position: relative;
+    display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(30rem, 1.1fr);
     gap: clamp(2rem, 5vw, 5rem);
     align-items: stretch;
     padding: clamp(2.5rem, 5vw, 5rem);
     color: var(--color-chartreuse);
     background: var(--color-background-raised);
+    border: var(--border-width) solid var(--color-ink);
+    min-height: calc(100svh - 7.75rem);
+    margin-block: 1.5rem;
+    overflow: hidden;
+    scroll-margin-top: 6.25rem;
 }
 
-.codex-scene--download::before {
+.download-section::before {
     position: absolute;
     top: -57%;
     left: -18%;
@@ -147,7 +153,7 @@
     border-radius: 50%;
 }
 
-.codex-scene--download h2 {
+.download-section h2 {
     position: relative;
     z-index: 20;
     align-self: end;
@@ -163,7 +169,7 @@
     position: relative;
     z-index: 2;
     display: grid;
-    grid-template-rows: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 1fr);
     gap: 0.65rem;
 }
 
@@ -188,6 +194,10 @@
 
 .codex-download:nth-child(3) {
     background: var(--color-aqua);
+}
+
+.codex-download:nth-child(4) {
+    background: var(--color-lilac);
 }
 
 .codex-download .button-link--ghost {
@@ -219,13 +229,22 @@
 }
 
 .platform-logo--windows {
-    max-height: 7rem;
+    max-height: 5rem;
 }
 
 .platform-logo--macos {
     width: 10rem;
 }
 
+.platform-logo--android {
+    font-family: var(--display-font);
+    font-size: clamp(2.5rem, 4vw, 3.75rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+
 .platform-logo--linux {
-    max-height: 10rem;
+    aspect-ratio: 2;
+    height: 5.5rem;
+    object-fit: cover;
 }

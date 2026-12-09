@@ -1,11 +1,14 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+#[cfg(desktop)]
 use directories::BaseDirs;
 use tauri::{AppHandle, Manager};
 
 const BOOK_COVERS_DIRECTORY_NAME: &str = "book_covers";
+#[cfg(desktop)]
 const LEGACY_BARTLEBY_APP_NAME: &str = "Bartleby";
+#[cfg(desktop)]
 const LEGACY_READING_PLAN_APP_NAME: &str = "reading-plan-gui";
 
 pub fn canonical_data_directory(app: &AppHandle) -> Result<PathBuf, String> {
@@ -48,6 +51,7 @@ fn legacy_desktop_root_directory(base_dirs: &BaseDirs) -> PathBuf {
     base_dirs.data_dir().to_path_buf()
 }
 
+#[cfg(desktop)]
 fn append_legacy_app_directories(directories: &mut Vec<PathBuf>, root_directory: PathBuf) {
     append_unique_directory(directories, root_directory.join(LEGACY_BARTLEBY_APP_NAME));
     append_unique_directory(
@@ -56,6 +60,7 @@ fn append_legacy_app_directories(directories: &mut Vec<PathBuf>, root_directory:
     );
 }
 
+#[cfg(desktop)]
 fn append_unique_directory(directories: &mut Vec<PathBuf>, directory: PathBuf) {
     if directories.contains(&directory) {
         return;

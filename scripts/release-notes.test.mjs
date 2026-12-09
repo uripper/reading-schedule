@@ -32,7 +32,7 @@ test("notes live under changelog/<target>/<version>.md", () => {
 test("unknown targets are rejected", () => {
     assert.throws(
         () => releaseNotesPath("tablet", VERSION, "/repo"),
-        /desktop, website, mobile/,
+        /desktop, website\.$/,
     );
 });
 
@@ -55,10 +55,10 @@ test("scaffolded drafts fail the check until filled in", (context) => {
 
 test("scaffolding never overwrites written notes", (context) => {
     const ROOT = temporaryRoot(context);
-    const NOTES_PATH = releaseNotesPath("mobile", VERSION, ROOT);
+    const NOTES_PATH = releaseNotesPath("website", VERSION, ROOT);
     fs.mkdirSync(path.dirname(NOTES_PATH), { recursive: true });
     fs.writeFileSync(NOTES_PATH, "## Fixes\n\n- Kept.\n");
-    assert.equal(scaffoldReleaseNotes("mobile", VERSION, ROOT), false);
+    assert.equal(scaffoldReleaseNotes("website", VERSION, ROOT), false);
     assert.equal(fs.readFileSync(NOTES_PATH, "utf8"), "## Fixes\n\n- Kept.\n");
 });
 

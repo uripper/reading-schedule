@@ -76,6 +76,17 @@ function setTabAriaState(button: HTMLElement, active: boolean): void {
     NEXT_BUTTON.tabIndex = -1;
 }
 
+function setMobileNavAriaState(button: HTMLElement, active: boolean): void {
+    if (!button.classList.contains("mobile-tab")) {
+        return;
+    }
+    if (active) {
+        button.setAttribute("aria-current", "page");
+        return;
+    }
+    button.removeAttribute("aria-current");
+}
+
 /**
  * Resolves best label for the active tab button.
  * @param currentLabel - Current fallback label.
@@ -134,6 +145,7 @@ function syncTabButtons(name: string): string {
         const ACTIVE = BUTTON.dataset.tab === name;
         BUTTON.classList.toggle("is-active", ACTIVE);
         setTabAriaState(BUTTON, ACTIVE);
+        setMobileNavAriaState(BUTTON, ACTIVE);
         if (ACTIVE) {
             activeLabel = resolveActiveLabel(activeLabel, BUTTON);
         }

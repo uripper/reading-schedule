@@ -5,17 +5,17 @@ import { syncButton, syncElement } from "./dom.ts";
 /** Builds a labelled result dialog with a single acknowledgement action. */
 function noticeDialog(message: string): HTMLDialogElement {
     const DIALOG = syncElement("dialog");
-    DIALOG.className = "sync-review sync-notice";
     DIALOG.setAttribute("aria-labelledby", "sync-notice-title");
     const TITLE = syncElement("h2", message);
     TITLE.id = "sync-notice-title";
+    TITLE.className = "dialog-title";
     const ACTIONS = syncElement("div");
-    ACTIONS.className = "sync-actions";
-    ACTIONS.append(
-        syncButton("OK", () => {
-            DIALOG.close();
-        }),
-    );
+    ACTIONS.className = "dialog-actions";
+    const ACKNOWLEDGE = syncButton("OK", () => {
+        DIALOG.close();
+    });
+    ACKNOWLEDGE.classList.add("btn-primary");
+    ACTIONS.append(ACKNOWLEDGE);
     DIALOG.append(TITLE, ACTIONS);
     return DIALOG;
 }

@@ -1,4 +1,7 @@
-import type { DashboardRuntimeArgs } from "../../types/types.ts";
+import type {
+    DashboardRuntime,
+    DashboardRuntimeArgs,
+} from "../../types/types.ts";
 import { otherWorkspacesMinutes } from "../workspaces/workspace-activity.ts";
 import { DEFAULT_PREFERENCES } from "./experience/model.ts";
 
@@ -22,12 +25,11 @@ function createUpdateStatsDashboardView({
     };
 }
 
-function createUpdateDashboards(
+function createUpdateToday(
     args: Pick<
         DashboardRuntimeArgs,
         "collectAllBooks" | "state" | "updateTodayDashboard"
     >,
-    updateStatsDashboardView: () => void,
 ): () => void {
     return (): void => {
         args.updateTodayDashboard({
@@ -40,7 +42,6 @@ function createUpdateDashboards(
             scheduleCompletions: args.state.scheduleCompletions,
             sessions: args.state.sessions,
         });
-        updateStatsDashboardView();
     };
 }
 
@@ -75,13 +76,6 @@ function createApplyExperienceSettings(
     };
 }
 
-function dashboardRuntimeResult(
-    applyExperienceSettings: () => void,
-    updateDashboards: () => void,
-): { applyExperienceSettings(): void; updateDashboards(): void } {
-    return { applyExperienceSettings, updateDashboards };
-}
-
 /**
  * Creates dashboard update actions that keep Today/Stats panels in sync with UI preferences.
  * @param root0 - Runtime dependencies and mutable app state for dashboard updates.
@@ -97,18 +91,21 @@ function dashboardRuntimeResult(
  * @param updateTodayDashboard - Renders the Today dashboard from latest state values.
  * @returns Dashboard action handlers for applying settings and repainting both dashboards.
  */
-export function createDashboardRuntime({ ...args }: DashboardRuntimeArgs): {
-    applyExperienceSettings(): void;
-    updateDashboards(): void;
-} {
-    const UPDATE_STATS_DASHBOARD_VIEW = createUpdateStatsDashboardView(args);
-    const UPDATE_DASHBOARDS = createUpdateDashboards(
-        args,
-        UPDATE_STATS_DASHBOARD_VIEW,
-    );
-    const APPLY_EXPERIENCE_SETTINGS = createApplyExperienceSettings(
-        args,
-        UPDATE_DASHBOARDS,
-    );
-    return dashboardRuntimeResult(APPLY_EXPERIENCE_SETTINGS, UPDATE_DASHBOARDS);
+export function createDashboardRuntime({
+    ...args
+}: DashboardRuntimeArgs): DashboardRuntime {
+    const updateStats = createUpdateStatsDashboardView(args);
+    const updateToday = createUpdateToday(args);
+    const updateDashboards = (): void => {
+        updateToday();
+        updateStats();
+    };
+    return {
+        applyExperienceSettings: createApplyExperienceSettings(
+            args,
+            updateDashboards,
+        ),
+        updateDashboards,
+        updateToday,
+    };
 }

@@ -1,3 +1,4 @@
+/** Custom minutes for each weekday, one field to a day. */
 import { el } from "../dom.ts";
 import {
     WEEKDAYS,
@@ -9,6 +10,9 @@ const INTEGER_STEP = "1";
 const INTEGER_INPUT_INVALID_KEYS = new Set(["+", "-", ".", ",", "e", "E"]);
 const WEEKDAY_MINUTES_MIN = "0";
 const WEEKDAY_MINUTES_MAX = "1440";
+const GRID_ID = "weekdayGrid";
+const MINUTES_GRID_ID = "minutesGrid";
+const MINUTES_PER_DAY_ID = "minutes_per_day";
 
 function integerDigitsOnly(value: string): string {
     const MATCH = value.match(/\d+/);
@@ -50,6 +54,7 @@ function clampNumericInput(inputNode: HTMLInputElement): void {
 function applyWeekdayMinuteBounds(inputNode: HTMLInputElement): void {
     const INPUT_NODE = inputNode;
     INPUT_NODE.type = "number";
+    INPUT_NODE.className = "field-number";
     INPUT_NODE.min = WEEKDAY_MINUTES_MIN;
     INPUT_NODE.max = WEEKDAY_MINUTES_MAX;
     INPUT_NODE.step = INTEGER_STEP;
@@ -105,19 +110,15 @@ function createWeekdayMinutesInput(key: string): HTMLInputElement {
     return INPUT_NODE;
 }
 
-function weekdayTitle(name: string): HTMLSpanElement {
-    const TITLE = document.createElement("span");
-    TITLE.textContent = name;
-    return TITLE;
-}
-
 function weekdayToggleLabel(
-    name: string,
+    key: string,
     checkboxNode: HTMLInputElement,
 ): HTMLLabelElement {
     const LABEL = document.createElement("label");
-    LABEL.className = "weekday-custom-toggle";
-    LABEL.append(checkboxNode, weekdayTitle(name));
+    const NAME = document.createElement("span");
+    NAME.textContent = key;
+    LABEL.className = "toggle-row";
+    LABEL.append(checkboxNode, NAME);
     return LABEL;
 }
 
@@ -128,15 +129,38 @@ function weekdayMinutesRow([
     const ROW = document.createElement("div");
     const CHECKBOX = createCustomCheckbox(key);
     const INPUT = createWeekdayMinutesInput(key);
-    ROW.className = "weekday-custom-row";
+    ROW.className = "settings-weekday";
     ROW.dataset.weekday = key;
+    CHECKBOX.setAttribute("aria-label", name);
     INPUT.setAttribute("aria-label", `${name} custom minutes`);
     bindCustomMinuteToggle(CHECKBOX, INPUT);
-    ROW.append(weekdayToggleLabel(name, CHECKBOX), INPUT);
+    ROW.append(weekdayToggleLabel(key, CHECKBOX), INPUT);
     return ROW;
+}
+
+function minutesPerDay(): string {
+    const INPUT = document.getElementById(MINUTES_PER_DAY_ID);
+    if (INPUT instanceof HTMLInputElement) {
+        return INPUT.value;
+    }
+    return "";
+}
+
+/** A day without minutes of its own shows the usual ones. */
+export function showUsualMinutes(): void {
+    const USUAL = minutesPerDay();
+    for (const ROW of document.getElementById(GRID_ID)?.children ?? []) {
+        const INPUT = ROW.querySelector<HTMLInputElement>(".field-number");
+        if (INPUT !== null) {
+            INPUT.placeholder = USUAL;
+        }
+    }
 }
 
 /** Renders the weekday minutes grid used by the planner settings panel. */
 export function renderWeekdayGrid(): void {
-    el("weekdayGrid").replaceChildren(...WEEKDAYS.map(weekdayMinutesRow));
+    el(GRID_ID).replaceChildren(...WEEKDAYS.map(weekdayMinutesRow));
+    const USUAL = document.getElementById(MINUTES_GRID_ID);
+    USUAL?.addEventListener("input", showUsualMinutes);
+    USUAL?.addEventListener("change", showUsualMinutes);
 }

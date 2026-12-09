@@ -1,0 +1,70 @@
+//! PKCE and callback checks shared by Google and email-link sign-in.
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+use reqwest::Url;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use uuid::Uuid;
+
+#[derive(Clone, Deserialize, Serialize)]
+pub struct AuthAttempt {
+    pub state: String,
+    pub verifier: String,
+}
+
+impl AuthAttempt {
+    pub fn new() -> Self {
+        Self {
+            state: Uuid::new_v4().to_string(),
+            verifier: format!("{}{}", Uuid::new_v4().simple(), Uuid::new_v4().simple()),
+        }
+    }
+}
+
+impl Default for AuthAttempt {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+pub fn challenge(verifier: &str) -> String {
+    URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()))
+}
+
+pub fn redirect_url(state: &str) -> String {
+    format!("bartleby://auth/callback?state={state}")
+}
+
+/// Rejects foreign, replayed, or malformed links before exchanging the short-lived code.
+pub fn callback_code(url: &str, attempt: &AuthAttempt) -> Result<String, String> {
+    let parsed = Url::parse(url).map_err(|_| "The sign-in link is invalid.".to_string())?;
+    if parsed.scheme() != "bartleby"
+        || parsed.host_str() != Some("auth")
+        || parsed.path() != "/callback"
+        || parsed.port().is_some()
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+    {
+        return Err("The sign-in link is not for Bartleby.".to_string());
+    }
+    if let Some(error) = unique_param(&parsed, "error_description")? {
+        return Err(format!("Sign-in failed: {error}"));
+    }
+    if unique_param(&parsed, "state")?.as_deref() != Some(attempt.state.as_str()) {
+        return Err("This sign-in link is from another attempt or device.".to_string());
+    }
+    unique_param(&parsed, "code")?
+        .filter(|value| !value.is_empty() && value.len() <= 1024)
+        .ok_or_else(|| "The sign-in link has no authorization code.".to_string())
+}
+
+fn unique_param(url: &Url, name: &str) -> Result<Option<String>, String> {
+    let mut values = url
+        .query_pairs()
+        .filter(|(key, _)| key == name)
+        .map(|(_, value)| value.into_owned());
+    let first = values.next();
+    if values.next().is_some() {
+        return Err(format!("The sign-in link has duplicate {name}."));
+    }
+    Ok(first)
+}

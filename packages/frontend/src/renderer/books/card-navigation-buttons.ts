@@ -15,8 +15,8 @@ const FULL_DATE_FORMAT = new Intl.DateTimeFormat(undefined, {
 type FinishDateButtonSpec = {
     className: string;
     dateKey: string;
-    description: string;
     label: string;
+    title: string;
 };
 
 /**
@@ -39,12 +39,12 @@ export function formatFinishDate(dateKey: string): string {
 }
 
 /**
- * Creates one line of the finish chip.
+ * Creates one part of the finish date.
  * @param className - Line class.
  * @param text - Line text.
  * @returns Line element.
  */
-function finishChipLine(className: string, text: string): HTMLSpanElement {
+function finishLine(className: string, text: string): HTMLSpanElement {
     const LINE = document.createElement("span");
     LINE.className = className;
     LINE.textContent = text;
@@ -53,7 +53,7 @@ function finishChipLine(className: string, text: string): HTMLSpanElement {
 
 /**
  * Builds a finish-date control that opens the schedule on its day.
- * @param spec - Class, label, and accessible description for the control.
+ * @param spec - Class, label, and book title for the control.
  * @param actions - Shared card navigation callbacks.
  * @returns Configured button element.
  */
@@ -64,16 +64,16 @@ function finishDateButton(
     const BUTTON = document.createElement("button");
     BUTTON.type = "button";
     const SHOWN_DATE = formatFinishDate(spec.dateKey);
-    BUTTON.className = `btn btn-compact book-finish-chip ${spec.className}`;
+    BUTTON.className = `pair book-finish-btn ${spec.className}`;
     BUTTON.dataset.finishDate = spec.dateKey;
     BUTTON.setAttribute(
         "aria-label",
-        `Open schedule for ${spec.description} ${SHOWN_DATE}`,
+        `${spec.label} ${SHOWN_DATE}. Open ${spec.title} in schedule`,
     );
     BUTTON.title = OPEN_IN_SCHEDULE_TITLE;
     BUTTON.append(
-        finishChipLine("book-finish-chip-label", spec.label),
-        finishChipLine("book-finish-chip-date", SHOWN_DATE),
+        finishLine("book-finish-label", spec.label),
+        finishLine("book-finish-date", SHOWN_DATE),
     );
     BUTTON.onclick = () => {
         navigateToEstimatedFinishDate(spec.dateKey, (nextDateKey) => {
@@ -86,19 +86,21 @@ function finishDateButton(
 /**
  * Builds interactive estimated-finish control for schedulable books.
  * @param dateKey - Estimated finish date key.
+ * @param title - Title of the book that finishes.
  * @param actions - Shared card navigation callbacks.
  * @returns Configured button element.
  */
 export function estimatedFinishButton(
     dateKey: string,
+    title: string,
     actions: CardNavigationActions,
 ): HTMLButtonElement {
     return finishDateButton(
         {
             className: ESTIMATED_FINISH_BUTTON_CLASS,
             dateKey,
-            description: "estimated finish",
             label: ESTIMATED_FINISH_LABEL,
+            title,
         },
         actions,
     );
@@ -107,19 +109,21 @@ export function estimatedFinishButton(
 /**
  * Builds interactive finished-date control for read books.
  * @param dateKey - Day key the book was finished on.
+ * @param title - Title of the book that finishes.
  * @param actions - Shared card navigation callbacks.
  * @returns Configured button element.
  */
 export function finishedDateButton(
     dateKey: string,
+    title: string,
     actions: CardNavigationActions,
 ): HTMLButtonElement {
     return finishDateButton(
         {
             className: FINISHED_BUTTON_CLASS,
             dateKey,
-            description: "finished date",
             label: FINISHED_LABEL,
+            title,
         },
         actions,
     );
@@ -138,7 +142,7 @@ export function afterBookLinkButton(
 ): HTMLButtonElement {
     const BUTTON = document.createElement("button");
     BUTTON.type = "button";
-    BUTTON.className = AFTER_LINK_BUTTON_CLASS;
+    BUTTON.className = `book-link-btn ${AFTER_LINK_BUTTON_CLASS}`;
     BUTTON.dataset.afterBookId = blocker.blockerBookId;
     BUTTON.textContent = blocker.label;
     BUTTON.title = `After: ${blocker.fullTitle}`;

@@ -33,7 +33,7 @@ test("destructive confirmation resolves true only after confirm action", async (
             "This action cannot be undone.",
         );
         const ACCEPT = DIALOG.querySelector(".action-confirm-accept");
-        assert.ok(ACCEPT.classList.contains("btn-remove"));
+        assert.ok(ACCEPT.classList.contains("btn-danger"));
         assert.ok(ACCEPT.classList.contains("btn-primary"));
         ACCEPT.click();
         assert.equal(await CONFIRMATION, true);
@@ -55,7 +55,7 @@ test("destructive confirmation cancel resolves false", async () => {
             ".action-confirm-dialog",
         );
         const CANCEL = DIALOG.querySelector(".action-confirm-cancel");
-        assert.ok(CANCEL.classList.contains("btn-cancel"));
+        assert.ok(CANCEL.classList.contains("btn-quiet"));
         CANCEL.click();
         assert.equal(await CONFIRMATION, false);
     } finally {

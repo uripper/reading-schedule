@@ -1,0 +1,86 @@
+/* stylelint-disable selector-class-pattern */
+/* The flatpickr calendar's month and year row. */
+.flatpickr-months {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--app-space-2);
+    align-items: center;
+    padding: var(--app-space-1);
+}
+
+.flatpickr-month {
+    min-width: 0;
+}
+
+.flatpickr-months :is(.flatpickr-prev-month, .flatpickr-next-month) {
+    display: grid;
+    place-items: center;
+    min-width: var(--app-size-control);
+    min-height: var(--app-size-control);
+    color: var(--app-text-muted);
+    cursor: pointer;
+    user-select: none;
+}
+
+.flatpickr-months :is(.flatpickr-prev-month, .flatpickr-next-month):hover {
+    color: var(--app-accent);
+}
+
+.flatpickr-current-month {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.5rem;
+    gap: var(--app-space-2);
+    align-items: center;
+}
+
+.flatpickr-current-month .numInputWrapper {
+    position: relative;
+    display: block;
+}
+
+.flatpickr-current-month .numInputWrapper > span {
+    position: absolute;
+    right: 0;
+    width: 1rem;
+    height: 50%;
+    cursor: pointer;
+}
+
+.flatpickr-current-month .numInputWrapper > span::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: currentcolor;
+    mask: var(--spinner-icon) center / contain no-repeat;
+}
+
+.flatpickr-current-month .arrowUp {
+    --spinner-icon: var(--icon-chevron-up);
+
+    top: 0;
+}
+
+.flatpickr-current-month .arrowDown {
+    --spinner-icon: var(--icon-chevron-down);
+
+    bottom: 0;
+}
+
+.flatpickr-current-month
+    :is(.flatpickr-monthDropdown-months, input.cur-year[type="number"]) {
+    min-height: var(--app-size-control);
+    margin: 0;
+    font-size: var(--app-font-size-label);
+    border-color: transparent;
+}
+
+@container (width < 18rem) {
+    .flatpickr-months {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .flatpickr-months .flatpickr-month {
+        grid-row: 1;
+        grid-column: 1 / -1;
+    }
+}

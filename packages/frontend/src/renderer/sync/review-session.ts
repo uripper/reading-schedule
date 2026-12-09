@@ -9,7 +9,7 @@ import { syncElement } from "./dom.ts";
 /** Builds an associated numeric field without guessing how long the reader read. */
 function minutesField(title: string) {
     const FIELD = syncElement("label", "Minutes read");
-    FIELD.className = "sync-session-minutes";
+    FIELD.className = "field-figure sync-session-minutes";
     FIELD.hidden = true;
     const INPUT = syncElement("input");
     INPUT.type = "number";
@@ -43,6 +43,7 @@ export function createSyncSessionControl(title: string) {
     const ELEMENT = syncElement("div");
     ELEMENT.className = "sync-session";
     const LABEL = syncElement("label");
+    LABEL.className = "toggle-row";
     const CHECK = syncElement("input");
     CHECK.type = "checkbox";
     CHECK.checked = false;

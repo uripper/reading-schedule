@@ -1,7 +1,7 @@
 /** Formats book card text: progress, word counts, metadata, and subtitles. */
 import type { BlockerMeta, Book, BookMetaOptions } from "../../types/types.ts";
 import { WORDS_PER_PAGE } from "./constants.ts";
-import { dueLabel } from "./deadline-status.ts";
+import { dueText } from "./deadline-status.ts";
 import { shelfLabelForBook } from "./shelf.ts";
 import { formatInt } from "./utils.ts";
 
@@ -18,33 +18,6 @@ function hasPositiveNumber(value: number | null | undefined): boolean {
         return false;
     }
     return value > 0;
-}
-
-/**
- * Builds shelf metadata text when shelf metadata is enabled.
- * @param book - Book to describe.
- * @param showShelfMeta - Whether shelf metadata should be shown.
- * @returns Shelf text or `null` when hidden.
- */
-function shelfMetaPart(
-    book: Book,
-    showShelfMeta: boolean | undefined,
-): string | null {
-    if (showShelfMeta === true) {
-        return `Shelf: ${shelfLabelForBook(book)}`;
-    }
-    return null;
-}
-
-/**
- * Appends a metadata part when it is present.
- * @param bits - Metadata parts collected so far.
- * @param value - Candidate metadata part.
- */
-function pushMetaPart(bits: string[], value: string | null): void {
-    if (value !== null) {
-        bits.push(value);
-    }
 }
 
 /**
@@ -88,35 +61,25 @@ export function blockerMeta(
 }
 
 /**
- * Builds blocker metadata text with title resolution when available.
- * @param book - Book to describe.
- * @param titleById - Book-title lookup keyed by `book_id`.
- * @returns Metadata text or `null` when no blocker is set.
+ * Words a book's progress.
+ * @param book - Book to present.
+ * @returns Percent read.
  */
-function blockerMetaPart(
-    book: Book,
-    titleById: Record<string, string>,
-): string | null {
-    const BLOCKER = blockerMeta(book, titleById);
-    if (BLOCKER === null) {
-        return null;
-    }
-    return BLOCKER.label;
+export function percentLabel(book: Book): string {
+    return `${Number(book.progress_percent).toFixed(1)}%`;
 }
 
 /**
- * Builds the progress line shown in each book card.
+ * Words the pages behind a book's progress.
  * @param book - Book to present.
- * @returns Human-readable progress summary with percent and pages.
+ * @returns Pages read, out of the total when it is known.
  */
-export function progressLabel(book: Book): string {
-    const PCT = Number(book.progress_percent);
+export function pagesLabel(book: Book): string {
     const PAGES_READ = Math.max(0, Number(book.pages_read ?? 0));
     if (hasPositiveNumber(book.pages_total)) {
-        const PAGES_TOTAL = Math.max(0, Number(book.pages_total ?? 0));
-        return `${PCT.toFixed(1)}% · ${formatInt(PAGES_READ)}/${formatInt(PAGES_TOTAL)} pages`;
+        return `${formatInt(PAGES_READ)}/${formatInt(Number(book.pages_total))} pages`;
     }
-    return `${PCT.toFixed(1)}% · ${formatInt(PAGES_READ)} pages read`;
+    return `${formatInt(PAGES_READ)} pages read`;
 }
 
 /**
@@ -136,22 +99,32 @@ export function wordsLabel(book: Book): string {
     return "No word estimate";
 }
 
+/** One labelled fact on a book card. */
+interface BookFact {
+    readonly label: string;
+    readonly value: string;
+}
+
 /**
- * Builds metadata lines: due date, blockers, and shelf. Collections are left
- * to the Library's collection filter.
+ * Lists a book's due date and shelf. Collections are left to the Library's
+ * collection filter.
  * @param book - Book to present.
- * @param options - Optional context used to resolve titles.
- * @returns Joined metadata text for card subtitle line.
+ * @param options - Planned finish, and whether the shelf is shown.
+ * @returns Facts in reading order.
  */
-export function metaLabel(book: Book, options: BookMetaOptions = {}): string {
-    const TITLE_BY_ID = options.titleById ?? {};
-    const BITS: string[] = [];
-    pushMetaPart(BITS, dueLabel(book, options.finishDate));
-    if (options.showBlockerMeta !== false) {
-        pushMetaPart(BITS, blockerMetaPart(book, TITLE_BY_ID));
+export function bookFacts(
+    book: Book,
+    options: BookMetaOptions = {},
+): BookFact[] {
+    const FACTS: BookFact[] = [];
+    const DUE = dueText(book, options.finishDate);
+    if (DUE !== null) {
+        FACTS.push({ label: "Due", value: DUE });
     }
-    pushMetaPart(BITS, shelfMetaPart(book, options.showShelfMeta));
-    return BITS.join("\n");
+    if (options.showShelfMeta === true) {
+        FACTS.push({ label: "Shelf", value: shelfLabelForBook(book) });
+    }
+    return FACTS;
 }
 
 /**

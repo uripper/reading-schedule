@@ -18,6 +18,7 @@ import {
     parseSamplePayload,
 } from "@reading-schedule/contracts";
 import { convertFileSrc, invoke, isTauri } from "@tauri-apps/api/core";
+import { IS_MOBILE } from "./native-platform.ts";
 import type { TauriPlannerCommand } from "./tauri-commands.ts";
 import { TAURI_COMMANDS } from "./tauri-commands.ts";
 import { pickKoboDatabase, readKoboProgress } from "./tauri-kobo-api.ts";
@@ -164,6 +165,11 @@ export async function runStateMaintenance(): Promise<StateMaintenanceResult> {
 type AppDataExportResult = Awaited<ReturnType<PlannerApi["exportAppData"]>>;
 type AppDataImportResult = Awaited<ReturnType<PlannerApi["importAppData"]>>;
 
+/** Phone web views cannot download files, so Rust opens the save screen. */
+async function saveAppData(): Promise<boolean> {
+    return await invokeCommand<boolean>(TAURI_COMMANDS.appDataSave);
+}
+
 function createDataTransferApi(): Pick<
     PlannerApi,
     "exportAppData" | "importAppData"
@@ -261,8 +267,10 @@ function createZoomApi(): Pick<PlannerApi, "zoomIn" | "zoomOut" | "zoomReset"> {
 
 function createTauriPlannerApi(): PlannerApi {
     return {
-        pickKoboDatabase,
-        readKoboProgress,
+        nativeZoom: !IS_MOBILE,
+        ...(IS_MOBILE
+            ? { saveAppData }
+            : { pickKoboDatabase, readKoboProgress }),
         ...createDataTransferApi(),
         ...createCoverApi(),
         ...createPlanApi(),

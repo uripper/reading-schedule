@@ -6,7 +6,6 @@ interface BindControllerMassEditArgs {
     findBook(bookId: string): Book | null;
     getDialog(): BookDialogController | null;
     rerender(this: void): void;
-    toolbar: HTMLElement;
 }
 
 function openEditDialog(
@@ -44,6 +43,5 @@ export function bindControllerMassEdit(
             openEditDialog(args, bookId, navigationBookIds);
         },
         rerender: args.rerender,
-        toolbar: args.toolbar,
     });
 }

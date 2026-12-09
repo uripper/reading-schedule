@@ -1,6 +1,16 @@
 /** Provider-neutral synced reading records and the source links books keep. */
 import { z } from "zod";
 
+/** Public account status returned by the native sync boundary. */
+export const ACCOUNT_STATUS_SCHEMA = z.strictObject({
+    configured: z.boolean(),
+    email: z.email().nullable(),
+});
+export type AccountStatus = z.infer<typeof ACCOUNT_STATUS_SCHEMA>;
+
+/** True when changes from another device are waiting to be applied. */
+export const ACCOUNT_SYNC_RESULT_SCHEMA = z.boolean();
+
 const SYNC_MAX_PROGRESS_PERCENT = 100;
 const HOURS_PER_DAY = 24;
 const MINUTES_PER_HOUR = 60;

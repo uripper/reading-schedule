@@ -219,13 +219,6 @@ export interface AfterBookPicker {
     openForBook(book?: Book | null): void;
 }
 
-export interface HoloPointerVars {
-    bgShiftX: string;
-    bgShiftY: string;
-    pointerX: string;
-    pointerY: string;
-}
-
 export interface CardNavigationActions {
     onEstimatedFinishNavigate(dateKey: string): void;
 }

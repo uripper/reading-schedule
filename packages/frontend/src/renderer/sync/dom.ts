@@ -10,6 +10,14 @@ export function syncElement<K extends keyof HTMLElementTagNameMap>(
     return NODE;
 }
 
+/** Creates a decorative icon. */
+export function syncIcon(name: string): HTMLSpanElement {
+    const ICON = syncElement("span");
+    ICON.className = `icon icon-${name}`;
+    ICON.setAttribute("aria-hidden", "true");
+    return ICON;
+}
+
 /** Creates a non-submitting action button. */
 export function syncButton(
     text: string,

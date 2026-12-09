@@ -102,11 +102,12 @@ test("each link shows its provider, device, source book, and reading state", (t)
     );
     assert.equal(
         ITEMS[0].querySelector(".sync-link-title").textContent,
-        "A Wizard of Earthsea — Ursula K. Le Guin",
+        "A Wizard of Earthsea",
     );
     const DETAILS = ITEMS[0].querySelector(".sync-link-details");
-    assert.equal(DETAILS.children[0].textContent, "40% read");
-    assert.match(DETAILS.children[1].textContent, /Last read .+2026/);
+    assert.equal(DETAILS.children[0].textContent, "Ursula K. Le Guin");
+    assert.equal(DETAILS.children[1].textContent, "40% read");
+    assert.match(DETAILS.children[2].textContent, /Last read .+2026/);
     assert.equal(ITEMS[0].querySelector("small"), null);
     assert.equal(ITEMS[0].children.length, 4);
 });

@@ -26,6 +26,7 @@ import {
     finishApplyingWorkspace,
     loadedWorkspaceNeedsReplan,
     setLoadedWorkspace,
+    setWorkspaceCatalog,
     workspaceById,
 } from "./workspace-store.ts";
 
@@ -64,7 +65,7 @@ function shouldReplan(loaded: WorkspaceLoad): boolean {
  * @param deps - Renderer wiring used to apply state and replan.
  * @param loaded - Workspace payload returned by the host.
  */
-export async function applyWorkspaceLoad(
+async function applyWorkspaceLoad(
     deps: WorkspaceSwitchDeps,
     loaded: WorkspaceLoad,
 ): Promise<void> {
@@ -275,6 +276,53 @@ export async function reloadAfterRefusedSave(
     switchInFlight = true;
     try {
         await performRecoveryReload(deps, ACTIVE_ID);
+        return true;
+    } finally {
+        switchInFlight = false;
+    }
+}
+
+/** Saves synced changes while edits are held back, then rereads the library. */
+async function performSyncedOpen(
+    deps: WorkspaceSwitchDeps,
+    save: () => Promise<void>,
+): Promise<void> {
+    const STATE = deps.context.state;
+    STATE.ready = false;
+    deps.planController.invalidatePendingRuns();
+    try {
+        await save();
+        setWorkspaceCatalog(await deps.api.list());
+        await reloadActiveWorkspace({
+            ...deps,
+            resetTransientUi: (): void => undefined,
+        });
+    } finally {
+        // Null means applying failed halfway, so the screen must not be saved.
+        STATE.ready = appliedWorkspaceId() !== null;
+    }
+}
+
+/**
+ * Puts changes from another device on screen, keeping the reader's place. Local
+ * edits are saved first, and it takes the same lock as switching.
+ * @param deps - Renderer wiring used to save and apply state.
+ * @param save - Writes the downloaded changes to this device.
+ * @returns False when a switch is running or local edits could not be saved.
+ */
+export async function openSyncedWorkspace(
+    deps: WorkspaceSwitchDeps,
+    save: () => Promise<void>,
+): Promise<boolean> {
+    if (switchInFlight) {
+        return false;
+    }
+    switchInFlight = true;
+    try {
+        if (!(await deps.context.flushPendingChanges())) {
+            return false;
+        }
+        await performSyncedOpen(deps, save);
         return true;
     } finally {
         switchInFlight = false;

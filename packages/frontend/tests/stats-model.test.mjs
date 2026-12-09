@@ -167,6 +167,8 @@ test("buildStatsSnapshot combines planned and already-read finishes for current 
     );
     assert.equal(SNAPSHOT.monthlyFinishes[0], 1);
     assert.equal(SNAPSHOT.monthlyFinishes[1], 1);
+    assert.equal(SNAPSHOT.monthlyFinished[0], 0);
+    assert.equal(SNAPSHOT.monthlyFinished[1], 1);
 });
 
 test("buildStatsSnapshot uses completed schedule rows for reading minutes and streak", () => {

@@ -1,0 +1,80 @@
+/*
+ * Items: one book, session, or group is one surface, parted from the next by a
+ * gap. A .pair is a fact inside it, its label above its value.
+ */
+.item {
+    display: block;
+    min-width: 0;
+    padding: var(--app-space-4);
+    color: var(--app-text);
+    text-align: start;
+    background: var(--app-surface);
+    border: var(--app-rule);
+}
+
+:is(button, a).item {
+    text-decoration: none;
+    transition:
+        background-color var(--app-motion-fast) var(--app-motion-ease),
+        box-shadow var(--app-motion-fast) var(--app-motion-ease);
+}
+
+:is(button, a).item:hover {
+    background: var(--app-raised);
+}
+
+.item:is(.is-selected, [aria-selected="true"]) {
+    background: var(--app-surface-selected);
+    border-color: var(--app-field-border);
+    box-shadow: inset 0 0.25rem var(--app-accent);
+}
+
+.item.is-done {
+    color: var(--app-text-muted);
+}
+
+.item.is-done .cover {
+    opacity: 0.55;
+}
+
+.item-list,
+.item-grid {
+    display: grid;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.item-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--app-space-4);
+}
+
+.item-grid {
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, var(--item-min, 20rem)), 1fr)
+    );
+    gap: var(--app-space-6);
+}
+
+.pair {
+    display: grid;
+    gap: var(--app-space-1);
+    align-content: start;
+    min-width: 0;
+}
+
+.pair > :first-child {
+    font-size: var(--app-font-size-label);
+    font-weight: var(--app-weight-regular);
+    line-height: var(--app-leading-tight);
+    color: var(--app-text-muted);
+}
+
+.pair > :last-child {
+    font-size: var(--app-font-size-title-list);
+    font-weight: var(--app-weight-semibold);
+    line-height: var(--app-leading-tight);
+    color: var(--app-text);
+}

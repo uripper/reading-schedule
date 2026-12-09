@@ -157,6 +157,18 @@ function focusCustomValidationTarget(refs: BookFormRefs): void {
     refs.titleInput.focus();
 }
 
+/** Says a field is at fault until the reader changes it. */
+function markInvalid(field: HTMLElement): void {
+    field.setAttribute("aria-invalid", "true");
+    field.addEventListener(
+        "input",
+        () => {
+            field.removeAttribute("aria-invalid");
+        },
+        { once: true },
+    );
+}
+
 /**
  * Shows a submit failure message and moves focus to the best recovery target.
  * @param refs - Resolved DOM references for the book dialog.
@@ -176,6 +188,7 @@ export function showSubmitError(
     FORM_REFS.submitError.textContent = saveErrorMessage(error);
     const INVALID = FORM_REFS.form.querySelector(":invalid");
     if (INVALID instanceof HTMLElement) {
+        markInvalid(INVALID);
         focusBookField(INVALID);
         return;
     }
@@ -201,6 +214,9 @@ export function createBookSubmitPayload(refs: BookFormRefs): BookSubmitPayload {
 export function resetBookDialogSubmitState(refs: BookFormRefs): void {
     const MESSAGE = refs.submitError;
     MESSAGE.textContent = "";
+    for (const FIELD of refs.form.querySelectorAll("[aria-invalid]")) {
+        FIELD.removeAttribute("aria-invalid");
+    }
     restoreLookupMetaText(refs);
     setBookDialogSavingState(refs, false);
 }

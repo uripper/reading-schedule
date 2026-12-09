@@ -17,6 +17,11 @@ let dayOffs: string[] = [];
  * Replaces day-off state and refreshes chip UI.
  * @param nextDayOffs - Updated day-off date keys.
  */
+/** Whether the reader has set a date aside from reading. */
+export function isDayOff(dateKey: string): boolean {
+    return dayOffs.includes(dateKey);
+}
+
 function setDayOffs(nextDayOffs: string[]): void {
     dayOffs = [...nextDayOffs];
     renderDayOffs(dayOffs, setDayOffs);

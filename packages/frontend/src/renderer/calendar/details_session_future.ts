@@ -13,7 +13,7 @@ export function buildFutureSessionItem(
     const ITEM = baseSessionItem(args, BOOK);
     ITEM.append(
         minutesFormForSession(args),
-        endingMetric(sessionEstimate(args)),
+        endingMetric(row.title, sessionEstimate(args)),
     );
     return ITEM;
 }

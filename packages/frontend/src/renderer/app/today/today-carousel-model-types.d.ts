@@ -1,4 +1,5 @@
 import type { CalendarRowWithFinish } from "../../../types/types.ts";
+import type { ArtworkIdentity } from "../../artwork/artwork-seed.ts";
 
 export interface TodayCarouselSessionItem {
     completed: boolean;
@@ -8,6 +9,7 @@ export interface TodayCarouselSessionItem {
 }
 
 export interface TodayCarouselBookItem {
+    artwork: ArtworkIdentity;
     author: string;
     bookId: string;
     coverSrc: string;

@@ -281,7 +281,6 @@ export function bindBooksUI(
         findBook,
         getDialog: () => dialog,
         rerender: render,
-        toolbar: TOOLBAR,
     });
     bindAddBookButton(ADD_BUTTON);
     render();

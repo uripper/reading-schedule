@@ -46,7 +46,7 @@ export function withInitialProgressHistory(book: Book): Book {
 }
 
 /** Checks whether reading progress was last entered on the given day. */
-export function progressedOn(book: BookInput, dayKey: string): boolean {
+function progressedOn(book: BookInput, dayKey: string): boolean {
     return localDayKeyFromIso(book.progress_updated_at ?? "") === dayKey;
 }
 

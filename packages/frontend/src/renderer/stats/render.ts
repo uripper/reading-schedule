@@ -1,4 +1,7 @@
+/** Renders the Stats screen from a computed snapshot. */
 import type { BookStatus, StatsSnapshot } from "../../types/types.ts";
+import { createBookArtwork } from "../artwork/book-artwork.ts";
+import type { BookArtwork } from "../artwork/book-artwork.ts";
 import {
     BOOK_STATUS_DROPPED,
     BOOK_STATUS_IN_PROGRESS,
@@ -7,6 +10,14 @@ import {
     statusLabel,
 } from "../books/status_catalog.ts";
 import { el } from "../dom.ts";
+import { finishTimeline } from "./timeline.ts";
+
+interface Figure {
+    readonly title: string;
+    readonly value: string;
+    readonly note: readonly (Node | string)[];
+    readonly percent: number | null;
+}
 
 const STATUS_ORDER: BookStatus[] = [
     BOOK_STATUS_TO_READ,
@@ -14,303 +25,172 @@ const STATUS_ORDER: BookStatus[] = [
     BOOK_STATUS_READ,
     BOOK_STATUS_DROPPED,
 ];
-const SINGLE_FINISH_COUNT = 1;
-const MIN_BAR_HEIGHT_PERCENT = 8;
-const PERCENT_SCALE = 100;
-const ZERO_COUNT = 0;
 
-/**
- * Formats numeric values using locale-aware grouping.
- * @param value - Numeric value.
- * @returns Formatted number string.
- */
+let emptyArtwork: BookArtwork | null = null;
+
 function numberText(value: number): string {
     return new Intl.NumberFormat().format(value);
 }
 
-/**
- * Builds a KPI card element for the stats dashboard.
- * @param title - Card title.
- * @param value - Emphasized value text.
- * @param note - Supporting context text.
- * @returns KPI card element.
- */
-function card(title: string, value: string, note: string): HTMLElement {
-    const NODE = document.createElement("article");
-    NODE.className = "stats-card";
-
-    const HEADING = document.createElement("h2");
-    HEADING.textContent = title;
-
-    const VALUE_NODE = document.createElement("p");
-    VALUE_NODE.className = "stats-value";
-    VALUE_NODE.textContent = value;
-
-    const NOTE_NODE = document.createElement("p");
-    NOTE_NODE.className = "stats-note";
-    NOTE_NODE.textContent = note;
-
-    NODE.append(HEADING, VALUE_NODE, NOTE_NODE);
-    return NODE;
+function textNode(
+    tag: "h2" | "p" | "span",
+    className: string,
+    content: readonly (Node | string)[],
+): HTMLElement {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.append(...content);
+    return node;
 }
 
-/**
- * Converts finish count to singular/plural label text.
- * @param count - Finish count.
- * @returns Human-friendly count label.
- */
-export function finishCountLabel(count: number): string {
-    if (count === SINGLE_FINISH_COUNT) {
-        return `${count} finish`;
-    }
-    return `${count} finishes`;
+/** The bar repeats a number already in the text, so it stays silent. */
+function meter(className: string, value: number, max: number): HTMLElement {
+    const node = document.createElement("progress");
+    node.className = className;
+    node.max = max;
+    node.value = value;
+    node.ariaHidden = "true";
+    return node;
 }
 
-/**
- * Computes month-bar fill height percent with minimum visible non-zero size.
- * @param count - Count for month.
- * @param maxCount - Maximum count across months.
- * @returns Bar height percent.
- */
-export function barHeightPercent(count: number, maxCount: number): number {
-    if (count <= ZERO_COUNT) {
-        return ZERO_COUNT;
-    }
-    const SCALED = Math.round((count / maxCount) * PERCENT_SCALE);
-    if (SCALED < MIN_BAR_HEIGHT_PERCENT) {
-        return MIN_BAR_HEIGHT_PERCENT;
-    }
-    return SCALED;
-}
-
-function projectedFinishCard(snapshot: StatsSnapshot): HTMLElement {
-    return card(
-        `Projected Finishes ${snapshot.year}`,
-        numberText(snapshot.projectedFinishCount),
-        `${numberText(Math.max(0, snapshot.projectedFinishCount - snapshot.finishedThisYearCount))} planned remaining + ${numberText(snapshot.finishedThisYearCount)} already read`,
+/** Says "2 planned remaining + 4 already read", each half wearing its bar's fill. */
+function finishSplit(snapshot: StatsSnapshot): (Node | string)[] {
+    const planned = Math.max(
+        0,
+        snapshot.projectedFinishCount - snapshot.finishedThisYearCount,
     );
-}
-
-function completionRateCard(snapshot: StatsSnapshot): HTMLElement {
-    return card(
-        "Completion Rate",
-        `${snapshot.completionRatePercent}%`,
-        `${numberText(snapshot.completedSessionsToDate)} of ${numberText(snapshot.scheduledSessionsToDate)} sessions complete`,
-    );
-}
-
-function readingMinutesCard(snapshot: StatsSnapshot): HTMLElement {
-    return card(
-        `Reading Minutes ${snapshot.year}`,
-        numberText(snapshot.readingMinutesYear),
-        `${numberText(snapshot.activeDaysYear)} active days, ${snapshot.currentStreakDays} day streak`,
-    );
-}
-
-function catalogProgressCard(snapshot: StatsSnapshot): HTMLElement {
-    return card(
-        "Catalog Progress",
-        `${snapshot.averageProgressPercent.toFixed(1)}%`,
-        `${numberText(snapshot.booksStartedCount)} started across ${numberText(snapshot.totalBooks)} books`,
-    );
-}
-
-function kpiCards(snapshot: StatsSnapshot): HTMLElement[] {
+    const read = snapshot.finishedThisYearCount;
     return [
-        projectedFinishCard(snapshot),
-        completionRateCard(snapshot),
-        readingMinutesCard(snapshot),
-        catalogProgressCard(snapshot),
+        textNode("span", "stats-key stats-key-projected", [
+            `${numberText(planned)} planned remaining +`,
+        ]),
+        " ",
+        textNode("span", "stats-key stats-key-finished", [
+            `${numberText(read)} already read`,
+        ]),
     ];
 }
 
-/**
- * Renders top-level KPI cards.
- * @param snapshot - Stats snapshot.
- * @returns KPI grid element.
- */
-function kpiGrid(snapshot: StatsSnapshot): HTMLElement {
-    const GRID = document.createElement("div");
-    GRID.className = "stats-kpi-grid";
-    GRID.append(...kpiCards(snapshot));
-    return GRID;
+function finishFigure(snapshot: StatsSnapshot): Figure {
+    return {
+        note: finishSplit(snapshot),
+        percent: null,
+        title: `Projected Finishes ${snapshot.year}`,
+        value: numberText(snapshot.projectedFinishCount),
+    };
 }
 
-function panelWithHeading(title: string): {
-    heading: HTMLElement;
-    panel: HTMLElement;
-} {
-    const PANEL = document.createElement("article");
-    PANEL.className = "stats-panel";
-
-    const HEADING = document.createElement("h1");
-    HEADING.className = "stats-section-heading";
-    HEADING.textContent = title;
-    PANEL.append(HEADING);
-    return { heading: HEADING, panel: PANEL };
+function completionFigure(snapshot: StatsSnapshot): Figure {
+    return {
+        note: [
+            `${numberText(snapshot.completedSessionsToDate)} of ${numberText(snapshot.scheduledSessionsToDate)} sessions complete`,
+        ],
+        percent: snapshot.completionRatePercent,
+        title: "Completion Rate",
+        value: `${snapshot.completionRatePercent}%`,
+    };
 }
 
-function statusBarWrap(
-    snapshot: StatsSnapshot,
-    status: BookStatus,
-    total: number,
-): HTMLElement {
-    const BAR_WRAP = document.createElement("div");
-    BAR_WRAP.className = "status-bar-wrap";
-    const BAR = document.createElement("span");
-    BAR.className = `status-bar is-${status}`;
-    const COUNT = snapshot.statusBreakdown[status];
-    BAR.style.width = `${Math.round((COUNT / total) * 100)}%`;
-    BAR_WRAP.append(BAR);
-    return BAR_WRAP;
+function minutesFigure(snapshot: StatsSnapshot): Figure {
+    return {
+        note: [
+            `${numberText(snapshot.activeDaysYear)} active days, ${snapshot.currentStreakDays} day streak`,
+        ],
+        percent: null,
+        title: `Reading Minutes ${snapshot.year}`,
+        value: numberText(snapshot.readingMinutesYear),
+    };
 }
 
-function statusCountNode(count: number): HTMLElement {
-    const COUNT_NODE = document.createElement("span");
-    COUNT_NODE.className = "status-count";
-    COUNT_NODE.textContent = numberText(count);
-    return COUNT_NODE;
+function catalogFigure(snapshot: StatsSnapshot): Figure {
+    return {
+        note: [
+            `${numberText(snapshot.booksStartedCount)} started across ${numberText(snapshot.totalBooks)} books`,
+        ],
+        percent: snapshot.averageProgressPercent,
+        title: "Catalog Progress",
+        value: `${snapshot.averageProgressPercent.toFixed(1)}%`,
+    };
 }
 
-function statusRow(
-    snapshot: StatsSnapshot,
-    status: BookStatus,
-    total: number,
-): HTMLElement {
-    const ROW = document.createElement("div");
-    ROW.className = "status-row";
-
-    const LABEL = document.createElement("span");
-    LABEL.className = "status-label";
-    LABEL.textContent = statusLabel(status);
-    const COUNT = snapshot.statusBreakdown[status];
-    ROW.append(
-        LABEL,
-        statusBarWrap(snapshot, status, total),
-        statusCountNode(COUNT),
+function figureNode(figure: Figure): HTMLElement {
+    const node = document.createElement("article");
+    node.className = "item stats-figure";
+    node.append(
+        textNode("h2", "stats-label", [figure.title]),
+        textNode("p", "stats-value", [figure.value]),
+        textNode("p", "stats-note", figure.note),
     );
-    return ROW;
-}
-
-function statusList(snapshot: StatsSnapshot): HTMLElement {
-    const LIST = document.createElement("div");
-    LIST.className = "status-list";
-    const TOTAL = Math.max(1, snapshot.totalBooks);
-    for (const STATUS of STATUS_ORDER) {
-        LIST.append(statusRow(snapshot, STATUS, TOTAL));
+    if (figure.percent !== null) {
+        node.append(meter("meter", figure.percent, 100));
     }
-    return LIST;
+    return node;
 }
 
-/**
- * Renders book status distribution panel.
- * @param snapshot - Stats snapshot.
- * @returns Status panel element.
- */
-function statusPanel(snapshot: StatsSnapshot): HTMLElement {
-    const PANEL = panelWithHeading("Status Mix");
-    PANEL.panel.append(statusList(snapshot));
-    return PANEL.panel;
+function figureRow(snapshot: StatsSnapshot): HTMLElement {
+    const row = document.createElement("div");
+    row.className = "stats-figures";
+    const figures = [
+        finishFigure(snapshot),
+        completionFigure(snapshot),
+        minutesFigure(snapshot),
+        catalogFigure(snapshot),
+    ];
+    row.append(...figures.map(figureNode));
+    return row;
 }
 
-function monthTrack(count: number, maxCount: number): HTMLElement {
-    const TRACK = document.createElement("div");
-    TRACK.className = "month-bar-track";
-    TRACK.tabIndex = 0;
-
-    const FILL = document.createElement("span");
-    FILL.className = "month-bar-fill";
-    FILL.style.height = `${barHeightPercent(count, maxCount)}%`;
-    FILL.setAttribute("title", finishCountLabel(count));
-    if (count <= ZERO_COUNT) {
-        FILL.classList.add("is-zero");
-    }
-
-    const VALUE_LABEL = document.createElement("span");
-    VALUE_LABEL.className = "month-bar-value";
-    VALUE_LABEL.textContent = finishCountLabel(count);
-    TRACK.append(FILL, VALUE_LABEL);
-    return TRACK;
-}
-
-function monthLabelNode(year: number, index: number): HTMLElement {
-    const MONTH = document.createElement("span");
-    MONTH.className = "month-bar-label";
-    MONTH.textContent = new Intl.DateTimeFormat(undefined, {
-        month: "short",
-    }).format(new Date(year, index, 1));
-    return MONTH;
-}
-
-function monthBarItem(options: {
-    count: number;
-    index: number;
-    maxCount: number;
-    year: number;
-}): HTMLElement {
-    const ITEM = document.createElement("div");
-    ITEM.className = "month-bar-item";
-    const MONTH = monthLabelNode(options.year, options.index);
-    ITEM.setAttribute(
-        "aria-label",
-        `${MONTH.textContent}: ${finishCountLabel(options.count)}`,
+function statusRow(snapshot: StatsSnapshot, status: BookStatus): HTMLElement {
+    const count = snapshot.statusBreakdown[status];
+    const row = document.createElement("li");
+    row.className = "stats-status-row";
+    row.append(
+        textNode("span", "stats-label", [statusLabel(status)]),
+        textNode("span", "stats-value", [numberText(count)]),
+        meter("meter meter-plain", count, snapshot.totalBooks),
     );
-    ITEM.append(monthTrack(options.count, options.maxCount), MONTH);
-    return ITEM;
+    return row;
 }
 
-function monthBars(snapshot: StatsSnapshot): HTMLElement {
-    const BARS = document.createElement("div");
-    BARS.className = "month-bars";
-    const MAX_COUNT = Math.max(...snapshot.monthlyFinishes, 1);
-    for (const [index, count] of snapshot.monthlyFinishes.entries()) {
-        BARS.append(
-            monthBarItem({
-                count,
-                index,
-                maxCount: MAX_COUNT,
-                year: snapshot.year,
-            }),
-        );
-    }
-    return BARS;
+function statusMix(snapshot: StatsSnapshot): HTMLElement {
+    const article = document.createElement("article");
+    article.className = "item stats-status";
+    const list = document.createElement("ul");
+    list.className = "stats-status-list";
+    list.append(...STATUS_ORDER.map((status) => statusRow(snapshot, status)));
+    article.append(textNode("h2", "section-title", ["Status Mix"]), list);
+    return article;
 }
 
-/**
- * Renders monthly finish timeline bar chart panel.
- * @param snapshot - Stats snapshot.
- * @returns Month timeline panel element.
- */
-function monthPanel(snapshot: StatsSnapshot): HTMLElement {
-    const PANEL = panelWithHeading(`Finish Timeline ${snapshot.year}`);
-    PANEL.panel.append(monthBars(snapshot));
-    return PANEL.panel;
+function stage(...panes: readonly HTMLElement[]): HTMLElement {
+    const node = document.createElement("div");
+    node.className = "stats-stage";
+    node.append(...panes);
+    return node;
 }
 
-/**
- * Renders secondary stats panels (status + monthly timeline).
- * @param snapshot - Stats snapshot.
- * @returns Secondary panel grid element.
- */
-function secondaryGrid(snapshot: StatsSnapshot): HTMLElement {
-    const GRID = document.createElement("div");
-    GRID.className = "stats-secondary-grid";
-    GRID.append(statusPanel(snapshot), monthPanel(snapshot));
-    return GRID;
+/** Open country above the message, until there are books to count. */
+function renderEmpty(root: HTMLElement): void {
+    const canvas = document.createElement("canvas");
+    canvas.className = "landscape-empty stats-artwork";
+    canvas.ariaHidden = "true";
+    const message = "Add books to see long-term reading stats.";
+    root.replaceChildren(canvas, textNode("p", "empty", [message]));
+    emptyArtwork = createBookArtwork(canvas);
+    emptyArtwork.show(null);
 }
 
-/**
- * Replaces the stats dashboard contents using latest computed snapshot.
- * @param snapshot - Stats snapshot.
- */
+/** Replaces the Stats screen's contents with the latest snapshot. */
 export function renderStatsDashboard(snapshot: StatsSnapshot): void {
-    const ROOT = el("statsDashboard");
-    if (!snapshot.totalBooks) {
-        const EMPTY = document.createElement("p");
-        EMPTY.className = "hint-text";
-        EMPTY.textContent = "Add books to see long-term reading stats.";
-        ROOT.replaceChildren(EMPTY);
+    const root = el("statsDashboard");
+    emptyArtwork?.destroy();
+    emptyArtwork = null;
+    if (snapshot.totalBooks === 0) {
+        renderEmpty(root);
         return;
     }
-    ROOT.replaceChildren(kpiGrid(snapshot), secondaryGrid(snapshot));
+    root.replaceChildren(
+        figureRow(snapshot),
+        stage(finishTimeline(snapshot), statusMix(snapshot)),
+    );
 }

@@ -15,14 +15,13 @@ type SearchNodes = ReturnType<typeof searchNodes>;
 /** Creates the input and its hidden listbox with unique accessible associations. */
 function searchNodes(title: string) {
     const ROOT = syncElement("div");
-    ROOT.className = "sync-library-search";
     const INPUT = syncElement("input");
     INPUT.type = "search";
     INPUT.placeholder = "Search library by title or author";
     INPUT.setAttribute("aria-label", `Search library for ${title}`);
     const RESULTS = syncElement("ul");
     RESULTS.id = `sync-library-${uid()}`;
-    RESULTS.className = "sync-library-results";
+    RESULTS.className = "menu";
     RESULTS.hidden = true;
     RESULTS.setAttribute("role", "listbox");
     RESULTS.setAttribute("aria-label", "Matching library books");
@@ -50,10 +49,15 @@ function resultOption(
     nodes: SearchNodes,
     options: SyncLibrarySearchOptions,
 ): HTMLLIElement {
-    const ITEM = syncElement(
-        "li",
-        `${book.title} — ${book.author || "Unknown author"}`,
-    );
+    const ITEM = syncElement("li");
+    ITEM.className = "menu-option menu-option-inline";
+    const TEXT = syncElement("span");
+    const TITLE = syncElement("span", book.title);
+    TITLE.className = "book-name book-name-small menu-option-title";
+    const AUTHOR = syncElement("span", book.author || "Unknown author");
+    AUTHOR.className = "menu-option-meta";
+    TEXT.append(TITLE, AUTHOR);
+    ITEM.append(TEXT);
     ITEM.setAttribute("role", "option");
     ITEM.addEventListener("mousedown", (event) => {
         event.preventDefault();
@@ -93,7 +97,9 @@ function showResults(
         ),
     );
     if (NODES.state.matches.length === 0) {
-        NODES.results.append(syncElement("li", "No matching library books"));
+        const EMPTY = syncElement("li", "No matching library books");
+        EMPTY.className = "menu-option menu-option-inline";
+        NODES.results.append(EMPTY);
     }
     NODES.results.hidden = false;
     NODES.input.setAttribute("aria-expanded", "true");
@@ -107,10 +113,9 @@ function highlightResult(nodes: SearchNodes, scroll: boolean): void {
         nodes.results.querySelectorAll<HTMLLIElement>('[role="option"]');
     for (const [INDEX, ITEM] of ITEMS.entries()) {
         ITEM.id = `${nodes.results.id}-${INDEX}`;
-        ITEM.setAttribute(
-            "aria-selected",
-            String(INDEX === nodes.state.activeIndex),
-        );
+        const IS_ACTIVE = INDEX === nodes.state.activeIndex;
+        ITEM.setAttribute("aria-selected", String(IS_ACTIVE));
+        ITEM.classList.toggle("is-active", IS_ACTIVE);
     }
     const ACTIVE = ITEMS[nodes.state.activeIndex];
     nodes.input.setAttribute("aria-activedescendant", ACTIVE?.id ?? "");

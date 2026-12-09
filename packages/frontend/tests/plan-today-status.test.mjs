@@ -13,6 +13,7 @@ const TODAY_SUCCESS = "Today Replanned";
 function statusFor(schedule, summary, message = TODAY_SUCCESS) {
     const STATUSES = [];
     applyPlanResultStatus({
+        addLog: () => undefined,
         data: { schedule, summary },
         setStatus: (...args) => {
             STATUSES.push(args);

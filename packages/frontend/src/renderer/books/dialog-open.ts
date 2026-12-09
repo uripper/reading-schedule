@@ -13,6 +13,10 @@ import type { BookDialogNavigationRefs } from "./dialog-navigation.ts";
 import { updateBookDialogNavigation } from "./dialog-navigation.ts";
 import type { DialogSessionState } from "./dialog-session.ts";
 import { selectedBulkBooks, syncDialogSessionState } from "./dialog-session.ts";
+import {
+    renderBookDialogStage,
+    renderBulkDialogStage,
+} from "./dialog-stage.ts";
 import { resetBookDialogProgress } from "./dialog_progress_sync.ts";
 import { syncBookDialogRemove } from "./dialog_remove.ts";
 import { resetBookDialogSubmitState } from "./dialog_submit.ts";
@@ -133,6 +137,17 @@ export function unlockBookDialogScroll(): void {
     document.body.classList.remove(BOOK_DIALOG_OPEN_CLASS);
 }
 
+function renderDialogStage(
+    refs: InternalOpenBookDialogArgs["refs"],
+    bulkBooks: readonly Book[],
+): void {
+    if (bulkBooks.length > 0) {
+        renderBulkDialogStage(bulkBooks);
+    } else {
+        renderBookDialogStage(refs);
+    }
+}
+
 export function openBookDialog(args: InternalOpenBookDialogArgs): void {
     const { book } = args;
     const ALL_BOOKS = args.getBooks();
@@ -160,6 +175,7 @@ export function openBookDialog(args: InternalOpenBookDialogArgs): void {
         refs: args.refs,
     });
     finishBookDialogOpen(args, SCROLL_POSITION);
+    renderDialogStage(args.refs, BULK_BOOKS);
 }
 
 /** Sync links and series describe one saved book, never a bulk selection or a draft. */

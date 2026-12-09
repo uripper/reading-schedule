@@ -1,5 +1,5 @@
+/** Formats the metrics beside the Today heading and the itinerary. */
 const ZERO_COUNT = 0;
-const MIN_GOAL_MINUTES = 1;
 const SINGLE_DAY_COUNT = 1;
 
 /**
@@ -35,23 +35,36 @@ function boundedCompletedSessions(
 }
 
 /**
- * Formats streak day-count text for the top header metric.
+ * Formats the reading streak beside the Today heading.
  * @param streakDaysRaw - Current streak day count.
- * @returns Header-ready streak text.
+ * @returns Streak length in days.
  */
 export function formatStreakText(streakDaysRaw: number): string {
     const STREAK_DAYS = nonNegativeCount(streakDaysRaw);
     if (STREAK_DAYS === SINGLE_DAY_COUNT) {
-        return "1";
+        return "1 day";
     }
-    return String(STREAK_DAYS);
+    return `${STREAK_DAYS} days`;
 }
 
 /**
- * Formats sessions text for the top header metric.
+ * Formats today's minutes against the daily goal.
+ * @param todayMinutes - Minutes logged today.
+ * @param goalMinutes - Daily goal minutes.
+ * @returns Goal progress text.
+ */
+export function formatGoalText(
+    todayMinutes: number,
+    goalMinutes: number,
+): string {
+    return `${todayMinutes} / ${goalMinutes} min`;
+}
+
+/**
+ * Formats how many of today's sessions are complete.
  * @param completedSessionsRaw - Completed sessions count.
  * @param scheduledSessionsRaw - Scheduled sessions count.
- * @returns Header-ready session summary text.
+ * @returns Session count text.
  */
 export function formatHeaderSessionsText(
     completedSessionsRaw: number,
@@ -62,72 +75,5 @@ export function formatHeaderSessionsText(
         completedSessionsRaw,
         scheduledSessionsRaw,
     );
-    return `${COMPLETED}/${SCHEDULED} logged`;
-}
-
-/**
- * Builds visual completion states for the session dot grid.
- * @param completedSessionsRaw - Completed sessions count.
- * @param scheduledSessionsRaw - Scheduled sessions count.
- * @returns Boolean completion list in scheduled-session order.
- */
-export function buildSessionDotStates(
-    completedSessionsRaw: number,
-    scheduledSessionsRaw: number,
-): boolean[] {
-    const SCHEDULED = nonNegativeCount(scheduledSessionsRaw);
-    const COMPLETED = boundedCompletedSessions(
-        completedSessionsRaw,
-        scheduledSessionsRaw,
-    );
-    const DOT_STATES: boolean[] = [];
-    for (let index = ZERO_COUNT; index < SCHEDULED; index += 1) {
-        DOT_STATES.push(index < COMPLETED);
-    }
-    return DOT_STATES;
-}
-
-/**
- * Checks whether today's logged minutes satisfy the daily goal.
- * @param todayMinutesRaw - Logged minutes for today.
- * @param goalMinutesRaw - Daily goal minutes.
- * @returns True when today's minutes meet or exceed the goal.
- */
-export function isHeaderGoalComplete(
-    todayMinutesRaw: number,
-    goalMinutesRaw: number,
-): boolean {
-    const GOAL_MINUTES = Math.max(
-        MIN_GOAL_MINUTES,
-        nonNegativeCount(goalMinutesRaw),
-    );
-    const TODAY_MINUTES = nonNegativeCount(todayMinutesRaw);
-    if (TODAY_MINUTES < GOAL_MINUTES) {
-        return false;
-    }
-    return true;
-}
-
-/**
- * Checks whether all scheduled sessions are completed.
- * @param completedSessionsRaw - Completed sessions count.
- * @param scheduledSessionsRaw - Scheduled sessions count.
- * @returns True when scheduled sessions exist and all are complete.
- */
-export function isHeaderSessionsComplete(
-    completedSessionsRaw: number,
-    scheduledSessionsRaw: number,
-): boolean {
-    const SCHEDULED = nonNegativeCount(scheduledSessionsRaw);
-    if (SCHEDULED === ZERO_COUNT) {
-        return false;
-    }
-    const COMPLETED = boundedCompletedSessions(
-        completedSessionsRaw,
-        scheduledSessionsRaw,
-    );
-    if (COMPLETED < SCHEDULED) {
-        return false;
-    }
-    return true;
+    return `${COMPLETED} / ${SCHEDULED} sessions`;
 }

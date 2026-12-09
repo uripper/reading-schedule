@@ -227,20 +227,23 @@
         line-height: 1.35;
     }
 
-    .codex-scene--download {
+    .download-section {
+        min-height: calc(100svh - 5rem);
+        margin-block: 0.75rem;
+        scroll-margin-top: 4.25rem;
         grid-template-columns: minmax(0, 0.75fr) minmax(28rem, 1.25fr);
         gap: 2rem;
         padding: 1.5rem 2.25rem;
     }
 
-    .codex-scene--download::before {
+    .download-section::before {
         top: -26%;
         left: -8%;
         width: min(32vw, 24rem);
         border-width: 2rem;
     }
 
-    .codex-scene--download h2 {
+    .download-section h2 {
         align-self: end;
         font-size: clamp(4rem, 15vh, 7rem);
     }
@@ -268,7 +271,7 @@
     }
 
     .platform-logo--linux {
-        max-height: 3.5rem;
+        height: 3rem;
     }
 
     .site-footer {

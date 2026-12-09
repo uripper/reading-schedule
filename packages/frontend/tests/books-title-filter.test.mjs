@@ -93,3 +93,27 @@ test("keyword search shows a short placeholder and a hint listing searchable fie
         DOM.restore();
     }
 });
+
+test("library search stays separate from the secondary filters", () => {
+    const DOM = installFakeDom();
+    try {
+        const TOOLBAR = DOM.createElement("div");
+        const CONTROLS = ensureBooksToolbarControls(TOOLBAR);
+        const SEARCH = TOOLBAR.querySelector(".books-control-search");
+        const FILTERS = TOOLBAR.querySelector(".books-secondary-controls");
+
+        assert.ok(SEARCH);
+        assert.ok(FILTERS);
+        assert.equal(
+            SEARCH.parentElement?.classList.contains("books-controls"),
+            true,
+        );
+        assert.equal(FILTERS.querySelectorAll("select").length, 5);
+        assert.equal(
+            FILTERS.querySelector("#booksSortDirectionBtn"),
+            CONTROLS.sortDirectionBtn,
+        );
+    } finally {
+        DOM.restore();
+    }
+});

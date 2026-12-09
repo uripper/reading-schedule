@@ -1,0 +1,84 @@
+/* Checkboxes, radios, and switches. Add .switch to a checkbox for an on/off setting. */
+:is(input[type="checkbox"], input[type="radio"]) {
+    display: inline-grid;
+    flex: none;
+    place-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    appearance: none;
+    transition:
+        background-color var(--app-motion-fast) var(--app-motion-ease),
+        border-color var(--app-motion-fast) var(--app-motion-ease);
+}
+
+input[type="checkbox"]::after {
+    width: 1rem;
+    height: 1rem;
+    content: "";
+    background: var(--app-accent-ink);
+    mask: var(--icon-check) center / contain no-repeat;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path var(--app-motion-base) var(--app-motion-ease);
+}
+
+:is(input[type="checkbox"], input[type="radio"]):checked,
+:is(input[type="checkbox"], input[type="radio"]):checked:hover {
+    background: var(--app-accent);
+    border-color: var(--app-accent);
+}
+
+input[type="checkbox"]:checked::after {
+    clip-path: inset(0);
+}
+
+:is(input[type="checkbox"], input[type="radio"]):focus-visible {
+    outline: var(--app-focus-ring);
+    outline-offset: var(--app-focus-offset);
+}
+
+input[type="checkbox"].switch {
+    place-content: center start;
+    width: 2.5rem;
+    height: 1.375rem;
+    padding-inline: 0.1875rem;
+}
+
+input[type="checkbox"].switch::after {
+    width: 0.875rem;
+    height: 0.875rem;
+    background: var(--app-field-border);
+    mask: none;
+    clip-path: none;
+    transition:
+        width var(--app-motion-base) var(--app-motion-ease),
+        translate var(--app-motion-base) var(--app-motion-ease),
+        background-color var(--app-motion-base) var(--app-motion-ease);
+}
+
+/* A held switch leans toward where it will land. */
+input[type="checkbox"].switch:enabled:active::after,
+label:active > input[type="checkbox"].switch:enabled::after {
+    width: 1.25rem;
+}
+
+input[type="checkbox"].switch:checked::after {
+    background: var(--app-accent-ink);
+    translate: 1.125rem;
+}
+
+input[type="checkbox"].switch:checked:enabled:active::after,
+label:active > input[type="checkbox"].switch:checked:enabled::after {
+    translate: 0.75rem;
+}
+
+/* A label that holds its checkbox on one line. */
+.toggle-row {
+    display: flex;
+    gap: var(--app-space-3);
+    align-items: center;
+    min-height: var(--app-size-target);
+    color: var(--app-text);
+}

@@ -1,0 +1,164 @@
+/* Today's itinerary: the day's books in reading order, one block each. */
+.today-itinerary {
+    flex: none;
+    padding: clamp(0.5rem, 2dvh, 1.5rem) 0 var(--app-space-3);
+}
+
+.today-itinerary > .section-heading {
+    margin-bottom: clamp(0.25rem, 1dvh, 0.625rem);
+}
+
+.itinerary {
+    --itinerary-cover: clamp(6.75rem, 12.6dvh, 10rem);
+
+    display: flex;
+    gap: var(--app-space-4);
+    overflow: auto hidden;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+}
+
+.itinerary:focus-visible {
+    outline-offset: -2px;
+}
+
+.itinerary:empty {
+    display: none;
+}
+
+.itinerary-item {
+    display: flex;
+    flex: 1 0 21rem;
+    gap: var(--app-space-4);
+    padding: clamp(0.5rem, 1.6dvh, 1rem);
+    scroll-snap-align: start;
+}
+
+.itinerary-item:focus-visible {
+    outline-offset: -3px;
+}
+
+.itinerary-item > .cover {
+    width: auto;
+    max-width: 8rem;
+    height: var(--itinerary-cover);
+}
+
+.itinerary-item > .cover > img {
+    object-position: top left;
+}
+
+.itinerary-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    height: var(--itinerary-cover);
+}
+
+.itinerary-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.itinerary-author,
+.itinerary-minutes {
+    overflow: hidden;
+    font-size: var(--app-font-size-body);
+    line-height: var(--app-leading-tight);
+    color: var(--app-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.itinerary-minutes {
+    margin-top: auto;
+    font-weight: var(--app-weight-semibold);
+    color: var(--app-text);
+}
+
+.itinerary-item.is-done .itinerary-minutes::before {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-inline-end: var(--app-space-1);
+    vertical-align: -0.125em;
+    content: "";
+    background: var(--app-accent);
+    mask: var(--icon-check) center / contain no-repeat;
+}
+
+.itinerary-add {
+    flex: 0 0 9rem;
+    flex-direction: column;
+    gap: var(--app-space-2);
+    align-items: center;
+    justify-content: center;
+    font-size: var(--app-font-size-label);
+    color: var(--app-text);
+    background: transparent;
+}
+
+.itinerary-add:hover {
+    color: var(--app-text);
+}
+
+.itinerary-add > .icon {
+    transition: rotate var(--app-motion-base) var(--app-motion-ease);
+}
+
+.itinerary-add:hover > .icon {
+    rotate: 90deg;
+}
+
+@media (width <= 920px) {
+    .today-itinerary {
+        padding-block: var(--app-space-1);
+        margin-inline: calc(-1 * var(--app-gutter));
+        border-top: var(--app-rule);
+    }
+
+    .today-itinerary > .section-heading {
+        padding-inline: var(--app-gutter);
+        margin-bottom: 0;
+        gap: var(--app-space-1) var(--app-space-2);
+        align-items: center;
+    }
+
+    .itinerary {
+        padding-inline: var(--app-gutter);
+        scroll-padding-inline: var(--app-gutter);
+        scrollbar-width: none;
+    }
+
+    .itinerary-item {
+        padding: var(--app-space-2);
+    }
+}
+
+@media (width <= 480px) {
+    .itinerary {
+        gap: var(--app-space-3);
+    }
+
+    .itinerary-item {
+        flex: 0 0 15rem;
+        gap: var(--app-space-2);
+    }
+
+    .itinerary-add {
+        flex-basis: 7rem;
+    }
+}
+
+@media (height <= 700px) {
+    .itinerary {
+        --itinerary-cover: 5rem;
+    }
+
+    .itinerary-title {
+        -webkit-line-clamp: 1;
+    }
+}

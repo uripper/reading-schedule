@@ -20,6 +20,7 @@ const TAURI_DEV_HOST = tauriDevHost();
 
 export default defineConfig(() => ({
     base: "./",
+    envPrefix: ["VITE_", "TAURI_ENV_"],
 
     // Keeps Vite from obscuring Rust errors.
     clearScreen: false,

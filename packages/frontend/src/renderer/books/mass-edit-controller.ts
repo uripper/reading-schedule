@@ -1,12 +1,12 @@
 import type { Book, BookMassEditOptions } from "../../types/types.ts";
+import { el } from "../dom.ts";
 import {
     ensureAddVisibleButton,
-    ensureFloatingButton,
-    ensureToolbarButton,
+    ensureEditButton,
+    ensureToggleButton,
 } from "./mass-edit-buttons.ts";
 import { publishMassEditSelection } from "./mass-edit-selection.ts";
 
-const ACTIVE_CLASS = "is-mass-editing";
 const ADD_VISIBLE_LABEL_SINGLE = "Add 1 Book";
 const SELECTED_LABEL_SINGLE = "Edit 1 Book";
 const INACTIVE_LABEL = "Mass Edit";
@@ -19,9 +19,11 @@ interface MassEditState {
 }
 
 interface MassEditButtons {
+    addBook: HTMLElement;
     addVisible: HTMLButtonElement;
-    floating: HTMLButtonElement;
-    toolbar: HTMLButtonElement;
+    bar: HTMLElement;
+    edit: HTMLButtonElement;
+    toggle: HTMLButtonElement;
 }
 
 export interface MassEditController extends BookMassEditOptions {
@@ -32,21 +34,10 @@ interface CreateMassEditControllerArgs {
     onBulkEdit(bookIds: string[]): void;
     onSingleEdit(bookId: string, navigationBookIds: string[]): void;
     rerender(this: void): void;
-    toolbar: HTMLElement;
 }
 
 function bookId(book: Book): string {
     return String(book.book_id || "");
-}
-
-function toolbarActions(toolbar: HTMLElement): HTMLElement {
-    const EXISTING = toolbar.querySelector<HTMLElement>(
-        ".books-toolbar-actions",
-    );
-    if (EXISTING instanceof HTMLElement) {
-        return EXISTING;
-    }
-    return toolbar;
 }
 
 function selectedVisibleBookIds(state: MassEditState): string[] {
@@ -55,7 +46,7 @@ function selectedVisibleBookIds(state: MassEditState): string[] {
     });
 }
 
-function floatingLabel(count: number): string {
+function editLabel(count: number): string {
     if (count === 1) {
         return SELECTED_LABEL_SINGLE;
     }
@@ -78,17 +69,19 @@ function allVisibleBooksSelected(state: MassEditState): boolean {
     });
 }
 
-function setToolbarButtonState(
+function setToggleButtonState(
     state: MassEditState,
-    buttons: MassEditButtons,
+    { addBook, bar, toggle }: MassEditButtons,
 ): void {
-    const TOOLBAR = buttons.toolbar;
-    TOOLBAR.textContent = INACTIVE_LABEL;
+    const BAR = bar;
+    const TOGGLE = toggle;
+    BAR.hidden = !state.active;
+    TOGGLE.textContent = INACTIVE_LABEL;
     if (state.active) {
-        TOOLBAR.textContent = ACTIVE_LABEL;
+        TOGGLE.textContent = ACTIVE_LABEL;
     }
-    TOOLBAR.classList.toggle(ACTIVE_CLASS, state.active);
-    TOOLBAR.classList.toggle("btn-cancel", state.active);
+    // Edit Books is the one primary action while books are being picked.
+    addBook.classList.toggle("btn-primary", !state.active);
 }
 
 function setAddVisibleButtonState(
@@ -97,25 +90,25 @@ function setAddVisibleButtonState(
 ): void {
     const ADD_VISIBLE = buttons.addVisible;
     const VISIBLE_COUNT = state.visibleBookIds.length;
-    ADD_VISIBLE.hidden = !state.active || VISIBLE_COUNT === 0;
+    ADD_VISIBLE.hidden = VISIBLE_COUNT === 0;
     ADD_VISIBLE.disabled = allVisibleBooksSelected(state);
     ADD_VISIBLE.textContent = addVisibleLabel(VISIBLE_COUNT);
 }
 
-function setFloatingButtonState(
+function setEditButtonState(
     state: MassEditState,
     buttons: MassEditButtons,
 ): void {
-    const FLOATING = buttons.floating;
+    const EDIT = buttons.edit;
     const SELECTED_COUNT = selectedVisibleBookIds(state).length;
-    FLOATING.hidden = !state.active || SELECTED_COUNT === 0;
-    FLOATING.textContent = floatingLabel(SELECTED_COUNT);
+    EDIT.hidden = SELECTED_COUNT === 0;
+    EDIT.textContent = editLabel(SELECTED_COUNT);
 }
 
 function updateButtons(state: MassEditState, buttons: MassEditButtons): void {
-    setToolbarButtonState(state, buttons);
+    setToggleButtonState(state, buttons);
     setAddVisibleButtonState(state, buttons);
-    setFloatingButtonState(state, buttons);
+    setEditButtonState(state, buttons);
     publishMassEditSelection(state.active, selectedVisibleBookIds(state));
 }
 
@@ -210,14 +203,14 @@ function bindMassEditButtons(options: {
     state: MassEditState;
 }): void {
     const STATE = options.state;
-    options.buttons.toolbar.onclick = (): void => {
+    options.buttons.toggle.onclick = (): void => {
         setActive(STATE, !STATE.active, options.args.rerender);
     };
     options.buttons.addVisible.onclick = (): void => {
         addVisibleBooks(STATE);
         options.args.rerender();
     };
-    options.buttons.floating.onclick = (): void => {
+    options.buttons.edit.onclick = (): void => {
         submitSelection(STATE, options.args);
     };
 }
@@ -252,11 +245,13 @@ export function createMassEditController(
     args: CreateMassEditControllerArgs,
 ): MassEditController {
     const STATE = createMassEditState();
-    const TOOLBAR_ACTIONS = toolbarActions(args.toolbar);
+    const BAR = el("booksMassEditBar");
     const BUTTONS: MassEditButtons = {
-        addVisible: ensureAddVisibleButton(TOOLBAR_ACTIONS),
-        floating: ensureFloatingButton(),
-        toolbar: ensureToolbarButton(TOOLBAR_ACTIONS),
+        addBook: el("addBookBtn"),
+        addVisible: ensureAddVisibleButton(BAR),
+        bar: BAR,
+        edit: ensureEditButton(BAR),
+        toggle: ensureToggleButton(el("booksActions")),
     };
     bindMassEditButtons({
         args,

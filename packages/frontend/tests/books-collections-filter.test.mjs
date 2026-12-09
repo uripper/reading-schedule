@@ -15,7 +15,7 @@ import {
     visibleBooksForView,
 } from "../dist/renderer/books/controller_render_helpers.js";
 import { toPayloadBook } from "../dist/renderer/books/model-payload.js";
-import { metaLabel } from "../dist/renderer/books/presenters.js";
+import { bookFacts } from "../dist/renderer/books/presenters.js";
 import { ensureBooksToolbarControls } from "../dist/renderer/books/toolbar_dom.js";
 import { updateCollectionFilterOptions } from "../dist/renderer/books/toolbar_updates.js";
 import { book, LIBRARY } from "./helpers/books-collections.mjs";
@@ -143,6 +143,10 @@ test("toolbar collection filter falls back when its collection disappears", () =
 });
 
 test("book cards leave collections to the Library filter", () => {
-    assert.equal(metaLabel(LIBRARY[0]).includes("Collections"), false);
-    assert.equal(metaLabel(LIBRARY[2]).includes("Collections"), false);
+    for (const BOOK of [LIBRARY[0], LIBRARY[2]]) {
+        const LABELS = bookFacts(BOOK, { showShelfMeta: true }).map(
+            ({ label }) => label,
+        );
+        assert.deepEqual(LABELS, ["Shelf"]);
+    }
 });

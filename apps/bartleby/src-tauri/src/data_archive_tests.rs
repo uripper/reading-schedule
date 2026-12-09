@@ -266,3 +266,38 @@ fn import_archive_json_rewrites_cover_paths_for_new_directory() {
     let _ = fs::remove_dir_all(&source_directory);
     let _ = fs::remove_dir_all(&target_directory);
 }
+
+/// Android lets an app write inside its data directory but not beside it.
+#[cfg(unix)]
+#[test]
+fn import_archive_json_writes_only_inside_the_data_directory() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let parent_directory = temp_archive_directory("archive-import-sandbox");
+    let data_directory = parent_directory.join("data");
+    fs::create_dir_all(&data_directory).expect("expected data directory");
+    save_state_to_directory(
+        &data_directory,
+        &serde_json::json!({
+            "books": [{ "book_id": "book-1" }],
+            "settings": { "start_date": "2026-05-22" }
+        }),
+    )
+    .expect("expected state save");
+    let payload_json =
+        export_archive_json_for_test(&data_directory).expect("expected archive export json");
+
+    fs::set_permissions(&parent_directory, fs::Permissions::from_mode(0o555))
+        .expect("expected read-only parent");
+    let result = import_archive_json_for_test(&data_directory, &payload_json);
+    fs::set_permissions(&parent_directory, fs::Permissions::from_mode(0o755))
+        .expect("expected writable parent");
+
+    assert_eq!(result.expect("expected import").books_restored, 1);
+    let has_staging_files = fs::read_dir(&data_directory)
+        .expect("expected data directory entries")
+        .filter_map(Result::ok)
+        .any(|entry| entry.file_name().to_string_lossy().contains("import-stage"));
+    assert!(!has_staging_files);
+    fs::remove_dir_all(&parent_directory).expect("expected cleanup");
+}

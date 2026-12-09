@@ -1,5 +1,15 @@
 import type { PlannerApiGlobal } from "../../types/types.ts";
 
+/** Tauri's asset host allows CORS reads when the image requests them up front. */
+export function isLocalAssetSource(source: string): boolean {
+    try {
+        const url = new URL(source);
+        return url.protocol === "asset:" || url.hostname === "asset.localhost";
+    } catch {
+        return false;
+    }
+}
+
 function plannerApiFromGlobal() {
     const GLOBALS = globalThis as Partial<PlannerApiGlobal>;
     return GLOBALS.plannerApi;

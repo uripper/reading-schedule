@@ -4,7 +4,7 @@ import test from "node:test";
 
 import { applyPlanResultStatus } from "../dist/renderer/app/plan-status.js";
 import { missedDeadlinesMessage } from "../dist/renderer/books/deadline-status.js";
-import { metaLabel } from "../dist/renderer/books/presenters.js";
+import { bookFacts } from "../dist/renderer/books/presenters.js";
 import { dayFromToday, libraryBook, sessionRow } from "./helpers/personas.mjs";
 
 const DUE_IN_DAYS = 10;
@@ -21,9 +21,11 @@ function cardDay(dayKey) {
 }
 
 function cardText(fields, finishDate) {
-    return metaLabel(libraryBook("dune", { deadline: DUE, ...fields }), {
+    return bookFacts(libraryBook("dune", { deadline: DUE, ...fields }), {
         finishDate,
-    });
+    })
+        .map(({ label, value }) => `${label} ${value}`)
+        .join("\n");
 }
 
 function message(lateness) {
@@ -103,29 +105,32 @@ test("a long list of late books is shortened", () => {
     );
 });
 
-function planStatus(summary, deadlineWarning) {
-    const STATUSES = [];
+/** What a finished plan reports: the status, the popup, and the log. */
+function planReport(summary, deadlineWarning) {
+    const REPORT = { logs: [], popups: [], statuses: [] };
     applyPlanResultStatus({
+        addLog: (message) => REPORT.logs.push(message),
         data: { schedule: [], summary },
         deadlineWarning,
-        setStatus: (...status) => STATUSES.push(status),
+        setStatus: (...status) => REPORT.statuses.push(status),
+        showDeadlineWarning: (message) => REPORT.popups.push(message),
         statusSuccessMessage: "Schedule Updated",
     });
-    return STATUSES[0];
+    return REPORT;
 }
 
-test("a late book is reported without calling the update a failure", () => {
-    assert.deepEqual(planStatus({ status: "FEASIBLE" }, "1 book is late"), [
-        "1 book is late",
-        true,
-        "success",
-    ]);
+test("a late book is shown and logged without calling the update a failure", () => {
+    assert.deepEqual(planReport({ status: "FEASIBLE" }, "1 book is late"), {
+        logs: ["1 book is late"],
+        popups: ["1 book is late"],
+        statuses: [["Schedule Updated", false, "success"]],
+    });
 });
 
-test("no late books leaves the usual status", () => {
-    assert.deepEqual(planStatus({ status: "FEASIBLE" }, ""), [
-        "Schedule Updated",
-        false,
-        "success",
-    ]);
+test("no late books leaves the usual status and clears the warning", () => {
+    assert.deepEqual(planReport({ status: "FEASIBLE" }, ""), {
+        logs: [],
+        popups: [""],
+        statuses: [["Schedule Updated", false, "success"]],
+    });
 });

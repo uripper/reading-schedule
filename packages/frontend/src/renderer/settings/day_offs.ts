@@ -1,12 +1,59 @@
 import { el } from "../dom.ts";
 import { dayOffDatesFromInput } from "./day-off-dates.ts";
 
+const MONTH_AND_YEAR = new Intl.DateTimeFormat(undefined, {
+    month: "long",
+    year: "numeric",
+});
+const WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+const FULL_DATE = new Intl.DateTimeFormat(undefined, { dateStyle: "long" });
+
 function dispatchDayOffChange(target: HTMLElement): void {
     target.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
+function dateOf(day: string): Date {
+    return new Date(`${day}T00:00`);
+}
+
+function removeIcon(): HTMLElement {
+    const ICON = document.createElement("span");
+    ICON.className = "icon icon-x";
+    ICON.setAttribute("aria-hidden", "true");
+    return ICON;
+}
+
+function dayChip(day: string, remove: () => void): HTMLButtonElement {
+    const BUTTON = document.createElement("button");
+    const NAME = document.createElement("span");
+    BUTTON.className = "chip";
+    BUTTON.type = "button";
+    BUTTON.dataset.day = day;
+    NAME.textContent = `${WEEKDAY.format(dateOf(day))} ${dateOf(day).getDate()}`;
+    BUTTON.setAttribute(
+        "aria-label",
+        `Remove ${NAME.textContent}, ${FULL_DATE.format(dateOf(day))}`,
+    );
+    BUTTON.append(NAME, removeIcon());
+    BUTTON.addEventListener("click", remove);
+    return BUTTON;
+}
+
+function monthRow(month: string, chips: readonly HTMLElement[]): HTMLElement {
+    const ROW = document.createElement("div");
+    const LABEL = document.createElement("span");
+    const LIST = document.createElement("div");
+    ROW.className = "item settings-month";
+    LABEL.className = "settings-name";
+    LABEL.textContent = month;
+    LIST.className = "chip-list";
+    LIST.append(...chips);
+    ROW.append(LABEL, LIST);
+    return ROW;
+}
+
 /**
- * Renders day-off chips with remove actions.
+ * Renders a row of removable dates for each month with days off.
  * @param dayOffs - Current day-off date keys.
  * @param setDayOffs - State setter for day-off updates.
  */
@@ -15,20 +62,18 @@ export function renderDayOffs(
     setDayOffs: (nextDayOffs: string[]) => void,
 ): void {
     const LIST = el("dayOffList");
-    const BUTTONS = dayOffs.map((day) => {
-        const BUTTON = document.createElement("button");
-        BUTTON.className = "btn btn-remove chip-btn";
-        BUTTON.type = "button";
-        BUTTON.dataset.day = day;
-        BUTTON.textContent = `${day} x`;
-        BUTTON.onclick = () => {
-            const NEXT = dayOffs.filter((value) => value !== day);
-            setDayOffs(NEXT);
+    const MONTHS = new Map<string, HTMLElement[]>();
+    for (const DAY of dayOffs) {
+        const MONTH = MONTH_AND_YEAR.format(dateOf(DAY));
+        const CHIP = dayChip(DAY, () => {
+            setDayOffs(dayOffs.filter((value) => value !== DAY));
             dispatchDayOffChange(LIST);
-        };
-        return BUTTON;
-    });
-    LIST.replaceChildren(...BUTTONS);
+        });
+        MONTHS.set(MONTH, [...(MONTHS.get(MONTH) ?? []), CHIP]);
+    }
+    LIST.replaceChildren(
+        ...Array.from(MONTHS, ([month, chips]) => monthRow(month, chips)),
+    );
 }
 
 function sortedUniqueDayOffs(dayOffs: string[]): string[] {

@@ -1,0 +1,144 @@
+/* A session: its book, its planned reading, and the button that completes it. */
+.day-session {
+    --figure-height: max(var(--app-size-target), var(--app-size-control));
+
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    grid-template-columns: 8rem repeat(2, minmax(0, 10rem)) 1fr;
+    gap: var(--app-space-3) var(--app-space-4);
+    align-items: start;
+}
+
+/* Every book stands in the same box, centred in it whatever its shape. */
+.day-session > .cover {
+    grid-row: 1 / -1;
+    aspect-ratio: var(--app-cover-ratio);
+}
+
+.day-session > .cover > .cover-title {
+    display: none;
+}
+
+.day-session-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-column: 2 / -1;
+    gap: var(--app-space-2);
+    align-items: start;
+}
+
+.day-session-heading {
+    display: grid;
+    gap: var(--app-space-1);
+}
+
+.day-session-title {
+    line-height: var(--app-leading-title);
+}
+
+.day-session-author {
+    color: var(--app-text-muted);
+}
+
+.day-session-done {
+    display: flex;
+    gap: var(--app-space-1);
+    align-items: center;
+    font-weight: var(--app-weight-semibold);
+    color: var(--app-text);
+}
+
+.day-session-metric {
+    align-self: end;
+}
+
+.day-session-metric > select {
+    justify-self: start;
+    min-height: var(--app-size-target);
+    margin-block: calc((1lh - var(--app-size-target)) / 2);
+}
+
+.day-session-figure {
+    align-items: center;
+    min-height: var(--figure-height);
+}
+
+.day-session-metric-text {
+    align-content: center;
+    min-height: var(--figure-height);
+}
+
+.day-session-figure > input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    min-height: var(--figure-height);
+}
+
+.btn-session-save {
+    flex: none;
+}
+
+.btn-session-completion {
+    grid-column: 2 / -1;
+    justify-self: start;
+}
+
+@media (width > 1320px) {
+    .day-session-title {
+        font-size: calc(var(--app-font-size-title-card) * 1.25);
+    }
+}
+
+@media (width <= 920px) {
+    .day-session {
+        grid-template-columns: 5.5rem minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: var(--app-space-3);
+        padding: var(--app-space-3);
+    }
+
+    .day-session-header {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .day-session-heading {
+        grid-row: 1 / span 2;
+    }
+
+    .day-session-title {
+        font-size: var(--app-font-size-title-list);
+    }
+
+    .day-session-metric > .day-session-metric-text {
+        font-size: var(--app-font-size-label);
+    }
+
+    .day-session-figure .field-value {
+        font-size: var(--app-font-size-title-list);
+    }
+}
+
+@media (width <= 480px) {
+    .day-session {
+        grid-template-rows: auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: var(--app-space-2);
+    }
+
+    .day-session > .cover {
+        grid-row: 1;
+        grid-column: 1 / -1;
+        width: 5.5rem;
+    }
+
+    .day-session-header {
+        grid-row: 1;
+        grid-column: 1 / -1;
+        margin-inline-start: calc(5.5rem + var(--app-space-3));
+    }
+
+    .btn-session-completion {
+        grid-column: 1 / -1;
+        justify-self: stretch;
+    }
+}
