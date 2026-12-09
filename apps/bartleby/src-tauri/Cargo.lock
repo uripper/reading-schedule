@@ -335,6 +335,7 @@ dependencies = [
  "tauri-plugin-updater",
  "urlencoding",
  "uuid",
+ "webpki-root-certs",
 ]
 
 [[package]]

@@ -42,7 +42,7 @@ impl SupabaseClient {
         Ok(Self {
             base_url: config.base_url.to_string(),
             publishable_key: config.publishable_key.to_string(),
-            http: Client::new(),
+            http: crate::https::client()?,
         })
     }
 

@@ -14,7 +14,7 @@ use super::auth::SupabaseClient;
 use super::auth_flow::{callback_code, AuthAttempt};
 use super::base::{load_base, save_base, SyncBase};
 use super::credentials::{self, Session, StoredSession};
-use super::initial::{choose_initial, FirstSyncChoice};
+use super::initial::{choose_initial, has_own_reading, FirstSyncChoice};
 use super::merge::merge_states;
 use super::portable::{cloud_state, restore_local_fields};
 use super::snapshot::{decode_snapshot, encode_snapshot};
@@ -289,7 +289,11 @@ fn local_update(original: &Value, latest: &Value, merged: &Value) -> Result<Opti
         return Ok(Some(merged.clone()));
     }
     let latest = valid_local(latest)?;
-    let mut next = reconcile_latest(original, &latest, merged)?;
+    let mut next = if has_own_reading(&latest)? {
+        reconcile_latest(original, &latest, merged)?
+    } else {
+        merged.clone()
+    };
     restore_local_fields(&mut next, &latest);
     Ok((next != latest).then_some(next))
 }
@@ -313,7 +317,7 @@ fn backup_local(directory: &std::path::Path, state: &Value) -> Result<(), String
 
 #[cfg(test)]
 mod tests {
-    use super::{resolve, ResolveContext};
+    use super::{local_update, resolve, ResolveContext};
     use crate::{
         sync::{snapshot::encode_snapshot, vault::VaultRow},
         workspace_model,
@@ -338,5 +342,40 @@ mod tests {
         })
         .unwrap();
         assert_eq!(result.merged, snapshot);
+    }
+
+    fn library(books: Value) -> Value {
+        json!({
+            "state_version": 2,
+            "active_workspace_id": "home",
+            "app_preferences": {},
+            "feature_flags": {},
+            "workspaces": [{
+                "id": "home", "name": "Home", "archived": false,
+                "created_at": "2026-01-01T00:00:00Z", "revision": 1,
+                "snapshot": {"books": books, "settings": {}, "sessions": [],
+                    "schedule_completions": {}, "blocked_day_books": {}, "last_result": null}
+            }]
+        })
+    }
+
+    fn book_ids(state: &Value) -> Vec<&str> {
+        state["workspaces"][0]["snapshot"]["books"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|book| book["book_id"].as_str().unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn resaved_examples_do_not_return_after_taking_the_cloud_library() {
+        let examples = bartleby_planner::sample_payload().unwrap()["books"].clone();
+        let original = library(examples);
+        let mut latest = original.clone();
+        latest["workspaces"][0]["snapshot"]["books"][0]["shelf"] = json!("");
+        let cloud = library(json!([{"book_id": "cloud", "title": "Cloud book"}]));
+        let saved = local_update(&original, &latest, &cloud).unwrap().unwrap();
+        assert_eq!(book_ids(&saved), ["cloud"]);
     }
 }

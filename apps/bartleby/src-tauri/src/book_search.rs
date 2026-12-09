@@ -91,7 +91,7 @@ pub async fn search_books(query: &str, author_only: bool) -> Result<SearchRespon
     let mut context = LookupContext {
         accumulator: SearchAccumulator::new(),
         author_only,
-        client: Client::new(),
+        client: crate::https::client()?,
         parsed_doc_count: 0,
         query: &normalized_query,
     };

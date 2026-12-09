@@ -117,7 +117,7 @@ async function chooseFirstLibrary(library: LibraryScreen): Promise<void> {
     const choice = await chooseAction({
         title: "Choose a reading library",
         message:
-            "This device and the cloud both have books. Choose which library to use for the first sync. A backup of this device's library is saved before replacement.",
+            "This device and the cloud both have books. Use cloud replaces the library on this device and saves a backup of it. Keep this device replaces the cloud library and the library on your other devices.",
         cancelLabel: "Keep this device",
         confirmLabel: "Use cloud",
     });

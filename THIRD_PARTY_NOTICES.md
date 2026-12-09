@@ -21,6 +21,14 @@ The UI icons in `packages/frontend/public/assets/icons/` (wired up in
 adjusted, licensed under the ISC License (`ISC-lucide.txt`); portions are
 from Feather (MIT). Source: https://lucide.dev
 
+## Certificate data
+
+The Android app bundles the Mozilla root certificate list from the
+`webpki-root-certs` crate to check HTTPS connections. The data is licensed
+under the Community Data License Agreement – Permissive, Version 2.0
+(`CDLA-Permissive-2.0-webpki-root-certs.txt`). Source:
+https://github.com/rustls/webpki-roots
+
 ## Package dependencies
 
 npm and Cargo dependencies keep the licenses declared in their own package

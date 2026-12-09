@@ -20,8 +20,11 @@ pub fn choose_initial(
     remote: &Value,
     choice: Option<FirstSyncChoice>,
 ) -> Result<Value, String> {
-    if !has_books(local) {
+    if !has_own_reading(local)? {
         return Ok(remote.clone());
+    }
+    if !has_own_reading(remote)? {
+        return Ok(local.clone());
     }
     match choice {
         Some(FirstSyncChoice::KeepLocal) => Ok(local.clone()),
@@ -30,9 +33,37 @@ pub fn choose_initial(
     }
 }
 
-fn has_books(state: &Value) -> bool {
-    workspace_model::snapshots(state)
+/// True once the library holds more than the untouched books Bartleby starts with.
+pub fn has_own_reading(state: &Value) -> Result<bool, String> {
+    let examples = bartleby_planner::sample_payload()?["books"].clone();
+    Ok(workspace_model::snapshots(state)
         .into_iter()
-        .filter_map(|snapshot| snapshot.get("books").and_then(Value::as_array))
-        .any(|books| !books.is_empty())
+        .any(|snapshot| is_used(snapshot, &examples)))
+}
+
+fn is_used(snapshot: &Value, examples: &Value) -> bool {
+    let has_sessions = snapshot["sessions"]
+        .as_array()
+        .is_some_and(|sessions| !sessions.is_empty());
+    let has_completions = snapshot["schedule_completions"]
+        .as_object()
+        .is_some_and(|completions| !completions.is_empty());
+    has_sessions
+        || has_completions
+        || records(&snapshot["books"])
+            .any(|book| !records(examples).any(|example| is_untouched(book, example)))
+}
+
+fn records(list: &Value) -> impl Iterator<Item = &Value> {
+    list.as_array().into_iter().flatten()
+}
+
+/// Saving a book adds and drops fields, so only fields both have are compared.
+fn is_untouched(book: &Value, example: &Value) -> bool {
+    book["book_id"] == example["book_id"]
+        && example
+            .as_object()
+            .into_iter()
+            .flatten()
+            .all(|(field, value)| book.get(field).is_none_or(|saved| saved == value))
 }
