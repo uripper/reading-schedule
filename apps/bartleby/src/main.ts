@@ -11,8 +11,9 @@ import {
     logError,
     logInfo,
 } from "../../../packages/frontend/src/types/logger.ts";
-import { IS_MOBILE } from "./runtime/native-platform.ts";
+import { IS_ANDROID, IS_MOBILE } from "./runtime/native-platform.ts";
 import { createTauriHost, runStateMaintenance } from "./runtime/tauri-host.ts";
+import { startAndroidUpdater } from "./updater/android-updater.ts";
 import { startTauriUpdater } from "./updater/tauri-updater.ts";
 
 /** Reports completed background state maintenance when data changed. */
@@ -62,6 +63,11 @@ async function bootstrapApp(): Promise<void> {
             status.textContent =
                 "Bartleby couldn't start account sync. Restart the app and try again.";
         }
+    }
+    if (IS_ANDROID) {
+        startAndroidUpdater({
+            flushPendingState: FRONTEND.flushPendingState,
+        });
     }
     if (IS_MOBILE) {
         installBackButton();

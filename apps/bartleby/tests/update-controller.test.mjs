@@ -26,7 +26,7 @@ function updateCandidate(events, closeCalls) {
     };
 }
 
-function controllerFixture(candidates, saveResult = true) {
+function controllerFixture(candidates, saveResult = true, finish = "relaunch") {
     const STATE = {
         errors: [],
         events: [],
@@ -44,10 +44,16 @@ function controllerFixture(candidates, saveResult = true) {
             STATE.events.push("save");
             return Promise.resolve(saveResult);
         },
-        relaunchApp: () => {
-            STATE.events.push("relaunch");
-            return Promise.resolve();
-        },
+        finishInstall:
+            finish === "relaunch"
+                ? {
+                      kind: "relaunch",
+                      relaunchApp: () => {
+                          STATE.events.push("relaunch");
+                          return Promise.resolve();
+                      },
+                  }
+                : { kind: "systemInstaller" },
         reportError: (message, error) => {
             STATE.errors.push([message, error]);
         },
@@ -93,6 +99,38 @@ test("install saves before download and relaunch", async () => {
         "installing",
         "restarting",
     ]);
+});
+
+test("an install the system finishes saves first and does not relaunch", async () => {
+    const CANDIDATE = updateCandidate([], []);
+    const FIXTURE = controllerFixture([CANDIDATE], true, "systemInstaller");
+    CANDIDATE.downloadAndInstall = () => {
+        FIXTURE.state.events.push("download");
+        return Promise.resolve();
+    };
+    await FIXTURE.controller.checkNow();
+    await requirePresentation(FIXTURE.state).onInstall((progress) => {
+        FIXTURE.state.progress.push(progress.phase);
+    });
+    assert.deepEqual(FIXTURE.state.events, ["save", "download"]);
+    assert.deepEqual(FIXTURE.state.progress, ["preparing", "handedOff"]);
+});
+
+test("an update handed to the system installer is not downloaded twice", async () => {
+    const CANDIDATE = updateCandidate([], []);
+    const FIXTURE = controllerFixture([CANDIDATE], true, "systemInstaller");
+    CANDIDATE.downloadAndInstall = () => {
+        FIXTURE.state.events.push("download");
+        return Promise.resolve();
+    };
+    await FIXTURE.controller.checkNow();
+    const PRESENTATION = requirePresentation(FIXTURE.state);
+    await PRESENTATION.onInstall(() => undefined);
+    await PRESENTATION.onInstall((progress) => {
+        FIXTURE.state.progress.push(progress.phase);
+    });
+    assert.deepEqual(FIXTURE.state.events, ["save", "download"]);
+    assert.deepEqual(FIXTURE.state.progress, ["handedOff"]);
 });
 
 test("install stops when the latest state cannot be saved", async () => {

@@ -50,6 +50,23 @@ export function boxesOverlap(first: ScreenBox, second: ScreenBox): boolean {
     );
 }
 
+/** How much of `box` lies under `panel`, from 0 to 1. */
+function coveredShare(panel: ScreenBox, box: ScreenBox): number {
+    const WIDTH = box.right - box.left;
+    const HEIGHT = box.bottom - box.top;
+    if (WIDTH <= 0 || HEIGHT <= 0) {
+        return 0;
+    }
+    const COVERED_WIDTH =
+        Math.min(panel.right, box.right) - Math.max(panel.left, box.left);
+    const COVERED_HEIGHT =
+        Math.min(panel.bottom, box.bottom) - Math.max(panel.top, box.top);
+    return (
+        (Math.max(0, COVERED_WIDTH) * Math.max(0, COVERED_HEIGHT)) /
+        (WIDTH * HEIGHT)
+    );
+}
+
 function cost(panel: ScreenBox, obstacles: TutorialObstacles): number {
     const { controls: CONTROLS, focused: FOCUSED, target: TARGET } = obstacles;
     let total = CONTROLS.filter((control) =>
@@ -60,7 +77,8 @@ function cost(panel: ScreenBox, obstacles: TutorialObstacles): number {
         total += FOCUSED_COST;
     }
     if (TARGET !== null && boxesOverlap(panel, TARGET)) {
-        total += TARGET_COST;
+        // Any cover outweighs the rest; past that, covering less of it is better.
+        total += TARGET_COST * (1 + coveredShare(panel, TARGET));
     }
     return total;
 }
