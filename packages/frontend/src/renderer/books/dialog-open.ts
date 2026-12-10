@@ -130,6 +130,11 @@ function focusOpenedDialog(args: InternalOpenBookDialogArgs): void {
         args.refs.author.focus();
         return;
     }
+    if (args.book === null) {
+        // A new book starts with a search, which can fill in the rest.
+        args.refs.searchInput.focus();
+        return;
+    }
     args.dialogFocus.focusInitialTarget();
 }
 

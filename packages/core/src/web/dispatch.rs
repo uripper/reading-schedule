@@ -102,7 +102,8 @@ pub async fn dispatch(host: &impl Host, command: &str, args: &Value) -> Result<V
         | "window_zoom_out"
         | "window_zoom_reset"
         | "state_run_maintenance"
-        | "app_data_save" => Err(DESKTOP_ONLY_MESSAGE.to_string()),
+        | "app_data_save"
+        | "app_update_check" => Err(DESKTOP_ONLY_MESSAGE.to_string()),
         other => Err(format!("Unknown command: {other}")),
     }
 }

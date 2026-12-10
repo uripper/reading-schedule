@@ -20,8 +20,8 @@ export interface TutorialStep {
 export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     {
         paragraphs: [
-            "Bartleby turns your reading list into a daily plan. You add books and set how much time you have to read. Bartleby works out a reading session every day and estimates when you will finish each book.",
-            "This tour takes about two minutes. You can skip it now and replay it later from Help.",
+            "Bartleby turns your reading list into a daily plan. You add books and say how much time you have. Bartleby plans what to read each day and estimates when you will finish each book.",
+            "This tour takes about two minutes. Press Next to go on, or Skip tour to close it. You can replay it later from Help.",
         ],
         place: { screen: "today" },
         targetId: null,
@@ -29,8 +29,8 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     },
     {
         paragraphs: [
-            "Press Add Book. Search by title or author to fill in the details from Open Library, or type them in yourself.",
-            "Enter Total Pages, if Open Library doesn't, and how many pages you have read. Bartleby uses the page count to estimate how long the book will take.",
+            "Press Add book. Search by title or author to fill in the details from Open Library, or type them in yourself.",
+            "Check Total pages, and enter how many pages you have already read in Page reached. Bartleby uses the pages left to estimate how long the book will take.",
         ],
         place: { screen: "books" },
         targetId: "addBookBtn",
@@ -38,7 +38,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     },
     {
         paragraphs: [
-            "The Scheduling section of a book sets when and how fast you read it.",
+            "These settings are in the Scheduling section of adding or editing a book.",
             "Priority runs from 1 to 5. Books at 1 are read first.",
             "Difficulty runs from 1 to 10. A harder book is planned at a slower reading speed, so each page gets more time.",
         ],
@@ -48,9 +48,9 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     },
     {
         paragraphs: [
-            "Deadline is the date you need to finish by. Books with a deadline are planned ahead of priority, and Bartleby warns you if one will be late.",
-            "Max minutes / day limits how long you read the book in a single session.",
-            "After Book, under Additional Options, keeps a book off the plan until another book is finished. Use it to read a series in order.",
+            "Deadline is the date you need to finish by. Books with a deadline come first, and Bartleby warns you if one will be late.",
+            "Max minutes / day limits how long you read the book in one session.",
+            "After Book, under Additional options, keeps a book off the plan until another book is finished. Use it to read a series in order.",
         ],
         place: { screen: "books" },
         targetId: "addBookBtn",
@@ -76,7 +76,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     },
     {
         paragraphs: [
-            "Add Days Off for dates you will not read, such as a vacation. Bartleby won't plan reading sessions for those days.",
+            "Add days off to pick dates you will not read, such as a vacation. Bartleby won't plan reading on those days.",
         ],
         place: { screen: "settings", section: "days-off" },
         targetId: "addDayOffBtn",
@@ -84,7 +84,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     },
     {
         paragraphs: [
-            "Daily Goal Minutes sets the target for the goal meter on Today. Reduce Motion turns off animation.",
+            "Daily goal minutes sets the target for the goal meter on Today. Reduce motion turns off animation.",
         ],
         place: { screen: "settings", section: "experience" },
         targetId: "dailyGoalInput",
@@ -92,8 +92,8 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     },
     {
         paragraphs: [
-            "Today shows your reading sessions, how far it estimates you'll read, and how long to read it. You can change time if needed.",
-            "When you stop, type your page into Page reached and press Complete session. Bartleby plans the rest of the book from there.",
+            "Today shows what to read now: the book, the page to reach, and how long it should take. You can change the time if you'd like to.",
+            "When you stop, type the page you reached into Page reached and press Complete session. Bartleby plans the rest of the book from there.",
         ],
         place: { screen: "today" },
         targetId: "todayLogSessionBtn",
@@ -102,8 +102,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     {
         paragraphs: [
             "Today's reading lists every session for the day. Pick one to read it next.",
-            "If you edit your library and have a new high priority book, press Replan today to rebuild sessions you haven't finished yet.",
-            "Otherwise, today will keep your sessions the same as you add and edit books.",
+            "Today's sessions stay the same when you add or edit books. To bring in a new high priority book today, press Replan today. It rebuilds the sessions you haven't finished.",
         ],
         place: { screen: "today" },
         targetId: "todayReplanBtn",
@@ -112,7 +111,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     {
         paragraphs: [
             "Schedule shows your plan one day at a time. Use the arrows to move between days, or press the date to pick one from the calendar.",
-            "Each day lists the books to read and for how long. It will also note days you're planned to finish a book with a book cover with a checkmark.",
+            "Each day lists the books to read and for how long. A cover with a checkmark marks the day you should finish that book.",
         ],
         place: { screen: "schedule" },
         targetId: "calendarDayBtn",
@@ -123,7 +122,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
             "Stats shows your reading minutes for the year, the books you have finished, and when the rest should be done.",
         ],
         place: { screen: "stats" },
-        targetId: "statsDashboard",
+        targetId: null,
         title: "Track your reading",
     },
     {

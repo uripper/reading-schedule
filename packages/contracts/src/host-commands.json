@@ -11,6 +11,7 @@
         "appDataExport": "app_data_export",
         "appDataImport": "app_data_import",
         "appDataSave": "app_data_save",
+        "appUpdateCheck": "app_update_check",
         "booksSearch": "books_search",
         "coverDownload": "cover_download",
         "coverImport": "cover_import",
@@ -40,6 +41,7 @@
         "window_zoom_out",
         "window_zoom_reset",
         "state_run_maintenance",
-        "app_data_save"
+        "app_data_save",
+        "app_update_check"
     ]
 }

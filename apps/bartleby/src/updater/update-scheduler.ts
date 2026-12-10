@@ -17,13 +17,15 @@ const UPDATE_CHECK_INTERVAL_MS =
     SECONDS_PER_MINUTE *
     MILLISECONDS_PER_SECOND;
 
-/** Starts one check and routes a recoverable failure to the logger. */
+/**
+ * Starts one check. Only a check that completes counts, so a failed one is
+ * tried again the next time the reader returns.
+ */
 function startCheck(
     options: AppUpdateSchedulerOptions,
     markChecked: () => void,
 ): void {
-    markChecked();
-    options.controller.checkNow().catch((error: unknown) => {
+    options.controller.checkNow().then(markChecked, (error: unknown) => {
         options.reportError("App update check failed.", error);
     });
 }

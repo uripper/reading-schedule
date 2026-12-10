@@ -11,7 +11,11 @@ import {
     boxesOverlap,
     leastCoveringCorner,
 } from "./tutorial-placement.ts";
-import type { ScreenBox, TutorialObstacles } from "./tutorial-placement.ts";
+import type {
+    ScreenBox,
+    TutorialCorner,
+    TutorialObstacles,
+} from "./tutorial-placement.ts";
 
 const TUCKED_CLASS = "is-tucked";
 const CONTROL_SELECTOR = [
@@ -98,6 +102,26 @@ function keepAboveDialogs(panel: HTMLElement): void {
     }
 }
 
+/**
+ * Moves the panel through the corners, `first` first, until `isClear` holds.
+ * @returns The corner it stopped in, or undefined when none was clear.
+ */
+function firstClearCorner(
+    panel: HTMLElement,
+    first: TutorialCorner,
+    isClear: () => boolean,
+): TutorialCorner | undefined {
+    const PANEL = panel;
+    const TRIES = [
+        first,
+        ...TUTORIAL_CORNERS.filter((corner) => corner !== first),
+    ];
+    return TRIES.find((corner) => {
+        PANEL.dataset.corner = corner;
+        return isClear();
+    });
+}
+
 /** Tries the panel in each corner and keeps the one that hides the least. */
 function placePanel(panel: HTMLElement, targetId: string | null): void {
     const PANEL = panel;
@@ -107,14 +131,7 @@ function placePanel(panel: HTMLElement, targetId: string | null): void {
         return { corner, rect: PANEL.getBoundingClientRect() };
     });
     const BEST = leastCoveringCorner(PLACEMENTS, obstacles(PANEL, targetId));
-    const TRIES = [
-        BEST,
-        ...TUTORIAL_CORNERS.filter((corner) => corner !== BEST),
-    ];
-    const CLEAR = TRIES.find((corner) => {
-        PANEL.dataset.corner = corner;
-        return revealFocused(PANEL);
-    });
+    const CLEAR = firstClearCorner(PANEL, BEST, () => revealFocused(PANEL));
     if (CLEAR === undefined) {
         // No corner and no scrolling clears the field: step aside until the reader moves on.
         PANEL.dataset.corner = BEST;
@@ -123,8 +140,38 @@ function placePanel(panel: HTMLElement, targetId: string | null): void {
 }
 
 /**
- * Scrolls the field in use clear of the panel where it can, as on a phone,
- * where the panel spans the screen and a field can sit mid-way.
+ * Scrolls an element clear of the panel where it can, as on a phone, where the
+ * panel spans the screen and the element can sit mid-way.
+ * @returns Whether the element, if on screen, ends up clear of the panel.
+ */
+function revealBeside(panel: HTMLElement, element: HTMLElement): boolean {
+    const ELEMENT = element;
+    const PANEL_BOX = panel.getBoundingClientRect();
+    const BOX = visibleBox(ELEMENT);
+    if (BOX === null || !boxesOverlap(PANEL_BOX, BOX)) {
+        return true;
+    }
+    const IS_PANEL_ON_TOP = panel.dataset.corner?.startsWith("top") ?? false;
+    if (IS_PANEL_ON_TOP) {
+        ELEMENT.style.scrollMarginTop = `${PANEL_BOX.bottom}px`;
+    } else {
+        const BELOW_PANEL_TOP_PX = globalThis.innerHeight - PANEL_BOX.top;
+        ELEMENT.style.scrollMarginBottom = `${BELOW_PANEL_TOP_PX}px`;
+    }
+    ELEMENT.scrollIntoView({ block: "nearest" });
+    const NEAREST = visibleBox(ELEMENT);
+    if (NEAREST !== null && boxesOverlap(PANEL_BOX, NEAREST)) {
+        // Too tall to fit beside the panel: show where it starts.
+        ELEMENT.scrollIntoView({ block: "start" });
+    }
+    ELEMENT.style.removeProperty("scroll-margin-top");
+    ELEMENT.style.removeProperty("scroll-margin-bottom");
+    const AFTER = visibleBox(ELEMENT);
+    return AFTER === null || !boxesOverlap(PANEL_BOX, AFTER);
+}
+
+/**
+ * Scrolls the field in use clear of the panel where it can.
  * @returns Whether the field in use, if any, ends up clear of the panel.
  */
 function revealFocused(panel: HTMLElement): boolean {
@@ -132,23 +179,30 @@ function revealFocused(panel: HTMLElement): boolean {
     if (!(FOCUSED instanceof HTMLElement) || panel.contains(FOCUSED)) {
         return true;
     }
-    const PANEL_BOX = panel.getBoundingClientRect();
-    const FIELD_BOX = visibleBox(FOCUSED);
-    if (FIELD_BOX === null || !boxesOverlap(PANEL_BOX, FIELD_BOX)) {
-        return true;
+    return revealBeside(panel, FOCUSED);
+}
+
+/**
+ * Scrolls the step's control clear of the panel, so a new step shows what it
+ * describes. A control too tall to clear shows its start above the panel.
+ */
+function revealTarget(panel: HTMLElement, targetId: string | null): void {
+    const PANEL = panel;
+    const TARGET = targetId === null ? null : document.getElementById(targetId);
+    const CURRENT = TUTORIAL_CORNERS.find(
+        (corner) => corner === PANEL.dataset.corner,
+    );
+    if (TARGET === null || CURRENT === undefined) {
+        return;
     }
-    const IS_PANEL_ON_TOP = panel.dataset.corner?.startsWith("top") ?? false;
-    if (IS_PANEL_ON_TOP) {
-        FOCUSED.style.scrollMarginTop = `${PANEL_BOX.bottom}px`;
-    } else {
-        const BELOW_PANEL_TOP_PX = globalThis.innerHeight - PANEL_BOX.top;
-        FOCUSED.style.scrollMarginBottom = `${BELOW_PANEL_TOP_PX}px`;
+    const CLEAR = firstClearCorner(PANEL, CURRENT, () =>
+        revealBeside(PANEL, TARGET),
+    );
+    if (CLEAR === undefined) {
+        // Below the control, so its start shows above the panel.
+        PANEL.dataset.corner = CURRENT.replace("top", "bottom");
+        TARGET.scrollIntoView({ block: "start" });
     }
-    FOCUSED.scrollIntoView({ block: "nearest" });
-    FOCUSED.style.removeProperty("scroll-margin-top");
-    FOCUSED.style.removeProperty("scroll-margin-bottom");
-    const FIELD_AFTER = visibleBox(FOCUSED);
-    return FIELD_AFTER === null || !boxesOverlap(PANEL_BOX, FIELD_AFTER);
 }
 
 /** Calls `onChange` when a dialog opens or closes, focus moves, or the view scrolls or resizes. */
@@ -201,6 +255,9 @@ export function followPage(panel: HTMLDialogElement): TutorialFollow {
         update: (nextTargetId): void => {
             targetId = nextTargetId;
             update();
+            if (panel.open) {
+                revealTarget(panel, targetId);
+            }
         },
     };
 }
