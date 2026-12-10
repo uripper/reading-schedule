@@ -15,7 +15,7 @@ import { createAppUpdateDialog } from "./update-dialog.ts";
 import { startAppUpdateScheduler } from "./update-scheduler.ts";
 
 /** Dependencies supplied by the fully initialized frontend runtime. */
-interface AndroidUpdaterOptions {
+export interface AndroidUpdaterOptions {
     flushPendingState(this: void): Promise<boolean>;
 }
 

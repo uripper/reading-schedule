@@ -29,7 +29,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     },
     {
         paragraphs: [
-            "Press Add book, the outlined button. Search by title or author to fill in the details from Open Library, or type them in yourself.",
+            "Press Add book. Search by title or author to fill in the details from Open Library, or type them in yourself.",
             "Check Total pages, and enter how many pages you have already read in Page reached. Bartleby uses the pages left to estimate how long the book will take.",
         ],
         place: { screen: "books" },

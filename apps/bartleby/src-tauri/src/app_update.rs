@@ -7,6 +7,10 @@ use serde::{Deserialize, Serialize};
 #[cfg(target_os = "android")]
 const MANIFEST_URL: &str =
     "https://github.com/uripper/Bartleby/releases/latest/download/latest.json";
+/// Long enough for a slow connection to fetch the small manifest; a stalled one gives up
+/// so the next check can run.
+#[cfg(target_os = "android")]
+const MANIFEST_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 /// Every release names its APK the same, so this always reaches the newest one.
 pub const APK_URL: &str =
     "https://github.com/uripper/Bartleby/releases/latest/download/Bartleby.apk";
@@ -53,6 +57,7 @@ pub fn newer_release(
 pub async fn latest_release(installed: Version) -> Result<Option<AvailableRelease>, String> {
     let response = bartleby_core::https::client()?
         .get(MANIFEST_URL)
+        .timeout(MANIFEST_TIMEOUT)
         .send()
         .await
         .and_then(reqwest::Response::error_for_status)

@@ -148,6 +148,32 @@ for (const PHONE of PHONES) {
     );
 }
 
+/** Scrolls every container of the step's control as far down as it goes. */
+function scrollTargetOutOfSight() {
+    const TARGET = document.querySelector(".is-tutorial-target");
+    for (
+        let node = TARGET.parentElement;
+        node !== null;
+        node = node.parentElement
+    ) {
+        node.scrollTop = node.scrollHeight;
+    }
+    globalThis.scrollTo(0, document.documentElement.scrollHeight);
+    const BOX = TARGET.getBoundingClientRect();
+    return BOX.bottom <= 0 || BOX.top >= globalThis.innerHeight;
+}
+
+appTest(
+    "easily lost reader: a step brings its control back into sight after scrolling away",
+    async () => {
+        await startTour(PHONES[1]);
+        await click("#tutorialNextBtn");
+        assert.equal(await inPage(scrollTargetOutOfSight), true);
+        await click("#tutorialNextBtn");
+        assert.deepEqual(await inPage(hiddenTarget), []);
+    },
+);
+
 appTest(
     "screen-reader user: moving to another step says which step it is",
     async () => {

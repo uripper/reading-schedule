@@ -24,7 +24,11 @@ export interface AppUpdateCandidate {
     close(): Promise<void>;
     /** Currently installed application version. */
     currentVersion: string;
-    /** Downloads, verifies, and installs the update artifact. */
+    /**
+     * Downloads, verifies, and installs the update artifact. Where the system
+     * installer finishes the job, as on Android, it resolves once the download
+     * is handed off, before anything is installed.
+     */
     downloadAndInstall(
         onEvent?: (event: AppUpdateDownloadEvent) => void,
     ): Promise<void>;

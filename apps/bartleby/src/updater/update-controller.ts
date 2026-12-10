@@ -89,11 +89,20 @@ function updatePresentation(
     state: UpdateControllerState,
     candidate: AppUpdateCandidate,
 ): AppUpdateDialogPresentation {
+    let isHandedOff = false;
     return {
         currentVersion: candidate.currentVersion,
         notes: plainReleaseNotes(candidate.body),
         onInstall: async (report): Promise<void> => {
-            await installCandidate(options, candidate, report);
+            if (isHandedOff) {
+                // The system installer already has it; a second download would only duplicate it.
+                report({ phase: "handedOff" });
+                return;
+            }
+            await installCandidate(options, candidate, (progress) => {
+                isHandedOff = progress.phase === "handedOff";
+                report(progress);
+            });
         },
         onLater: (): void => {
             dismissCandidate(options, state, candidate);

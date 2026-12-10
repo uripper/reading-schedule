@@ -75,6 +75,8 @@ function renderProgress(
             NODES.status.textContent =
                 "Your browser is downloading the update. Open the download to install it.";
             setBusy(NODES, false);
+            // The download is already handed off; pressing Install again would start another.
+            NODES.installButton.disabled = true;
             return;
         default:
             assertUnreachableProgress(progress);
