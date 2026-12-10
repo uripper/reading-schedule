@@ -2,7 +2,7 @@
 use serde_json::Value;
 
 use super::types::{LoadResult, WARNING_MIGRATED_STATE_VERSION};
-use bartleby_core::workspace_model::{self, APP_STATE_VERSION};
+use crate::workspace_model::{self, APP_STATE_VERSION};
 
 const LEGACY_STATE_VERSION: i64 = 0;
 const PLANNER_SNAPSHOT_VERSION: i64 = 1;

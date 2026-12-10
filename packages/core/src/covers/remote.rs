@@ -1,14 +1,17 @@
 //! Validates cover URLs and handles bounded manual redirects and image responses.
-use super::resolver::COVER_NETWORK_TIMEOUT;
 use std::net::IpAddr;
 use std::path::Path;
-use std::time::Instant;
+use std::time::Duration;
+
+use web_time::Instant;
 
 use reqwest::header::{CONTENT_LENGTH, CONTENT_TYPE, LOCATION};
 use reqwest::{Client, StatusCode, Url};
 
-use crate::cover_store::data_url::bytes_match_cover_extension;
+use super::data_url::bytes_match_cover_extension;
 
+/// How long a whole cover download, redirects included, may take.
+pub const COVER_NETWORK_TIMEOUT: Duration = Duration::from_secs(20);
 const CONTENT_TYPE_JPEG: &str = "image/jpeg";
 const CONTENT_TYPE_JPG: &str = "image/jpg";
 const CONTENT_TYPE_PNG: &str = "image/png";
@@ -61,9 +64,7 @@ async fn fetch_cover_outcome(
     let remaining = deadline
         .checked_duration_since(Instant::now())
         .ok_or_else(|| "Cover download timed out. Select the cover again to retry.".to_string())?;
-    let response = match client
-        .get(current_url.clone())
-        .timeout(remaining)
+    let response = match with_timeout(client.get(current_url.clone()), remaining)
         .send()
         .await
     {
@@ -100,6 +101,17 @@ async fn fetch_cover_outcome(
         bytes.to_vec(),
         content_type,
     ))))
+}
+
+/// Browsers give `fetch` no per-request timeout, so only native hosts can bound the wait.
+#[cfg(not(target_arch = "wasm32"))]
+fn with_timeout(request: reqwest::RequestBuilder, remaining: Duration) -> reqwest::RequestBuilder {
+    request.timeout(remaining)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn with_timeout(request: reqwest::RequestBuilder, _remaining: Duration) -> reqwest::RequestBuilder {
+    request
 }
 
 fn next_redirect_url(
@@ -169,9 +181,7 @@ fn valid_cover_bytes(bytes: &[u8], content_type: &Option<String>, current_url: &
         && bytes_match_cover_extension(bytes, extension)
 }
 
-pub(crate) fn content_length_too_large(
-    content_length: Option<&reqwest::header::HeaderValue>,
-) -> bool {
+pub fn content_length_too_large(content_length: Option<&reqwest::header::HeaderValue>) -> bool {
     let Some(content_length) = content_length else {
         return false;
     };
@@ -215,7 +225,7 @@ fn normalized_hostname(hostname: &str) -> String {
     trimmed
 }
 
-pub(crate) fn redirected_cover_url(
+pub fn redirected_cover_url(
     location: Option<&reqwest::header::HeaderValue>,
     base_url: &Url,
 ) -> Option<Url> {

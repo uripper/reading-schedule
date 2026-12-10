@@ -1,6 +1,9 @@
 //! One place to start HTTPS clients, so every platform trusts certificates correctly.
 use reqwest::{Client, ClientBuilder};
 
+/// Browsers own certificate checks, proxies, and request timeouts, so the browser client
+/// takes no configuration. Native clients trust the platform roots (bundled ones on Android).
+#[cfg(not(target_arch = "wasm32"))]
 #[allow(clippy::disallowed_methods)]
 pub fn client_builder() -> ClientBuilder {
     let builder = Client::builder();
@@ -9,10 +12,23 @@ pub fn client_builder() -> ClientBuilder {
     builder
 }
 
+#[cfg(target_arch = "wasm32")]
+#[allow(clippy::disallowed_methods)]
+pub fn client_builder() -> ClientBuilder {
+    Client::builder()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 pub fn client() -> Result<Client, String> {
     client_builder()
         .build()
         .map_err(|error| format!("Unable to start a secure connection: {error}"))
+}
+
+#[cfg(target_arch = "wasm32")]
+#[allow(clippy::disallowed_methods)]
+pub fn client() -> Result<Client, String> {
+    Ok(Client::new())
 }
 
 /// reqwest's default certificate check panics on Android without Java setup code.

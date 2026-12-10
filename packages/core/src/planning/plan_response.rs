@@ -76,7 +76,7 @@ mod tests {
     use serde_json::json;
 
     use super::PlanResponse;
-    use crate::native_planner;
+    use bartleby_planner as native_planner;
 
     #[test]
     fn serializes_like_the_result_with_the_edited_summary() {

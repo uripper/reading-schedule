@@ -1,41 +1,27 @@
-use std::time::Instant;
-
+use futures_util::future::join_all;
 use reqwest::{header::RETRY_AFTER, Client, Response};
+use web_time::Instant;
 
 use super::{
     diagnostics::{fetch_error, FetchError, FetchErrorContext, FetchedDocs, SearchRequest},
     models::search_docs_parse_result,
 };
 
-const JOIN_ERROR_ELAPSED_MS: u64 = 0;
-
 struct ResponseMetadata {
     retry_after: Option<String>,
     status: u16,
 }
 
+/// Runs every request at once on the caller's task, so no host runtime is needed.
 pub async fn fetch_all_docs(
     client: &Client,
     requests: Vec<SearchRequest>,
 ) -> Vec<(SearchRequest, Result<FetchedDocs, FetchError>)> {
-    let tasks = requests
-        .into_iter()
-        .map(|request| (request.clone(), spawn_fetch_task(client, request)))
-        .collect::<Vec<_>>();
-    let mut results = Vec::with_capacity(tasks.len());
-    for (request, task) in tasks {
-        let result = task.await.unwrap_or_else(join_error_result);
-        results.push((request, result));
-    }
-    results
-}
-
-fn spawn_fetch_task(
-    client: &Client,
-    request: SearchRequest,
-) -> tauri::async_runtime::JoinHandle<Result<FetchedDocs, FetchError>> {
-    let task_client = client.clone();
-    tauri::async_runtime::spawn(async move { fetched_docs(&task_client, &request).await })
+    let fetches = requests.into_iter().map(|request| async move {
+        let result = fetched_docs(client, &request).await;
+        (request, result)
+    });
+    join_all(fetches).await
 }
 
 async fn fetched_docs(client: &Client, request: &SearchRequest) -> Result<FetchedDocs, FetchError> {
@@ -124,15 +110,4 @@ fn retry_after(response: &Response) -> Option<String> {
 
 fn elapsed_ms(started_at: &Instant) -> u64 {
     u64::try_from(started_at.elapsed().as_millis()).unwrap_or(u64::MAX)
-}
-
-fn join_error_result(error: impl std::fmt::Display) -> Result<FetchedDocs, FetchError> {
-    Err(fetch_error(
-        format!("Book search task failed: {error}"),
-        FetchErrorContext {
-            elapsed_ms: JOIN_ERROR_ELAPSED_MS,
-            retry_after: None,
-            status: None,
-        },
-    ))
 }

@@ -2,16 +2,16 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use super::json_store::read_state_from_json_result;
-use super::migrations::{migrate_loaded_state, with_migration_warning, MigrationResult};
 use super::paths::{
     json_state_backup_path, json_state_path, legacy_migration_marker_path, sqlite_state_path,
 };
 use super::sqlite_store::read_state_from_sqlite_read_only_result;
-use super::types::{path_string, LoadResult, SOURCE_FRESH};
 use super::{
     decorate_primary_json_migration, has_bootstrap_state, legacy_migration_message,
     load_canonical_state, persist_state_to_directory,
 };
+use bartleby_core::state::{migrate_loaded_state, with_migration_warning, MigrationResult};
+use bartleby_core::state::{path_string, LoadResult, SOURCE_FRESH};
 
 pub fn load_preferred_state(
     canonical_directory: &Path,

@@ -46,6 +46,22 @@ pub fn parse_cover_data_url(data_url: Option<&str>) -> Option<ParsedCoverData> {
     Some((bytes, extension))
 }
 
+fn extension_for_data_url_metadata(metadata: &str) -> Option<&'static str> {
+    let mime_type = metadata
+        .trim_start_matches(DATA_URL_PREFIX)
+        .trim_end_matches(DATA_URL_BASE64_SUFFIX)
+        .split(';')
+        .next()?
+        .trim()
+        .to_lowercase();
+    match mime_type.as_str() {
+        CONTENT_TYPE_JPEG | CONTENT_TYPE_JPG => Some(EXTENSION_JPG),
+        CONTENT_TYPE_PNG => Some(EXTENSION_PNG),
+        CONTENT_TYPE_WEBP => Some(EXTENSION_WEBP),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{bytes_match_cover_extension, parse_cover_data_url};
@@ -74,21 +90,5 @@ mod tests {
         assert!(parse_cover_data_url(Some(PNG_DATA_URL)).is_some());
         assert!(parse_cover_data_url(Some("data:image/png;base64,@@@@")).is_none());
         assert!(parse_cover_data_url(Some("data:image/png;base64,/9j/AA==",)).is_none());
-    }
-}
-
-fn extension_for_data_url_metadata(metadata: &str) -> Option<&'static str> {
-    let mime_type = metadata
-        .trim_start_matches(DATA_URL_PREFIX)
-        .trim_end_matches(DATA_URL_BASE64_SUFFIX)
-        .split(';')
-        .next()?
-        .trim()
-        .to_lowercase();
-    match mime_type.as_str() {
-        CONTENT_TYPE_JPEG | CONTENT_TYPE_JPG => Some(EXTENSION_JPG),
-        CONTENT_TYPE_PNG => Some(EXTENSION_PNG),
-        CONTENT_TYPE_WEBP => Some(EXTENSION_WEBP),
-        _ => None,
     }
 }

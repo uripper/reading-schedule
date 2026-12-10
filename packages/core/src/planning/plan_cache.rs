@@ -12,12 +12,12 @@ use std::collections::VecDeque;
 use std::hash::{Hash, Hasher};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
-use std::time::Instant;
+use web_time::Instant;
 
 use serde_json::Value;
 
-use crate::native_planner;
-use crate::plan_response::PlanResponse;
+use super::plan_response::PlanResponse;
+use bartleby_planner as native_planner;
 
 const PLAN_CACHE_LIMIT: usize = 5;
 
@@ -29,7 +29,7 @@ struct CachedPlan {
 }
 
 #[derive(Debug, Default)]
-pub(crate) struct RecentPlanCache {
+pub struct RecentPlanCache {
     entries: VecDeque<CachedPlan>,
 }
 
@@ -77,26 +77,26 @@ pub struct PlanCacheState {
 }
 
 impl PlanCacheState {
-    pub(crate) fn latest_request_id(&self) -> Arc<AtomicU64> {
+    pub fn latest_request_id(&self) -> Arc<AtomicU64> {
         Arc::clone(&self.latest_request_id)
     }
 
-    pub(crate) fn next_request_id(&self) -> u64 {
+    pub fn next_request_id(&self) -> u64 {
         self.latest_request_id.fetch_add(1, Ordering::AcqRel) + 1
     }
 
-    pub(crate) fn shared(&self) -> Arc<Mutex<RecentPlanCache>> {
+    pub fn shared(&self) -> Arc<Mutex<RecentPlanCache>> {
         Arc::clone(&self.cache)
     }
 }
 
-pub(crate) struct PlanRequest<'a> {
+pub struct PlanRequest<'a> {
     latest_request_id: &'a AtomicU64,
     request_id: u64,
 }
 
 impl PlanRequest<'_> {
-    pub(crate) fn new(latest_request_id: &AtomicU64, request_id: u64) -> PlanRequest<'_> {
+    pub fn new(latest_request_id: &AtomicU64, request_id: u64) -> PlanRequest<'_> {
         PlanRequest {
             latest_request_id,
             request_id,
@@ -144,7 +144,7 @@ fn cache_hit_response(
     response
 }
 
-pub(crate) fn generate_plan(
+pub fn generate_plan(
     shared_cache: &Arc<Mutex<RecentPlanCache>>,
     request: PlanRequest<'_>,
     payload: Value,

@@ -1,8 +1,8 @@
 use super::{
     generate_plan, payload_key, CachedPlan, PlanRequest, RecentPlanCache, PLAN_CACHE_LIMIT,
 };
-use crate::native_planner;
-use crate::plan_response::PlanResponse;
+use crate::planning::PlanResponse;
+use bartleby_planner as native_planner;
 use serde_json::{json, Value};
 use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Mutex};

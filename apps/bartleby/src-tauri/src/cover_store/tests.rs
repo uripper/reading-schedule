@@ -7,9 +7,9 @@ use image::{DynamicImage, GenericImageView, ImageBuffer, ImageFormat, Rgb};
 use serde_json::{json, Value};
 use uuid::Uuid;
 
-use super::normalization::{COVER_MAX_HEIGHT_PX, COVER_MAX_WIDTH_PX, NORMALIZED_COVER_EXTENSION};
 use super::{normalize_state_cover_paths, persist_cover_bytes, remove_orphaned_covers, CoverAsset};
 use crate::app_paths::canonical_cover_directory;
+use bartleby_core::covers::{COVER_MAX_HEIGHT_PX, COVER_MAX_WIDTH_PX, NORMALIZED_COVER_EXTENSION};
 
 const FIXTURE_COVER_RGB: [u8; 3] = [24, 96, 140];
 const OVERSIZED_MULTIPLIER: u32 = 2;

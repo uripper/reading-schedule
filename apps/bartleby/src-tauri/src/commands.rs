@@ -1,10 +1,8 @@
 //! Tauri command handlers for the Bartleby migration foundation.
 #[cfg(desktop)]
 use crate::window_zoom;
-use crate::{
-    app_paths, book_search, cover_store, data_archive, native_planner, plan_cache,
-    plan_response::PlanResponse, state_store,
-};
+use crate::{app_paths, cover_store, data_archive, native_planner, state_store};
+use bartleby_core::planning::PlanResponse;
 use serde_json::Value;
 use std::time::Instant;
 
@@ -45,8 +43,8 @@ pub async fn app_data_save(app: tauri::AppHandle) -> Result<bool, String> {
 pub async fn books_search(
     query: String,
     author: bool,
-) -> Result<book_search::SearchResponse, String> {
-    book_search::search_books(&query, author).await
+) -> Result<bartleby_core::book_search::SearchResponse, String> {
+    bartleby_core::book_search::search_books(&query, author).await
 }
 
 #[tauri::command]
@@ -82,15 +80,15 @@ pub async fn state_run_maintenance(
 #[tauri::command]
 pub async fn plan_generate(
     payload: Value,
-    plan_cache_state: tauri::State<'_, plan_cache::PlanCacheState>,
+    plan_cache_state: tauri::State<'_, bartleby_core::planning::PlanCacheState>,
 ) -> Result<PlanResponse, String> {
     let command_started_at = Instant::now();
     let shared_cache = plan_cache_state.shared();
     let latest_request_id = plan_cache_state.latest_request_id();
     let request_id = plan_cache_state.next_request_id();
     let mut result = tauri::async_runtime::spawn_blocking(move || {
-        let request = plan_cache::PlanRequest::new(&latest_request_id, request_id);
-        plan_cache::generate_plan(&shared_cache, request, payload)
+        let request = bartleby_core::planning::PlanRequest::new(&latest_request_id, request_id);
+        bartleby_core::planning::generate_plan(&shared_cache, request, payload)
     })
     .await
     .map_err(|error| format!("Planner task join error: {error}"))??;

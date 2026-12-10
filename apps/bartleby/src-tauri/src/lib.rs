@@ -1,6 +1,5 @@
 //! Boots the shared app; desktop integrations are excluded from the Android spike.
 mod app_paths;
-mod book_search;
 mod commands;
 mod cover_store;
 mod data_archive;
@@ -9,8 +8,6 @@ mod kobo;
 use bartleby_planner as native_planner;
 #[cfg(desktop)]
 use tauri::Manager;
-mod plan_cache;
-mod plan_response;
 mod state_recover_cli;
 mod state_store;
 pub mod sync;
@@ -41,7 +38,8 @@ mod workspace_storage_tests;
 #[allow(clippy::disallowed_macros, clippy::disallowed_types)]
 pub fn run() {
     let context = tauri::generate_context!();
-    let builder = tauri::Builder::default().manage(plan_cache::PlanCacheState::default());
+    let builder =
+        tauri::Builder::default().manage(bartleby_core::planning::PlanCacheState::default());
     #[cfg(desktop)]
     let builder = builder.manage(window_zoom::ZoomState::default());
     #[cfg(desktop)]

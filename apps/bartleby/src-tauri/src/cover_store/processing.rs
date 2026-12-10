@@ -1,6 +1,7 @@
 //! Runs cover transport decoding, image transforms, and storage away from UI/async threads.
-use super::{data_url, persist_cover_bytes, remote, resolver, CoverAsset};
+use super::{persist_cover_bytes, resolver, CoverAsset};
 use crate::app_paths;
+use bartleby_core::covers as core_covers;
 use tauri::AppHandle;
 
 const MAX_REMOTE_COVER_REDIRECTS: usize = 5;
@@ -13,12 +14,12 @@ pub async fn download_cover(
     url: Option<String>,
     book_id: Option<String>,
 ) -> Result<String, String> {
-    let Some(parsed_url) = remote::parsed_http_cover_url(url.as_deref()) else {
+    let Some(parsed_url) = core_covers::parsed_http_cover_url(url.as_deref()) else {
         return Ok(String::new());
     };
     let client = resolver::cover_client()?;
     let Some((_resolved_url, bytes, _content_type)) =
-        remote::fetch_remote_cover(&client, parsed_url, MAX_REMOTE_COVER_REDIRECTS).await?
+        core_covers::fetch_remote_cover(&client, parsed_url, MAX_REMOTE_COVER_REDIRECTS).await?
     else {
         return Ok(String::new());
     };
@@ -41,7 +42,7 @@ pub async fn import_cover(
 ) -> Result<String, String> {
     let data_directory = app_paths::canonical_data_directory(app)?;
     process_cover(move || {
-        let (bytes, _extension) = data_url::parse_cover_data_url(data_url.as_deref())
+        let (bytes, _extension) = core_covers::parse_cover_data_url(data_url.as_deref())
             .ok_or_else(|| INVALID_COVER_MESSAGE.to_string())?;
         persist_cover_bytes(
             &data_directory,

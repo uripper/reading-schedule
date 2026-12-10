@@ -3,26 +3,31 @@ use image::imageops::FilterType;
 use image::{DynamicImage, ExtendedColorType, GenericImageView};
 use sha2::{Digest, Sha256};
 
-pub(super) const COVER_MAX_HEIGHT_PX: u32 = 900;
-pub(super) const COVER_MAX_WIDTH_PX: u32 = 600;
-pub(super) const NORMALIZED_COVER_EXTENSION: &str = ".jpg";
+pub const COVER_MAX_HEIGHT_PX: u32 = 900;
+pub const COVER_MAX_WIDTH_PX: u32 = 600;
+pub const NORMALIZED_COVER_EXTENSION: &str = ".jpg";
 
 const JPEG_QUALITY: u8 = 86;
 
-pub(super) struct NormalizedCoverAsset {
+pub struct NormalizedCoverAsset {
     pub bytes: Vec<u8>,
     pub hash: String,
 }
 
-pub(super) fn normalize_cover_bytes(bytes: &[u8]) -> Result<NormalizedCoverAsset, String> {
-    let image = image::load_from_memory(bytes)
-        .map_err(|error| format!("Unable to decode cover image: {error}"))?;
-    let resized = resize_cover_image(image);
-    let encoded = encode_cover_as_jpeg(&resized)?;
+pub fn normalize_cover_bytes(bytes: &[u8]) -> Result<NormalizedCoverAsset, String> {
+    let encoded = shrink_cover(bytes)?;
     Ok(NormalizedCoverAsset {
         hash: cover_content_hash(&encoded),
         bytes: encoded,
     })
+}
+
+/// Decodes a PNG, JPEG, or WEBP cover and re-encodes it as a JPEG within the stored size limit.
+pub fn shrink_cover(bytes: &[u8]) -> Result<Vec<u8>, String> {
+    let image = image::load_from_memory(bytes)
+        .map_err(|error| format!("Unable to decode cover image: {error}"))?;
+    let resized = resize_cover_image(image);
+    encode_cover_as_jpeg(&resized)
 }
 
 fn cover_content_hash(bytes: &[u8]) -> String {
