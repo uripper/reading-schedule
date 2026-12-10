@@ -4,7 +4,6 @@ mod book_search;
 mod commands;
 mod cover_store;
 mod data_archive;
-mod https;
 #[cfg(desktop)]
 mod kobo;
 use bartleby_planner as native_planner;

@@ -30,17 +30,39 @@ pub fn challenge(verifier: &str) -> String {
     URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()))
 }
 
-pub fn redirect_url(state: &str) -> String {
-    format!("bartleby://auth/callback?state={state}")
+/// Where a sign-in link returns to. The host that started sign-in is the only one that can
+/// receive it: the desktop app gets a custom scheme, the web app gets its own page.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SignInCallback {
+    pub base: &'static str,
+}
+
+impl SignInCallback {
+    pub const DESKTOP: Self = Self {
+        base: "bartleby://auth/callback",
+    };
+    pub const WEB: Self = Self {
+        base: "https://app.readbartleby.com/auth/callback",
+    };
+}
+
+pub fn redirect_url(callback: SignInCallback, state: &str) -> String {
+    format!("{}?state={state}", callback.base)
 }
 
 /// Rejects foreign, replayed, or malformed links before exchanging the short-lived code.
-pub fn callback_code(url: &str, attempt: &AuthAttempt) -> Result<String, String> {
+pub fn callback_code(
+    url: &str,
+    attempt: &AuthAttempt,
+    callback: SignInCallback,
+) -> Result<String, String> {
     let parsed = Url::parse(url).map_err(|_| "The sign-in link is invalid.".to_string())?;
-    if parsed.scheme() != "bartleby"
-        || parsed.host_str() != Some("auth")
-        || parsed.path() != "/callback"
-        || parsed.port().is_some()
+    let expected =
+        Url::parse(callback.base).map_err(|_| "The sign-in link is invalid.".to_string())?;
+    if parsed.scheme() != expected.scheme()
+        || parsed.host_str() != expected.host_str()
+        || parsed.path() != expected.path()
+        || parsed.port() != expected.port()
         || !parsed.username().is_empty()
         || parsed.password().is_some()
     {

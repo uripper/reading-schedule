@@ -1,5 +1,5 @@
-use super::base::SyncBase;
 use super::engine::check_base_account;
+use bartleby_core::sync::base::SyncBase;
 use serde_json::json;
 
 #[test]

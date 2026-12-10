@@ -3,7 +3,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use serde_json::Value;
 
-use bartleby_core::workspace_model;
+use crate::workspace_model;
 
 use super::{merge_value, Versions};
 

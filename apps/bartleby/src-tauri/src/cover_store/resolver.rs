@@ -46,7 +46,7 @@ pub(super) fn cover_client() -> Result<Client, String> {
 
 /// Shares the production client configuration with deterministic resolver tests.
 fn client_with_resolver(resolver: CoverResolver) -> Result<Client, String> {
-    crate::https::client_builder()
+    bartleby_core::https::client_builder()
         .no_proxy()
         .redirect(reqwest::redirect::Policy::none())
         .dns_resolver(Arc::new(resolver))

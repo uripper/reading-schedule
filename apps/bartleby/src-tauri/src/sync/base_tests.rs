@@ -1,7 +1,9 @@
 //! The last uploaded base survives restart and rejects older cloud copies.
 use serde_json::json;
 
-use super::base::{load_base, save_base, SyncBase};
+use bartleby_core::sync::base::SyncBase;
+
+use super::base::{load_base, save_base};
 use crate::workspaces::test_support::TestDirectory;
 
 #[test]

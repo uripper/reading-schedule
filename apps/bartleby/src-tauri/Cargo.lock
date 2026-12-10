@@ -317,7 +317,6 @@ dependencies = [
  "base64 0.22.1",
  "chrono",
  "directories",
- "flate2",
  "image",
  "reqwest",
  "rusqlite",
@@ -344,10 +343,16 @@ name = "bartleby_core"
 version = "0.1.0"
 dependencies = [
  "bartleby_planner",
+ "base64 0.22.1",
  "chrono",
+ "flate2",
+ "reqwest",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
+ "urlencoding",
  "uuid",
+ "webpki-root-certs",
 ]
 
 [[package]]

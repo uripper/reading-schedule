@@ -2,7 +2,7 @@
 use tauri::AppHandle;
 
 use super::engine::{self, AccountStatus};
-use super::initial::FirstSyncChoice;
+use bartleby_core::sync::initial::FirstSyncChoice;
 
 #[tauri::command]
 pub fn account_status(app: AppHandle) -> Result<AccountStatus, String> {

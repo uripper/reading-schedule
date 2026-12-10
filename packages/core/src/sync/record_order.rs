@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-use bartleby_core::workspace_model;
+use crate::workspace_model;
 
 struct RecordList {
     pointer: &'static str,

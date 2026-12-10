@@ -2,7 +2,7 @@
 use serde::Deserialize;
 use serde_json::Value;
 
-use bartleby_core::workspace_model;
+use crate::workspace_model;
 
 /// Resolution for a first sync when both the local and cloud libraries have books.
 #[derive(Clone, Copy, Deserialize)]

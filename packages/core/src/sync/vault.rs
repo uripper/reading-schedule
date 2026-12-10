@@ -4,7 +4,7 @@ use serde::Deserialize;
 use serde_json::json;
 
 use super::auth::SupabaseClient;
-use super::credentials::Session;
+use super::session::Session;
 
 /// One encoded cloud copy. The database column predates the unencrypted format.
 #[derive(Clone, Deserialize)]

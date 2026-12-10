@@ -4,8 +4,8 @@ use serde::Deserialize;
 use serde_json::json;
 use uuid::Uuid;
 
-use super::auth_flow::{challenge, redirect_url, AuthAttempt};
-use super::credentials::{Session, StoredSession};
+use super::auth_flow::{challenge, redirect_url, AuthAttempt, SignInCallback};
+use super::session::{Session, StoredSession};
 
 const URL_ENV: &str = "BARTLEBY_SUPABASE_URL";
 const KEY_ENV: &str = "BARTLEBY_SUPABASE_PUBLISHABLE_KEY";
@@ -46,14 +46,15 @@ impl SupabaseClient {
         })
     }
 
-    /// Sends the existing Supabase email link back to this app with a PKCE code.
+    /// Sends the existing Supabase email link back to the host's callback with a PKCE code.
     pub async fn request_email_link(
         &self,
         email: &str,
         attempt: &AuthAttempt,
+        callback: SignInCallback,
     ) -> Result<(), String> {
         validate_email(email)?;
-        let redirect = redirect_url(&attempt.state);
+        let redirect = redirect_url(callback, &attempt.state);
         let endpoint = format!(
             "{}?redirect_to={}",
             self.endpoint("/auth/v1/otp"),
@@ -77,8 +78,8 @@ impl SupabaseClient {
             .map(|_| ())
     }
 
-    pub fn google_authorize_url(&self, attempt: &AuthAttempt) -> String {
-        let redirect = redirect_url(&attempt.state);
+    pub fn google_authorize_url(&self, attempt: &AuthAttempt, callback: SignInCallback) -> String {
+        let redirect = redirect_url(callback, &attempt.state);
         format!(
             "{}?provider=google&redirect_to={}&code_challenge={}&code_challenge_method=s256",
             self.endpoint("/auth/v1/authorize"),

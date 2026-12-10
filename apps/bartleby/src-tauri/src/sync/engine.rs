@@ -11,15 +11,17 @@ use tauri::AppHandle;
 use crate::{app_paths, state_store};
 use bartleby_core::workspace_model;
 
-use super::auth::SupabaseClient;
-use super::auth_flow::{callback_code, AuthAttempt};
-use super::base::{load_base, save_base, SyncBase};
+use bartleby_core::sync::auth::SupabaseClient;
+use bartleby_core::sync::auth_flow::{callback_code, AuthAttempt, SignInCallback};
+use bartleby_core::sync::base::SyncBase;
+use bartleby_core::sync::initial::{choose_initial, has_own_reading, FirstSyncChoice};
+use bartleby_core::sync::merge::merge_states;
+use bartleby_core::sync::portable::{cloud_state, restore_local_fields};
+use bartleby_core::sync::snapshot::{decode_snapshot, encode_snapshot};
+use bartleby_core::sync::vault::{VaultRow, VaultWrite};
+
+use super::base::{load_base, save_base};
 use super::credentials::{self, Session, StoredSession};
-use super::initial::{choose_initial, has_own_reading, FirstSyncChoice};
-use super::merge::merge_states;
-use super::portable::{cloud_state, restore_local_fields};
-use super::snapshot::{decode_snapshot, encode_snapshot};
-use super::vault::{VaultRow, VaultWrite};
 
 static SYNC_RUNNING: AtomicBool = AtomicBool::new(false);
 static WAITING: Mutex<Option<WaitingChanges>> = Mutex::new(None);
@@ -84,7 +86,10 @@ pub async fn request_email_link(app: &AppHandle, email: &str) -> Result<(), Stri
     let client = SupabaseClient::configured()?;
     let attempt = AuthAttempt::new();
     credentials::save_auth_attempt(app, &attempt)?;
-    if let Err(error) = client.request_email_link(email, &attempt).await {
+    if let Err(error) = client
+        .request_email_link(email, &attempt, SignInCallback::DESKTOP)
+        .await
+    {
         credentials::clear_auth_attempt(app)?;
         return Err(error);
     }
@@ -95,12 +100,12 @@ pub fn start_google_sign_in(app: &AppHandle) -> Result<String, String> {
     let client = SupabaseClient::configured()?;
     let attempt = AuthAttempt::new();
     credentials::save_auth_attempt(app, &attempt)?;
-    Ok(client.google_authorize_url(&attempt))
+    Ok(client.google_authorize_url(&attempt, SignInCallback::DESKTOP))
 }
 
 pub async fn complete_sign_in(app: &AppHandle, url: &str) -> Result<(), String> {
     let attempt = credentials::load_auth_attempt(app)?;
-    let code = callback_code(url, &attempt)?;
+    let code = callback_code(url, &attempt, SignInCallback::DESKTOP)?;
     let client = SupabaseClient::configured()?;
     let session = client.exchange_code(&code, &attempt).await?;
     credentials::save_session(app, &session.account)?;
@@ -319,7 +324,7 @@ fn backup_local(directory: &std::path::Path, state: &Value) -> Result<(), String
 #[cfg(test)]
 mod tests {
     use super::{local_update, resolve, ResolveContext};
-    use crate::sync::{snapshot::encode_snapshot, vault::VaultRow};
+    use bartleby_core::sync::{snapshot::encode_snapshot, vault::VaultRow};
     use bartleby_core::workspace_model;
     use serde_json::{json, Value};
 

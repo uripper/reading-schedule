@@ -3,7 +3,7 @@ use reqwest::Client;
 
 use super::{
     auth::{parse_session, SupabaseClient},
-    auth_flow::AuthAttempt,
+    auth_flow::{AuthAttempt, SignInCallback},
 };
 
 #[test]
@@ -36,7 +36,8 @@ fn google_sign_in_uses_pkce_and_bartleby_callback() {
         state: "attempt-1".to_string(),
         verifier: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk".to_string(),
     };
-    let url = reqwest::Url::parse(&client.google_authorize_url(&attempt)).unwrap();
+    let url = reqwest::Url::parse(&client.google_authorize_url(&attempt, SignInCallback::DESKTOP))
+        .unwrap();
     assert_eq!(url.path(), "/auth/v1/authorize");
     let params: std::collections::HashMap<_, _> = url.query_pairs().into_owned().collect();
     assert_eq!(params.get("provider").unwrap(), "google");

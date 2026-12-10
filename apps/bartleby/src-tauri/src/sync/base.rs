@@ -3,20 +3,11 @@ use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::Path;
 
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use bartleby_core::sync::base::SyncBase;
 use uuid::Uuid;
 
 const BASE_FILE: &str = "bartleby_sync_base.json";
 const MAX_BASE_BYTES: u64 = 10 * 1024 * 1024;
-
-/// Last cloud snapshot that this device successfully uploaded or accepted.
-#[derive(Deserialize, Serialize)]
-pub struct SyncBase {
-    pub user_id: String,
-    pub version: u64,
-    pub state: Value,
-}
 
 /// A damaged base fails closed instead of guessing which edits should win.
 pub fn load_base(data_directory: &Path) -> Result<Option<SyncBase>, String> {
