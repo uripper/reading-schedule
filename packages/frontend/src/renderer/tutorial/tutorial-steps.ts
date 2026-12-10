@@ -67,7 +67,7 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     },
     {
         paragraphs: [
-            "Base reading speed is how many words you read per minute. The default is 250. You can follow the link, \"Test reading speed\" for a more accurate estimate.",
+            'Base reading speed is how many words you read per minute. The default is 250. You can follow the link, "Test reading speed" for a more accurate estimate.',
             "Minimum and maximum books per day set how many books share a day.",
         ],
         place: { screen: "settings", section: "plan-budget" },
