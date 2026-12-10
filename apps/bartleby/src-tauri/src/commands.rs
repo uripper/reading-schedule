@@ -4,7 +4,6 @@ use crate::window_zoom;
 use crate::{app_paths, cover_store, data_archive, native_planner, state_store};
 use bartleby_core::planning::PlanResponse;
 use serde_json::Value;
-use std::time::Instant;
 
 /// Reads mounted Kobo progress off the UI thread; no device writes are performed.
 #[cfg(desktop)]
@@ -82,22 +81,12 @@ pub async fn plan_generate(
     payload: Value,
     plan_cache_state: tauri::State<'_, bartleby_core::planning::PlanCacheState>,
 ) -> Result<PlanResponse, String> {
-    let command_started_at = Instant::now();
-    let shared_cache = plan_cache_state.shared();
-    let latest_request_id = plan_cache_state.latest_request_id();
-    let request_id = plan_cache_state.next_request_id();
-    let mut result = tauri::async_runtime::spawn_blocking(move || {
-        let request = bartleby_core::planning::PlanRequest::new(&latest_request_id, request_id);
-        bartleby_core::planning::generate_plan(&shared_cache, request, payload)
+    let plan_cache_state = plan_cache_state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        bartleby_core::planning::generate_plan_timed(&plan_cache_state, payload)
     })
     .await
-    .map_err(|error| format!("Planner task join error: {error}"))??;
-    native_planner::set_summary_timing(
-        result.overlay_mut(),
-        "command_total_ms",
-        command_started_at.elapsed().as_millis(),
-    );
-    Ok(result)
+    .map_err(|error| format!("Planner task join error: {error}"))?
 }
 
 #[tauri::command]

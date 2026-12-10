@@ -1,6 +1,7 @@
 import {
     ACCOUNT_STATUS_SCHEMA,
     ACCOUNT_SYNC_RESULT_SCHEMA,
+    HOST_COMMANDS,
     type AccountStatus,
 } from "@reading-schedule/contracts";
 /** Account controls for the native sync engine. Tokens stay in Rust. */
@@ -11,7 +12,6 @@ import {
     chooseAction,
     confirmDestructiveAction,
 } from "../../../../packages/frontend/src/renderer/confirm/action-confirm.ts";
-import { TAURI_COMMANDS } from "../runtime/tauri-commands.ts";
 import { createSignInLinks } from "./sign-in-links.ts";
 
 type SyncChoice = "keep_local" | "use_cloud";
@@ -45,7 +45,7 @@ function errorText(error: unknown): string {
 
 async function refresh(): Promise<AccountStatus> {
     const status: AccountStatus = ACCOUNT_STATUS_SCHEMA.parse(
-        await invoke<unknown>(TAURI_COMMANDS.accountStatus),
+        await invoke<unknown>(HOST_COMMANDS.accountStatus),
     );
     node("accountEmailForm").hidden =
         status.email !== null || !status.configured;
@@ -79,7 +79,7 @@ async function sync(library: LibraryScreen): Promise<void> {
 
 async function showSyncedChanges(library: LibraryScreen): Promise<boolean> {
     return await library.applySyncedLibrary(async () => {
-        await invoke(TAURI_COMMANDS.accountApplyChanges);
+        await invoke(HOST_COMMANDS.accountApplyChanges);
     });
 }
 
@@ -94,7 +94,7 @@ async function runSync(
     message("Syncing library…");
     try {
         const changed = ACCOUNT_SYNC_RESULT_SCHEMA.parse(
-            await invoke<unknown>(TAURI_COMMANDS.accountSyncNow, { choice }),
+            await invoke<unknown>(HOST_COMMANDS.accountSyncNow, { choice }),
         );
         if (changed && !(await showSyncedChanges(library))) {
             message(
@@ -134,7 +134,7 @@ function bindEmailForm(): void {
         (event) => {
             event.preventDefault();
             const email = node<HTMLInputElement>("accountEmail").value.trim();
-            invoke(TAURI_COMMANDS.accountRequestEmailLink, { email })
+            invoke(HOST_COMMANDS.accountRequestEmailLink, { email })
                 .then(() => {
                     message(
                         "Check your email and open the sign-in link on this device.",
@@ -147,7 +147,7 @@ function bindEmailForm(): void {
 
 function bindGoogleSignIn(): void {
     node("accountGoogleSignIn").addEventListener("click", () => {
-        invoke<string>(TAURI_COMMANDS.accountStartGoogleSignIn)
+        invoke<string>(HOST_COMMANDS.accountStartGoogleSignIn)
             .then((url) => openUrl(url))
             .then(() => message("Complete Google sign-in in your browser."))
             .catch((error: unknown) => message(errorText(error)));
@@ -160,7 +160,7 @@ async function completeSignInLink(
 ): Promise<void> {
     message("Completing sign-in…");
     try {
-        await invoke(TAURI_COMMANDS.accountCompleteSignIn, { url });
+        await invoke(HOST_COMMANDS.accountCompleteSignIn, { url });
         await refresh();
         await sync(library);
     } catch (error) {
@@ -189,7 +189,7 @@ function bindActions(library: LibraryScreen): void {
         sync(library).catch((error: unknown) => message(errorText(error)));
     });
     node("accountSignOut").addEventListener("click", () => {
-        invoke(TAURI_COMMANDS.accountSignOut)
+        invoke(HOST_COMMANDS.accountSignOut)
             .then(() => refresh())
             .catch((error: unknown) => message(errorText(error)));
     });
@@ -209,7 +209,7 @@ async function deleteCloudData(): Promise<void> {
         return;
     }
     try {
-        await invoke(TAURI_COMMANDS.accountDeleteCloudData);
+        await invoke(HOST_COMMANDS.accountDeleteCloudData);
         await refresh();
         message(
             "Bartleby cloud data deleted. Your local library is still here.",

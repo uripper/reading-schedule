@@ -144,6 +144,21 @@ fn cache_hit_response(
     response
 }
 
+/// Numbers a planner request, plans it, and records the whole command's duration as
+/// `command_total_ms`, so desktop and browser hosts report timings the same way.
+pub fn generate_plan_timed(state: &PlanCacheState, payload: Value) -> Result<PlanResponse, String> {
+    let command_started_at = Instant::now();
+    let latest_request_id = state.latest_request_id();
+    let request = PlanRequest::new(&latest_request_id, state.next_request_id());
+    let mut response = generate_plan(&state.shared(), request, payload)?;
+    native_planner::set_summary_timing(
+        response.overlay_mut(),
+        "command_total_ms",
+        command_started_at.elapsed().as_millis(),
+    );
+    Ok(response)
+}
+
 pub fn generate_plan(
     shared_cache: &Arc<Mutex<RecentPlanCache>>,
     request: PlanRequest<'_>,

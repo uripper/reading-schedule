@@ -2,17 +2,17 @@ import type {
     BookLookupItem,
     BookSearchDiagnostic,
     BookSearchResponse,
+    HostCommand,
     PlannerApi,
 } from "@reading-schedule/contracts";
+import { HOST_COMMANDS } from "@reading-schedule/contracts";
 import {
     logDebug,
     logError,
 } from "../../../../packages/frontend/src/types/logger.ts";
-import type { TauriPlannerCommand } from "./tauri-commands.ts";
-import { TAURI_COMMANDS } from "./tauri-commands.ts";
 
 type InvokeCommand = <T>(
-    command: TauriPlannerCommand,
+    command: HostCommand,
     args?: Record<string, unknown>,
 ) => Promise<T>;
 
@@ -170,7 +170,7 @@ async function runBookSearch(options: {
     startedAt: number;
 }): Promise<BookLookupItem[]> {
     const RESULT = await options.invokeCommand<unknown>(
-        TAURI_COMMANDS.booksSearch,
+        HOST_COMMANDS.booksSearch,
         {
             author: options.author,
             query: options.query,

@@ -9,6 +9,7 @@
  */
 
 import type {
+    HostCommand,
     HostInvoke,
     PlannerSaveResult,
     PlannerStateSnapshot,
@@ -17,6 +18,7 @@ import type {
     WorkspaceLoadMeta,
 } from "@reading-schedule/contracts";
 import {
+    HOST_COMMANDS,
     parseWorkspaceCatalog,
     parseWorkspaceCreated,
     parseWorkspaceLoad,
@@ -24,11 +26,9 @@ import {
     parseWorkspaceSnapshots,
     parseWorkspaceTransferResult,
 } from "@reading-schedule/contracts";
-import type { TauriPlannerCommand } from "./tauri-commands.ts";
-import { TAURI_COMMANDS } from "./tauri-commands.ts";
 
 /** Invokes one typed Tauri command; matches the planner adapter's helper. */
-type InvokeCommand = HostInvoke<TauriPlannerCommand>;
+type InvokeCommand = HostInvoke<HostCommand>;
 
 /** Revision of each workspace as of the last load or save the renderer saw. */
 const REVISIONS = new Map<string, number>();
@@ -72,7 +72,7 @@ export async function saveWorkspaceState(
 ): Promise<PlannerSaveResult> {
     const WORKSPACE_ID = state.workspace_id ?? startupWorkspaceId;
     try {
-        const RESULT = await invokeCommand<unknown>(TAURI_COMMANDS.stateSave, {
+        const RESULT = await invokeCommand<unknown>(HOST_COMMANDS.stateSave, {
             request: {
                 expectedRevision: revisionOf(WORKSPACE_ID),
                 state,
@@ -91,7 +91,7 @@ export async function saveWorkspaceState(
 /** Reads a workspace the renderer will show and records its revision. */
 async function loadShownWorkspace(
     invokeCommand: InvokeCommand,
-    command: TauriPlannerCommand,
+    command: HostCommand,
     args?: Record<string, unknown>,
 ): Promise<WorkspaceLoad> {
     const LOADED = parseWorkspaceLoad(
@@ -108,26 +108,26 @@ function lifecycleApi(
     return {
         create: async (request) =>
             parseWorkspaceCreated(
-                await invokeCommand(TAURI_COMMANDS.workspaceCreate, {
+                await invokeCommand(HOST_COMMANDS.workspaceCreate, {
                     request,
                 }),
             ),
         remove: async (request) =>
             parseWorkspaceCatalog(
-                await invokeCommand(TAURI_COMMANDS.workspaceDelete, {
+                await invokeCommand(HOST_COMMANDS.workspaceDelete, {
                     request,
                 }),
             ),
         rename: async (workspaceId, name) =>
             parseWorkspaceCatalog(
-                await invokeCommand(TAURI_COMMANDS.workspaceRename, {
+                await invokeCommand(HOST_COMMANDS.workspaceRename, {
                     name,
                     workspaceId,
                 }),
             ),
         setArchived: async (workspaceId, archived) =>
             parseWorkspaceCatalog(
-                await invokeCommand(TAURI_COMMANDS.workspaceSetArchived, {
+                await invokeCommand(HOST_COMMANDS.workspaceSetArchived, {
                     archived,
                     workspaceId,
                 }),
@@ -145,22 +145,22 @@ function dataApi(
     return {
         list: async () =>
             parseWorkspaceCatalog(
-                await invokeCommand(TAURI_COMMANDS.workspaceList),
+                await invokeCommand(HOST_COMMANDS.workspaceList),
             ),
         setSessionCompletion: async (request) =>
             parseWorkspaceCatalog(
                 await invokeCommand(
-                    TAURI_COMMANDS.workspaceSetSessionCompletion,
+                    HOST_COMMANDS.workspaceSetSessionCompletion,
                     { request },
                 ),
             ),
         snapshots: async () =>
             parseWorkspaceSnapshots(
-                await invokeCommand(TAURI_COMMANDS.workspaceSnapshots),
+                await invokeCommand(HOST_COMMANDS.workspaceSnapshots),
             ),
         transferBooks: async (request) =>
             parseWorkspaceTransferResult(
-                await invokeCommand(TAURI_COMMANDS.workspaceTransferBooks, {
+                await invokeCommand(HOST_COMMANDS.workspaceTransferBooks, {
                     request,
                 }),
             ),
@@ -173,13 +173,13 @@ export function createWorkspaceApi(invokeCommand: InvokeCommand): WorkspaceApi {
         load: async (workspaceId) =>
             await loadShownWorkspace(
                 invokeCommand,
-                TAURI_COMMANDS.workspaceLoad,
+                HOST_COMMANDS.workspaceLoad,
                 {
                     workspaceId,
                 },
             ),
         select: async (workspaceId) => {
-            await invokeCommand<null>(TAURI_COMMANDS.workspaceSelect, {
+            await invokeCommand<null>(HOST_COMMANDS.workspaceSelect, {
                 workspaceId,
             });
         },

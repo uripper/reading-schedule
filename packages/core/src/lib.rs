@@ -10,5 +10,6 @@ pub mod https;
 pub mod planning;
 pub mod state;
 pub mod sync;
+pub mod web;
 pub mod workspace_model;
 pub mod workspaces;

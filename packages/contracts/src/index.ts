@@ -1,4 +1,5 @@
 export * from "./browser-planner.js";
+export * from "./host-commands.js";
 export * from "./kobo.js";
 export * from "./planner.js";
 export * from "./planner_result.js";

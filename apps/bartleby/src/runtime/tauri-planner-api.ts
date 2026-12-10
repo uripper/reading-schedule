@@ -3,6 +3,7 @@
  */
 
 import type {
+    HostCommand,
     PlanGeneratePayload,
     PlannerApi,
     PlannerApiGlobal,
@@ -13,14 +14,13 @@ import type {
     WorkspaceLoadMeta,
 } from "@reading-schedule/contracts";
 import {
+    HOST_COMMANDS,
     parsePlanGenerateResult,
     parseWorkspaceLoadMeta,
     parseSamplePayload,
 } from "@reading-schedule/contracts";
 import { convertFileSrc, invoke, isTauri } from "@tauri-apps/api/core";
 import { IS_MOBILE } from "./native-platform.ts";
-import type { TauriPlannerCommand } from "./tauri-commands.ts";
-import { TAURI_COMMANDS } from "./tauri-commands.ts";
 import { pickKoboDatabase, readKoboProgress } from "./tauri-kobo-api.ts";
 import { createSearchApi } from "./tauri-search-api.ts";
 import {
@@ -117,7 +117,7 @@ function resolveTauriCoverSrc(src: string | undefined): string {
 }
 
 async function invokeCommand<T>(
-    command: TauriPlannerCommand,
+    command: HostCommand,
     args?: Record<string, unknown>,
 ): Promise<T> {
     return await invoke<T>(command, args);
@@ -132,7 +132,7 @@ async function downloadCover(
     bookId: string | undefined,
 ): Promise<string> {
     const COVER_PATH = await invokeCommand<string>(
-        TAURI_COMMANDS.coverDownload,
+        HOST_COMMANDS.coverDownload,
         {
             bookId,
             url,
@@ -149,7 +149,7 @@ async function saveUploadedCover(
     dataUrl: string | undefined,
     bookId: string | undefined,
 ): Promise<string> {
-    const COVER_PATH = await invokeCommand<string>(TAURI_COMMANDS.coverImport, {
+    const COVER_PATH = await invokeCommand<string>(HOST_COMMANDS.coverImport, {
         bookId,
         dataUrl,
     });
@@ -158,7 +158,7 @@ async function saveUploadedCover(
 
 export async function runStateMaintenance(): Promise<StateMaintenanceResult> {
     return await invokeCommand<StateMaintenanceResult>(
-        TAURI_COMMANDS.stateRunMaintenance,
+        HOST_COMMANDS.stateRunMaintenance,
     );
 }
 
@@ -167,7 +167,7 @@ type AppDataImportResult = Awaited<ReturnType<PlannerApi["importAppData"]>>;
 
 /** Phone web views cannot download files, so Rust opens the save screen. */
 async function saveAppData(): Promise<boolean> {
-    return await invokeCommand<boolean>(TAURI_COMMANDS.appDataSave);
+    return await invokeCommand<boolean>(HOST_COMMANDS.appDataSave);
 }
 
 function createDataTransferApi(): Pick<
@@ -177,12 +177,12 @@ function createDataTransferApi(): Pick<
     return {
         async exportAppData(): Promise<AppDataExportResult> {
             return await invokeCommand<AppDataExportResult>(
-                TAURI_COMMANDS.appDataExport,
+                HOST_COMMANDS.appDataExport,
             );
         },
         async importAppData(payloadJson: string): Promise<AppDataImportResult> {
             return await invokeCommand<AppDataImportResult>(
-                TAURI_COMMANDS.appDataImport,
+                HOST_COMMANDS.appDataImport,
                 {
                     payloadJson,
                 },
@@ -208,7 +208,7 @@ function createPlanApi(): Pick<PlannerApi, "generate" | "sample"> {
             payload: PlanGeneratePayload,
         ): Promise<Pick<PlannerResult, "schedule" | "summary">> {
             const RESULT = await invokeCommand<unknown>(
-                TAURI_COMMANDS.planGenerate,
+                HOST_COMMANDS.planGenerate,
                 {
                     payload,
                 },
@@ -219,7 +219,7 @@ function createPlanApi(): Pick<PlannerApi, "generate" | "sample"> {
             Pick<PlannerStateSnapshot, "books" | "settings">
         > {
             const RESULT = await invokeCommand<unknown>(
-                TAURI_COMMANDS.planSample,
+                HOST_COMMANDS.planSample,
             );
             return parseSamplePayload(RESULT);
         },
@@ -238,7 +238,7 @@ function createStateApi(): Pick<PlannerApi, "loadState" | "saveState"> {
     return {
         async loadState(): Promise<PlannerStateLoadResult> {
             const RESULT = await invokeCommand<PlannerStateLoadResult>(
-                TAURI_COMMANDS.stateLoad,
+                HOST_COMMANDS.stateLoad,
             );
             rememberLoadedWorkspace(parsedLoadMeta(RESULT.workspace));
             return RESULT;
@@ -254,13 +254,13 @@ function createStateApi(): Pick<PlannerApi, "loadState" | "saveState"> {
 function createZoomApi(): Pick<PlannerApi, "zoomIn" | "zoomOut" | "zoomReset"> {
     return {
         async zoomIn(): Promise<number> {
-            return await invokeCommand<number>(TAURI_COMMANDS.windowZoomIn);
+            return await invokeCommand<number>(HOST_COMMANDS.windowZoomIn);
         },
         async zoomOut(): Promise<number> {
-            return await invokeCommand<number>(TAURI_COMMANDS.windowZoomOut);
+            return await invokeCommand<number>(HOST_COMMANDS.windowZoomOut);
         },
         async zoomReset(): Promise<number> {
-            return await invokeCommand<number>(TAURI_COMMANDS.windowZoomReset);
+            return await invokeCommand<number>(HOST_COMMANDS.windowZoomReset);
         },
     };
 }
