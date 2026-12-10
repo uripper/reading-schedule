@@ -6,6 +6,8 @@
 //! so creation, deletion, archival, and book transfers are all-or-nothing.
 #[cfg(test)]
 pub(crate) mod test_support;
+#[cfg(test)]
+mod tests;
 
 use std::path::Path;
 
