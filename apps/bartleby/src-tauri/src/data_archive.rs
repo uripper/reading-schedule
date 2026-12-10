@@ -3,54 +3,22 @@ use std::path::Path;
 
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use chrono::Utc;
-use serde::{Deserialize, Serialize};
 use tauri::AppHandle;
 
 use crate::{app_paths, state_store};
+use bartleby_core::backup::{
+    AppDataArchive, AppDataArchiveFile, ARCHIVE_FORMAT_VERSION, STATE_ARCHIVE_FILE_PATH,
+};
+
+pub use bartleby_core::backup::{AppDataExport, AppDataImportResult};
 
 mod import_archive;
 mod import_verify;
 mod portable_state;
 
-const ARCHIVE_FORMAT_VERSION: u8 = 1;
 const BACKUP_FILE_PREFIX: &str = "bartleby-backup";
 const BOOK_COVERS_DIRECTORY_PATH: &str = "book_covers";
-const STATE_ARCHIVE_FILE_PATH: &str = "planner_state.json";
 const ZOOM_SETTINGS_FILE_PATH: &str = "window_zoom_factor.txt";
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AppDataExport {
-    pub file_name: String,
-    pub payload_json: String,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AppDataImportResult {
-    pub books_restored: usize,
-    pub completion_entries_restored: usize,
-    pub directories_restored: usize,
-    pub files_restored: usize,
-    pub schedule_rows_restored: usize,
-    pub sessions_restored: usize,
-}
-
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct AppDataArchive {
-    created_at: String,
-    directories: Vec<String>,
-    files: Vec<AppDataArchiveFile>,
-    format_version: u8,
-}
-
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct AppDataArchiveFile {
-    bytes_base64: String,
-    path: String,
-}
 
 pub fn export_app_data(app: &AppHandle) -> Result<AppDataExport, String> {
     let data_directory = app_paths::canonical_data_directory(app)?;

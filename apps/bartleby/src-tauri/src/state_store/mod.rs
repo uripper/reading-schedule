@@ -64,9 +64,7 @@ pub(crate) fn load_imported_state_value_from_directory(
     data_directory: &Path,
 ) -> Result<Value, String> {
     let load_result = imported_state_result(data_directory)?;
-    if !has_bootstrap_state(&load_result.state) {
-        return Err("Imported planner state is missing books or settings.".to_string());
-    }
+    bartleby_core::backup::verify_imported_state(&load_result.state)?;
     Ok(load_result.state)
 }
 

@@ -1,6 +1,5 @@
-use std::collections::HashSet;
 use std::fs;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use uuid::Uuid;
@@ -9,8 +8,11 @@ use crate::{app_paths, state_store};
 
 use super::{
     import_verify, portable_state, relative_archive_path, AppDataArchive, AppDataImportResult,
-    ARCHIVE_FORMAT_VERSION, BOOK_COVERS_DIRECTORY_PATH, STATE_ARCHIVE_FILE_PATH,
-    ZOOM_SETTINGS_FILE_PATH,
+    BOOK_COVERS_DIRECTORY_PATH, ZOOM_SETTINGS_FILE_PATH,
+};
+use bartleby_core::backup::{
+    active_workspace_counts, archive_target_path, parse_archive, verify_imported_state,
+    ImportVerification,
 };
 
 pub(super) fn import_archive_json_to_directory(
@@ -28,7 +30,7 @@ pub(super) fn import_archive_json_to_directory(
 
 fn app_data_import_result(
     archive: &AppDataArchive,
-    verification: import_verify::ImportVerification,
+    verification: ImportVerification,
 ) -> AppDataImportResult {
     AppDataImportResult {
         books_restored: verification.books_restored,
@@ -40,105 +42,20 @@ fn app_data_import_result(
     }
 }
 
-fn parse_archive(payload_json: &str) -> Result<AppDataArchive, String> {
-    let archive = serde_json::from_str::<AppDataArchive>(payload_json)
-        .map_err(|error| format!("Unable to parse data archive: {error}"))?;
-    validate_archive(&archive)?;
-    Ok(archive)
-}
-
-fn validate_archive(archive: &AppDataArchive) -> Result<(), String> {
-    if archive.format_version != ARCHIVE_FORMAT_VERSION {
-        return Err(format!(
-            "Unsupported data archive format version: {}",
-            archive.format_version
-        ));
-    }
-    validate_archive_directories(archive)?;
-    validate_archive_files(archive)?;
-    if !archive_includes_state_file(archive) {
-        return Err(format!(
-            "Imported data archive did not contain {STATE_ARCHIVE_FILE_PATH}."
-        ));
-    }
-    Ok(())
-}
-
-fn validate_archive_directories(archive: &AppDataArchive) -> Result<(), String> {
-    let mut directory_paths = HashSet::new();
-    for directory in &archive.directories {
-        validate_unique_archive_path(directory, &mut directory_paths)?;
-    }
-    Ok(())
-}
-
-fn validate_archive_files(archive: &AppDataArchive) -> Result<(), String> {
-    let mut file_paths = HashSet::new();
-    for file in &archive.files {
-        validate_unique_archive_path(&file.path, &mut file_paths)?;
-    }
-    Ok(())
-}
-
-fn archive_includes_state_file(archive: &AppDataArchive) -> bool {
-    archive
-        .files
-        .iter()
-        .any(|file| file.path == STATE_ARCHIVE_FILE_PATH)
-}
-
-fn validate_unique_archive_path(
-    relative_path: &str,
-    seen_paths: &mut HashSet<String>,
-) -> Result<(), String> {
-    let normalized_path = archive_target_path(Path::new("."), relative_path)?;
-    let key = normalized_path.to_string_lossy().into_owned();
-    if !seen_paths.insert(key) {
-        return Err(format!("Archive contains duplicate path: {relative_path}"));
-    }
-    Ok(())
-}
-
-fn archive_target_path(root: &Path, relative_path: &str) -> Result<PathBuf, String> {
-    if relative_path.is_empty() {
-        return Err("Archive entry path was empty.".to_string());
-    }
-    let path = Path::new(relative_path);
-    if path.is_absolute() {
-        return Err(format!("Archive entry path was absolute: {relative_path}"));
-    }
-    archive_target_path_from_components(root, path, relative_path)
-}
-
-fn archive_target_path_from_components(
-    root: &Path,
-    path: &Path,
-    relative_path: &str,
-) -> Result<PathBuf, String> {
-    let mut target_path = PathBuf::from(root);
-    for component in path.components() {
-        match component {
-            Component::Normal(segment) => target_path.push(segment),
-            _ => return Err(format!("Archive entry path was invalid: {relative_path}")),
-        }
-    }
-    Ok(target_path)
-}
-
 fn apply_staged_archive(
     data_directory: &Path,
     stage_directory: &Path,
-) -> Result<import_verify::ImportVerification, String> {
+) -> Result<ImportVerification, String> {
     let staged_state = portable_state::load_imported_state(stage_directory)?;
     let staged_state = portable_state::repaired_cover_paths(&staged_state, stage_directory)?;
     sync_staged_cover_files(stage_directory, data_directory)?;
     sync_staged_zoom_settings(stage_directory, data_directory)?;
     let imported_state = portable_state::repaired_cover_paths(&staged_state, data_directory)?;
-    let verification = import_verify::verify_imported_state(&imported_state)?;
+    let verification = verify_imported_state(&imported_state)?;
     state_store::save_state_to_directory(data_directory, &imported_state)?;
     import_verify::verify_persisted_state(data_directory, verification)?;
     let persisted_state = state_store::load_state_value_from_directory(data_directory);
-    Ok(import_verify::active_workspace_counts(&persisted_state))
+    Ok(active_workspace_counts(&persisted_state))
 }
 
 /// Inside the data directory, because Android apps cannot write beside it.
