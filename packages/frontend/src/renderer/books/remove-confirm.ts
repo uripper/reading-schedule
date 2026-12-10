@@ -3,8 +3,8 @@ import { confirmDestructiveAction } from "../confirm/action-confirm.ts";
 
 export function confirmRemoveBook(book: Book): Promise<boolean> {
     return confirmDestructiveAction({
-        confirmLabel: "Remove Book",
+        confirmLabel: "Remove book",
         message: `Remove "${book.title}" from your library?`,
-        title: "Remove Book",
+        title: "Remove book",
     });
 }

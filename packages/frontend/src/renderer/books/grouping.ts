@@ -15,7 +15,7 @@ export const GROUP_BY_FINISH_DATE = "finish_date";
 export const GROUP_BY_TITLE_LETTER = "title_letter";
 export const GROUP_BY_AUTHOR = "author";
 
-const UNKNOWN_AUTHOR_LABEL = "Unknown Author";
+const UNKNOWN_AUTHOR_LABEL = "Unknown author";
 const TITLE_MISC_LABEL = "#";
 const TITLE_MISC_KEY = "title:#";
 

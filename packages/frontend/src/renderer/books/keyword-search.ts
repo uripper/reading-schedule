@@ -5,7 +5,7 @@ import { shelfLabelForBook } from "./shelf.ts";
 import { statusLabel } from "./status_catalog.ts";
 
 export const KEYWORD_SEARCH_HINT =
-    "Searches title, author, shelf, collections, status, lookup note, due date, finished date, and page count.";
+    "Searches title, author, shelf, collections, status, lookup note, deadline, finish date, and page count.";
 
 /**
  * Formats an optional positive count as searchable text.

@@ -111,11 +111,11 @@ test("settings reader: switching sections leaves only one selected tab", () => {
 test("screen-reader user: Today progress fields have visible labels", () => {
     assert.match(
         HTML,
-        /<label[^>]* for="todayPagesInput">[\s\S]*?Current page/u,
+        /<label[^>]* for="todayPagesInput">[\s\S]*?Page reached/u,
     );
     assert.match(
         HTML,
-        /<label[^>]* for="todayPercentInput">[\s\S]*?% complete[\s\S]*?<\/label>/u,
+        /<label[^>]* for="todayPercentInput">[\s\S]*?% reached[\s\S]*?<\/label>/u,
     );
 });
 

@@ -123,7 +123,7 @@ export function sessionCompletionButton(
     BUTTON.setAttribute("aria-pressed", String(completed));
     if (completed) {
         BUTTON.classList.remove("btn-secondary");
-        BUTTON.textContent = "Mark session incomplete";
+        BUTTON.textContent = "Reopen session";
     }
     BUTTON.setAttribute("aria-label", `${BUTTON.textContent}: ${row.title}`);
     BUTTON.onclick = () => {

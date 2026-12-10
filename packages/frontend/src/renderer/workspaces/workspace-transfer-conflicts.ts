@@ -57,8 +57,8 @@ export async function resolveTransferConflicts(
     const MOVE_TOGETHER = await confirmAction({
         cancelLabel: "Other options",
         confirmLabel: "Move linked books too",
-        message: `Reading order links would cross workspaces: ${LINES}. Move the linked books together to keep the order?`,
-        title: "Linked books",
+        message: `After Book links would cross workspaces: ${LINES}. Move the linked books together to keep the order?`,
+        title: "After Book links",
     });
     if (MOVE_TOGETHER) {
         return {
@@ -70,7 +70,7 @@ export async function resolveTransferConflicts(
         confirmLabel: "Remove links and move",
         confirmStyle: "danger",
         message: `Remove these After Book links and move only the selected books? ${LINES}.`,
-        title: "Remove reading order links?",
+        title: "Remove After Book links?",
     });
     if (!REMOVE_LINKS) {
         return null;

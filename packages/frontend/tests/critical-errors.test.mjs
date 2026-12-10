@@ -26,8 +26,8 @@ test("unrelated planner status cannot hide a failed save", () => {
     try {
         const FLOW = feedback(DOM);
         FLOW.saved(false);
-        FLOW.status("Updating Schedule", false, "loading");
-        FLOW.status("Schedule Updated", false, "success");
+        FLOW.status("Updating plan", false, "loading");
+        FLOW.status("Plan updated", false, "success");
         assert.equal(
             FLOW.save.textContent,
             "Your changes could not be saved. Please try again.",
@@ -49,9 +49,9 @@ test("save recovery clears only the persistence error", () => {
         FLOW.saved(true);
         assert.equal(FLOW.save.textContent, "");
         assert.equal(FLOW.planner.textContent, "Failed to generate plan");
-        FLOW.status("Updating Schedule", false, "loading");
+        FLOW.status("Updating plan", false, "loading");
         assert.equal(FLOW.planner.textContent, "Failed to generate plan");
-        FLOW.status("Schedule Updated", false, "success");
+        FLOW.status("Plan updated", false, "success");
         assert.equal(FLOW.planner.textContent, "");
     } finally {
         DOM.restore();

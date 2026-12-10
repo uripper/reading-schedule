@@ -5,7 +5,7 @@ import { KEYWORD_SEARCH_HINT } from "./keyword-search.ts";
 import { SORT_DIRECTION_ASC, SORT_DIRECTION_DESC } from "./sort.ts";
 import { GROUP_OPTIONS_BASE, SORT_OPTIONS } from "./toolbar_options.ts";
 
-const SEARCH_PLACEHOLDER = "Search title, author, etc...";
+const SEARCH_PLACEHOLDER = "Search title, author, and more";
 /** Hides a label whose select already says what it filters. */
 const HIDDEN_LABEL_CLASS = "visually-hidden";
 
@@ -180,7 +180,7 @@ function sortingControls() {
         SORT_OPTIONS,
     );
     const GROUP_BY = createLabeledSelect(
-        "Group By",
+        "Group by",
         "booksGroupBySelect",
         GROUP_OPTIONS_BASE,
     );

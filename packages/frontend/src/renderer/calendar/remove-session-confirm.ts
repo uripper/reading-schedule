@@ -5,8 +5,8 @@ export function confirmRemoveSession(
     row: CalendarRowWithFinish,
 ): Promise<boolean> {
     return confirmDestructiveAction({
-        confirmLabel: "Remove Session",
+        confirmLabel: "Remove session",
         message: `Remove "${row.title}" from ${row.date}?`,
-        title: "Remove Session",
+        title: "Remove session",
     });
 }

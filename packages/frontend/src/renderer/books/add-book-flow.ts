@@ -21,7 +21,7 @@ export function configureAddBookFlow(context: {
 export async function addLibraryBook(draft: BookInput): Promise<Book | null> {
     if (configuredContext === null) {
         throw new Error(
-            "The book form is not ready. Close sync and try again.",
+            "The book form is not ready. Close the e-reader review and try again.",
         );
     }
     return await requestBook(configuredContext, normalizeBook(draft));

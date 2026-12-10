@@ -68,7 +68,7 @@ test("buildProgressUpdatePayload validates invalid progress values", () => {
     });
 
     assert.equal(RESULT.valid, false);
-    assert.match(RESULT.error, /between 0 and 100/);
+    assert.equal(RESULT.error, "% reached must be between 0 and 100.");
 });
 
 test("buildProgressUpdatePayload treats blank chip inputs as unchanged progress", () => {
@@ -103,7 +103,10 @@ test("buildProgressUpdatePayload rejects pages above the known total", () => {
     });
 
     assert.equal(RESULT.valid, false);
-    assert.match(RESULT.error, /cannot exceed total pages/i);
+    assert.equal(
+        RESULT.error,
+        "Page reached cannot be more than the book's total pages.",
+    );
 });
 
 test("button and disable helpers mirror completed state", () => {
@@ -118,7 +121,7 @@ test("parseMinutesInput enforces integer minimum", () => {
 
     const INVALID = parseMinutesInput("0");
     assert.equal(INVALID.minutes, null);
-    assert.match(INVALID.error, /at least 1/);
+    assert.equal(INVALID.error, "Planned time must be at least 1 minute.");
 });
 
 test("addBookHandler appears when library books are available for Today", () => {

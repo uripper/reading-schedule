@@ -8,7 +8,7 @@ import type { TodayCarouselModel } from "./today_carousel_model.ts";
 
 const ADD_BOOK_ITEM_ID = "__today-add-book__";
 const ADD_BOOK_LABEL = "Add book to Today";
-const ADD_BOOK_TEXT = "Add Book";
+const ADD_BOOK_TEXT = "Add book";
 
 type TodayCarouselTrackBook = TodayCarouselModel["books"][number];
 

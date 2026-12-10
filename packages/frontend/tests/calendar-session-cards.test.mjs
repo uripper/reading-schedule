@@ -33,7 +33,7 @@ test("Schedule uses the shared Add Book button for manual sessions", (context) =
         },
     });
 
-    assert.equal(PANEL.querySelector(".btn-primary").textContent, "Add Book");
+    assert.equal(PANEL.querySelector(".btn-primary").textContent, "Add book");
 });
 
 function calendarHandlers() {
@@ -85,7 +85,7 @@ test("the day names the books that end or are due on it", (context) => {
         ),
         [
             ["Finished", "Ulysses"],
-            ["Expected finish", "Metaphysics, Emma"],
+            ["Estimated finish", "Metaphysics, Emma"],
         ],
     );
     assert.deepEqual(
@@ -105,7 +105,7 @@ test("a completed session says so and can be undone", (context) => {
     assert.ok(DONE.querySelector(".day-session-done"));
     assert.equal(
         DONE.querySelector(".btn-session-completion").textContent,
-        "Mark session incomplete",
+        "Reopen session",
     );
 });
 
@@ -122,6 +122,19 @@ function editorNodes(form) {
 function editorEvent(key) {
     return { key, preventDefault: NOOP };
 }
+
+test("a session's progress is entered as Page reached or % reached", (context) => {
+    const DOM = installFakeDom();
+    context.after(() => DOM.restore());
+    const UNIT = cardFixture(calendarHandlers())
+        .querySelector(".day-ending-metric")
+        .querySelector("select");
+
+    assert.deepEqual(
+        UNIT.children.map((option) => option.textContent),
+        ["Page reached", "% reached"],
+    );
+});
 
 test("ending percent edits inline and completion uses its own action", (context) => {
     const DOM = installFakeDom();

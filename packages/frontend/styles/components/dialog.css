@@ -118,6 +118,10 @@ dialog[open]::backdrop {
     margin-block: var(--app-space-4) var(--app-space-6);
 }
 
+#helpLogsBtn {
+    margin-inline-end: auto;
+}
+
 #logOutput {
     max-height: 45dvh;
     padding-inline: 0;

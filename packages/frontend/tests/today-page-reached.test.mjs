@@ -76,6 +76,18 @@ test("completing a session opens a popup with the page field focused", (context)
     assert.equal(field(BODY).value, "");
 });
 
+test("a page past the end is reported against Page reached", (context) => {
+    const BODY = dom(context);
+    complete();
+
+    field(BODY).value = "400";
+    save(BODY).click();
+    assert.equal(
+        popup(BODY).querySelector(".action-confirm-warning").textContent,
+        "Page reached cannot be more than the book's total pages.",
+    );
+});
+
 test("saving records the page and closes the popup", async (context) => {
     const BODY = dom(context);
     const { CLOSED, SAVED } = complete();

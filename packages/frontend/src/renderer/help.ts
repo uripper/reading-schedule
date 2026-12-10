@@ -40,6 +40,9 @@ function canRenderLogs(): boolean {
     return typeof document !== "undefined";
 }
 
+const SHOW_LOGS_LABEL = "Show logs";
+const HIDE_LOGS_LABEL = "Hide logs";
+
 function renderLogs(): void {
     if (!canRenderLogs()) {
         return;
@@ -56,6 +59,34 @@ export function addLog(message: string): void {
     if (LOGS.length > MAX_LOG_LINES) {
         LOGS.pop();
     }
+    renderLogs();
+}
+
+function showLogs(
+    button: HTMLButtonElement,
+    output: HTMLElement,
+    isShown: boolean,
+): void {
+    const BUTTON = button;
+    const OUTPUT = output;
+    OUTPUT.hidden = !isShown;
+    BUTTON.setAttribute("aria-expanded", String(isShown));
+    if (isShown) {
+        BUTTON.textContent = HIDE_LOGS_LABEL;
+    } else {
+        BUTTON.textContent = SHOW_LOGS_LABEL;
+    }
+}
+
+/** Folds the log behind a Help button so the dialog opens on what readers need first. */
+export function bindHelpLogs(): void {
+    const BUTTON = el<HTMLButtonElement>("helpLogsBtn");
+    const OUTPUT = el<HTMLElement>("logOutput");
+    BUTTON.setAttribute("aria-controls", OUTPUT.id);
+    showLogs(BUTTON, OUTPUT, false);
+    BUTTON.onclick = (): void => {
+        showLogs(BUTTON, OUTPUT, OUTPUT.hidden);
+    };
     renderLogs();
 }
 
@@ -201,5 +232,5 @@ export function bindHelpDialog(options: HelpDialogOptions = {}): void {
         e.preventDefault();
         FOCUS.closeAndReturnFocus();
     });
-    renderLogs();
+    bindHelpLogs();
 }
