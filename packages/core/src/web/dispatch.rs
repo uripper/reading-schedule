@@ -10,7 +10,7 @@ use crate::backup;
 use crate::book_search;
 use crate::covers;
 use crate::host::Host;
-use crate::planning::{self, PlanCacheState};
+use crate::planning::{self, PlanCacheState, PlanRequest};
 use crate::state::{LoadResult, SOURCE_FRESH, SOURCE_JSON_PRIMARY};
 use crate::sync::engine;
 use crate::workspaces::library;
@@ -171,7 +171,12 @@ fn import_cover(data_url: Option<String>) -> Result<Value, String> {
 }
 
 fn generate_plan(payload: Value) -> Result<Value, String> {
-    let response =
-        PLAN_CACHE.with(|state| planning::generate_plan_timed(&state.borrow(), payload))?;
+    let command_started_at = web_time::Instant::now();
+    let response = PLAN_CACHE.with(|state| {
+        let state = state.borrow();
+        let latest_request_id = state.latest_request_id();
+        let request = PlanRequest::new(&latest_request_id, state.next_request_id());
+        planning::generate_plan_timed(&state.shared(), request, command_started_at, payload)
+    })?;
     encoded(response)
 }

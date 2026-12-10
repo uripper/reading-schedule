@@ -1,5 +1,6 @@
 use super::{
-    generate_plan, payload_key, CachedPlan, PlanRequest, RecentPlanCache, PLAN_CACHE_LIMIT,
+    generate_plan, generate_plan_timed, payload_key, CachedPlan, PlanRequest, RecentPlanCache,
+    PLAN_CACHE_LIMIT,
 };
 use crate::planning::PlanResponse;
 use bartleby_planner as native_planner;
@@ -153,6 +154,25 @@ fn generate_plan_returns_superseded_error_for_stale_request() {
         .expect("expected cache lock")
         .entries
         .is_empty());
+}
+
+#[test]
+fn timed_plan_keeps_the_callers_request_number_and_records_command_total() {
+    let cache = Arc::new(Mutex::new(RecentPlanCache::default()));
+    let latest_request_id = Arc::new(AtomicU64::new(CURRENT_REQUEST_ID + 1));
+    let payload = native_planner::sample_payload().expect("expected sample payload");
+    let stale = PlanRequest::new(&latest_request_id, CURRENT_REQUEST_ID);
+    let started_at = web_time::Instant::now();
+    let error = match generate_plan_timed(&cache, stale, started_at, payload.clone()) {
+        Ok(_) => panic!("expected superseded planner error"),
+        Err(error) => error,
+    };
+    assert_eq!(error, native_planner::PLANNER_SUPERSEDED_MESSAGE);
+
+    let current = PlanRequest::new(&latest_request_id, CURRENT_REQUEST_ID + 1);
+    let response = generate_plan_timed(&cache, current, started_at, payload)
+        .expect("expected current request to plan");
+    assert!(as_json(&response)["summary"]["timings_ms"]["command_total_ms"].is_number());
 }
 
 #[test]
