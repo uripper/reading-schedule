@@ -8,9 +8,9 @@ import { todayDayKey } from "./date_keys.ts";
 
 const INCOMPLETE_STATUS_NAME = "INCOMPLETE";
 const PLAN_INCOMPLETE_MESSAGE = "Plan incomplete.";
-const TODAY_SUCCESS_MESSAGE = "Today Replanned";
+const TODAY_SUCCESS_MESSAGE = "Today replanned";
 const EMPTY_TODAY_MESSAGE =
-    "Today replanned. No new sessions fit today's budget and book constraints. Check reading days, dependencies, and available minutes, or add a session manually.";
+    "Today replanned. No new sessions fit today's budget and book constraints. Check reading days, After Book links, and available minutes, or add a session manually.";
 
 /** Explains why no replacement appeared instead of reporting generic success. */
 function successMessage(data: PlannerRunData, message: string): string {

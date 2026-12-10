@@ -28,12 +28,12 @@ function createControl(): HTMLSelectElement {
     return SELECT;
 }
 
-/** Formats the prompt option, e.g. "Move 3 Books to…". */
+/** Formats the prompt option, e.g. "Move 3 books to…". */
 function promptText(count: number): string {
     if (count === 1) {
-        return "Move 1 Book to…";
+        return "Move 1 book to…";
     }
-    return `Move ${count} Books to…`;
+    return `Move ${count} books to…`;
 }
 
 /** Lists destinations under the prompt; hides the control when nothing applies. */

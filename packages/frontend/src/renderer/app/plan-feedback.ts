@@ -80,9 +80,8 @@ export function resolvedPlanMessages(
 ): PlanMessages {
     return {
         statusGeneratingMessage:
-            args.statusGeneratingMessage ?? "Generating plan...",
-        statusSuccessMessage: args.statusSuccessMessage ?? "Plan generated.",
-        successAnnouncement:
-            args.successAnnouncement ?? "Plan generated and schedule updated.",
+            args.statusGeneratingMessage ?? "Updating plan…",
+        statusSuccessMessage: args.statusSuccessMessage ?? "Plan updated.",
+        successAnnouncement: args.successAnnouncement ?? "Plan updated.",
     };
 }

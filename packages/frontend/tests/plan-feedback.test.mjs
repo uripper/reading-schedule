@@ -96,7 +96,7 @@ test("a failed schedule save suppresses success status and announcements", async
             announce: (message) => ANNOUNCEMENTS.push(message),
             onSuccess: () => Promise.resolve(false),
             setStatus: (...args) => STATUSES.push(args),
-            successAnnouncement: "Plan generated and schedule updated.",
+            successAnnouncement: "Plan updated.",
         }),
     );
     assert.equal(

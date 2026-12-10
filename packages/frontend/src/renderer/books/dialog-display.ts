@@ -3,8 +3,8 @@ import { restoreBulkEditPlaceholders } from "./bulk-edit-fill.ts";
 import { setBookDialogIdleLabel } from "./dialog_submit.ts";
 
 const BULK_FORM_CLASS = "is-bulk-book-form";
-const BULK_SAVE_LABEL = "Save Books";
-const SINGLE_SAVE_LABEL = "Save Book";
+const BULK_SAVE_LABEL = "Save books";
+const SINGLE_SAVE_LABEL = "Save book";
 
 function fieldLabel(input: HTMLInputElement): HTMLElement | null {
     return input.closest<HTMLElement>("label");

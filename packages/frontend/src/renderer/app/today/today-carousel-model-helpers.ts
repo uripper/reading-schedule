@@ -13,7 +13,7 @@ import type {
 
 const EMPTY_TEXT = "";
 const DEFAULT_TITLE = "Untitled";
-const UNKNOWN_AUTHOR = "Unknown Author";
+const UNKNOWN_AUTHOR = "Unknown author";
 
 function normalizedBookId(value: string): string {
     return value.trim();

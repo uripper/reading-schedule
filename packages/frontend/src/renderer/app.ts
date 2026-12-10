@@ -2,6 +2,7 @@ import { logDebug, setLogLevel } from "../types/logger.ts";
 import { finishAppStartLoading } from "./app/app-loading.ts";
 import { createAppBootstrapContext } from "./app/bootstrap-runtime.ts";
 import { initApp } from "./app/init/init-app.ts";
+import { bindTutorial } from "./tutorial/tutorial-dialog.ts";
 
 export { applySyncedLibrary } from "./workspaces/index.ts";
 
@@ -11,12 +12,14 @@ logDebug("Renderer runtime log level initialized.", {
 });
 
 const CONTEXT = createAppBootstrapContext();
+const TUTORIAL = bindTutorial();
 
 try {
     await initApp(CONTEXT);
 } finally {
     finishAppStartLoading();
 }
+TUTORIAL.startIfNew();
 
 /**
  * Flushes the latest renderer state before the desktop host restarts the app.

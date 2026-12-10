@@ -27,7 +27,7 @@ export function createScheduledDaysField(): HTMLFieldSetElement {
     FIELDSET.id = "bookScheduledDaysField";
     FIELDSET.className = "book-field-wide";
     const LEGEND = document.createElement("legend");
-    LEGEND.textContent = "Scheduled Days";
+    LEGEND.textContent = "Scheduled days";
     const DAYS = document.createElement("div");
     DAYS.className = "segmented";
     DAYS.append(...BOOK_WEEKDAYS.map(scheduledDayButton));

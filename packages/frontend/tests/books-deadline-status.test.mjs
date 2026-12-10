@@ -42,7 +42,7 @@ test("a card shows how late its book will finish", () => {
 
     assert.equal(
         cardText({}, FINISH),
-        `Due ${cardDay(DUE)} · finishes ${cardDay(FINISH)} (8 days late)`,
+        `Deadline ${cardDay(DUE)} · finishes ${cardDay(FINISH)} (8 days late)`,
     );
 });
 
@@ -54,17 +54,20 @@ test("a card counts one late day in the singular", () => {
 });
 
 test("a card shows only the due date when the book is on time", () => {
-    assert.equal(cardText({}, DUE), `Due ${cardDay(DUE)}`);
-    assert.equal(cardText({}, undefined), `Due ${cardDay(DUE)}`);
+    assert.equal(cardText({}, DUE), `Deadline ${cardDay(DUE)}`);
+    assert.equal(cardText({}, undefined), `Deadline ${cardDay(DUE)}`);
 });
 
 test("a finished or dropped book is not called late", () => {
     const LATE = dayFromToday(DUE_IN_DAYS + 8);
 
-    assert.equal(cardText({ status: "dropped" }, LATE), `Due ${cardDay(DUE)}`);
+    assert.equal(
+        cardText({ status: "dropped" }, LATE),
+        `Deadline ${cardDay(DUE)}`,
+    );
     assert.equal(
         cardText({ finished_at: LATE, status: "read" }, LATE),
-        `Due ${cardDay(DUE)}`,
+        `Deadline ${cardDay(DUE)}`,
     );
 });
 
@@ -114,7 +117,7 @@ function planReport(summary, deadlineWarning) {
         deadlineWarning,
         setStatus: (...status) => REPORT.statuses.push(status),
         showDeadlineWarning: (message) => REPORT.popups.push(message),
-        statusSuccessMessage: "Schedule Updated",
+        statusSuccessMessage: "Plan updated",
     });
     return REPORT;
 }
@@ -123,7 +126,7 @@ test("a late book is shown and logged without calling the update a failure", () 
     assert.deepEqual(planReport({ status: "FEASIBLE" }, "1 book is late"), {
         logs: ["1 book is late"],
         popups: ["1 book is late"],
-        statuses: [["Schedule Updated", false, "success"]],
+        statuses: [["Plan updated", false, "success"]],
     });
 });
 
@@ -131,6 +134,6 @@ test("no late books leaves the usual status and clears the warning", () => {
     assert.deepEqual(planReport({ status: "FEASIBLE" }, ""), {
         logs: [],
         popups: [""],
-        statuses: [["Schedule Updated", false, "success"]],
+        statuses: [["Plan updated", false, "success"]],
     });
 });

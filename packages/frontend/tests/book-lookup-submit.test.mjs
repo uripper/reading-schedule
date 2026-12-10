@@ -97,7 +97,7 @@ test("clicking the magnifier submits and changing the query discards late result
         target: LOOKUP.searchButton.children[0],
     });
     await settle();
-    assert.equal(LOOKUP.meta.textContent, "Searching Open Library...");
+    assert.equal(LOOKUP.meta.textContent, "Searching Open Library…");
     assert.equal(LOOKUP.requests[0].query, "Metaphysics");
     LOOKUP.input.value = "Poetics";
     LOOKUP.input.dispatch("input");

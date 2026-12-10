@@ -7,7 +7,7 @@ import { applyPlanResultStatus } from "../dist/renderer/app/plan-status.js";
 
 const TODAY = todayDayKey();
 const TOMORROW = nextDayKey(TODAY);
-const TODAY_SUCCESS = "Today Replanned";
+const TODAY_SUCCESS = "Today replanned";
 
 /** Captures the user-visible message for a generated schedule. */
 function statusFor(schedule, summary, message = TODAY_SUCCESS) {
@@ -40,7 +40,10 @@ test("an empty Today replan explains capacity and book constraints", () => {
         status: "FEASIBLE",
     });
     assert.match(MESSAGE, /No new sessions fit today's budget/u);
-    assert.match(MESSAGE, /reading days, dependencies, and available minutes/u);
+    assert.match(
+        MESSAGE,
+        /reading days, After Book links, and available minutes/u,
+    );
     assert.equal(IS_ERROR, false);
 });
 
@@ -61,7 +64,7 @@ test("an incomplete plan keeps its actionable warning", () => {
 });
 
 test("automatic future planning keeps its own status message", () => {
-    assert.deepEqual(statusFor([], null, "Schedule Updated"), [
-        ["Schedule Updated", false, "success"],
+    assert.deepEqual(statusFor([], null, "Plan updated"), [
+        ["Plan updated", false, "success"],
     ]);
 });

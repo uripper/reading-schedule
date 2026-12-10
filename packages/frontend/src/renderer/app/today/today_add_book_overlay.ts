@@ -48,7 +48,7 @@ function createDialogShell(): HTMLDialogElement {
     DIALOG.innerHTML = `
       <form method="dialog">
         <header class="dialog-header">
-          <h2 id="${TITLE_ID}" class="dialog-title">Add Book To Today</h2>
+          <h2 id="${TITLE_ID}" class="dialog-title">Add book to Today</h2>
         </header>
         <p class="hint-text">Type to filter your library, then pick a book.</p>
         <label for="${QUERY_INPUT_ID}">Search library</label>

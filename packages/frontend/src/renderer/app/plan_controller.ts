@@ -22,7 +22,7 @@ import {
 } from "./plan_controller_apply.ts";
 import { rowsForOpenBooks } from "./schedule-closed-books.ts";
 
-const AUTO_PLAN_GENERATING_MESSAGE = "Updating Schedule";
+const AUTO_PLAN_GENERATING_MESSAGE = "Updating plan";
 const AUTO_PLAN_SUCCESS_ANNOUNCEMENT = "";
 const DEFAULT_LAST_RESULT: PlannerResult = {
     created_at: "",

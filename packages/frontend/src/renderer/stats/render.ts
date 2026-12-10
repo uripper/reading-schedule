@@ -75,7 +75,7 @@ function finishFigure(snapshot: StatsSnapshot): Figure {
     return {
         note: finishSplit(snapshot),
         percent: null,
-        title: `Projected Finishes ${snapshot.year}`,
+        title: `Estimated finishes ${snapshot.year}`,
         value: numberText(snapshot.projectedFinishCount),
     };
 }
@@ -86,7 +86,7 @@ function completionFigure(snapshot: StatsSnapshot): Figure {
             `${numberText(snapshot.completedSessionsToDate)} of ${numberText(snapshot.scheduledSessionsToDate)} sessions complete`,
         ],
         percent: snapshot.completionRatePercent,
-        title: "Completion Rate",
+        title: "Completion rate",
         value: `${snapshot.completionRatePercent}%`,
     };
 }
@@ -97,7 +97,7 @@ function minutesFigure(snapshot: StatsSnapshot): Figure {
             `${numberText(snapshot.activeDaysYear)} active days, ${snapshot.currentStreakDays} day streak`,
         ],
         percent: null,
-        title: `Reading Minutes ${snapshot.year}`,
+        title: `Reading minutes ${snapshot.year}`,
         value: numberText(snapshot.readingMinutesYear),
     };
 }
@@ -108,7 +108,7 @@ function catalogFigure(snapshot: StatsSnapshot): Figure {
             `${numberText(snapshot.booksStartedCount)} started across ${numberText(snapshot.totalBooks)} books`,
         ],
         percent: snapshot.averageProgressPercent,
-        title: "Catalog Progress",
+        title: "Library progress",
         value: `${snapshot.averageProgressPercent.toFixed(1)}%`,
     };
 }
@@ -158,7 +158,7 @@ function statusMix(snapshot: StatsSnapshot): HTMLElement {
     const list = document.createElement("ul");
     list.className = "stats-status-list";
     list.append(...STATUS_ORDER.map((status) => statusRow(snapshot, status)));
-    article.append(textNode("h2", "section-title", ["Status Mix"]), list);
+    article.append(textNode("h2", "section-title", ["Books by status"]), list);
     return article;
 }
 

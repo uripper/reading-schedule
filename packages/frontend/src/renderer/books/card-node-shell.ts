@@ -19,7 +19,7 @@ import {
 
 const CARD_CLASS = "book-card item";
 const READ_CARD_CLASS = "is-read-card";
-const NO_COVER_LABEL = "Click to Add Cover";
+const NO_COVER_LABEL = "Click to add cover";
 
 /**
  * Builds class-name text for a card based on book status.

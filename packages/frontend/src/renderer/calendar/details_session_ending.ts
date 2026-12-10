@@ -26,8 +26,8 @@ type SaveEndingValue = (
 
 const PERCENT_MAX = 100;
 const UNIT_LABELS: Record<EndingUnit, string> = {
-    pages: "Ending Page",
-    percent: "Ending %",
+    pages: "Page reached",
+    percent: "% reached",
 };
 
 /** Builds the unit selector, defaulting to percent when only percent is known. */
@@ -37,7 +37,7 @@ function endingSelector(
 ): HTMLSelectElement {
     const SELECTOR = document.createElement("select");
     SELECTOR.className = "select-plain";
-    SELECTOR.setAttribute("aria-label", `Ending progress unit: ${title}`);
+    SELECTOR.setAttribute("aria-label", `Progress unit: ${title}`);
     for (const [UNIT, LABEL] of Object.entries(UNIT_LABELS)) {
         const OPTION = document.createElement("option");
         OPTION.value = UNIT;

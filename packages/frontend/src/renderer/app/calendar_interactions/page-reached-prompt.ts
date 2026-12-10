@@ -28,9 +28,9 @@ function valueProblem(book: Book, text: string): string {
 
 function fieldLabel(book: Book): string {
     if (book.pages_total === null) {
-        return "Complete %";
+        return "% reached";
     }
-    return `Page (of ${book.pages_total})`;
+    return `Page reached (of ${book.pages_total})`;
 }
 
 function pageReachedInput(): HTMLInputElement {

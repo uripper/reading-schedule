@@ -13,8 +13,8 @@ import { nextDayKey, todayDayKey } from "./date_keys.ts";
 import { reservationSettings } from "./plan-replan-reservations.ts";
 import { hasBlockedBooksOnDay } from "./schedule_user_rows.ts";
 
-const AUTOMATIC_SUCCESS_MESSAGE = "Schedule Updated";
-const TODAY_SUCCESS_MESSAGE = "Today Replanned";
+const AUTOMATIC_SUCCESS_MESSAGE = "Plan updated";
+const TODAY_SUCCESS_MESSAGE = "Today replanned";
 
 /**
  * Today is settled once it has sessions or the user removed a book from it,

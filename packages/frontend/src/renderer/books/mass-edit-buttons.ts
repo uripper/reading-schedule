@@ -3,7 +3,7 @@
 const ADD_VISIBLE_BUTTON_ID = "booksMassEditAddVisibleBtn";
 const MASS_EDIT_BUTTON_ID = "booksMassEditBtn";
 const EDIT_BUTTON_ID = "booksMassEditFloatingBtn";
-const INACTIVE_LABEL = "Mass Edit";
+const INACTIVE_LABEL = "Mass edit";
 
 interface ButtonSpec {
     readonly className: string;

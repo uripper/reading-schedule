@@ -200,7 +200,7 @@ test("to-read cards show the estimated finish control instead of a badge", () =>
         const ESTIMATE = FINISH.querySelector(".book-estimated-finish-btn");
         assert.ok(ESTIMATE);
         assert.deepEqual(finishLines(ESTIMATE), [
-            "Est. Finish",
+            "Est. finish",
             FINISH_DATE_TEXT,
         ]);
         assert.match(ESTIMATE.getAttribute("aria-label"), /14.*2026/u);

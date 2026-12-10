@@ -15,7 +15,7 @@ const SHELF_HELP_ID = "bookShelfCollectionsHelp";
  */
 function createShelfSelectLabel(): HTMLLabelElement {
     const LABEL = document.createElement("label");
-    LABEL.textContent = "Bookshelf";
+    LABEL.textContent = "Shelf";
 
     const SELECT = document.createElement("select");
     SELECT.id = "bookShelfSelectInput";
@@ -25,7 +25,7 @@ function createShelfSelectLabel(): HTMLLabelElement {
     UNSHELVED_OPTION.textContent = "Unshelved";
     const CREATE_NEW_OPTION = document.createElement("option");
     CREATE_NEW_OPTION.value = SHELF_SELECT_CREATE_NEW;
-    CREATE_NEW_OPTION.textContent = "Create new shelf...";
+    CREATE_NEW_OPTION.textContent = "Create new shelf…";
     SELECT.append(UNSHELVED_OPTION, CREATE_NEW_OPTION);
     LABEL.append(SELECT);
     return LABEL;
@@ -130,7 +130,7 @@ function createReadAgainButton(): HTMLButtonElement {
     BUTTON.className = "btn btn-beside-field";
     BUTTON.type = "button";
     BUTTON.hidden = true;
-    BUTTON.textContent = "Read Again";
+    BUTTON.textContent = "Read again";
     return BUTTON;
 }
 
@@ -150,7 +150,7 @@ function createFinishedAtLabel(): HTMLLabelElement {
     const LABEL = document.createElement("label");
     LABEL.id = "bookFinishedAtField";
     LABEL.hidden = true;
-    LABEL.textContent = "Finish Date";
+    LABEL.textContent = "Finish date";
 
     const INPUT = document.createElement("input");
     INPUT.id = "bookFinishedAtInput";

@@ -1,7 +1,7 @@
 import { SHELF_SELECT_CREATE_NEW, UNSHELVED_LABEL } from "./shelf.ts";
 
 const UNSHELVED_VALUE = "";
-const CREATE_SHELF_LABEL = "Create new shelf...";
+const CREATE_SHELF_LABEL = "Create new shelf…";
 const DATA_KEY_PREVIOUS_SHELF = "previousShelf";
 
 /**

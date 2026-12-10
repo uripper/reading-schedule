@@ -17,8 +17,8 @@ import {
 import { seriesPriorityChosen } from "./series-priority.ts";
 import { SHELF_SELECT_CREATE_NEW } from "./shelf.ts";
 
-const SAVE_BUTTON_IDLE_LABEL = "Save Book";
-const SAVE_BUTTON_BUSY_LABEL = "Saving...";
+const SAVE_BUTTON_IDLE_LABEL = "Save book";
+const SAVE_BUTTON_BUSY_LABEL = "Saving…";
 const EMPTY_TEXT = "";
 
 type BookDialogSubmitFlow = Readonly<{

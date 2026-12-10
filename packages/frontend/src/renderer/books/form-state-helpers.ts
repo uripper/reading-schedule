@@ -266,7 +266,7 @@ export function validatedShelfSelection(refs: BookFormRefs): string {
     const SHELF = refs.shelfSelectInput.value;
     if (SHELF === SHELF_SELECT_CREATE_NEW) {
         throw new Error(
-            "Choose a shelf or create a new one from the shelf selector.",
+            "Choose a shelf from the Shelf list, or finish naming the new shelf.",
         );
     }
     return SHELF;
