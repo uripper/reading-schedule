@@ -67,12 +67,17 @@ test("tools installed in CARGO_HOME are found without a shell profile", async (c
     assert.ok(ENV.PATH.split(path.delimiter).includes(CARGO_BIN));
 });
 
-test("Cloudflare reuses installed tools and ensures the WebAssembly target", async (context) => {
-    const FIXTURE = fixture(context);
-    fakeTool(FIXTURE.bin, "cargo", "cargo 1.97.1");
-    fakeTool(FIXTURE.bin, "wasm-bindgen", `wasm-bindgen ${BINDGEN_VERSION}`);
-    const CALLS = path.join(FIXTURE.root, "rustup-calls.json");
-    const SOURCE = `#!${process.execPath}
+for (const CLOUD_BUILD of ["CF_PAGES", "WORKERS_CI"]) {
+    test(`${CLOUD_BUILD} reuses installed tools and ensures the WebAssembly target`, async (context) => {
+        const FIXTURE = fixture(context);
+        fakeTool(FIXTURE.bin, "cargo", "cargo 1.97.1");
+        fakeTool(
+            FIXTURE.bin,
+            "wasm-bindgen",
+            `wasm-bindgen ${BINDGEN_VERSION}`,
+        );
+        const CALLS = path.join(FIXTURE.root, "rustup-calls.json");
+        const SOURCE = `#!${process.execPath}
 import fs from 'node:fs';
 if (process.argv[2] === '--version') {
     process.stdout.write('rustup 1.29.0');
@@ -80,17 +85,18 @@ if (process.argv[2] === '--version') {
     fs.writeFileSync(${JSON.stringify(CALLS)}, JSON.stringify(process.argv.slice(2)));
 }
 `;
-    fs.writeFileSync(path.join(FIXTURE.bin, "rustup"), SOURCE, {
-        mode: EXECUTABLE_MODE,
+        fs.writeFileSync(path.join(FIXTURE.bin, "rustup"), SOURCE, {
+            mode: EXECUTABLE_MODE,
+        });
+        FIXTURE.env[CLOUD_BUILD] = "1";
+        await prepareWasmToolchain(FIXTURE.root, FIXTURE.env);
+        assert.deepEqual(JSON.parse(fs.readFileSync(CALLS, "utf8")), [
+            "target",
+            "add",
+            "wasm32-unknown-unknown",
+        ]);
     });
-    FIXTURE.env.CF_PAGES = "1";
-    await prepareWasmToolchain(FIXTURE.root, FIXTURE.env);
-    assert.deepEqual(JSON.parse(fs.readFileSync(CALLS, "utf8")), [
-        "target",
-        "add",
-        "wasm32-unknown-unknown",
-    ]);
-});
+}
 
 test("build failures stop the build instead of silently producing stale assets", (context) => {
     const FIXTURE = fixture(context);

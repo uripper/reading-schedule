@@ -1,4 +1,4 @@
-/** Finds, or on Cloudflare Pages installs, the Rust and wasm-bindgen tools that build a crate for the browser. */
+/** Finds, or on Cloudflare builds installs, the Rust and wasm-bindgen tools that build a crate for the browser. */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -168,7 +168,7 @@ export async function prepareWasmToolchain(
     const VERSION = bindgenVersion(crateRoot);
     const TOOLS_BIN = path.join(crateRoot, "target", "wasm-tools", "bin");
     const ENV = toolEnvironment(TOOLS_BIN, env);
-    if (ENV.CF_PAGES === "1") {
+    if (ENV.CF_PAGES === "1" || ENV.WORKERS_CI === "1") {
         await prepareCloudflareTools(VERSION, TOOLS_BIN, ENV);
     }
     if (toolVersion("cargo", ENV) === null) {
