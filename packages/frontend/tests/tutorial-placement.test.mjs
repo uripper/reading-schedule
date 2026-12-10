@@ -75,3 +75,20 @@ test("when every corner covers the target the usual corner is kept", () => {
         "bottom-end",
     );
 });
+
+test("when every corner covers a tall control, the panel covers the least of it", () => {
+    const PHONE_PANELS = [
+        { corner: "bottom-end", rect: box([16, 240, 344, 560]) },
+        { corner: "top-end", rect: box([16, 74, 344, 394]) },
+    ];
+    const PACE_SETTINGS = box([16, 74, 344, 339]);
+    const CONTROLS_BELOW = [box([16, 450, 344, 500]), box([16, 510, 344, 550])];
+    assert.equal(
+        leastCoveringCorner(PHONE_PANELS, {
+            controls: CONTROLS_BELOW,
+            focused: null,
+            target: PACE_SETTINGS,
+        }),
+        "bottom-end",
+    );
+});

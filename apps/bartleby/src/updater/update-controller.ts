@@ -61,8 +61,12 @@ async function installCandidate(
         );
     }
     await candidate.downloadAndInstall(progressReporter(report));
+    if (options.finishInstall.kind === "systemInstaller") {
+        report({ phase: "handedOff" });
+        return;
+    }
     report({ phase: "restarting" });
-    await options.relaunchApp();
+    await options.finishInstall.relaunchApp();
 }
 
 /** Dismisses and releases one candidate for the current session. */

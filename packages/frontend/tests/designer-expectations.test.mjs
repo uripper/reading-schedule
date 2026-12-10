@@ -161,6 +161,35 @@ appTest(
     },
 );
 
+for (const { size: SIZE, view: VIEW } of [
+    { size: undefined, view: "desktop" },
+    { size: PHONE, view: "phone" },
+]) {
+    appTest(
+        `interaction designer on ${VIEW}: Add book starts in Find book`,
+        async () => {
+            await showScreen("books", SIZE);
+            await click("#addBookBtn");
+            assert.equal(
+                await inPage(() => document.activeElement?.id),
+                "bookSearchInput",
+            );
+        },
+    );
+}
+
+appTest(
+    "interaction designer: editing a book starts at its title",
+    async () => {
+        await showScreen("books");
+        await click(".edit-book-btn");
+        assert.equal(
+            await inPage(() => document.activeElement?.id),
+            "bookTitleInput",
+        );
+    },
+);
+
 appTest(
     "interaction designer: a book without a title is not saved, and says why",
     async () => {

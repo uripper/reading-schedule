@@ -71,6 +71,11 @@ function renderProgress(
         case "restarting":
             NODES.status.textContent = "Restarting Bartleby…";
             return;
+        case "handedOff":
+            NODES.status.textContent =
+                "Your browser is downloading the update. Open the download to install it.";
+            setBusy(NODES, false);
+            return;
         default:
             assertUnreachableProgress(progress);
     }
@@ -128,7 +133,7 @@ function bindDialogEvents(
 }
 
 /**
- * Creates the custom dialog adapter used by the desktop update controller.
+ * Creates the custom dialog adapter used by the update controller.
  * @returns Update dialog that renders release metadata and install progress.
  */
 export function createAppUpdateDialog(): AppUpdateDialog {

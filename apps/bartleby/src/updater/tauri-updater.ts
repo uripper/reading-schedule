@@ -36,10 +36,13 @@ export function startTauriUpdater(
         checkForUpdate: async () =>
             await check({ timeout: UPDATE_REQUEST_TIMEOUT_MS }),
         dialog: createAppUpdateDialog(),
-        flushPendingState: options.flushPendingState,
-        relaunchApp: async (): Promise<void> => {
-            await relaunch();
+        finishInstall: {
+            kind: "relaunch",
+            relaunchApp: async (): Promise<void> => {
+                await relaunch();
+            },
         },
+        flushPendingState: options.flushPendingState,
         reportError: reportUpdateError,
     });
     return startAppUpdateScheduler({

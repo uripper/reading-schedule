@@ -1,4 +1,6 @@
 //! Tauri command handlers for the Bartleby migration foundation.
+#[cfg(target_os = "android")]
+use crate::app_update;
 #[cfg(desktop)]
 use crate::window_zoom;
 use crate::{app_paths, cover_store, data_archive, native_planner, state_store};
@@ -37,6 +39,15 @@ pub async fn app_data_save(app: tauri::AppHandle) -> Result<bool, String> {
     tauri::async_runtime::spawn_blocking(move || data_archive::save_app_data(&app))
         .await
         .map_err(|error| format!("Backup task join error: {error}"))?
+}
+
+/// The published release, if newer than this one; Android has no in-app updater.
+#[cfg(target_os = "android")]
+#[tauri::command]
+pub async fn app_update_check(
+    app: tauri::AppHandle,
+) -> Result<Option<app_update::AvailableRelease>, String> {
+    app_update::latest_release(app.package_info().version.clone()).await
 }
 
 #[tauri::command]

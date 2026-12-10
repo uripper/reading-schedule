@@ -1,5 +1,5 @@
 /**
- * Shared contracts for desktop update discovery, progress, and presentation.
+ * Shared contracts for app update discovery, progress, and presentation.
  */
 
 /** Download event emitted while an updater resource streams an artifact. */
@@ -41,7 +41,16 @@ export type AppUpdateProgress =
           totalBytes: number | null;
       }
     | { phase: "installing" }
-    | { phase: "restarting" };
+    | { phase: "restarting" }
+    /** The system installer took over, as on Android; the app does not restart itself. */
+    | { phase: "handedOff" };
+
+/** How an update ends once its artifact is downloaded. */
+export type AppUpdateFinish =
+    /** The app installs it and restarts, as on desktop. */
+    | { kind: "relaunch"; relaunchApp(this: void): Promise<void> }
+    /** The system installs it, as on Android. */
+    | { kind: "systemInstaller" };
 
 /** Actions and metadata presented by an update dialog. */
 export interface AppUpdateDialogPresentation {
@@ -69,10 +78,10 @@ export interface AppUpdateControllerOptions {
     checkForUpdate(): Promise<AppUpdateCandidate | null>;
     /** Presents available update actions. */
     dialog: AppUpdateDialog;
+    /** How the update ends once downloaded. */
+    finishInstall: AppUpdateFinish;
     /** Persists the latest state before installation. */
     flushPendingState(this: void): Promise<boolean>;
-    /** Restarts the application after installation. */
-    relaunchApp(): Promise<void>;
     /** Records a recoverable updater error. */
     reportError(message: string, error: unknown): void;
 }

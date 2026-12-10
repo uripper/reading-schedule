@@ -15,6 +15,7 @@ export const HOST_COMMANDS = {
     appDataExport: "app_data_export",
     appDataImport: "app_data_import",
     appDataSave: "app_data_save",
+    appUpdateCheck: "app_update_check",
     booksSearch: "books_search",
     coverDownload: "cover_download",
     coverImport: "cover_import",
@@ -50,4 +51,5 @@ export const DESKTOP_ONLY_COMMANDS: readonly HostCommand[] = [
     HOST_COMMANDS.windowZoomReset,
     HOST_COMMANDS.stateRunMaintenance,
     HOST_COMMANDS.appDataSave,
+    HOST_COMMANDS.appUpdateCheck,
 ];

@@ -1,5 +1,7 @@
 //! Boots the shared app; desktop integrations are excluded from the Android spike.
 mod app_paths;
+#[cfg(any(target_os = "android", test))]
+mod app_update;
 mod commands;
 mod cover_store;
 mod data_archive;
@@ -82,6 +84,8 @@ pub fn run() {
             commands::app_data_import,
             #[cfg(mobile)]
             commands::app_data_save,
+            #[cfg(target_os = "android")]
+            commands::app_update_check,
             commands::books_search,
             commands::cover_download,
             commands::cover_import,

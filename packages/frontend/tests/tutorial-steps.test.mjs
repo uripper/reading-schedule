@@ -34,13 +34,13 @@ test("the tour visits each screen a new reader needs", () => {
 test("the tour shows how to add a book and set reading preferences", () => {
     const TEXT = TUTORIAL_STEPS.map(stepText).join(" ");
     for (const PHRASE of [
-        "Add Book",
+        "Add book",
         "Priority",
         "Difficulty",
         "Deadline",
         "After Book",
         "Minutes per day",
-        "Days Off",
+        "Add days off",
         "Complete session",
     ]) {
         assert.ok(TEXT.includes(PHRASE), `Tour never mentions ${PHRASE}`);

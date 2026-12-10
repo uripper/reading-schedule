@@ -85,6 +85,7 @@ function renderStep(
             return PARAGRAPH;
         }),
     );
+    REFS.body.scrollTop = 0;
     REFS.back.disabled = position.number === 1;
     if (position.number === position.total) {
         REFS.next.textContent = FINISH_LABEL;

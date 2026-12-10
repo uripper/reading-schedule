@@ -30,6 +30,24 @@
         auto;
 }
 
+/* The title and buttons stay in sight; only the step's text scrolls. */
+.tutorial[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.tutorial > .dialog-header,
+.tutorial > .dialog-actions {
+    flex: none;
+}
+
+.tutorial > .dialog-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
 /* Out of the way while the field in use has nowhere else to be. */
 .tutorial.is-tucked {
     visibility: hidden;
@@ -65,5 +83,22 @@
     .tutorial,
     .tutorial:is([data-corner="bottom-start"], [data-corner="top-start"]) {
         inset-inline: var(--app-space-4);
+    }
+
+    /* Room to scroll any control on a short screen clear of the panel. */
+    body:has(.tutorial[open]) .panel.is-active {
+        padding-block-end: 50dvh;
+    }
+}
+
+/* On a phone the step's text gets the room: tighter gaps, buttons in one row. */
+@media (width <= 480px) {
+    .tutorial {
+        --dialog-gap: var(--app-space-3);
+    }
+
+    .tutorial .dialog-actions {
+        flex-wrap: nowrap;
+        gap: var(--app-space-2);
     }
 }
