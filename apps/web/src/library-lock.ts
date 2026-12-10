@@ -33,13 +33,34 @@ export interface LibraryLockContext {
     readonly store: WebStore;
 }
 
+/**
+ * Runs the core, and when the command fails, still saves what it wrote first: a sync
+ * that stops part way has already traded in the sign-in session for a new one, and the
+ * desktop keeps such writes at once. When that save fails too, the command's own error
+ * is the one reported; the next save reports the storage problem.
+ */
+async function invokeKeepingWrites(
+    context: LibraryLockContext,
+    command: string,
+    argsJson: string,
+): Promise<string> {
+    try {
+        return await context.invoke(command, argsJson);
+    } catch (commandError) {
+        await flushWebStore(context.store).catch(() => {
+            throw commandError;
+        });
+        throw commandError;
+    }
+}
+
 async function runAndSave(
     context: LibraryLockContext,
     command: string,
     argsJson: string,
 ): Promise<string> {
     await reloadWebStore(context.store);
-    const OUTPUT = await context.invoke(command, argsJson);
+    const OUTPUT = await invokeKeepingWrites(context, command, argsJson);
     await flushWebStore(context.store);
     return OUTPUT;
 }
@@ -61,7 +82,11 @@ async function saveState(
     } catch (error) {
         return saveFailure(error);
     }
-    const OUTPUT = await context.invoke(HOST_COMMANDS.stateSave, argsJson);
+    const OUTPUT = await invokeKeepingWrites(
+        context,
+        HOST_COMMANDS.stateSave,
+        argsJson,
+    );
     try {
         await flushWebStore(context.store);
     } catch (error) {

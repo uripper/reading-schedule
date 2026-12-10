@@ -153,3 +153,47 @@ test("other commands that cannot reach storage fail with the reason", async () =
         /QuotaExceededError/u,
     );
 });
+
+test("what a failed command saved before failing is still kept", async () => {
+    const LOCKS = createLockManager();
+    const FACTORY = new IDBFactory();
+    const STORE = await openWebStore(FACTORY);
+    const CORE = () => {
+        STORE.put("session", '{"refresh_token":"rotated"}');
+        return Promise.reject(new Error("FIRST_SYNC_CONFLICT"));
+    };
+
+    await assert.rejects(
+        runLibraryCommand(
+            { invoke: CORE, locks: LOCKS, store: STORE },
+            "account_sync_now",
+            "{}",
+        ),
+        /FIRST_SYNC_CONFLICT/u,
+    );
+
+    const FRESH = await openWebStore(FACTORY);
+    assert.equal(FRESH.get("session"), '{"refresh_token":"rotated"}');
+});
+
+test("what a failed save saved before failing is still kept", async () => {
+    const LOCKS = createLockManager();
+    const FACTORY = new IDBFactory();
+    const STORE = await openWebStore(FACTORY);
+    const CORE = () => {
+        STORE.put("session", '{"refresh_token":"rotated"}');
+        return Promise.reject(new Error("core stopped"));
+    };
+
+    await assert.rejects(
+        runLibraryCommand(
+            { invoke: CORE, locks: LOCKS, store: STORE },
+            "state_save",
+            "{}",
+        ),
+        /core stopped/u,
+    );
+
+    const FRESH = await openWebStore(FACTORY);
+    assert.equal(FRESH.get("session"), '{"refresh_token":"rotated"}');
+});
