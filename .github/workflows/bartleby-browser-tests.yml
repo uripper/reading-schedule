@@ -1,0 +1,72 @@
+name: Bartleby Browser Tests
+
+# Bartleby's frontend tests open the real app in Chrome. Locally they are
+# skipped unless BARTLEBY_CHROME names a browser; this job always sets it, so a
+# broken layout or accessibility check fails here instead of going unnoticed.
+on:
+  pull_request:
+    paths:
+      - apps/bartleby/frontend/**
+      - apps/bartleby/contracts/**
+      - packages/design-system/**
+      - pnpm-lock.yaml
+      - .github/workflows/bartleby-browser-tests.yml
+  push:
+    branches:
+      - main
+    paths:
+      - apps/bartleby/frontend/**
+      - apps/bartleby/contracts/**
+      - packages/design-system/**
+      - pnpm-lock.yaml
+      - .github/workflows/bartleby-browser-tests.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bartleby-browser-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-tests:
+    name: Frontend tests in Chrome
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          install-dependencies: true
+
+      # Fails rather than letting the browser tests skip themselves.
+      - name: Check the browser runs
+        env:
+          BARTLEBY_CHROME: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          test -x "$BARTLEBY_CHROME"
+          "$BARTLEBY_CHROME" --version
+
+      - name: Run frontend tests
+        env:
+          BARTLEBY_CHROME: ${{ steps.chrome.outputs.chrome-path }}
+        run: pnpm -C apps/bartleby/frontend run test

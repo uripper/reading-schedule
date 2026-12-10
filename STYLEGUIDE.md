@@ -1,10 +1,11 @@
-# Bartleby Engineering Style Guide
+# Dedalus Engineering Style Guide
 
 Design rules for `apps/`, `packages/`, and `scripts/`. Each rule lives in one place:
 
 - `vite.config.ts` and `stylelint.config.mjs` own everything a linter can check. They are not restated here.
 - This guide owns the rules that need judgment.
 - `AGENTS.md` owns the workflow, including test-driven development and domain-driven design.
+- Each app's `apps/<app>/AGENTS.md` owns its visual design, paths, and commands.
 
 ## Merge Blockers
 
@@ -50,8 +51,8 @@ A change must not merge if:
 - Prefer more precise alternatives to broad string types for constrained values (literal unions, template literal types, branded/distinct types when justified).
 - Use `Record<...>` for exhaustive key-to-value mappings (labels, status renderers, config maps) when the keyspace is known and should stay in sync.
 - Prefer `interface` for object-shaped types when either `type` or `interface` would work; use `type` when you need unions/intersections/tuples/aliases or when it is more ergonomic.
-- Keep a type with the domain that owns it. Put it in `apps/bartleby/contracts` only when it crosses a package or application boundary, and never put DOM or host types there.
-- Define each cross-boundary shape once, in `apps/bartleby/contracts`, and import it everywhere else.
+- Keep a type with the domain that owns it. Put it in the app's `contracts` package (or a shared `packages/` one) only when it crosses a package or application boundary, and never put DOM or host types there.
+- Define each cross-boundary shape once, in a contracts package, and import it everywhere else.
 - Export named types that appear in a module's public API.
 
 ### Runtime and Platform Safety
@@ -77,23 +78,6 @@ A change must not merge if:
 - Narrow unknown values before converting them to strings.
 - Prefer ECMAScript features over TypeScript-only ones when both work.
 
-## Visual Design
-
-A dark, literary design around book covers and generated landscapes: square corners, thin edges, flat fills, no decorative copy or badges.
-
-- **Source of truth.** Colors live in `apps/bartleby/frontend/styles/palette.css`; `apps/bartleby/frontend/tokens/dtcg.tokens.json` turns them into the `--app-*` roles, sizes, spacing, and breakpoints that stylesheets use. `styles/components/` defines each control once; `styles/screens/` only lays them out. Stylelint rejects colors, type, and breakpoints from anywhere else.
-- **Type.** Grenze sets book titles (`.book-name`), Ruda everything else. No text is under 16px; tell secondary text apart by color or weight. Lengths are rem, because the root grows on windows wider than 2000px; only lines and covers are px.
-- **Three depths.** Page (`--app-background`), then item (`--app-surface`), then control (`--app-raised`). Never a box in a box in a box.
-- **One item, one surface.** Each book, session, or group is an `.item`, parted from the next by a gap. One-pixel rules only part rows inside a group or edge a header, navigation, or dialog band.
-- **Button tiers.** `.btn-primary` is the one pink action of a view; `.btn-secondary`, in sage, is the main action of a repeated item; a plain `.btn` is outlined; `.btn-quiet` is text, for Cancel and its like. Screens place buttons; only `button.css` sizes them.
-- **Editable or not.** What can be edited sits in a raised well. A read-only value has no well and no underline.
-- **Pink** means a primary action, selection, progress, or focus. Selection, completion, and off states also change in shape or word, never in hue alone.
-- **Ticks** (`.ruler`) mean pages read in a book. Any other share is a `.meter` or a number.
-- **Covers** keep their own shape: never cropped, never above 600x900px, and never enlarged past their own pixels except a hero's 240px floor. Only the selected book tilts.
-- **Artwork.** `src/renderer/artwork/` grows the same landscape for a book every time: `artwork-seed.ts` seeds it from the book's details, `artwork-plan.ts` and `terrain.ts` shape it, and the colors come from the cover (`artwork-cover-palette.ts`) or a built-in palette. It is drawn off the main thread.
-- **Layout.** Breakpoints are 1320px, 920px (bottom navigation), and 480px. Touch targets are at least 44px. Check 320px and 3840px wide.
-- **Squint test.** Blur a screenshot by 8px: you should still be able to count the items, find the primary action, and see where each section starts.
-
 ## Documentation Policy
 
 - Update docs in the same PR when changing user-visible behavior, commands, configuration formats, or contracts.
@@ -118,39 +102,21 @@ line, or Node 26+. The workspace provides the Vite+ CLI through `pnpm exec vp`.
 
 - `pnpm run check:typescript` runs type-aware Oxlint through Vite+.
   `pnpm run format:typescript` applies Oxfmt and sorts imports.
-- `ci:local`, which the pre-push hook runs, also runs the desktop tests and
+- `ci:local`, which the pre-push hook runs, also runs each app's `ci` script and
   `duplication:check`, which fails when TypeScript duplication passes the
   threshold in `.jscpd.json`.
 - `ci:local` builds the shared contracts before running type-aware Oxlint so
   workspace consumers can resolve their declarations. It checks formatting,
-  CSS through Stylelint, and HTML through HTML Validate. The shared shell and
-  its desktop derivative use stable markup for host generation and are
-  validated as HTML.
+  CSS through Stylelint, and HTML through HTML Validate. App shells use
+  stable markup for host generation and are validated as HTML.
 - Oxlint enforces declaration naming and cognitive and cyclomatic complexity.
   Function length and several rules with broader diagnostics, including
   nullish coalescing and unnecessary conditions, report warnings. Review
   object keys, interface members, and attribute ordering manually.
-- Root scripts use Vite+ to dispatch package tasks. The desktop webview,
-  website, and shared renderer bundle build through `vp build`.
-- Keep the package-specific TypeScript checks and Node test commands below.
-  The shared packages also use `tsc` to emit modules and declarations.
-
-### Desktop
-
-- `pnpm run lint:desktop`
-- `pnpm run typecheck:desktop`
-- `pnpm run build:desktop`
-- `pnpm run test:desktop`
-- `cargo clippy --manifest-path apps/bartleby/desktop/src-tauri/Cargo.toml -- -D warnings`
-
-### Website
-
-- `pnpm -C apps/bartleby/website run lint`
-- `pnpm -C apps/bartleby/website run typecheck`
-- `pnpm -C apps/bartleby/website run build`
-- `pnpm -C apps/bartleby/website run test`
-- `pnpm run dev:website` for standard preview
-- `pnpm run dev:website:hot` for Vite hot reload
+- Root scripts hold suite-wide checks only. App scripts live in
+  `apps/<app>/package.json`; run them with `pnpm -C apps/<app> run <script>`.
+- Each app's `AGENTS.md` lists its package-specific checks. Shared packages
+  use `tsc` to emit modules and declarations.
 
 ### Style audit
 

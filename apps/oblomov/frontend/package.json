@@ -1,0 +1,24 @@
+{
+    "dependencies": {
+        "@dedalus/design-system": "workspace:*",
+        "@oblomov/domain": "workspace:*"
+    },
+    "devDependencies": {
+        "happy-dom": "^21.0.4",
+        "typescript": "^5.9.3",
+        "vite-plus": "catalog:"
+    },
+    "license": "0BSD",
+    "name": "@oblomov/frontend",
+    "private": true,
+    "scripts": {
+        "build": "pnpm run build:tokens && vp build",
+        "build:tokens": "build-tokens tokens/dtcg.tokens.json styles/generated/tokens.css",
+        "dev": "pnpm run build:tokens && vp dev",
+        "lint": "pnpm --dir ../../.. exec vp lint apps/oblomov/frontend --format unix && pnpm --dir ../../.. exec vp fmt apps/oblomov/frontend --check",
+        "test": "pnpm run build:tokens && vp test run",
+        "typecheck": "tsc -p tsconfig.json --noEmit"
+    },
+    "type": "module",
+    "version": "0.1.0"
+}

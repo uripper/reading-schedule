@@ -76,6 +76,7 @@ test("stylesheets take every text size from the tokens", () => {
     const FILES = globSync(
         [
             "apps/bartleby/frontend/styles/**/*.css",
+            "packages/design-system/styles/**/*.css",
             "apps/bartleby/desktop/src/**/*.css",
         ],
         { cwd: REPOSITORY },

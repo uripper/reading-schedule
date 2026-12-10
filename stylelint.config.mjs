@@ -59,6 +59,7 @@ export default {
             files: [
                 "apps/bartleby/frontend/styles.css",
                 "apps/bartleby/frontend/styles/**/*.css",
+                "packages/design-system/styles/**/*.css",
                 "apps/bartleby/desktop/src/**/*.css",
             ],
             rules: DESIGN_SYSTEM_RULES,
@@ -76,7 +77,7 @@ export default {
             rules: { "color-no-hex": null },
         },
         {
-            files: ["apps/bartleby/frontend/styles/fonts.css"],
+            files: ["packages/design-system/styles/fonts.css"],
             rules: { "declaration-property-value-allowed-list": null },
         },
     ],

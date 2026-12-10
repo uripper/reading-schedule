@@ -1,5 +1,6 @@
 {
     "dependencies": {
+        "@dedalus/design-system": "workspace:*",
         "@floating-ui/dom": "^1.8.0",
         "@reading-schedule/contracts": "workspace:*",
         "flatpickr": "^4.6.13",
@@ -15,7 +16,7 @@
     "private": true,
     "scripts": {
         "build": "pnpm -C ../contracts run build && pnpm run build:tokens && pnpm run clean:dist && pnpm --dir ../../.. exec tsc -p apps/bartleby/frontend/tsconfig.json && vp build && node ./scripts/copy-static.mjs",
-        "build:tokens": "node ./scripts/build_tokens.mjs",
+        "build:tokens": "build-tokens tokens/dtcg.tokens.json styles/generated/tokens.css",
         "clean:dist": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
         "lint": "pnpm --dir ../../.. exec vp lint apps/bartleby/frontend --format unix && pnpm --dir ../../.. exec vp fmt apps/bartleby/frontend --check",
         "test": "pnpm run build && node --test tests/*.test.mjs",

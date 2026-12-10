@@ -25,9 +25,10 @@ async function debugPort(profile, attempts = 80) {
 }
 
 async function createFixture(directory) {
-    const FRONTEND = new URL("../../", import.meta.url);
-    const SOURCE = await readFile(new URL("index.html", FRONTEND), "utf8");
-    const BASE = `<base href="${FRONTEND.href}">`;
+    // The built frontend: its stylesheet resolves without a bundler.
+    const DIST = new URL("../../dist/", import.meta.url);
+    const SOURCE = await readFile(new URL("index.html", DIST), "utf8");
+    const BASE = `<base href="${DIST.href}">`;
     const HTML = SOURCE.replace("<head>", `<head>${BASE}`)
         .replace(/<script type="importmap">[\s\S]*?<\/script>/, "")
         .replace(/<script type="module" src="renderer\/app.js"><\/script>/, "")

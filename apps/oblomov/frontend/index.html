@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-reduce-motion="false">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="color-scheme" content="dark" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+        />
+        <title>Oblomov</title>
+        <script type="module" src="./src/main.ts"></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#mainContent">Skip to main content</a>
+        <header class="app-header">
+            <div class="brand">
+                <p class="brand-name">Oblomov</p>
+            </div>
+        </header>
+        <main id="mainContent" tabindex="-1">
+            <section
+                id="today"
+                class="panel is-active today"
+                aria-labelledby="todayTitle"
+            >
+                <div class="page-heading">
+                    <h1 id="todayTitle">Today</h1>
+                </div>
+                <ul id="habitList" class="list"></ul>
+                <p id="emptyToday" class="empty">No habits yet.</p>
+                <form id="addHabit" class="add-habit">
+                    <h2 class="section-title">Add a habit</h2>
+                    <label>
+                        Habit
+                        <input name="name" required autocomplete="off" />
+                    </label>
+                    <label>
+                        Tiny version
+                        <input
+                            name="tinyVersion"
+                            autocomplete="off"
+                            aria-describedby="tinyHint"
+                        />
+                    </label>
+                    <p id="tinyHint" class="empty">
+                        The smallest form of the habit, such as one push-up. It
+                        always counts.
+                    </p>
+                    <label>
+                        After I…
+                        <input
+                            name="anchor"
+                            autocomplete="off"
+                            aria-describedby="anchorHint"
+                        />
+                    </label>
+                    <p id="anchorHint" class="empty">
+                        Something you already do every day, such as brush my
+                        teeth.
+                    </p>
+                    <button class="btn btn-primary" type="submit">
+                        Add habit
+                    </button>
+                </form>
+            </section>
+        </main>
+    </body>
+</html>

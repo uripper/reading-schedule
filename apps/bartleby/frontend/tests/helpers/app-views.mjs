@@ -24,9 +24,7 @@ function opened(name, screen, open) {
 
 async function startMassEdit() {
     await inPage(() => {
-        [...document.querySelectorAll("#tab-books button")]
-            .find((button) => button.textContent.includes("Mass Edit"))
-            .click();
+        document.querySelector("#booksMassEditBtn").click();
     });
 }
 

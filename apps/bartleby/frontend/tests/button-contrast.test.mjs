@@ -8,7 +8,10 @@ const PALETTE_CSS = readFileSync(
     "utf8",
 );
 const BUTTON_CSS = readFileSync(
-    new URL("../styles/components/button.css", import.meta.url),
+    new URL(
+        import.meta
+            .resolve("@dedalus/design-system/styles/components/button.css"),
+    ),
     "utf8",
 );
 const TOKENS = JSON.parse(

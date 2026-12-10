@@ -1,0 +1,19 @@
+[package]
+name = "oblomov_app"
+version = "0.1.0"
+license = "0BSD"
+description = "Oblomov is a habit tracker built on Tiny Habits"
+authors = ["uripper"]
+edition = "2021"
+
+[lib]
+# The `_lib` suffix keeps the library name apart from the binary's on Windows
+# (https://github.com/rust-lang/cargo/issues/8519). Android needs the cdylib.
+name = "oblomov_app_lib"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.6.3", features = [] }
+
+[dependencies]
+tauri = { version = "2.11.5", features = [] }

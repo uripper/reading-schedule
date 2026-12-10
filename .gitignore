@@ -10,7 +10,7 @@ Thumbs.db
 !.env.example
 .envrc
 *.local
-apps/bartleby/desktop/.tauri/
+apps/*/desktop/.tauri/
 
 # Node / TypeScript
 node_modules/
@@ -28,19 +28,15 @@ coverage/
 
 # Project build outputs
 /dist/
-apps/bartleby/frontend/styles/generated/
-apps/*/dist/
-apps/bartleby/*/dist/
-apps/*/dist-tests/
-apps/bartleby/*/dist-tests/
-apps/*/src-tauri/gen/*
-apps/bartleby/*/src-tauri/gen/*
-!apps/bartleby/desktop/src-tauri/gen/android/
-apps/*/src-tauri/target/
-apps/bartleby/*/src-tauri/target/
+apps/*/frontend/styles/generated/
+apps/*/*/dist/
+apps/*/*/dist-tests/
+apps/*/*/src-tauri/gen/*
+!apps/*/desktop/src-tauri/gen/android/
+apps/*/*/src-tauri/target/
+apps/*/*/target/
 packages/*/dist/
 packages/*/target/
-apps/bartleby/*/target/
 apps/bartleby/website/public/assets/
 apps/bartleby/website/demo.html
 apps/bartleby/web/index.html

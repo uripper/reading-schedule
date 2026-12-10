@@ -25,13 +25,18 @@
     -webkit-box-orient: vertical;
 }
 
+/* Equal columns that wrap, rather than overflow, when the session is narrow. */
 .today-measures {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--app-space-4);
     margin-top: clamp(0.75rem, 1.8dvh, 2rem);
     font-size: var(--app-font-size-label);
     color: var(--app-text-muted);
+}
+
+.today-measures > * {
+    flex: 1 1 0;
 }
 
 .today-measures label {
@@ -121,6 +126,7 @@
     }
 
     .today-measures {
+        display: grid;
         grid-template-columns: repeat(3, auto);
         gap: var(--app-space-2);
         justify-content: space-between;

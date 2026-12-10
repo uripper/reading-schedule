@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+    copyDesignSystem,
+    localImports,
+} from "@dedalus/design-system/scripts/copy-to-dist.mjs";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(path.join(SCRIPT_DIR, ".."));
@@ -20,3 +24,6 @@ for (const TARGET of STATIC_TARGETS) {
     copyStaticTarget(TARGET);
 }
 fs.cpSync(ASSETS_SOURCE, ASSETS_DESTINATION, { force: true, recursive: true });
+copyDesignSystem(DIST);
+const STYLESHEET = path.join(DIST, "styles.css");
+fs.writeFileSync(STYLESHEET, localImports(fs.readFileSync(STYLESHEET, "utf8")));

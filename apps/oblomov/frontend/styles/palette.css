@@ -1,0 +1,16 @@
+/*
+ * Color palette: one teal hue around #246b61, plus coral for danger so a
+ * delete never looks like any other action. Only tokens/dtcg.tokens.json reads
+ * these names; stylesheets use the --app-* roles it defines.
+ */
+:root {
+    --color-teal-950: #04100f;
+    --color-teal-900: #0a2420;
+    --color-teal-700: #246b61;
+    --color-teal-500: #59a69b;
+    --color-teal-200: #bddbd7;
+    --color-teal-50: #f1f9f8;
+    --color-teal-bright: #5ae2cf;
+    --color-teal-brighter: #8beee0;
+    --color-coral: #ffa79c;
+}

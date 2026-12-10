@@ -5,34 +5,22 @@ Guidance for coding agents working in this repository.
 NEVER TOUCH THE README.md. IF YOU WANT TO SUGGEST TO ADD TO IT, MENTION IT IN
 A CHAT! NEVER TOUCH THE README.md!!!!
 
-## 1) Project Snapshot
+## 1) Suite Snapshot
 
-- Product: Bartleby reading scheduler.
-- Desktop host: Tauri app in `apps/bartleby/desktop/`.
-- Web host: browser app in `apps/bartleby/web/`, served at `app.readbartleby.com`; it runs `apps/bartleby/core` as WebAssembly in a worker and keeps the library in IndexedDB.
-- Shared web frontend source of truth: `apps/bartleby/frontend/`.
-- Planner source of truth: Rust crate in `apps/bartleby/planner/`, shared by desktop and browser hosts.
-- Sync, workspace, search, cover, and backup rules: Rust crate in `apps/bartleby/core/`.
-- Desktop storage, keyring, Kobo, zoom, and updater host: `apps/bartleby/desktop/src-tauri/`.
-- Tests:
-  - Shared frontend: `apps/bartleby/frontend/tests/`
-  - Planner: `apps/bartleby/planner/` unit tests
-  - Shared core: `apps/bartleby/core/` unit tests
-  - Native desktop/runtime: `apps/bartleby/desktop/src-tauri/` unit tests
-  - Web host: `apps/bartleby/web/tests/`
+- Dedalus is a suite of independently useful apps sharing one design and engineering foundation.
+- Apps: `apps/bartleby/` (reading scheduler) and `apps/oblomov/` (habit tracker, being migrated onto Bartleby's stack).
+- Read the app's own `apps/<app>/AGENTS.md` before working in it. It owns the app's paths, domain, design, and commands.
 
-## 2) High-Value Paths
+## 2) Layout Rule
 
-- `apps/bartleby/planner/src/`: scheduling rules.
-- `apps/bartleby/core/src/`: sync, workspace, search, cover, and backup rules.
-- `apps/bartleby/desktop/src-tauri/src/`: desktop host storage and platform integration.
-- `apps/bartleby/desktop/src/`: desktop host bootstrap and Tauri adapter wiring.
-- `apps/bartleby/web/src/`: web host bootstrap, core worker, IndexedDB store, and the cross-tab library lock.
-- `apps/bartleby/web/scripts/`: web shell generation, security headers, and the WebAssembly toolchain.
-- `apps/bartleby/frontend/`: shared UI/runtime logic by feature area.
-- `scripts/`: style audit, issue sync, Windows helper scripts.
-- `STYLEGUIDE.md`: non-negotiable engineering rules (must follow).
-- `apps/bartleby/issues/`: issue catalog synced to GitHub with `scripts/sync_issues.sh` (`Open/` and `Closed/`).
+Each deployable lives in its own folder and owns everything needed to build and ship it: its `package.json`, its Wrangler or Tauri config, its scripts. The repo root holds only what the whole suite shares.
+
+- `apps/<app>/`: one app. Its `package.json` holds the app's version and its dev, build, test, and release scripts.
+- `apps/<app>/<target>/`: one deployable (desktop, web, website), with its own config (for example `wrangler.jsonc`).
+- `packages/`: code that more than one app uses. Move code here only when a second app needs it.
+- `supabase/migrations/`: the one shared Supabase project. Each app's tables and functions are prefixed with the app's name.
+- `.github/workflows/`: one workflow per deployable, named `<app>-<target>-<purpose>.yml`.
+- Root: pnpm workspace, lint, format, and test tooling, `STYLEGUIDE.md`, this file, and suite scripts in `scripts/` (style audit, lint policies, git hooks).
 
 ## 3) Working Rules (Non-Negotiable)
 
@@ -49,8 +37,8 @@ Follow `STYLEGUIDE.md` for code design. Lint owns what it can check; do not work
 
 ### Domain-Driven Design
 
-- Organize code by domain (planning, library, calendar, book search, sync, workspaces), not by technical kind. Name things with the words users see, and use one word per concept across Rust, TypeScript, and tests.
-- Give each business rule one owner and call it from there. Scheduling rules belong in `apps/bartleby/planner/`.
+- Organize code by domain, not by technical kind. Name things with the words users see, and use one word per concept across Rust, TypeScript, and tests.
+- Give each business rule one owner and call it from there.
 - Keep domain logic free of the DOM, Tauri, storage, and network. Hosts and renderers call the domain; the domain never imports them.
 - Convert external data to domain types at the boundary, and make invalid states unrepresentable.
 - Reach another domain through its public interface, not its internal files.
@@ -59,7 +47,6 @@ Follow `STYLEGUIDE.md` for code design. Lint owns what it can check; do not work
 ## 4) TypeScript
 
 - Treat lint findings in touched files as merge blockers.
-- Keep a type with the domain that owns it. Use `apps/bartleby/contracts` only for shapes that cross a package or application boundary.
 
 ## 5) Error Handling and Runtime Safety
 
@@ -67,41 +54,12 @@ Follow "Runtime and Platform Safety" and "Error Handling" in `STYLEGUIDE.md`.
 
 ## 6) Tests and Validation (Required)
 
-Run commands relevant to touched areas before finishing:
+Run the app's commands for touched areas (see its `AGENTS.md`), plus:
 
-- Desktop:
-  - `pnpm run lint:desktop`
-  - `pnpm run typecheck:desktop`
-  - `pnpm run build:desktop`
-  - `pnpm run test:desktop`
-  - `cargo clippy --manifest-path apps/bartleby/desktop/src-tauri/Cargo.toml -- -D warnings`
-
-- Shared core:
-  - `cargo test --locked --manifest-path apps/bartleby/core/Cargo.toml`
-  - `cargo clippy --locked --manifest-path apps/bartleby/core/Cargo.toml --all-targets -- -D warnings`
-  - `cargo clippy --locked --manifest-path apps/bartleby/core/Cargo.toml --target wasm32-unknown-unknown --features wasm -- -D warnings`
-
-- Web:
-  - `pnpm run lint:web`
-  - `pnpm run typecheck:web`
-  - `pnpm run build:web` (needs the `wasm32-unknown-unknown` Rust target and the pinned `wasm-bindgen` CLI)
-  - `pnpm run test:web`
-  - `pnpm run dev:web` to run the app locally
-
-Helpful aggregate checks:
-
-- Style audit: `pnpm run styleaudit`
-- Repo desktop dev entrypoint: `pnpm run dev:desktop`
-- Root desktop wrappers:
-  - `pnpm run lint:desktop`
-  - `pnpm run typecheck:desktop`
-  - `pnpm run build:desktop`
-  - `pnpm run test:desktop`
-
-For broad refactors or project-wide cleanup work, run these repo-level checks by default unless the user explicitly asks you not to:
-
+- `pnpm run ci:local` (what the pre-push hook runs)
 - `pnpm run styleaudit`
-- `pnpm run lint:desktop`
+
+For broad refactors or project-wide cleanup work, run `pnpm run ci:local:extended` by default unless the user explicitly asks you not to.
 
 If a required command fails, the change is not done.
 
@@ -120,19 +78,12 @@ If a required command fails, the change is not done.
 - Code comments and docstrings are permitted where justified
   by STYLEGUIDE.md.
 
-## 8) Design
-
-- The app is a dark botanical, editorial design: square, flat, and quiet, with generated landscapes. Follow "Visual design" in `STYLEGUIDE.md`.
-- Compose screens from `apps/bartleby/frontend/styles/components/`; a screen stylesheet only does layout.
-- Do not introduce new buttons, windows, or interactive elements without specific design approval.
-- Reuse existing design patterns and components whenever possible.
-
-## 9) Completion Checklist
+## 8) Completion Checklist
 
 Before handing work back:
 
 - Required validation commands for touched areas pass.
 - No `STYLEGUIDE.md` violations introduced.
 - Tests updated for behavior changes.
-- - Any necessary documentation changes suggested in chat.
-- - Change intent is clear without reverse-engineering.
+- Any necessary documentation changes suggested in chat.
+- Change intent is clear without reverse-engineering.

@@ -1,9 +1,8 @@
 packages:
   - "apps/*"
   - "apps/bartleby/*"
+  - "apps/oblomov/*"
   - "packages/*"
-  # The Expo app installs with npm until it moves to the shared frontend.
-  - "!apps/oblomov"
 
 catalog:
   vite-plus: 1.5.0

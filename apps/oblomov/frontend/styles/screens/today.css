@@ -1,0 +1,38 @@
+/* Today: the day's habits as a checklist, then the form that adds one. */
+.today {
+    display: grid;
+    gap: var(--app-space-6);
+    max-width: 48rem;
+}
+
+.habit-row {
+    align-items: flex-start;
+}
+
+.habit-row > input {
+    margin-block-start: var(--app-space-1);
+}
+
+.habit-text {
+    display: grid;
+    gap: var(--app-space-1);
+}
+
+.habit-name {
+    font-size: var(--app-font-size-body);
+    color: var(--app-text);
+}
+
+.habit-recipe {
+    color: var(--app-text-muted);
+}
+
+.add-habit {
+    display: grid;
+    gap: var(--app-space-4);
+    justify-items: start;
+}
+
+.add-habit > label {
+    width: 100%;
+}

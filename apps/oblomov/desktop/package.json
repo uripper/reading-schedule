@@ -1,0 +1,19 @@
+{
+    "devDependencies": {
+        "@tauri-apps/cli": "2.11.4"
+    },
+    "license": "0BSD",
+    "name": "oblomov-app",
+    "private": true,
+    "scripts": {
+        "build": "pnpm -C ../frontend run build",
+        "dev": "tauri dev",
+        "dev:android": "tauri android dev",
+        "dist": "tauri build -- --locked",
+        "lint": "cargo clippy --locked --manifest-path src-tauri/Cargo.toml -- -D warnings",
+        "tauri": "tauri",
+        "test": "cargo test --locked --manifest-path src-tauri/Cargo.toml"
+    },
+    "type": "module",
+    "version": "0.1.0"
+}
