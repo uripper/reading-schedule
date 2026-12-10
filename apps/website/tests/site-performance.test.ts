@@ -10,7 +10,6 @@ import {
 } from "../src/content/site-performance.ts";
 import { escapeHtml } from "../src/site/render-helpers.ts";
 import { renderPerformancePage } from "../src/site/render-performance.ts";
-import { renderRoadmapPage } from "../src/site/render-roadmap.ts";
 import { renderSite } from "../src/site/render-site.ts";
 import { resolveSitePage } from "../src/site/resolve-site-page.ts";
 
@@ -63,7 +62,6 @@ test("performance has its own page and shared navigation tab", () => {
     assert.equal(resolveSitePage("performance"), "performance");
     const PAGES = [
         renderSite(SITE_CONTENT, TEST_YEAR),
-        renderRoadmapPage(SITE_CONTENT),
         renderPerformancePage(SITE_CONTENT),
     ];
 
