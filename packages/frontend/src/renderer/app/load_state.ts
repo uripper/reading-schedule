@@ -17,6 +17,7 @@ import {
     sessionInputs,
     toSavedRecord,
 } from "./load_state_compat.ts";
+import { withoutUntouchedSamples } from "./placeholder-books.ts";
 
 /**
  * Checks whether loaded state already contains full bootstrapping data.
@@ -47,11 +48,26 @@ function hasInitialSettingsAndBooks(
 async function resolveInitialSource(
     plannerApi: Pick<PlannerApi, "sample">,
     saved: LoadedPlannerState | null | undefined,
-): Promise<InitialDataSource> {
+): Promise<{ source: InitialDataSource; removedPlaceholderBooks: boolean }> {
     if (hasInitialSettingsAndBooks(saved)) {
-        return saved;
+        const HAS_SAMPLES = saved.books?.some((book) =>
+            book.book_id.startsWith("sample-"),
+        );
+        if (!HAS_SAMPLES) {
+            return { source: saved, removedPlaceholderBooks: false };
+        }
+        const SAMPLE = await plannerApi.sample();
+        const CLEANED = withoutUntouchedSamples(saved, SAMPLE.books);
+        return {
+            source: { ...saved, books: CLEANED.books },
+            removedPlaceholderBooks: CLEANED.removed > 0,
+        };
     }
-    return await plannerApi.sample();
+    const SAMPLE = await plannerApi.sample();
+    return {
+        source: { settings: SAMPLE.settings, books: [] },
+        removedPlaceholderBooks: false,
+    };
 }
 
 /**
@@ -226,10 +242,10 @@ function applyExperienceData(
 export async function applySavedPlannerState(
     saved: LoadedPlannerState | null | undefined,
     args: LoadStateArgs,
-): Promise<void> {
+): Promise<boolean> {
     const SAVED_RECORD = toSavedRecord(saved);
-    const SOURCE = await resolveInitialSource(args.plannerApi, saved);
-    applyLoadedData(saved, SOURCE, args);
+    const INITIAL = await resolveInitialSource(args.plannerApi, saved);
+    applyLoadedData(saved, INITIAL.source, args);
     const PREFERENCES = args.normalizePreferences(saved?.preferences ?? {});
     const FEATURE_FLAGS = args.normalizeFeatureFlags(
         readFeatureFlags(saved, SAVED_RECORD),
@@ -238,6 +254,7 @@ export async function applySavedPlannerState(
     args.setFeatureFlags(FEATURE_FLAGS);
     applyExperienceData(args, PREFERENCES, FEATURE_FLAGS);
     applySessionAndResultData(saved, args);
+    return INITIAL.removedPlaceholderBooks;
 }
 
 /**
@@ -250,8 +267,11 @@ export async function loadInitialData(args: LoadStateArgs): Promise<void> {
         const LOAD_RESULT = await args.plannerApi.loadState();
         const SAVED = LOAD_RESULT.state;
         reportLoadRecovery(LOAD_RESULT, args);
-        await applySavedPlannerState(SAVED, args);
-        args.onLoaded(SAVED, LOAD_RESULT);
+        const REMOVED_PLACEHOLDER_BOOKS = await applySavedPlannerState(
+            SAVED,
+            args,
+        );
+        args.onLoaded(SAVED, LOAD_RESULT, REMOVED_PLACEHOLDER_BOOKS);
     } catch (error) {
         const ErrorMessage = `Failed to load initial data. \n ${String(error)}`;
         args.setStatus(ErrorMessage, true);

@@ -242,6 +242,7 @@ export interface LoadStateArgs {
     onLoaded(
         saved: LoadedPlannerState | null | undefined,
         loadResult: PlannerStateLoadResult,
+        removedPlaceholderBooks: boolean,
     ): void;
     /** Planner API subset used for loading or sampling initial data. */
     plannerApi: Pick<PlannerApi, "loadState" | "sample">;
