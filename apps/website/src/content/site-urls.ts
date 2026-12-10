@@ -3,7 +3,7 @@
  */
 
 export const HOME_PAGE_URL = "./index.html";
-export const DEMO_PAGE_URL = "./demo.html";
+export const WEB_APP_URL = "https://app.readbartleby.com/";
 export const PERFORMANCE_PAGE_URL = "./performance.html";
 export const FEATURES_SECTION_URL = `${HOME_PAGE_URL}#features`;
 export const WORKFLOW_SECTION_URL = `${HOME_PAGE_URL}#workflow`;

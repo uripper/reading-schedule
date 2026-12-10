@@ -167,14 +167,14 @@ test("workflow renders one explicit knob for each visual control", () => {
     assert.equal(KNOB_COUNT, WORKFLOW_CONTROL_COUNT);
 });
 
-test("landing page links directly to the live browser demo", () => {
+test("landing page links directly to the web app", () => {
     const LANDING_MARKUP = renderSite(SITE_CONTENT, TEST_YEAR);
     assert.match(
         LANDING_MARKUP,
-        /href="\.\/demo\.html"[^>]*>Try Bartleby<\/a>/,
+        /href="https:\/\/app\.readbartleby\.com\/"[^>]*>Open in your browser<\/a>/,
     );
     assert.match(
         LANDING_MARKUP,
-        /class="nav-link" href="\.\/demo\.html">Demo ↗<\/a>/,
+        /class="nav-link" href="https:\/\/app\.readbartleby\.com\/">Open in your browser<\/a>/,
     );
 });
