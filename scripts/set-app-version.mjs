@@ -17,6 +17,7 @@ const JSON_VERSION_FILES = [
     "package.json",
     "apps/bartleby/package.json",
     "apps/bartleby/src-tauri/tauri.conf.json",
+    "apps/web/package.json",
     "apps/website/package.json",
     "packages/contracts/package.json",
     "packages/frontend/package.json",

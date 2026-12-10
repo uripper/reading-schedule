@@ -7,7 +7,7 @@ import type {
     HeroContent,
     WorkflowStep,
 } from "../types/site-content.ts";
-import { DEMO_PAGE_URL, DOWNLOAD_SECTION_URL } from "./site-urls.ts";
+import { DOWNLOAD_SECTION_URL, WEB_APP_URL } from "./site-urls.ts";
 
 export const FEATURE_ITEMS: readonly FeatureItem[] = [
     {
@@ -46,8 +46,8 @@ export const HERO_CONTENT: HeroContent = {
         variant: "primary",
     },
     secondaryAction: {
-        href: DEMO_PAGE_URL,
-        label: "Try Bartleby",
+        href: WEB_APP_URL,
+        label: "Open in your browser",
         variant: "ghost",
     },
 };

@@ -1,15 +1,12 @@
 mod cover_normalization;
-mod json_parse;
 mod json_store;
 mod legacy;
-mod migrations;
 pub(crate) mod paths;
 mod pre_workspace_backup;
 mod recovery;
 mod sqlite_store;
 #[cfg(test)]
 mod sqlite_store_tests;
-mod types;
 
 use std::fs;
 use std::path::Path;
@@ -18,17 +15,18 @@ use std::sync::Mutex;
 use serde_json::{Map, Value};
 use tauri::AppHandle;
 
-use crate::{app_paths, workspace_model};
+use crate::app_paths;
+pub(crate) use bartleby_core::state::LoadResult;
+use bartleby_core::state::{self as core_state, migrate_loaded_state, with_migration_warning};
+use bartleby_core::state::{
+    path_string, SOURCE_FRESH, WARNING_MIGRATED_JSON_TO_SQLITE, WARNING_STATE_RESET_FRESH,
+};
+use bartleby_core::workspace_model;
 pub use cover_normalization::{run_state_maintenance, StateMaintenanceResult};
 use json_store::{read_state_from_json, read_state_from_json_result, write_state_to_json};
-use migrations::{migrate_loaded_state, with_migration_warning};
 use paths::{json_state_backup_path, json_state_path, sqlite_state_path};
 pub use recovery::{recover_state_from_input_path, RecoverySummary};
 use sqlite_store::{read_state_from_sqlite, write_state_to_sqlite};
-pub(crate) use types::LoadResult;
-use types::{
-    path_string, SOURCE_FRESH, WARNING_MIGRATED_JSON_TO_SQLITE, WARNING_STATE_RESET_FRESH,
-};
 
 /// Serializes every read-modify-write of persisted state across Tauri commands.
 static STATE_WRITE_LOCK: Mutex<()> = Mutex::new(());
@@ -66,14 +64,12 @@ pub(crate) fn load_imported_state_value_from_directory(
     data_directory: &Path,
 ) -> Result<Value, String> {
     let load_result = imported_state_result(data_directory)?;
-    if !has_bootstrap_state(&load_result.state) {
-        return Err("Imported planner state is missing books or settings.".to_string());
-    }
+    bartleby_core::backup::verify_imported_state(&load_result.state)?;
     Ok(load_result.state)
 }
 
 pub(super) fn decorate_primary_json_migration(load_result: LoadResult) -> LoadResult {
-    if load_result.source != types::SOURCE_JSON_PRIMARY {
+    if load_result.source != core_state::SOURCE_JSON_PRIMARY {
         return load_result;
     }
     LoadResult {
@@ -218,7 +214,7 @@ fn rewrite_migrated_state_in_place(
 fn backup_before_rewrite(
     data_directory: &Path,
     legacy_state: &Value,
-    migration: &migrations::MigrationResult,
+    migration: &core_state::MigrationResult,
 ) -> Result<(), String> {
     if !migration.replaces_legacy_snapshot {
         return Ok(());
@@ -228,7 +224,7 @@ fn backup_before_rewrite(
 
 fn blocked_state_result(data_directory: &Path, error: String) -> LoadResult {
     LoadResult {
-        warning_code: Some(types::WARNING_STATE_WRITE_BLOCKED),
+        warning_code: Some(core_state::WARNING_STATE_WRITE_BLOCKED),
         warning_message: Some(format!(
             "Saved data was left untouched and changes will not be saved: {error}"
         )),
@@ -239,7 +235,7 @@ fn blocked_state_result(data_directory: &Path, error: String) -> LoadResult {
 /// Loads canonical state for a write, refusing when saved data must not be replaced.
 pub(crate) fn load_canonical_state_for_write(data_directory: &Path) -> Result<Value, String> {
     let load_result = load_canonical_state(data_directory);
-    if load_result.warning_code == Some(types::WARNING_STATE_WRITE_BLOCKED) {
+    if load_result.warning_code == Some(core_state::WARNING_STATE_WRITE_BLOCKED) {
         return Err(load_result.warning_message.unwrap_or_default());
     }
     Ok(load_result.state)

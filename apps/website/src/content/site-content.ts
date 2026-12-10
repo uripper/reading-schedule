@@ -10,13 +10,11 @@ import {
     WORKFLOW_STEPS,
 } from "./site-marketing.ts";
 import { NAV_ITEMS } from "./site-navigation.ts";
-import { ROADMAP_CONTENT } from "./site-roadmap.ts";
 
 export const SITE_CONTENT: SiteContent = {
     downloads: DOWNLOAD_CARDS,
     features: FEATURE_ITEMS,
     hero: HERO_CONTENT,
     navItems: NAV_ITEMS,
-    roadmap: ROADMAP_CONTENT,
     workflow: WORKFLOW_STEPS,
 };

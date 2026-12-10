@@ -37,24 +37,12 @@ export interface HeroContent {
     readonly secondaryAction?: ActionLink;
 }
 
-export interface RoadmapStage {
-    readonly highlightLabel?: "Here Now";
-    readonly items?: readonly string[];
-    readonly title: string;
-}
-
-export interface RoadmapContent {
-    readonly heading: string;
-    readonly stages: readonly RoadmapStage[];
-}
-
-export type SitePage = "landing" | "performance" | "roadmap";
+export type SitePage = "landing" | "performance";
 
 export interface SiteContent {
     readonly downloads: readonly DownloadCard[];
     readonly features: readonly FeatureItem[];
     readonly hero: HeroContent;
     readonly navItems: readonly NavItem[];
-    readonly roadmap: RoadmapContent;
     readonly workflow: readonly WorkflowStep[];
 }

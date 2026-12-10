@@ -9,7 +9,7 @@ use super::paths::{
     json_state_backup_path, json_state_path, sqlite_shm_path, sqlite_state_path, sqlite_wal_path,
 };
 use super::sqlite_store::{read_state_from_sqlite_path, write_state_to_sqlite};
-use crate::workspace_model;
+use bartleby_core::workspace_model;
 
 pub struct RecoveryCounts {
     pub books: usize,

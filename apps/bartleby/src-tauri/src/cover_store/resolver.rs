@@ -1,5 +1,6 @@
 //! Validates DNS results in the connection resolver, preventing DNS-check/connect races.
 use super::public_addresses::is_public_address;
+use bartleby_core::covers::COVER_NETWORK_TIMEOUT;
 use reqwest::dns::{Addrs, Name, Resolve, Resolving};
 use reqwest::Client;
 use std::error::Error;
@@ -8,7 +9,6 @@ use std::net::{SocketAddr, ToSocketAddrs};
 use std::sync::Arc;
 use std::time::Duration;
 
-pub(super) const COVER_NETWORK_TIMEOUT: Duration = Duration::from_secs(20);
 const COVER_CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 const DNS_RESOLUTION_PORT: u16 = 0;
 const BLOCKED_DESTINATION_MESSAGE: &str =
@@ -46,7 +46,7 @@ pub(super) fn cover_client() -> Result<Client, String> {
 
 /// Shares the production client configuration with deterministic resolver tests.
 fn client_with_resolver(resolver: CoverResolver) -> Result<Client, String> {
-    crate::https::client_builder()
+    bartleby_core::https::client_builder()
         .no_proxy()
         .redirect(reqwest::redirect::Policy::none())
         .dns_resolver(Arc::new(resolver))

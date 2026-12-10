@@ -1,6 +1,6 @@
 //! Regression coverage for guarded connection resolution, including redirect destinations.
 use super::{client_with_resolver, validate_addresses, CoverResolver};
-use crate::cover_store::remote::{parsed_http_cover_url, redirected_cover_url};
+use bartleby_core::covers::{parsed_http_cover_url, redirected_cover_url};
 use reqwest::dns::{Name, Resolve};
 use reqwest::header::HeaderValue;
 use std::io;

@@ -10,11 +10,11 @@ use crate::app_paths::canonical_cover_directory;
 use crate::data_archive::{export_archive_json_for_test, import_archive_json_for_test};
 use crate::state_store::paths::sqlite_state_path;
 use crate::state_store::{load_canonical_state_for_test, run_state_maintenance};
-use crate::workspace_model::{self, APP_STATE_VERSION, DEFAULT_WORKSPACE_ID};
 use crate::workspaces::test_support::{
     book, planner_snapshot, seed_two, stored_book, stored_state, TestDirectory,
     SECOND_WORKSPACE_NAME, TODAY,
 };
+use bartleby_core::workspace_model::{self, APP_STATE_VERSION, DEFAULT_WORKSPACE_ID};
 
 const SHA256_HEX_LENGTH: usize = 64;
 const ARCHIVE_FORMAT_VERSION: i64 = 1;

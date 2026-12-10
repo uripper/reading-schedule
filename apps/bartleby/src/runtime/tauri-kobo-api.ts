@@ -1,15 +1,14 @@
 /** Validates native Kobo progress before passing it to the shared renderer. */
 import type { KoboSnapshot } from "@reading-schedule/contracts";
-import { parseKoboSnapshot } from "@reading-schedule/contracts";
+import { HOST_COMMANDS, parseKoboSnapshot } from "@reading-schedule/contracts";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { TAURI_COMMANDS } from "./tauri-commands.ts";
 
 /** Reads an explicitly configured local database through the native adapter. */
 export async function readKoboProgress(
     databasePath: string,
 ): Promise<KoboSnapshot> {
-    const RESULT = await invoke<unknown>(TAURI_COMMANDS.koboReadProgress, {
+    const RESULT = await invoke<unknown>(HOST_COMMANDS.koboReadProgress, {
         databasePath,
     });
     return parseKoboSnapshot(RESULT);

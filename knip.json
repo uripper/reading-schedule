@@ -16,6 +16,15 @@
             },
             "project": ["src/*/*.ts", "!node_modules/**"]
         },
+        "apps/web": {
+            "entry": ["src/core-worker.ts", "scripts/*.mjs", "tests/*.mjs"],
+            "project": [
+                "src/**/*.ts",
+                "scripts/**/*.mjs",
+                "tests/**/*.mjs",
+                "!node_modules/**"
+            ]
+        },
         "apps/bartleby": {
             "entry": ["src/main.ts", "src/runtime/*.ts", "scripts/*.mjs"],
             "project": ["src/**/*.ts", "scripts/**/*.mjs", "!node_modules/**"]

@@ -3,9 +3,9 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::json_parse::parse_state_value;
 use super::paths::{json_state_backup_path, json_state_path, json_state_temp_path};
-use super::types::{
+use bartleby_core::state::parse_state_value;
+use bartleby_core::state::{
     path_string, LoadResult, SOURCE_JSON_BACKUP, SOURCE_JSON_PRIMARY, WARNING_RECOVERED_FROM_BACKUP,
 };
 
