@@ -115,7 +115,7 @@ function setLoadStatus(args: FinalizeInitialLoadArgs) {
         if (args.saved) {
             args.setStatus("Loaded saved data.");
         } else {
-            args.setStatus("Loaded sample data.");
+            args.setStatus("Ready to add your first book.");
         }
     }
 }

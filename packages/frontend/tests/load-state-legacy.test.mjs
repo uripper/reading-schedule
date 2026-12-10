@@ -191,3 +191,51 @@ test("loadInitialData restores legacy session/completion/result shapes", async (
     await loadInitialData(loadArgs(legacyLoadResult(), CAPTURE.hooks));
     assertLegacyLoadCaptured(CAPTURE.captured, LOGS);
 });
+
+test("a fresh library starts without the planner's sample books", async () => {
+    const BOOKS = [];
+    const ARGS = loadArgs(
+        { source: "fresh", state: null },
+        {
+            fillBooks: (books) => BOOKS.push(books),
+            plannerApi: {
+                loadState: () =>
+                    Promise.resolve({ source: "fresh", state: null }),
+                sample: () =>
+                    Promise.resolve({
+                        books: [{ book_id: "sample-001", title: "Ulysses" }],
+                        settings: { start_date: "2026-04-01" },
+                    }),
+            },
+        },
+    );
+    await loadInitialData(ARGS);
+    assert.deepEqual(BOOKS, [[]]);
+});
+
+test("saved untouched sample books are removed during startup", async () => {
+    const BOOKS = [];
+    const REMOVED = [];
+    const SAMPLE = {
+        book_id: "sample-001",
+        title: "Ulysses",
+        author: "James Joyce",
+    };
+    const LOAD_RESULT = {
+        source: "sqlite",
+        state: { books: [SAMPLE], settings: {} },
+    };
+    await loadInitialData(
+        loadArgs(LOAD_RESULT, {
+            fillBooks: (books) => BOOKS.push(books),
+            onLoaded: (_saved, _result, removed) => REMOVED.push(removed),
+            plannerApi: {
+                loadState: () => Promise.resolve(LOAD_RESULT),
+                sample: () =>
+                    Promise.resolve({ books: [SAMPLE], settings: {} }),
+            },
+        }),
+    );
+    assert.deepEqual(BOOKS, [[]]);
+    assert.deepEqual(REMOVED, [true]);
+});
