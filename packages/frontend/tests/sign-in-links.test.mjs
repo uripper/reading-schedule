@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createSignInLinks } from "../dist/account/sign-in-links.js";
 
-const LINK = "bartleby://auth/callback?state=one&code=first";
+const DESKTOP_CALLBACK = "bartleby://auth/callback";
+const LINK = `${DESKTOP_CALLBACK}?state=one&code=first`;
 
-function session() {
+function session(signInCallback = DESKTOP_CALLBACK) {
     const VALUES = new Map();
     const STORAGE = {
         getItem: (key) => VALUES.get(key) ?? null,
@@ -13,9 +14,13 @@ function session() {
     };
     const COMPLETED = [];
     const loadPage = () =>
-        createSignInLinks(async (url) => {
-            COMPLETED.push(url);
-        }, STORAGE);
+        createSignInLinks(
+            signInCallback,
+            async (url) => {
+                COMPLETED.push(url);
+            },
+            STORAGE,
+        );
     return { COMPLETED, loadPage };
 }
 
@@ -58,5 +63,24 @@ test("opening the same link again retries it", async () => {
 test("links for other purposes are ignored", async () => {
     const { COMPLETED, loadPage } = session();
     await loadPage().open("bartleby://elsewhere");
+    assert.deepEqual(COMPLETED, []);
+});
+
+test("a web link completes sign-in on the web", async () => {
+    const WEB_LINK =
+        "https://app.readbartleby.com/auth/callback?state=S&code=C";
+    const { COMPLETED, loadPage } = session(
+        "https://app.readbartleby.com/auth/callback",
+    );
+    await loadPage().resume(WEB_LINK);
+    assert.deepEqual(COMPLETED, [WEB_LINK]);
+});
+
+test("a link for another host's callback is ignored", async () => {
+    const { COMPLETED, loadPage } = session(
+        "https://app.readbartleby.com/auth/callback",
+    );
+    await loadPage().open(LINK);
+    await loadPage().open("https://app.readbartleby.com/auth/callbackx?code=C");
     assert.deepEqual(COMPLETED, []);
 });

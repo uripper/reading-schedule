@@ -40,6 +40,9 @@ struct WaitingChanges {
 pub struct AccountStatus {
     pub configured: bool,
     pub email: Option<String>,
+    /// The address sign-in links return to on this host; the frontend only hands the
+    /// core links that start with it.
+    pub sign_in_callback: String,
 }
 
 struct Running;
@@ -64,6 +67,7 @@ pub fn status(host: &impl Host) -> Result<AccountStatus, String> {
     Ok(AccountStatus {
         configured: SupabaseClient::configured().is_ok(),
         email: session.map(|session| session.email),
+        sign_in_callback: host.sign_in_callback().base.to_string(),
     })
 }
 

@@ -176,8 +176,12 @@ async function completeSignInLink(
     }
 }
 
-async function bindSignInLinks(account: AccountContext): Promise<void> {
+async function bindSignInLinks(
+    account: AccountContext,
+    signInCallback: string,
+): Promise<void> {
     const links = createSignInLinks(
+        signInCallback,
         (url) => completeSignInLink(url, account),
         globalThis.sessionStorage,
     );
@@ -237,7 +241,7 @@ export async function startAccountSync(
     bindGoogleSignIn(account);
     bindActions(account);
     const status = await refresh(account);
-    await bindSignInLinks(account);
+    await bindSignInLinks(account, status.signInCallback);
     if (status.email !== null) {
         globalThis.setTimeout(() => {
             sync(account).catch((error: unknown) => message(errorText(error)));

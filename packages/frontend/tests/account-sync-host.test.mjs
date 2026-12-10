@@ -21,7 +21,8 @@ function fakeDocument() {
     };
 }
 
-test("a sign-in link delivered to the host completes sign-in", async () => {
+/** Starts account sync on a fake host and delivers one link to it. */
+async function deliverLink({ atStartup, link, signInCallback }) {
     const PREVIOUS_DOCUMENT = globalThis.document;
     const PREVIOUS_STORAGE = Object.getOwnPropertyDescriptor(
         globalThis,
@@ -42,7 +43,7 @@ test("a sign-in link delivered to the host completes sign-in", async () => {
         invoke: async (command, args) => {
             CALLS.push([command, args]);
             if (command === "account_status") {
-                return { configured: true, email: null };
+                return { configured: true, email: null, signInCallback };
             }
             return null;
         },
@@ -53,7 +54,6 @@ test("a sign-in link delivered to the host completes sign-in", async () => {
         openUrl: async () => undefined,
         resolveCoverSrc: (src) => src ?? "",
     };
-    const LINK = "bartleby://auth/callback?state=one&code=first";
     const REAL_SET_INTERVAL = globalThis.setInterval;
     globalThis.setInterval = () => 0;
     try {
@@ -61,7 +61,7 @@ test("a sign-in link delivered to the host completes sign-in", async () => {
             applySyncedLibrary: async () => true,
             flushPendingChanges: async () => true,
         });
-        deliver(LINK);
+        deliver(link, atStartup);
         await new Promise((resolve) => setTimeout(resolve, 20));
     } finally {
         globalThis.setInterval = REAL_SET_INTERVAL;
@@ -74,8 +74,40 @@ test("a sign-in link delivered to the host completes sign-in", async () => {
             );
         }
     }
-    assert.deepEqual(
-        CALLS.find(([command]) => command === "account_complete_sign_in"),
+    return CALLS.filter(([command]) => command === "account_complete_sign_in");
+}
+
+const WEB_CALLBACK = "https://app.readbartleby.com/auth/callback";
+
+test("a sign-in link delivered to the desktop host completes sign-in", async () => {
+    const LINK = "bartleby://auth/callback?state=one&code=first";
+    const COMPLETIONS = await deliverLink({
+        atStartup: false,
+        link: LINK,
+        signInCallback: "bartleby://auth/callback",
+    });
+    assert.deepEqual(COMPLETIONS, [
         ["account_complete_sign_in", { url: LINK }],
-    );
+    ]);
+});
+
+test("the web page's own callback address completes sign-in at startup", async () => {
+    const LINK = `${WEB_CALLBACK}?state=S&code=C`;
+    const COMPLETIONS = await deliverLink({
+        atStartup: true,
+        link: LINK,
+        signInCallback: WEB_CALLBACK,
+    });
+    assert.deepEqual(COMPLETIONS, [
+        ["account_complete_sign_in", { url: LINK }],
+    ]);
+});
+
+test("a link for another host's callback is not completed", async () => {
+    const COMPLETIONS = await deliverLink({
+        atStartup: true,
+        link: "bartleby://auth/callback?state=S&code=C",
+        signInCallback: WEB_CALLBACK,
+    });
+    assert.deepEqual(COMPLETIONS, []);
 });

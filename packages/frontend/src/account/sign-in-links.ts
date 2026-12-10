@@ -1,5 +1,7 @@
-/** Decides which app links complete a sign-in, independent of the Tauri host. */
-const CALLBACK_PREFIX = "bartleby://auth/callback?";
+/**
+ * Decides which links complete a sign-in. The host's callback address comes from the
+ * core's account status; the core checks the link itself before using it.
+ */
 const HANDLED_LINK = "bartleby.handledSignInLink";
 
 export interface SignInLinks {
@@ -11,9 +13,11 @@ export interface SignInLinks {
 
 /** Session storage survives a page reload but not an app restart. */
 export function createSignInLinks(
+    signInCallback: string,
     complete: (url: string) => Promise<void>,
     storage: Pick<Storage, "getItem" | "setItem">,
 ): SignInLinks {
+    const CALLBACK_PREFIX = `${signInCallback}?`;
     let completing = false;
     async function open(url: string): Promise<void> {
         if (!url.startsWith(CALLBACK_PREFIX) || completing) {

@@ -5,8 +5,9 @@ use std::task::{Context, Poll, Waker};
 
 use serde_json::{json, Value};
 
+use super::auth_flow::SignInCallback;
 use super::base::SyncBase;
-use super::engine::{apply_changes, complete_sign_in, finish_sync};
+use super::engine::{apply_changes, complete_sign_in, finish_sync, status};
 use super::portable::cloud_state;
 use super::reconcile::{check_base_account, local_update, resolve, ResolveContext};
 use super::snapshot::encode_snapshot;
@@ -201,4 +202,20 @@ fn resaved_examples_do_not_return_after_taking_the_cloud_library() {
     let cloud = library(json!([{"book_id": "cloud", "title": "Cloud book"}]));
     let saved = local_update(&original, &latest, &cloud).unwrap().unwrap();
     assert_eq!(book_ids(&saved), ["cloud"]);
+}
+
+#[test]
+fn status_reports_the_hosts_sign_in_callback() {
+    let desktop = status(&MemoryHost::new(SignInCallback::DESKTOP)).unwrap();
+    let web = status(&MemoryHost::new(SignInCallback::WEB)).unwrap();
+
+    assert_eq!(desktop.sign_in_callback, "bartleby://auth/callback");
+    assert_eq!(
+        web.sign_in_callback,
+        "https://app.readbartleby.com/auth/callback"
+    );
+    assert_eq!(
+        serde_json::to_value(&web).unwrap()["signInCallback"],
+        "https://app.readbartleby.com/auth/callback"
+    );
 }
