@@ -129,6 +129,42 @@ layoutTest(
     },
 );
 
+/** Boxes of the Today fields, with the focus panel showing a book. */
+const TODAY_FIELD_BOXES = `(() => {
+        document.querySelector('#todayFocusPanel').classList.remove('is-empty');
+        const rect = (node) => {const r = node.getBoundingClientRect(); return {left:r.left, top:r.top, bottom:r.bottom};};
+        const PLANNED = document.querySelector('.today-planned');
+        return {
+            fields: [...document.querySelectorAll('.today-measures > *')].map(rect),
+            plannedLabel: rect(PLANNED.firstElementChild),
+            plannedValue: rect(PLANNED.querySelector('.field-figure')),
+        };
+    })()`;
+
+layoutTest(
+    "desktop reader: Planned time, Page reached, and Estimated to reach share one row, each value under its label",
+    async () => {
+        const RESULT = await measure("today", 1400, TODAY_FIELD_BOXES);
+        const [PLANNED, PAGE, ESTIMATE] = RESULT.fields;
+        const DETAILS = JSON.stringify(RESULT);
+        assert.equal(RESULT.fields.length, 3, DETAILS);
+        assert.ok(Math.abs(PLANNED.top - PAGE.top) <= 1, DETAILS);
+        assert.ok(Math.abs(PAGE.top - ESTIMATE.top) <= 1, DETAILS);
+        assert.ok(
+            PLANNED.left < PAGE.left && PAGE.left < ESTIMATE.left,
+            DETAILS,
+        );
+        assert.ok(
+            Math.abs(RESULT.plannedValue.left - RESULT.plannedLabel.left) <= 1,
+            DETAILS,
+        );
+        assert.ok(
+            RESULT.plannedValue.top >= RESULT.plannedLabel.bottom,
+            DETAILS,
+        );
+    },
+);
+
 layoutTest(
     "month planner: every calendar day retains a 44px target at 320px",
     async () => {

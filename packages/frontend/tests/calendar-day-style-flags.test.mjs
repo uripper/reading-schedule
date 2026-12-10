@@ -136,7 +136,7 @@ test("calendar day marks a book's finish", (context) => {
 
     assert.equal(
         markedDay({}, [{ finish: true }]).querySelector(".day-finish").title,
-        "Expected finish",
+        "Estimated finish",
     );
     assert.equal(
         markedDay({}, [{ finish: false }]).querySelector(".day-finish"),

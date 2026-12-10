@@ -32,11 +32,11 @@ import {
 } from "./sort.ts";
 
 export const SORT_OPTIONS: OptionDefinition[] = [
-    { label: "Estimated Finish", value: SORT_BY_ESTIMATED_FINISH },
+    { label: "Estimated finish", value: SORT_BY_ESTIMATED_FINISH },
     { label: "Title", value: SORT_BY_TITLE },
     { label: "Author", value: SORT_BY_AUTHOR },
     { label: "Pages", value: SORT_BY_PAGES_TOTAL },
-    { label: "Pages Read", value: SORT_BY_PAGES_READ },
+    { label: "Pages read", value: SORT_BY_PAGES_READ },
     { label: "Words", value: SORT_BY_WORDS_TOTAL },
     { label: "Progress", value: SORT_BY_PROGRESS },
     { label: "Priority", value: SORT_BY_PRIORITY },
@@ -47,8 +47,8 @@ export const SORT_OPTIONS: OptionDefinition[] = [
 
 export const GROUP_OPTIONS_BASE: OptionDefinition[] = [
     { label: "None", value: GROUP_BY_NONE },
-    { label: "Finish Date", value: GROUP_BY_FINISH_DATE },
-    { label: "Title Letter", value: GROUP_BY_TITLE_LETTER },
+    { label: "Estimated finish", value: GROUP_BY_FINISH_DATE },
+    { label: "Title letter", value: GROUP_BY_TITLE_LETTER },
     { label: "Author", value: GROUP_BY_AUTHOR },
 ];
 
@@ -79,7 +79,7 @@ export function groupOptionsForShelfFilter(
  */
 export function shelfFilterOptions(books: Book[]): OptionDefinition[] {
     const OPTIONS: OptionDefinition[] = [
-        { label: "All Shelves", value: SHELF_FILTER_ALL },
+        { label: "All shelves", value: SHELF_FILTER_ALL },
         { label: "Unshelved", value: SHELF_FILTER_UNSHELVED },
     ];
 
@@ -96,7 +96,7 @@ export function shelfFilterOptions(books: Book[]): OptionDefinition[] {
  */
 export function collectionFilterOptions(books: Book[]): OptionDefinition[] {
     const OPTIONS: OptionDefinition[] = [
-        { label: "All Collections", value: COLLECTION_FILTER_ALL },
+        { label: "All collections", value: COLLECTION_FILTER_ALL },
         { label: NO_COLLECTION_LABEL, value: COLLECTION_FILTER_NONE },
     ];
 

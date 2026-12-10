@@ -60,6 +60,6 @@ export function submitLookupQuery(args: LookupQueryArgs): void {
         return;
     }
     args.searchInput.setAttribute("aria-busy", "true");
-    args.metaEl.textContent = "Searching Open Library...";
+    args.metaEl.textContent = "Searching Open Library…";
     fetchLookupResults(args, QUERY);
 }

@@ -61,7 +61,7 @@ function assertValidationFailure(context, preventDefaultCalls) {
     assert.equal(context.submitCalls, 0);
     assert.equal(context.completeCalls, 0);
     assert.equal(context.saveButton.disabled, false);
-    assert.equal(context.saveButton.textContent, "Save Book");
+    assert.equal(context.saveButton.textContent, "Save book");
     assert.equal(
         context.submitError.textContent,
         "Enter estimated words or total pages.",
@@ -103,10 +103,10 @@ async function submitFailureDialog(context) {
 
 function assertSubmitFailure(context) {
     assert.equal(context.saveButton.disabled, false);
-    assert.equal(context.saveButton.textContent, "Save Book");
+    assert.equal(context.saveButton.textContent, "Save book");
     assert.equal(
         context.submitError.textContent,
-        "The book could not be saved. Try again or open Help/Logs for details",
+        "The book could not be saved. Try again or open Help and press Show logs for details",
     );
     assert.equal(context.titleInput.focusCalls, 0);
 }

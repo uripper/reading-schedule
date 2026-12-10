@@ -12,7 +12,7 @@ export function estimateLabelWithPages(snapshot: EstimateSnapshot): string {
     if (startPages === null || endPages === null) {
         return NO_ESTIMATE_LABEL;
     }
-    return `Estimated by end of this session: ${endPages} pages read (${snapshot.endPercent}% complete)`;
+    return `Estimated to reach page ${endPages} (${snapshot.endPercent}%)`;
 }
 
 /**
@@ -21,5 +21,5 @@ export function estimateLabelWithPages(snapshot: EstimateSnapshot): string {
  * @returns Formatted estimate label.
  */
 export function estimateLabelWithoutPages(snapshot: EstimateSnapshot): string {
-    return `Estimated by end of this session: ${snapshot.endPercent}% complete`;
+    return `Estimated to reach ${snapshot.endPercent}%`;
 }

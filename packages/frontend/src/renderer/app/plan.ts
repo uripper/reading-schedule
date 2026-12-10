@@ -238,11 +238,11 @@ function shouldIgnorePlanFailure(
  * @param announce - A function to announce a message to the user, with an optional politeness level.
  * @param onSuccess - A function that is called with the planner result data when the plan generation is successful.
  * @param statusGeneratingMessage - An optional custom message to display while the plan is being generated.
- * Defaults to "Generating plan...".
+ * Defaults to "Updating plan…".
  * @param statusSuccessMessage - An optional custom message to display when the plan generation is successful.
- * Defaults to "Plan generated.".
+ * Defaults to "Plan updated.".
  * @param successAnnouncement - An optional custom message to announce when the plan generation is successful.
- * Defaults to "Plan generated and schedule updated.".
+ * Defaults to "Plan updated.".
  */
 export async function runPlanGeneration(
     args: RunPlanGenerationArgs,

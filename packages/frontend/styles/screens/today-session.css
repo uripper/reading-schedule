@@ -27,7 +27,7 @@
 
 .today-measures {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: var(--app-space-4);
     margin-top: clamp(0.75rem, 1.8dvh, 2rem);
     font-size: var(--app-font-size-label);
@@ -38,15 +38,8 @@
     font-size: inherit;
 }
 
-:is(.today-position, .today-after) > .field-figure {
+:is(.today-planned, .today-position, .today-after) > .field-figure {
     margin-top: var(--app-space-1);
-}
-
-.today-planned {
-    display: flex;
-    grid-column: 1 / -1;
-    align-items: center;
-    justify-content: space-between;
 }
 
 .today-measures input {
@@ -134,18 +127,9 @@
         margin-top: var(--app-space-3);
     }
 
-    .today-planned {
-        display: block;
-        grid-column: auto;
-    }
-
     .today-measures input {
         width: 3.5rem;
         min-height: var(--app-size-target);
-    }
-
-    .today-planned > .field-figure {
-        margin-top: var(--app-space-1);
     }
 
     .today-position input {

@@ -69,7 +69,7 @@ function readingDetails(link: SyncRecord): HTMLDivElement {
 async function unlink(bookId: string, link: SyncRecord): Promise<void> {
     const FLOW = configuredFlow;
     if (FLOW === null) {
-        throw new Error("Sync is not available on this device.");
+        throw new Error("E-reader sync is not available on this device.");
     }
     if (!(await FLOW.confirm(link))) {
         return;
@@ -119,7 +119,7 @@ function panelContent(book: Book | null, status: HTMLElement): HTMLElement {
     DETAILS.open = !book?.sync_links?.length || status.textContent !== "";
     const SUMMARY = syncElement("summary");
     SUMMARY.className = "book-section-toggle";
-    SUMMARY.append(syncElement("h3", "Synced sources"));
+    SUMMARY.append(syncElement("h3", "E-reader links"));
     DETAILS.append(SUMMARY, sourceList(book, status));
     return DETAILS;
 }
@@ -137,7 +137,7 @@ function sourceList(book: Book | null, status: HTMLElement): HTMLElement {
 }
 
 function emptyState(): HTMLParagraphElement {
-    const EMPTY = syncElement("p", "No synced sources");
+    const EMPTY = syncElement("p", "No e-reader links");
     EMPTY.className = "empty";
     return EMPTY;
 }

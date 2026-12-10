@@ -186,7 +186,7 @@ test("groupsForEstimatedFinish orders active sections before read and dropped", 
     const GROUPS = groupsForEstimatedFinish(SORTED_BOOKS);
     assert.deepEqual(
         GROUPS.map((group) => group.label),
-        ["In Progress / To Read", "Read", "Dropped"],
+        ["In progress / To read", "Read", "Dropped"],
     );
     assert.deepEqual(
         GROUPS.map((group) => group.books.map((book) => book.book_id)),

@@ -56,7 +56,7 @@ test("renderTrackState offers only the Add Book tile when Today has no books", (
                 ADD_BOOK.getAttribute("aria-label"),
                 "Add book to Today",
             );
-            assert.equal(ADD_BOOK.children.at(-1).textContent, "Add Book");
+            assert.equal(ADD_BOOK.children.at(-1).textContent, "Add book");
         });
     } finally {
         DOM.restore();

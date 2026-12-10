@@ -82,7 +82,7 @@ test("source cards start collapsed on every book opening", (t) => {
     assert.equal(DETAILS.open, false);
     assert.equal(
         DETAILS.querySelector("summary").querySelector("h3").textContent,
-        "Synced sources",
+        "E-reader links",
     );
     DETAILS.open = true;
     renderSyncLinks(STATE.books[0]);
@@ -120,7 +120,7 @@ test("new and bulk forms hide synced sources, and unlinked books show the empty 
     assert.equal(panel().hidden, false);
     const DETAILS = panel().querySelector("details");
     assert.equal(DETAILS.open, true);
-    assert.equal(DETAILS.querySelector("p").textContent, "No synced sources");
+    assert.equal(DETAILS.querySelector("p").textContent, "No e-reader links");
 });
 
 test("unlinking removes one device's link and keeps the book and its history", async (t) => {

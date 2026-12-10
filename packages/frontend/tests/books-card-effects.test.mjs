@@ -58,7 +58,7 @@ test("a cover without an image says that it can be added", (t) => {
     const BOOK = { author: "James Joyce", book_id: "u", status: "to_read" };
     assert.equal(
         coverButtonForBook(BOOK, "Ulysses").getAttribute("aria-label"),
-        "Ulysses. Click to Add Cover",
+        "Ulysses. Click to add cover",
     );
 });
 

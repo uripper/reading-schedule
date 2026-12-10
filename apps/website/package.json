@@ -20,5 +20,5 @@
         "typecheck": "pnpm --dir ../.. exec tsc -p apps/website/tsconfig.json --noEmit"
     },
     "type": "module",
-    "version": "0.5.1-alpha"
+    "version": "0.5.2-alpha"
 }

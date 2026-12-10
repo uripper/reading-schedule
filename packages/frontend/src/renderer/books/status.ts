@@ -146,7 +146,7 @@ export function statusFilterOptions(): Array<{
     label: string;
 }> {
     const OPTIONS: Array<{ value: BookStatusFilter; label: string }> = [
-        { label: "All Statuses", value: BOOK_STATUS_FILTER_ALL },
+        { label: "All statuses", value: BOOK_STATUS_FILTER_ALL },
     ];
 
     for (const OPTION of statusOptions()) {

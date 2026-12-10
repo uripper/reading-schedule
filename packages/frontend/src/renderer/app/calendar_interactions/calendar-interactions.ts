@@ -82,7 +82,7 @@ function completionStatusText(
     if (completed) {
         return `Marked "${title}" complete on ${date}.`;
     }
-    return `Marked "${title}" incomplete on ${date}.`;
+    return `Reopened "${title}" on ${date}.`;
 }
 
 const IS_COMPLETED = (

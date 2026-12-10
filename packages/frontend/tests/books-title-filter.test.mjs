@@ -77,7 +77,7 @@ test("keyword search shows a short placeholder and a hint listing searchable fie
         const HINT = TOOLBAR.querySelector(".hint-dot");
         assert.equal(
             titleFilterInput.placeholder,
-            "Search title, author, etc...",
+            "Search title, author, and more",
         );
         assert.ok(HINT);
         for (const FIELD of [

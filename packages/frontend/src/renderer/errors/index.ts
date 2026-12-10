@@ -6,11 +6,11 @@ import { el } from "../dom.ts";
 export const SAVE_FAILURE_MESSAGE =
     "Your changes could not be saved. Please try again.";
 export const PLAN_FAILURE_MESSAGE =
-    "The plan could not be generated. Try again or open Help/Logs for details.";
+    "The plan could not be generated. Try again or open Help and press Show logs for details.";
 export const BOOK_SAVE_FAILURE_MESSAGE =
-    "The book could not be saved. Try again or open Help/Logs for details";
+    "The book could not be saved. Try again or open Help and press Show logs for details";
 const RETRY_SAVE_LABEL = "Retry save";
-const HELP_LOGS_LABEL = "Help/Logs";
+const HELP_LABEL = "Help";
 
 /** Creates an initially empty alert without moving keyboard focus. */
 export function createErrorMessage(): HTMLParagraphElement {
@@ -54,7 +54,7 @@ export function createErrorHelpButton(): HTMLButtonElement {
     const BUTTON = document.createElement("button");
     BUTTON.className = "btn critical-error-help";
     BUTTON.type = "button";
-    BUTTON.textContent = HELP_LOGS_LABEL;
+    BUTTON.textContent = HELP_LABEL;
     BUTTON.onclick = (): void => {
         el<HTMLButtonElement>("helpBtn").click();
     };

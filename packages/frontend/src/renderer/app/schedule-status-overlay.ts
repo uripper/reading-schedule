@@ -3,9 +3,9 @@ const HIDE_DELAY_MS = 3000;
 const FADE_DURATION_MS = 220;
 
 const MODE_CLASSES = ["is-updating", "is-updated", "is-failed", "is-hiding"];
-const STATUS_FAILED_TEXT = "Schedule Update Failed";
-const STATUS_UPDATED_TEXT = "Schedule Updated";
-const STATUS_UPDATING_TEXT = "Updating Schedule";
+const STATUS_FAILED_TEXT = "Plan update failed";
+const STATUS_UPDATED_TEXT = "Plan updated";
+const STATUS_UPDATING_TEXT = "Updating plan";
 
 interface OverlayNodes {
     icon: HTMLElement;

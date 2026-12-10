@@ -211,7 +211,7 @@ function renderFilteredEmptyState(args: RenderBooksControllerArgs): void {
     const BUTTON = document.createElement("button");
     BUTTON.type = "button";
     BUTTON.className = "btn";
-    BUTTON.textContent = "Clear Filters";
+    BUTTON.textContent = "Clear filters";
     BUTTON.onclick = () => {
         clearBookFilters(args.refs, args.viewState);
         args.rerender();

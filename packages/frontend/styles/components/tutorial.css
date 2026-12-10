@@ -1,0 +1,69 @@
+/*
+ * Tour: a dialog opened without a scrim, pinned to a corner so the screen it
+ * describes stays in view and usable. The control a step describes wears the
+ * focus ring.
+ */
+.tutorial {
+    --dialog-width: 26rem;
+
+    position: fixed;
+    inset-block: auto calc(var(--app-space-6) + env(safe-area-inset-bottom));
+    inset-inline: auto max(var(--app-gutter), env(safe-area-inset-right));
+    z-index: 200;
+    margin: 0;
+}
+
+/* Other corners, used when the usual one would hide what the reader needs. */
+.tutorial[data-corner="bottom-start"] {
+    inset-inline: max(var(--app-gutter), env(safe-area-inset-left)) auto;
+}
+
+.tutorial[data-corner="top-start"] {
+    inset-inline: max(var(--app-gutter), env(safe-area-inset-left)) auto;
+}
+
+.tutorial:is([data-corner="top-end"], [data-corner="top-start"]) {
+    inset-block: calc(
+            var(--app-size-header) + env(safe-area-inset-top) +
+                var(--app-space-4)
+        )
+        auto;
+}
+
+/* Out of the way while the field in use has nowhere else to be. */
+.tutorial.is-tucked {
+    visibility: hidden;
+}
+
+.tutorial .dialog-header > .hint-text {
+    flex: none;
+}
+
+.tutorial .dialog-body > p {
+    line-height: var(--app-leading-body);
+}
+
+.tutorial .dialog-actions > .btn-quiet {
+    margin-inline-end: auto;
+}
+
+.is-tutorial-target {
+    outline: var(--app-focus-ring);
+    outline-offset: var(--app-focus-offset);
+}
+
+@media (width <= 920px) {
+    .tutorial {
+        inset-block-end: calc(
+            var(--app-size-nav) + env(safe-area-inset-bottom) +
+                var(--app-space-4)
+        );
+        width: auto;
+        max-height: 50dvh;
+    }
+
+    .tutorial,
+    .tutorial:is([data-corner="bottom-start"], [data-corner="top-start"]) {
+        inset-inline: var(--app-space-4);
+    }
+}

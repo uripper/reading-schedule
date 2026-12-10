@@ -5,7 +5,7 @@ import { navigateToEstimatedFinishDate } from "./estimated_finish_navigation.ts"
 const ESTIMATED_FINISH_BUTTON_CLASS = "book-estimated-finish-btn";
 const FINISHED_BUTTON_CLASS = "book-finished-btn";
 const AFTER_LINK_BUTTON_CLASS = "book-after-link-btn";
-const ESTIMATED_FINISH_LABEL = "Est. Finish";
+const ESTIMATED_FINISH_LABEL = "Est. finish";
 const FINISHED_LABEL = "Finished";
 const OPEN_IN_SCHEDULE_TITLE = "Open in schedule";
 const DATE_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/u;

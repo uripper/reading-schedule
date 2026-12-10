@@ -115,10 +115,7 @@ test("estimateProgressLabel includes incomplete current-day sessions for future 
         state: SCENARIO.state,
     });
 
-    assert.equal(
-        LABEL,
-        "Estimated by end of this session: 300 pages read (75% complete)",
-    );
+    assert.equal(LABEL, "Estimated to reach page 300 (75%)");
 });
 
 test("estimateProgressLabel ignores completed current-day sessions for future estimates", () => {
@@ -132,10 +129,7 @@ test("estimateProgressLabel ignores completed current-day sessions for future es
         state: SCENARIO.state,
     });
 
-    assert.equal(
-        LABEL,
-        "Estimated by end of this session: 200 pages read (50% complete)",
-    );
+    assert.equal(LABEL, "Estimated to reach page 200 (50%)");
 });
 
 test("estimateProgressLabel ignores completed pre-target sessions even when date is after local today", () => {
@@ -149,10 +143,7 @@ test("estimateProgressLabel ignores completed pre-target sessions even when date
         state: SCENARIO.state,
     });
 
-    assert.equal(
-        LABEL,
-        "Estimated by end of this session: 200 pages read (50% complete)",
-    );
+    assert.equal(LABEL, "Estimated to reach page 200 (50%)");
 });
 
 test("estimateProgressLabel uses current progress for completed current-day session", () => {
@@ -170,10 +161,7 @@ test("estimateProgressLabel uses current progress for completed current-day sess
         state: STATE,
     });
 
-    assert.equal(
-        LABEL,
-        "Estimated by end of this session: 160 pages read (40% complete)",
-    );
+    assert.equal(LABEL, "Estimated to reach page 160 (40%)");
 });
 
 test("estimateProgressLabel projects end-of-session pages for incomplete current-day session", () => {
@@ -191,10 +179,7 @@ test("estimateProgressLabel projects end-of-session pages for incomplete current
         state: STATE,
     });
 
-    assert.equal(
-        LABEL,
-        "Estimated by end of this session: 200 pages read (50% complete)",
-    );
+    assert.equal(LABEL, "Estimated to reach page 200 (50%)");
 });
 
 test("estimateProgressLabel prefers scheduler remaining words over live progress percent", () => {
@@ -216,10 +201,7 @@ test("estimateProgressLabel prefers scheduler remaining words over live progress
         state: STATE,
     });
 
-    assert.equal(
-        LABEL,
-        "Estimated by end of this session: 300 pages read (75% complete)",
-    );
+    assert.equal(LABEL, "Estimated to reach page 300 (75%)");
 });
 
 test("estimateProgressLabel shows finish rows as 100 percent complete", () => {
@@ -242,8 +224,5 @@ test("estimateProgressLabel shows finish rows as 100 percent complete", () => {
         state: STATE,
     });
 
-    assert.equal(
-        LABEL,
-        "Estimated by end of this session: 740 pages read (100% complete)",
-    );
+    assert.equal(LABEL, "Estimated to reach page 740 (100%)");
 });

@@ -108,7 +108,7 @@ test("runPlanGeneration ignores stale success results", async () => {
 
     assert.equal(applied, 0);
     assert.deepEqual(Statuses, [
-        { message: "Generating plan...", phase: "loading" },
+        { message: "Updating plan…", phase: "loading" },
     ]);
 });
 
@@ -128,7 +128,7 @@ test("runPlanGeneration surfaces incomplete plans as errors", async () => {
     assert.deepEqual(Statuses, [
         {
             isError: false,
-            message: "Generating plan...",
+            message: "Updating plan…",
             phase: "loading",
         },
         {
@@ -164,7 +164,7 @@ test("runPlanGeneration ignores superseded planner errors", async () => {
     assert.deepEqual(Statuses, [
         {
             isError: false,
-            message: "Generating plan...",
+            message: "Updating plan…",
             phase: "loading",
         },
     ]);
@@ -233,16 +233,16 @@ test("schedule status overlay is nonblocking and keeps the live region separate"
         const OVERLAY = createScheduleStatusOverlay(HARNESS.document);
         const SET_STATUS = createStatusSetter(STATUS, () => undefined, OVERLAY);
 
-        SET_STATUS("Updating Schedule", false, "loading");
+        SET_STATUS("Updating plan", false, "loading");
         const ROOT = HARNESS.document.getElementById("scheduleStatusOverlay");
         const TEXT = ROOT.querySelector(".schedule-status-overlay-text");
-        assert.equal(STATUS.textContent, "Updating Schedule");
+        assert.equal(STATUS.textContent, "Updating plan");
         assert.equal(ROOT.attributes.get("aria-hidden"), "true");
         assert.equal(ROOT.hidden, false);
-        assert.equal(TEXT.textContent, "Updating Schedule");
+        assert.equal(TEXT.textContent, "Updating plan");
 
-        SET_STATUS("Schedule Updated", false, "success");
-        assert.equal(TEXT.textContent, "Schedule Updated");
+        SET_STATUS("Plan updated", false, "success");
+        assert.equal(TEXT.textContent, "Plan updated");
         assert.equal(TIMEOUTS.timers[0].delay, 3000);
         TIMEOUTS.timers[0].callback();
         assert.equal(ROOT.classList.contains("is-hiding"), true);

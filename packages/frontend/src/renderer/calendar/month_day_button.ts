@@ -10,7 +10,7 @@ import { WEEKDAY_LABELS } from "./constants.ts";
 
 const DEADLINE_LABEL = "Deadline";
 const DONE_LABEL = "Completed";
-const EXPECTED_FINISH_LABEL = "Expected finish";
+const EXPECTED_FINISH_LABEL = "Estimated finish";
 const FINISHED_LABEL = "Finished";
 const FULL_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
     weekday: "long",

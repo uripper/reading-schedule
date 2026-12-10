@@ -20,7 +20,7 @@ import {
     workspaceInfoText,
 } from "./workspace-settings-model.ts";
 
-const DELETE_TITLE = "Delete Workspace";
+const DELETE_TITLE = "Delete workspace";
 const HISTORY_NOTE =
     "Its reading history (sessions, completed sessions, and stats) is removed.";
 const CANCELLED: WorkspaceDeleteChoice = { kind: "cancel" };
@@ -42,8 +42,8 @@ async function confirmMoveBooks(
     destination: WorkspaceSummary,
 ): Promise<boolean> {
     return await confirmAction({
-        cancelLabel: "Do Not Move",
-        confirmLabel: "Move Books and Delete",
+        cancelLabel: "Do not move",
+        confirmLabel: "Move books and delete",
         confirmStyle: "danger",
         message: `Move the books of "${workspace.name}" (${workspaceInfoText(workspace)}) to "${destination.name}" before deleting it? Moved books keep their progress.`,
         title: DELETE_TITLE,

@@ -84,10 +84,10 @@ export function finalizedPercentDraftText(valueRaw: string): string {
 /** Returns the validation error for committed percentage text. */
 function percentValueError(valueText: string, parsed: number): string {
     if (parsed < MIN_PROGRESS_PERCENT || parsed > MAX_PROGRESS_PERCENT) {
-        return "Complete % must be between 0 and 100.";
+        return "% reached must be between 0 and 100.";
     }
     if (!(VALID_DECIMAL_PATTERN.test(valueText) && Number.isFinite(parsed))) {
-        return "Complete % must be a number.";
+        return "% reached must be a number.";
     }
     return EMPTY_TEXT;
 }

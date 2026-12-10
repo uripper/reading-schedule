@@ -119,7 +119,7 @@ export function bookFacts(
     const FACTS: BookFact[] = [];
     const DUE = dueText(book, options.finishDate);
     if (DUE !== null) {
-        FACTS.push({ label: "Due", value: DUE });
+        FACTS.push({ label: "Deadline", value: DUE });
     }
     if (options.showShelfMeta === true) {
         FACTS.push({ label: "Shelf", value: shelfLabelForBook(book) });

@@ -7,10 +7,10 @@ import {
 } from "./mass-edit-buttons.ts";
 import { publishMassEditSelection } from "./mass-edit-selection.ts";
 
-const ADD_VISIBLE_LABEL_SINGLE = "Add 1 Book";
-const SELECTED_LABEL_SINGLE = "Edit 1 Book";
-const INACTIVE_LABEL = "Mass Edit";
-const ACTIVE_LABEL = "Cancel Mass Edit";
+const ADD_VISIBLE_LABEL_SINGLE = "Add 1 book";
+const SELECTED_LABEL_SINGLE = "Edit 1 book";
+const INACTIVE_LABEL = "Mass edit";
+const ACTIVE_LABEL = "Cancel mass edit";
 
 interface MassEditState {
     active: boolean;
@@ -50,14 +50,14 @@ function editLabel(count: number): string {
     if (count === 1) {
         return SELECTED_LABEL_SINGLE;
     }
-    return `Edit ${count} Books`;
+    return `Edit ${count} books`;
 }
 
 function addVisibleLabel(count: number): string {
     if (count === 1) {
         return ADD_VISIBLE_LABEL_SINGLE;
     }
-    return `Add ${count} Books`;
+    return `Add ${count} books`;
 }
 
 function allVisibleBooksSelected(state: MassEditState): boolean {

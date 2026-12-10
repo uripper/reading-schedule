@@ -40,9 +40,9 @@ export function statusLabel(status: BookStatus): string {
         return "Dropped";
     }
     if (status === BOOK_STATUS_IN_PROGRESS) {
-        return "In Progress";
+        return "In progress";
     }
-    return "To Read";
+    return "To read";
 }
 
 /**

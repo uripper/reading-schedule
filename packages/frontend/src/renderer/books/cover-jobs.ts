@@ -89,7 +89,7 @@ export class BookCoverJobs {
         }
     }
 
-    /** Reports recoverable failures through the existing Help/Logs surface. */
+    /** Reports recoverable failures through the logs in Help. */
     private reportFailure(expected: Book, error: unknown): void {
         if (this.jobs.get(expected.book_id) !== expected) {
             return;

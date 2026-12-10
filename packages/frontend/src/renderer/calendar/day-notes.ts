@@ -35,7 +35,7 @@ function note(
 export function dayNotesBlock(notes: DayNotes): HTMLElement[] {
     const NOTES = [
         ...note("icon-circle-check", "Finished", notes.finished),
-        ...note("icon-book-check", "Expected finish", notes.expected),
+        ...note("icon-book-check", "Estimated finish", notes.expected),
         ...note("icon-flag", "Deadline", notes.deadlines),
     ];
     if (NOTES.length === 0) {

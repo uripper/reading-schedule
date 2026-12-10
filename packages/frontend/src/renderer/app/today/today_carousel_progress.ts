@@ -241,7 +241,7 @@ export function normalizedPagesValue(options: NormalizedPagesValueOptions): {
     }
     const PARSED = parseOptionalNumber(options.pagesText);
     if (PARSED === null) {
-        return invalidPagesValue("Pages Read must be a number.");
+        return invalidPagesValue("Page reached must be a number.");
     }
     return validatedPagesValue(roundedPages(PARSED), options.pagesTotal);
 }
@@ -265,10 +265,10 @@ function invalidPagesValue(error: string): {
 
 function pagesValueError(pages: number, pagesTotal: number | null): string {
     if (pages < MIN_PROGRESS) {
-        return "Pages Read cannot be negative.";
+        return "Page reached cannot be negative.";
     }
     if (pagesTotal !== null && pages > roundedPages(pagesTotal)) {
-        return "Pages Read cannot exceed total pages.";
+        return "Page reached cannot be more than the book's total pages.";
     }
     return EMPTY_TEXT;
 }

@@ -64,7 +64,7 @@ export function finishTimeline(snapshot: StatsSnapshot): HTMLElement {
     article.className = "item stats-timeline";
     const heading = document.createElement("h2");
     heading.className = "section-title";
-    heading.textContent = `Finish Timeline ${snapshot.year}`;
+    heading.textContent = `Finish timeline ${snapshot.year}`;
     const chart = document.createElement("div");
     chart.className = "timeline-chart";
     const bars = monthBars(snapshot.monthlyFinishes, snapshot.monthlyFinished);

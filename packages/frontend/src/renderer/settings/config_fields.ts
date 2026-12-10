@@ -3,21 +3,21 @@ import type { FieldDefinition, FieldGroupName } from "../../types/types.ts";
 export const FIELDS: Record<FieldGroupName, FieldDefinition[]> = {
     display: [
         {
-            hint: "Toggles the words/estimate row shown under reading progress.",
+            hint: "Shows the word estimate under reading progress.",
             id: "books_show_word_count",
-            label: "Show word counts in Books cards",
+            label: "Show word counts on Library cards",
             type: "checkbox",
         },
         {
-            hint: "Shows or hides the dependency note for blocked books.",
+            hint: "Shows which book each book waits for (After: …).",
             id: "books_show_blocker_meta",
-            label: "Show blocker metadata (After: ...)",
+            label: "Show After Book on Library cards",
             type: "checkbox",
         },
         {
-            hint: "Shows or hides each book's shelf label in card metadata.",
+            hint: "Shows each book's shelf (Shelf: …).",
             id: "books_show_shelf_meta",
-            label: "Show shelf metadata (Shelf: ...)",
+            label: "Show shelf on Library cards",
             type: "checkbox",
         },
     ],

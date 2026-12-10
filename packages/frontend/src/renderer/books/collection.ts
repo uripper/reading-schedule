@@ -8,7 +8,7 @@ import type { Book } from "../../types/types.ts";
 export const COLLECTION_FILTER_ALL = "__all_collections__";
 /** Filter value that shows only books outside every collection; reserved. */
 export const COLLECTION_FILTER_NONE = "__no_collection__";
-export const NO_COLLECTION_LABEL = "No Collection";
+export const NO_COLLECTION_LABEL = "No collection";
 const RESERVED_COLLECTION_NAMES = [
     COLLECTION_FILTER_ALL,
     COLLECTION_FILTER_NONE,

@@ -4,7 +4,7 @@ import { bookArtworkIdentity } from "../books/book-artwork-identity.ts";
 import { bookCoverSrc } from "../books/model-normalize.ts";
 import { sortedManualBooks } from "./details_manual_add_helpers.ts";
 
-const ADD_BOOK_BUTTON_TEXT = "Add Book";
+const ADD_BOOK_BUTTON_TEXT = "Add book";
 const EMPTY_LIBRARY_TEXT = "Add a book first.";
 const FULL_DAY_TEXT = "All books are already on this day.";
 const FALLBACK_MINUTES = 10;

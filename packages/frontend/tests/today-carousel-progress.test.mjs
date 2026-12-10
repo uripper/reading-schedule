@@ -130,5 +130,5 @@ test("committed percentage validation accepts commas and rejects malformed decim
     });
 
     assert.deepEqual(COMMA, { error: "", value: 12.6 });
-    assert.match(MALFORMED.error, /must be a number/i);
+    assert.equal(MALFORMED.error, "% reached must be a number.");
 });

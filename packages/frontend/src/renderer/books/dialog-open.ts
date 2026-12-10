@@ -109,9 +109,9 @@ function applyDialogBookState(args: {
     const SINGLE_BOOK = singleBook(args.book, args.bulkBooks);
     renderSyncLinks(SINGLE_BOOK);
     syncSeriesPriority(FORM_REFS, SINGLE_BOOK, args.allBooks);
-    FORM_REFS.dialogTitle.textContent = "Add Book";
+    FORM_REFS.dialogTitle.textContent = "Add book";
     if (args.bulkBooks.length > 0) {
-        FORM_REFS.dialogTitle.textContent = `Edit ${args.bulkBooks.length} Books`;
+        FORM_REFS.dialogTitle.textContent = `Edit ${args.bulkBooks.length} books`;
         fillBulkEditForm(FORM_REFS, args.bulkBooks, args.allBooks);
         return;
     }
@@ -120,7 +120,7 @@ function applyDialogBookState(args: {
         return;
     }
     if (args.book !== null) {
-        FORM_REFS.dialogTitle.textContent = "Edit Book";
+        FORM_REFS.dialogTitle.textContent = "Edit book";
     }
     fillForm(FORM_REFS, BOOK);
 }

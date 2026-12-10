@@ -101,7 +101,7 @@ test("an unexpected retry exception leaves an actionable error", async () => {
     }
 });
 
-test("Help/Logs invokes the existing dialog action without submitting a form", () => {
+test("Help invokes the existing dialog action without submitting a form", () => {
     const DOM = installFakeDom();
     try {
         const FLOW = recovery(DOM);
@@ -114,7 +114,7 @@ test("Help/Logs invokes the existing dialog action without submitting a form", (
         FLOW.help.click();
         assert.equal(opens, 1);
         assert.equal(FLOW.help.type, "button");
-        assert.equal(FLOW.help.textContent, "Help/Logs");
+        assert.equal(FLOW.help.textContent, "Help");
         assert.equal(FLOW.retry.textContent, "Retry save");
     } finally {
         DOM.restore();

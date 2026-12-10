@@ -12,7 +12,7 @@ import {
 
 const STATUS_GROUPS: StatusGroupDefinition[] = [
     {
-        label: "In Progress / To Read",
+        label: "In progress / To read",
         statuses: [BOOK_STATUS_IN_PROGRESS, BOOK_STATUS_TO_READ],
     },
     { label: "Read", statuses: [BOOK_STATUS_READ] },

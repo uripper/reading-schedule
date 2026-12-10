@@ -37,7 +37,7 @@ export async function confirmSyncUnlink(link: SyncRecord): Promise<boolean> {
         confirmLabel: "Unlink",
         confirmStyle: "danger",
         message: `Unlink “${syncRecordName(link)}” from ${syncSourceLabel(link)}?`,
-        title: "Unlink synced source?",
+        title: "Unlink e-reader book?",
         warning:
             "Bartleby keeps this book, its reading history, and other links. The source book can be matched again in a later sync review.",
     });

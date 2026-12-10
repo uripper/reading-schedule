@@ -91,7 +91,7 @@ export function sortRowsByDateAndSession<T extends SortableRow>(
  */
 export function monthLabel(key: string): string {
     if (!key) {
-        return "No Schedule";
+        return "No schedule";
     }
     const PARTS = key.split("-");
     const YEAR = Number(PARTS[0]);

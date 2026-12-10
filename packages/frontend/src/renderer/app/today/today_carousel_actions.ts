@@ -210,14 +210,14 @@ export function parseMinutesInput(minutesText: string): {
     const PARSED = parseOptionalNumber(minutesText);
     if (PARSED === null) {
         return {
-            error: "Planned Minutes must be a number.",
+            error: "Planned time must be a number of minutes.",
             minutes: null,
         };
     }
     const MINUTES = Math.round(PARSED);
     if (MINUTES < MIN_MINUTES) {
         return {
-            error: "Planned Minutes must be at least 1.",
+            error: "Planned time must be at least 1 minute.",
             minutes: null,
         };
     }
