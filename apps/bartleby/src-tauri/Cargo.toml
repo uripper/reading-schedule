@@ -21,6 +21,7 @@ crate-type = ["rlib", "cdylib", "staticlib"]
 tauri-build = { version = "2.6.3", features = [] }
 
 [dependencies]
+bartleby_core = { path = "../../../packages/core" }
 bartleby_planner = { path = "../../../packages/planner" }
 base64 = "0.22.1"
 chrono = { version = "0.4.45", features = ["clock"] }
@@ -52,6 +53,7 @@ tauri-plugin-fs = "=2.5.2"
 webpki-root-certs = "1.0.9"
 
 [dev-dependencies]
+bartleby_core = { path = "../../../packages/core", features = ["test-support"] }
 webpki-root-certs = "1.0.9"
 
 # Debug data was most of what a build wrote to disk. This keeps file and line

@@ -2,7 +2,8 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::{state_store, workspace_model};
+use crate::state_store;
+use bartleby_core::workspace_model;
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub(super) struct ImportVerification {

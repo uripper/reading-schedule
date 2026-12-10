@@ -8,7 +8,8 @@ use serde::Serialize;
 use serde_json::Value;
 use tauri::AppHandle;
 
-use crate::{app_paths, state_store, workspace_model};
+use crate::{app_paths, state_store};
+use bartleby_core::workspace_model;
 
 use super::auth::SupabaseClient;
 use super::auth_flow::{callback_code, AuthAttempt};
@@ -318,10 +319,8 @@ fn backup_local(directory: &std::path::Path, state: &Value) -> Result<(), String
 #[cfg(test)]
 mod tests {
     use super::{local_update, resolve, ResolveContext};
-    use crate::{
-        sync::{snapshot::encode_snapshot, vault::VaultRow},
-        workspace_model,
-    };
+    use crate::sync::{snapshot::encode_snapshot, vault::VaultRow};
+    use bartleby_core::workspace_model;
     use serde_json::{json, Value};
 
     #[test]

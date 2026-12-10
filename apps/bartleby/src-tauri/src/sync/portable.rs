@@ -3,7 +3,7 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-use crate::workspace_model;
+use bartleby_core::workspace_model;
 
 use super::record_order::{restore_order, sort_records};
 
@@ -65,10 +65,10 @@ fn restore_revision(workspace: &mut Value, local: &Value) {
     let Some(id) = workspace["id"].as_str() else {
         return;
     };
-    let Some(existing) = crate::workspace_model::find_workspace(local, id) else {
+    let Some(existing) = bartleby_core::workspace_model::find_workspace(local, id) else {
         return;
     };
-    let next = crate::workspace_model::revision(existing)
+    let next = bartleby_core::workspace_model::revision(existing)
         + u64::from(workspace["snapshot"] != existing["snapshot"]);
     workspace["revision"] = Value::from(next);
 }

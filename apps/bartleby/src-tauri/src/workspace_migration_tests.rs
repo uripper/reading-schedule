@@ -7,15 +7,15 @@ use serde_json::{json, Value};
 use crate::data_archive::import_archive_json_for_test;
 use crate::state_store::paths::pre_workspace_backup_path;
 use crate::state_store::{load_canonical_state_for_test, save_state_to_directory};
-use crate::workspace_model::{
-    self, APP_STATE_VERSION, DEFAULT_WORKSPACE_ID, KEY_APP_PREFERENCES, KEY_FEATURE_FLAGS,
-};
 use crate::workspace_storage_tests::archive_payload;
 use crate::workspaces::test_support::{
     book, create_named, save_request, stored_snapshot, TestDirectory, DAILY_GOAL_MINUTES,
     SECOND_WORKSPACE_NAME, TODAY,
 };
 use crate::workspaces::{load, save_snapshot};
+use bartleby_core::workspace_model::{
+    self, APP_STATE_VERSION, DEFAULT_WORKSPACE_ID, KEY_APP_PREFERENCES, KEY_FEATURE_FLAGS,
+};
 
 const SECOND_GOAL_MINUTES: i64 = 90;
 const PLANNER_SNAPSHOT_VERSION: i64 = 1;

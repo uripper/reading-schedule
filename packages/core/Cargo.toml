@@ -1,0 +1,28 @@
+[package]
+name = "bartleby_core"
+version = "0.1.0"
+license = "0BSD"
+edition = "2021"
+description = "Platform-free Bartleby rules shared by desktop and browser hosts"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+wasm = ["dep:wasm-bindgen", "dep:wasm-bindgen-futures", "dep:js-sys"]
+# Exposes the in-memory workspace fixtures to host crates that test against them.
+test-support = []
+
+[dependencies]
+bartleby_planner = { path = "../planner" }
+chrono = { version = "=0.4.45", features = ["clock"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
+uuid = { version = "=1.24.0", features = ["v4", "js"] }
+wasm-bindgen = { version = "=0.2.126", optional = true }
+wasm-bindgen-futures = { version = "=0.4.76", optional = true }
+js-sys = { version = "=0.3.103", optional = true }
+
+[profile.release]
+opt-level = "s"
+lto = true

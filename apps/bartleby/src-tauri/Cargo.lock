@@ -312,6 +312,7 @@ dependencies = [
 name = "bartleby_app"
 version = "0.5.0-alpha"
 dependencies = [
+ "bartleby_core",
  "bartleby_planner",
  "base64 0.22.1",
  "chrono",
@@ -336,6 +337,17 @@ dependencies = [
  "urlencoding",
  "uuid",
  "webpki-root-certs",
+]
+
+[[package]]
+name = "bartleby_core"
+version = "0.1.0"
+dependencies = [
+ "bartleby_planner",
+ "chrono",
+ "serde",
+ "serde_json",
+ "uuid",
 ]
 
 [[package]]

@@ -1,65 +1,29 @@
-//! Native authority for workspaces: independent reading and planning environments.
+//! File-backed workspace operations for the desktop app.
 //!
-//! The renderer holds exactly one workspace (the active one) in memory and exchanges
-//! version 1 planner snapshots with these operations. Every operation takes the
-//! process-wide state write lock, loads the canonical envelope, mutates a copy, and
-//! persists it in one journal transaction, so creation, deletion, archival, and book
-//! transfers are all-or-nothing. See `workspace_model` for the storage decision.
-mod catalog;
-mod completion;
-mod lifecycle;
-mod requests;
-mod save;
-mod save_guard;
+//! The rules live in `bartleby_core::workspaces`. Every operation here takes the
+//! process-wide state write lock, loads the canonical envelope from the data
+//! directory, runs the rule on it, and persists the result in one journal transaction,
+//! so creation, deletion, archival, and book transfers are all-or-nothing.
 #[cfg(test)]
 pub(crate) mod test_support;
-#[cfg(test)]
-mod tests;
-#[cfg(test)]
-mod tests_save;
-#[cfg(test)]
-mod tests_transfer;
-#[cfg(test)]
-mod tests_transfer_dependencies;
-mod transfer;
-mod transfer_dependencies;
-mod transfer_rows;
 
 use std::path::Path;
 
-use serde::Serialize;
+use bartleby_core::workspaces as rules;
+use bartleby_core::workspaces::{catalog, save, TransferOutcome};
+pub use bartleby_core::workspaces::{
+    CompletionRequest, CreateRequest, DeleteRequest, SaveRequest, TransferRequest, TransferResult,
+    WorkspaceCatalog, WorkspaceCreated, WorkspaceLoad, WorkspaceSnapshotEntry,
+};
 use serde_json::{json, Value};
 
 use crate::state_store::{self, LoadResult};
-use crate::workspace_model;
-pub use catalog::{WorkspaceCatalog, WorkspaceLoad, WorkspaceSnapshotEntry};
-pub use requests::{CompletionRequest, CreateRequest, DeleteRequest, SaveRequest, TransferRequest};
-pub use transfer::TransferOutcome;
-
-#[derive(Clone, Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct WorkspaceCreated {
-    pub catalog: WorkspaceCatalog,
-    pub workspace_id: String,
-}
-
-#[derive(Clone, Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct TransferResult {
-    pub catalog: WorkspaceCatalog,
-    pub outcome: TransferOutcome,
-}
 
 /// Projects a startup load onto its active workspace and attaches the catalog.
 pub fn project_active_load(load_result: LoadResult) -> Result<Value, String> {
-    if load_result.state.is_null() {
+    let Some(workspace) = rules::active_load(&load_result.state)? else {
         return Ok(load_result.into_value());
-    }
-    let state = workspace_model::ensure_app_state(&load_result.state)?;
-    let active_id = workspace_model::active_workspace_id(&state)
-        .unwrap_or_default()
-        .to_string();
-    let workspace = catalog::workspace_load(&state, &active_id)?;
+    };
     let mut payload = load_result.with_state(workspace.state).into_value();
     payload["workspace"] = json!({
         "catalog": workspace.catalog,
@@ -74,16 +38,9 @@ pub fn project_active_load(load_result: LoadResult) -> Result<Value, String> {
 /// so this write stays off the switching path.
 pub fn select(data_directory: &Path, workspace_id: &str) -> Result<(), String> {
     mutate_when(data_directory, |state| {
-        let changed = apply_selection(state, workspace_id)?;
+        let changed = rules::select(state, workspace_id)?;
         Ok(((), changed))
     })
-}
-
-/// Applies a selection and reports whether it differs from the saved one.
-fn apply_selection(state: &mut Value, workspace_id: &str) -> Result<bool, String> {
-    let previous_id = workspace_model::active_workspace_id(state).map(str::to_string);
-    lifecycle::activate(state, workspace_id)?;
-    Ok(previous_id.as_deref() != Some(workspace_id))
 }
 
 /// Saves the renderer snapshot into its workspace after revision checks.
@@ -123,11 +80,7 @@ pub fn create(
     default_settings: &Value,
 ) -> Result<WorkspaceCreated, String> {
     mutate(data_directory, |state| {
-        let workspace_id = lifecycle::create(state, request, default_settings)?;
-        Ok(WorkspaceCreated {
-            catalog: catalog::catalog(state),
-            workspace_id,
-        })
+        rules::create(state, request, default_settings)
     })
 }
 
@@ -137,8 +90,7 @@ pub fn rename(
     name: &str,
 ) -> Result<WorkspaceCatalog, String> {
     mutate(data_directory, |state| {
-        lifecycle::rename(state, workspace_id, name)?;
-        Ok(catalog::catalog(state))
+        rules::rename(state, workspace_id, name)
     })
 }
 
@@ -148,16 +100,12 @@ pub fn set_archived(
     archived: bool,
 ) -> Result<WorkspaceCatalog, String> {
     mutate(data_directory, |state| {
-        lifecycle::set_archived(state, workspace_id, archived)?;
-        Ok(catalog::catalog(state))
+        rules::set_archived(state, workspace_id, archived)
     })
 }
 
 pub fn delete(data_directory: &Path, request: &DeleteRequest) -> Result<WorkspaceCatalog, String> {
-    mutate(data_directory, |state| {
-        lifecycle::delete(state, request)?;
-        Ok(catalog::catalog(state))
-    })
+    mutate(data_directory, |state| rules::delete(state, request))
 }
 
 /// Moves books atomically; a dependency conflict returns without writing anything.
@@ -166,12 +114,8 @@ pub fn transfer_books(
     request: &TransferRequest,
 ) -> Result<TransferResult, String> {
     mutate_when(data_directory, |state| {
-        let outcome = transfer::transfer_books(state, request)?;
-        let should_persist = matches!(outcome, TransferOutcome::Moved(_));
-        let result = TransferResult {
-            catalog: catalog::catalog(state),
-            outcome,
-        };
+        let result = rules::transfer_books(state, request)?;
+        let should_persist = matches!(result.outcome, TransferOutcome::Moved(_));
         Ok((result, should_persist))
     })
 }
@@ -181,8 +125,7 @@ pub fn set_session_completion(
     request: &CompletionRequest,
 ) -> Result<WorkspaceCatalog, String> {
     mutate(data_directory, |state| {
-        completion::set_session_completion(state, request)?;
-        Ok(catalog::catalog(state))
+        rules::set_session_completion(state, request)
     })
 }
 
@@ -224,23 +167,5 @@ fn mutate_locked<T>(
 
 fn loaded_app_state(data_directory: &Path) -> Result<Value, String> {
     let state = state_store::load_canonical_state_for_write(data_directory)?;
-    if state.is_null() {
-        return Err(
-            "Bartleby has no saved data yet. Add a book or change a setting first, then try again."
-                .to_string(),
-        );
-    }
-    workspace_model::ensure_app_state(&state)
-}
-
-fn snapshot_of<'a>(state: &'a Value, workspace_id: &str) -> Result<&'a Value, String> {
-    workspace_model::find_workspace(state, workspace_id)
-        .and_then(|entry| entry.get(workspace_model::KEY_SNAPSHOT))
-        .ok_or_else(|| format!("Workspace {workspace_id} does not exist."))
-}
-
-fn snapshot_mut<'a>(state: &'a mut Value, workspace_id: &str) -> Result<&'a mut Value, String> {
-    workspace_model::find_workspace_mut(state, workspace_id)
-        .and_then(|entry| entry.get_mut(workspace_model::KEY_SNAPSHOT))
-        .ok_or_else(|| format!("Workspace {workspace_id} does not exist."))
+    rules::saved_app_state(&state)
 }

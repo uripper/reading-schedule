@@ -5,7 +5,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use serde_json::{Map, Value};
 
-use crate::workspace_model;
+use bartleby_core::workspace_model;
 
 use super::portable::{cloud_state, restore_local_fields};
 

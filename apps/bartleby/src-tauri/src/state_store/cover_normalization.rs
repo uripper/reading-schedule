@@ -4,7 +4,8 @@ use std::path::Path;
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::{cover_store, workspace_model};
+use crate::cover_store;
+use bartleby_core::workspace_model;
 
 use super::{has_bootstrap_state, load_canonical_state, persist_state_to_directory, sqlite_store};
 

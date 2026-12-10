@@ -18,7 +18,8 @@ use std::sync::Mutex;
 use serde_json::{Map, Value};
 use tauri::AppHandle;
 
-use crate::{app_paths, workspace_model};
+use crate::app_paths;
+use bartleby_core::workspace_model;
 pub use cover_normalization::{run_state_maintenance, StateMaintenanceResult};
 use json_store::{read_state_from_json, read_state_from_json_result, write_state_to_json};
 use migrations::{migrate_loaded_state, with_migration_warning};

@@ -18,7 +18,6 @@ pub mod sync;
 #[cfg(desktop)]
 mod window_zoom;
 mod workspace_commands;
-mod workspace_model;
 mod workspaces;
 #[cfg(any(target_os = "linux", all(debug_assertions, windows)))]
 use tauri_plugin_deep_link::DeepLinkExt;

@@ -1,0 +1,6 @@
+//! Platform-free Bartleby rules shared by the desktop app and the browser host.
+//!
+//! Nothing here touches the file system, SQLite, Tauri, or the network: hosts load and
+//! persist state themselves and call these rules on the values they hold.
+pub mod workspace_model;
+pub mod workspaces;
