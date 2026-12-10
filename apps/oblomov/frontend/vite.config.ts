@@ -5,6 +5,8 @@ import { defineConfig } from "vite-plus";
 const DEV_PORT = 1430;
 
 export default defineConfig({
+    envDir: "..",
+    envPrefix: ["VITE_", "EXPO_PUBLIC_"],
     // Hosts serve the build from any path.
     base: "./",
     build: {

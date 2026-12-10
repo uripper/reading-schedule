@@ -29,19 +29,32 @@ export function chainsScreen(ctx: Context): HTMLElement {
     return section;
 }
 
-function stepRow(
-    ctx: Context,
-    chain: Chain,
-    at: { step: Step; index: number },
-): HTMLElement {
-    const { step, index } = at;
+/** One step in the editor; `changed` saves the chain with new steps (and the name as typed). */
+interface StepRow {
+    readonly chain: Chain;
+    readonly step: Step;
+    readonly index: number;
+    readonly changed: (steps: Step[]) => void;
+}
+
+/** A button that names the step it acts on, for screen readers ("Move Make coffee up"). */
+function stepAction(
+    label: { readonly text: string; readonly spoken: string },
+    action: () => void,
+    className = "btn btn-quiet",
+): HTMLButtonElement {
+    const control = button(label.text, action, className);
+    control.setAttribute("aria-label", label.spoken);
+    return control;
+}
+
+function stepRow(ctx: Context, row: StepRow): HTMLElement {
+    const { chain, step, index, changed } = row;
     const label =
         step.type === "note"
             ? step.text
             : (ctx.store.current().habits.find((h) => h.id === step.habitId)
                   ?.name ?? "Habit removed");
-    const changed = (steps: Step[]) =>
-        ctx.store.commit((s) => saveChain(s, { ...chain, steps }));
     const move = (offset: number) => {
         const steps = [...chain.steps];
         const swap = steps[index + offset];
@@ -56,10 +69,14 @@ function stepRow(
         "div",
         { class: "list-row" },
         h("span", {}, label),
-        button("Move up", () => move(-1), "btn btn-quiet"),
-        button("Move down", () => move(1), "btn btn-quiet"),
-        button(
-            "Remove",
+        stepAction({ text: "Move up", spoken: `Move ${label} up` }, () =>
+            move(-1),
+        ),
+        stepAction({ text: "Move down", spoken: `Move ${label} down` }, () =>
+            move(1),
+        ),
+        stepAction(
+            { text: "Remove", spoken: `Remove ${label}` },
             () => changed(chain.steps.filter((s) => s.id !== step.id)),
             "btn btn-quiet btn-danger",
         ),
@@ -89,8 +106,16 @@ export function chainScreen(ctx: Context, id: string): HTMLElement {
         }
     };
     section.append(name);
+    const changed = (steps: Step[]) =>
+        ctx.store.commit((s) =>
+            saveChain(s, {
+                ...chain,
+                name: nameInput?.value ?? chain.name,
+                steps,
+            }),
+        );
     for (const [index, step] of chain.steps.entries()) {
-        section.append(stepRow(ctx, chain, { step, index }));
+        section.append(stepRow(ctx, { chain, step, index, changed }));
     }
     const addHabit = h(
         "select",
@@ -147,10 +172,14 @@ export function chainScreen(ctx: Context, id: string): HTMLElement {
             button(
                 "Delete chain",
                 () =>
-                    ctx.confirm("Delete this chain?", () => {
-                        ctx.store.commit((s) => deleteChain(s, chain.id));
-                        ctx.go("/chains");
-                    }),
+                    ctx.confirm(
+                        "Delete this chain?",
+                        () => {
+                            ctx.store.commit((s) => deleteChain(s, chain.id));
+                            ctx.go("/chains");
+                        },
+                        "Delete",
+                    ),
                 "btn btn-danger",
             ),
         );

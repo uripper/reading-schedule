@@ -35,6 +35,22 @@
     justify-self: start;
 }
 
+.account-actions {
+    display: grid;
+    gap: var(--app-space-4);
+    width: min(100%, 28rem);
+    align-content: start;
+}
+
+.account-actions > label {
+    display: grid;
+    gap: var(--app-space-2);
+}
+
+.account-actions > .btn {
+    justify-self: start;
+}
+
 .item {
     padding: var(--app-space-4);
     background: var(--app-surface);
@@ -253,6 +269,10 @@ progress {
 
 .heatmap-day.skipped {
     border-style: dashed;
+}
+
+.heatmap-day.not-due {
+    background: transparent;
 }
 
 .weekday-choice {

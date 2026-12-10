@@ -1,23 +1,35 @@
 /** Navigation, rendering, and shared dialogs. */
+import type { DateKey } from "@oblomov/domain/types";
 import type { Context } from "./context.ts";
 import { h } from "./dom.ts";
-import { parseRoute } from "./router.ts";
+import { isRoute, parseRoute, type Route } from "./router.ts";
+import { accountScreen } from "./screens/account.ts";
 import { chainScreen, chainsScreen } from "./screens/chains.ts";
 import { habitFormScreen } from "./screens/habit-form.ts";
 import { habitScreen } from "./screens/habit.ts";
 import { planScreen } from "./screens/plan.ts";
 import { statsScreen } from "./screens/stats.ts";
 import { todayScreen } from "./screens/today.ts";
+import { type AccountService, unavailableAccount } from "./services/account.ts";
 import { celebrate, syncDevice } from "./services/device.ts";
-import { createStore } from "./store.ts";
+import { createStore, type Store } from "./store.ts";
+import { ask } from "./ui/dialog.ts";
+import { tickTimers } from "./ui/timer-control.ts";
 
 export interface AppSetup {
     root: Document;
     storage: Storage;
-    day: string;
+    /** Today's day key, read again as time passes so the app moves on at midnight. */
+    today: () => DateKey;
     newId: () => string;
+    /** A ready account (tests), or a factory that builds one on the app's store. Neither: sync is unavailable. */
+    account?: AccountService;
+    accountFactory?: (store: Store, storage: Storage) => AccountService;
 }
-const tabs = ["Today", "Chains", "Stats", "Plan"] as const;
+const tabs = ["Today", "Chains", "Stats", "Plan", "Account"] as const;
+const APP_NAME = "Oblomov";
+/** How often running timers redraw and the day is checked for midnight. */
+const TICK_MS = 1000;
 
 function required(root: Document, selector: string): Element {
     const element = root.querySelector(selector);
@@ -25,37 +37,6 @@ function required(root: Document, selector: string): Element {
         throw new Error(`Oblomov's page shell is missing ${selector}.`);
     }
     return element;
-}
-
-function confirm(root: Document, message: string, action: () => void): void {
-    const dialog = h("dialog", { class: "dialog" }, h("p", {}, message));
-    dialog.append(
-        h(
-            "button",
-            {
-                class: "btn btn-primary",
-                onclick: () => {
-                    dialog.close();
-                    dialog.remove();
-                    action();
-                },
-            },
-            "Confirm",
-        ),
-        h(
-            "button",
-            {
-                class: "btn btn-quiet",
-                onclick: () => {
-                    dialog.close();
-                    dialog.remove();
-                },
-            },
-            "Cancel",
-        ),
-    );
-    root.body.append(dialog);
-    dialog.showModal();
 }
 
 function nav(ctx: Context, active: string, className: string): HTMLElement {
@@ -84,20 +65,25 @@ function nav(ctx: Context, active: string, className: string): HTMLElement {
     );
 }
 
-function screen(
-    ctx: Context,
-    route: ReturnType<typeof parseRoute>,
-): HTMLElement {
+function screen(ctx: Context, route: Route): HTMLElement {
     const screens = {
         today: () => todayScreen(ctx),
         chains: () => chainsScreen(ctx),
         stats: () => statsScreen(ctx),
         plan: () => planScreen(ctx),
-        habit: () => habitScreen(ctx, route.id ?? ""),
+        account: () => accountScreen(ctx),
+        habit: () => habitScreen(ctx, { id: route.id ?? "", day: route.day }),
         edit: () => habitFormScreen(ctx, route.id),
         chain: () => chainScreen(ctx, route.id ?? "new"),
     };
     return screens[route.screen]();
+}
+
+function tabOf(route: Route): string {
+    if (route.screen === "habit" || route.screen === "edit") {
+        return "today";
+    }
+    return route.screen === "chain" ? "chains" : route.screen;
 }
 
 export function mountApp(setup: AppSetup): void {
@@ -105,9 +91,18 @@ export function mountApp(setup: AppSetup): void {
     const header = required(setup.root, "#appHeader");
     const main = required(setup.root, "#mainContent");
     const mobile = required(setup.root, "#mobileNav");
+    let route = parseRoute(location.hash);
+    let shownDay = setup.today();
+    const account =
+        setup.account ??
+        setup.accountFactory?.(store, setup.storage) ??
+        unavailableAccount();
     const ctx: Context = {
         store,
-        day: setup.day,
+        account,
+        get day() {
+            return shownDay;
+        },
         newId: setup.newId,
         selectedBehaviorId: null,
         groupCompletion: new Map(),
@@ -120,6 +115,7 @@ export function mountApp(setup: AppSetup): void {
             render();
         },
         go(path) {
+            route = parseRoute(`#${path}`);
             location.hash = `#${path}`;
             render();
         },
@@ -134,31 +130,36 @@ export function mountApp(setup: AppSetup): void {
                 (error: unknown) => ctx.announce(String(error)),
             );
         },
-        confirm(message, action) {
-            confirm(setup.root, message, action);
+        confirm(message, action, actionLabel = "Confirm") {
+            ask(message, [
+                { label: actionLabel, action, className: "btn btn-primary" },
+                {
+                    label: "Cancel",
+                    action: () => {},
+                    className: "btn btn-quiet",
+                },
+            ]);
         },
     };
     function render(): void {
-        const route = parseRoute(location.hash);
         if (route.screen !== "today") {
             ctx.groupCompletion.clear();
             ctx.peekGroups.clear();
         }
-        const active = ["habit", "edit"].includes(route.screen)
-            ? "today"
-            : route.screen;
-        const tab = active === "chain" ? "chains" : active;
+        const tab = tabOf(route);
         header.replaceChildren(
             h(
                 "div",
                 { class: "brand" },
-                h("p", { class: "brand-name" }, "Oblomov"),
+                h("p", { class: "brand-name" }, APP_NAME),
             ),
             nav(ctx, tab, "tabs tab-strip"),
         );
         mobile.replaceChildren(nav(ctx, tab, "mobile-tabs"));
         const focused = setup.root.activeElement?.getAttribute("data-key");
         main.replaceChildren(screen(ctx, route));
+        const title = main.querySelector("h1")?.textContent;
+        setup.root.title = title ? `${title} · ${APP_NAME}` : APP_NAME;
         if (focused) {
             setup.root
                 .querySelector<HTMLElement>(
@@ -167,14 +168,34 @@ export function mountApp(setup: AppSetup): void {
                 ?.focus();
         }
     }
+    /** Moves to the new day after midnight; otherwise keeps running timers counting. */
+    function tick(): void {
+        const now = setup.today();
+        if (now !== shownDay) {
+            shownDay = now;
+            render();
+            return;
+        }
+        tickTimers(main);
+    }
+    account.subscribe(render);
     store.subscribe(() => {
         render();
         syncDevice(store.current()).catch((error: unknown) =>
             ctx.announce(String(error)),
         );
     });
-    globalThis.addEventListener("hashchange", render);
+    globalThis.addEventListener("hashchange", () => {
+        if (isRoute(location.hash)) {
+            route = parseRoute(location.hash);
+            render();
+        }
+    });
+    setup.root.addEventListener("visibilitychange", tick);
+    globalThis.addEventListener("focus", tick);
+    setInterval(tick, TICK_MS);
     render();
+    account.start();
     syncDevice(store.current()).catch((error: unknown) =>
         ctx.announce(String(error)),
     );

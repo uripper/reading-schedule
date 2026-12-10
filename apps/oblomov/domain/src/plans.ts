@@ -21,6 +21,22 @@ export function byPlan(
     return [...groups.values()].filter((g) => g.habits.length);
 }
 
+/** Clears every behavior's link to a habit. The behaviors stay, since they're the user's own brainstorm. */
+export const unlinkHabit = (
+    aspirations: Aspiration[],
+    habitId: string,
+): Aspiration[] =>
+    aspirations.map((a) =>
+        a.behaviors.some((b) => b.habitId === habitId)
+            ? {
+                  ...a,
+                  behaviors: a.behaviors.map((b) =>
+                      b.habitId === habitId ? { ...b, habitId: undefined } : b,
+                  ),
+              }
+            : a,
+    );
+
 /** The plan to file a habit under (null for none), and the id for a new link's behavior. */
 export interface PlanFiling {
     readonly planId: string | null;
@@ -36,33 +52,24 @@ export function setPlan(
     habit: Habit,
     { planId, newBehaviorId }: PlanFiling,
 ): Aspiration[] {
-    return aspirations.map((a) => {
-        const linked = a.behaviors.some((b) => b.habitId === habit.id);
-        if (a.id === planId) {
-            return linked
-                ? a
-                : {
-                      ...a,
-                      behaviors: [
-                          ...a.behaviors,
-                          {
-                              id: newBehaviorId,
-                              text: habit.name,
-                              impact: null,
-                              ease: null,
-                              habitId: habit.id,
-                          },
-                      ],
-                  };
-        }
-        if (!linked) {
-            return a;
-        }
-        return {
-            ...a,
-            behaviors: a.behaviors.map((b) =>
-                b.habitId === habit.id ? { ...b, habitId: undefined } : b,
-            ),
-        };
-    });
+    if (planOf(habit.id, aspirations)?.id === planId) {
+        return aspirations;
+    }
+    return unlinkHabit(aspirations, habit.id).map((a) =>
+        a.id === planId
+            ? {
+                  ...a,
+                  behaviors: [
+                      ...a.behaviors,
+                      {
+                          id: newBehaviorId,
+                          text: habit.name,
+                          impact: null,
+                          ease: null,
+                          habitId: habit.id,
+                      },
+                  ],
+              }
+            : a,
+    );
 }

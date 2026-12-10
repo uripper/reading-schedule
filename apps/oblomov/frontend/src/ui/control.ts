@@ -1,44 +1,16 @@
 /** One control per kind, shared by Today and the habit history. */
-import {
-    add,
-    check,
-    skip,
-    setTotal,
-    toggleTimer,
-} from "@oblomov/domain/app-state";
-import type { AppState } from "@oblomov/domain/app-state";
+import { add, check, skip } from "@oblomov/domain/app-state";
 import { doneOn, nextTarget } from "@oblomov/domain/progress";
-import {
-    formatDuration,
-    isLongSession,
-    parseDuration,
-} from "@oblomov/domain/timer";
-import type { DateKey, Habit, HabitKind } from "@oblomov/domain/types";
+import type { HabitKind } from "@oblomov/domain/types";
 import { asOf } from "@oblomov/domain/versions";
-import type { Context } from "../context.ts";
 import { button, h } from "../dom.ts";
-
-interface ControlInput {
-    ctx: Context;
-    habit: Habit;
-    day: DateKey;
-}
-const at = ({ habit, day }: ControlInput) => ({ habitId: habit.id, day });
-
-function commitProgress(
-    input: ControlInput,
-    change: (state: AppState) => AppState,
-): void {
-    const { ctx, habit, day } = input;
-    const before = doneOn(habit, ctx.store.current().log[habit.id] ?? {}, day);
-    ctx.store.commit(change);
-    if (
-        !before &&
-        doneOn(habit, ctx.store.current().log[habit.id] ?? {}, day)
-    ) {
-        ctx.celebrate(habit);
-    }
-}
+import {
+    amountDialog,
+    at,
+    commitProgress,
+    type ControlInput,
+} from "./amount.ts";
+import { timerControl } from "./timer-control.ts";
 
 function checkControl(input: ControlInput): HTMLElement {
     const { ctx, habit, day } = input;
@@ -56,120 +28,73 @@ function checkControl(input: ControlInput): HTMLElement {
     return h("div", { class: "habit-control" }, box);
 }
 
-function amountDialog(input: ControlInput): void {
-    const { ctx, habit } = input;
-    const dialog = h("dialog", { class: "dialog" });
-    const form = h("form", { method: "dialog" });
-    const amount = h("input", {
-        type: "text",
-        inputmode: "decimal",
-        "aria-label": habit.kind === "timer" ? "Minutes or m:ss" : "Amount",
-        required: "",
-    });
-    const apply = (mode: "add" | "set") => {
-        const value =
-            habit.kind === "timer"
-                ? parseDuration(amount.value)
-                : Number(amount.value);
-        if (value === null || !Number.isFinite(value) || value < 0) {
-            ctx.announce("Enter a valid amount.");
-            return;
-        }
-        commitProgress(input, (s) =>
-            mode === "add"
-                ? add(s, { ...at(input), delta: value })
-                : setTotal(s, { ...at(input), value }),
-        );
-        dialog.close();
-        dialog.remove();
-    };
-    form.append(
-        h("h2", {}, "Enter an amount"),
-        amount,
-        button("Add", () => apply("add"), "btn btn-primary"),
-        button("Set total", () => apply("set")),
-        button(
-            "Cancel",
-            () => {
-                dialog.close();
-                dialog.remove();
-            },
-            "btn btn-quiet",
-        ),
+/** "0 / 2" toward a target, or "0 / 2 max" for a limit, with the matching spoken label. */
+function amountLabels(input: ControlInput, value: number) {
+    const { habit, day } = input;
+    const target = nextTarget(
+        asOf(habit, day),
+        input.ctx.store.current().log[habit.id]?.[day],
     );
-    dialog.append(form);
-    document.body.append(dialog);
-    dialog.showModal();
-    amount.focus();
+    if (asOf(habit, day).kind === "limit") {
+        return {
+            text: `${value} / ${target} max`,
+            spoken: `Set ${habit.name} amount, ${value} of at most ${target} ${habit.unit}`,
+        };
+    }
+    return {
+        text: `${value} / ${target}`,
+        spoken: `Set ${habit.name} amount, ${value} of ${target} ${habit.unit}`,
+    };
+}
+
+function stepButton(
+    input: ControlInput,
+    step: {
+        readonly delta: number;
+        readonly text: string;
+        readonly spoken: string;
+    },
+): HTMLButtonElement {
+    const control = button(
+        step.text,
+        () =>
+            commitProgress(input, (s) =>
+                add(s, { ...at(input), delta: step.delta }),
+            ),
+        "btn btn-icon",
+    );
+    control.setAttribute("aria-label", step.spoken);
+    control.dataset.key = `${step.delta > 0 ? "plus" : "minus"}-${input.habit.id}`;
+    return control;
 }
 
 function countControl(input: ControlInput): HTMLElement {
     const { ctx, habit, day } = input;
-    const entry = ctx.store.current().log[habit.id]?.[day];
-    const value = entry?.value ?? 0;
-    const target = nextTarget(asOf(habit, day), entry);
-    const subtract = button(
-        "−",
-        () => commitProgress(input, (s) => add(s, { ...at(input), delta: -1 })),
-        "btn btn-icon",
-    );
-    const increase = button(
-        "+",
-        () => commitProgress(input, (s) => add(s, { ...at(input), delta: 1 })),
-        "btn btn-icon",
-    );
+    const value = ctx.store.current().log[habit.id]?.[day]?.value ?? 0;
+    const labels = amountLabels(input, value);
+    const subtract = stepButton(input, {
+        delta: -1,
+        text: "−",
+        spoken: `Subtract one from ${habit.name}`,
+    });
+    subtract.disabled = value <= 0;
+    const increase = stepButton(input, {
+        delta: 1,
+        text: "+",
+        spoken: `Add one to ${habit.name}`,
+    });
     const amount = button(
-        `${value} / ${target}`,
+        labels.text,
         () => amountDialog(input),
         "btn btn-figure",
     );
-    subtract.setAttribute("aria-label", `Subtract one from ${habit.name}`);
-    increase.setAttribute("aria-label", `Add one to ${habit.name}`);
-    amount.setAttribute(
-        "aria-label",
-        `Set ${habit.name} amount, ${value} of ${target} ${habit.unit}`,
-    );
+    amount.setAttribute("aria-label", labels.spoken);
+    amount.dataset.key = `amount-${habit.id}`;
     return h(
         "div",
         { class: "habit-control" },
         h("div", { class: "stepper" }, subtract, amount, increase),
         h("span", { class: "amount-unit" }, habit.unit),
-    );
-}
-
-function timerControl(input: ControlInput): HTMLElement {
-    const { ctx, habit, day } = input;
-    const state = ctx.store.current();
-    const startedAt = state.timers[habit.id];
-    const elapsed =
-        startedAt === undefined ? 0 : (Date.now() - startedAt) / 60_000;
-    const value = (state.log[habit.id]?.[day]?.value ?? 0) + elapsed;
-    const toggle = () => {
-        if (startedAt !== undefined && isLongSession(startedAt, Date.now())) {
-            ctx.confirm("Keep this timer run?", () =>
-                commitProgress(input, (s) =>
-                    toggleTimer(s, { ...at(input), now: Date.now() }),
-                ),
-            );
-            return;
-        }
-        commitProgress(input, (s) =>
-            toggleTimer(s, { ...at(input), now: Date.now() }),
-        );
-    };
-    return h(
-        "div",
-        { class: "habit-control" },
-        button(
-            formatDuration(value),
-            () => amountDialog(input),
-            "btn btn-figure",
-        ),
-        button(
-            startedAt === undefined ? "Start" : "Stop",
-            toggle,
-            "btn btn-secondary",
-        ),
     );
 }
 

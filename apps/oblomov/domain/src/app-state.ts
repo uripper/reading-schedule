@@ -10,7 +10,7 @@ import {
     tickLevel,
     toggleStep,
 } from "./log.ts";
-import { setPlan } from "./plans.ts";
+import { setPlan, unlinkHabit } from "./plans.ts";
 import { extendStart } from "./schedule.ts";
 import type { Aspiration, Chain, Habit, HabitDay } from "./types.ts";
 import { asOf } from "./versions.ts";
@@ -38,12 +38,17 @@ export const saveHabit = (state: AppState, habit: Habit): AppState => ({
     habits: upsert(state.habits, habit),
 });
 
+/** Deletes a habit with its history, and everything that pointed at it: chain steps, plan links, and its timer. */
 export function deleteHabit(state: AppState, id: string): AppState {
     const log = { ...state.log };
     delete log[id];
+    const timers = { ...state.timers };
+    delete timers[id];
     return {
         ...state,
         log,
+        timers,
+        aspirations: unlinkHabit(state.aspirations, id),
         habits: state.habits.filter((h) => h.id !== id),
         chains: state.chains.map((chain) => ({
             ...chain,
@@ -54,11 +59,25 @@ export function deleteHabit(state: AppState, id: string): AppState {
     };
 }
 
+/** A day counts as logged once it holds an amount or a tick; a skip or a cleared day does not. */
+const isLogged = (log: AppState["log"], { habitId, day }: HabitDay) => {
+    const entry = log[habitId]?.[day];
+    return Boolean(
+        entry &&
+        !entry.skipped &&
+        (entry.value > 0 || entry.level !== undefined),
+    );
+};
+
+/** Saves a log change. Logging a day before the habit started moves its start back so that day counts. */
 function withLog(
     state: AppState,
     at: HabitDay,
     log: AppState["log"],
 ): AppState {
+    if (!isLogged(log, at)) {
+        return { ...state, log };
+    }
     return {
         ...state,
         log,
@@ -165,12 +184,13 @@ export const tickStep = (
     ...state,
     doneSteps: toggleStep(state.doneSteps, at.day, at.stepId),
 });
+/** Makes a behavior the habit's link; any link it had in another plan is cleared, so it belongs to one plan. */
 export const linkBehavior = (
     state: AppState,
     link: { aspirationId: string; behaviorId: string; habitId: string },
 ): AppState => ({
     ...state,
-    aspirations: state.aspirations.map((a) =>
+    aspirations: unlinkHabit(state.aspirations, link.habitId).map((a) =>
         a.id === link.aspirationId
             ? {
                   ...a,

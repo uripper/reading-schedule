@@ -1,6 +1,6 @@
 /** Due habits, running timers, chains, plans, and habits due later. */
-import { collapse, tickStep, toggleTimer } from "@oblomov/domain/app-state";
-import { stepLabel } from "@oblomov/domain/chain";
+import { collapse, tickStep } from "@oblomov/domain/app-state";
+import { anchorFor, recipe, stepLabel } from "@oblomov/domain/chain";
 import { byPlan } from "@oblomov/domain/plans";
 import { isFinished, levelOn } from "@oblomov/domain/progress";
 import { isShown, nextDue } from "@oblomov/domain/schedule";
@@ -10,6 +10,8 @@ import type { Chain, Habit, Step } from "@oblomov/domain/types";
 import type { Context } from "../context.ts";
 import { button, h, heading } from "../dom.ts";
 import { control } from "../ui/control.ts";
+import { dayLabel } from "../ui/day-label.ts";
+import { stopTimerOrAsk } from "../ui/timer-control.ts";
 
 function badges(ctx: Context, habit: Habit): HTMLElement {
     const log = ctx.store.current().log[habit.id] ?? {};
@@ -64,12 +66,17 @@ function card(ctx: Context, habit: Habit): HTMLElement {
             "btn btn-quiet btn-heading",
         ),
     );
-    if (habit.anchor) {
+    const state = ctx.store.current();
+    const sentence = recipe(
+        anchorFor(habit, state.chains, state.habits),
+        habit.levels[0]?.label ?? habit.name,
+    );
+    if (sentence) {
         details.append(
             h(
                 "p",
                 { class: "habit-recipe" },
-                `${habit.pearl ? "◆ " : ""}After I ${habit.anchor}, I will ${habit.levels[0]?.label ?? habit.name}.`,
+                `${habit.pearl ? "◆ " : ""}${sentence}`,
             ),
         );
     }
@@ -121,6 +128,10 @@ function group(
         "btn btn-quiet btn-heading group-toggle",
     );
     toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute(
+        "aria-label",
+        `${title}, ${done} of ${habits.length} done`,
+    );
     section.append(toggle);
     if (open) {
         const sorted = habits.toSorted(
@@ -137,13 +148,20 @@ function stepView(ctx: Context, step: Step): HTMLElement {
     const state = ctx.store.current();
     if (step.type === "note") {
         const checked = state.doneSteps[ctx.day]?.includes(step.id) ?? false;
-        return button(
-            `${checked ? "✓" : "○"} ${step.text}`,
-            () =>
-                ctx.store.commit((s) =>
-                    tickStep(s, { day: ctx.day, stepId: step.id }),
-                ),
-            "btn",
+        return h(
+            "button",
+            {
+                class: "btn",
+                type: "button",
+                "aria-pressed": String(checked),
+                "data-key": `step-${step.id}`,
+                onclick: () =>
+                    ctx.store.commit((s) =>
+                        tickStep(s, { day: ctx.day, stepId: step.id }),
+                    ),
+            },
+            h("span", { "aria-hidden": "true" }, checked ? "✓ " : "○ "),
+            step.text,
         );
     }
     const habit = state.habits.find((h) => h.id === step.habitId);
@@ -178,24 +196,14 @@ function timers(ctx: Context): HTMLElement[] {
     const state = ctx.store.current();
     return Object.keys(state.timers).flatMap((id) => {
         const habit = state.habits.find((h) => h.id === id);
-        return habit
-            ? [
-                  h(
-                      "div",
-                      { class: "timer-bar" },
-                      habit.name,
-                      button("Stop", () =>
-                          ctx.store.commit((s) =>
-                              toggleTimer(s, {
-                                  habitId: id,
-                                  day: ctx.day,
-                                  now: Date.now(),
-                              }),
-                          ),
-                      ),
-                  ),
-              ]
-            : [];
+        if (!habit) {
+            return [];
+        }
+        const stop = button("Stop", () =>
+            stopTimerOrAsk({ ctx, habit, day: ctx.day }),
+        );
+        stop.setAttribute("aria-label", `Stop ${habit.name} timer`);
+        return [h("div", { class: "timer-bar" }, habit.name, stop)];
     });
 }
 
@@ -223,6 +231,15 @@ function planGroups(ctx: Context): HTMLElement[] {
     );
 }
 
+function nextDueLabel(ctx: Context, habit: Habit): string {
+    const due = nextDue(
+        habit,
+        ctx.day,
+        ctx.store.current().log[habit.id] ?? {},
+    );
+    return due ? dayLabel(due, ctx.day) : "—";
+}
+
 function laterGroup(ctx: Context): HTMLElement | null {
     const state = ctx.store.current();
     const later = state.habits.filter(
@@ -238,11 +255,7 @@ function laterGroup(ctx: Context): HTMLElement | null {
         { class: "habit-group" },
         h("summary", {}, `Not today · ${later.length}`),
         ...later.map((habit) =>
-            h(
-                "p",
-                {},
-                `${habit.name} · Next: ${nextDue(habit, ctx.day, state.log[habit.id] ?? {}) ?? "—"}`,
-            ),
+            h("p", {}, `${habit.name} · Next: ${nextDueLabel(ctx, habit)}`),
         ),
     );
 }

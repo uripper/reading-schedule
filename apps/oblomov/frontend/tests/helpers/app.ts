@@ -36,7 +36,7 @@ export function mount(route: string, backup: Backup = empty): void {
     mountApp({
         root: document,
         storage: localStorage,
-        day,
+        today: () => day,
         newId: () => `new${++id}`,
     });
 }

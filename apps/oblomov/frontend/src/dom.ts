@@ -71,7 +71,7 @@ export const icon = (name: string): HTMLElement =>
     h("span", { class: `icon icon-${name}`, "aria-hidden": "true" });
 export const button = (
     label: string,
-    click: () => void,
+    click: () => void | Promise<void>,
     className = "btn",
 ): HTMLButtonElement =>
     h("button", { class: className, type: "button", onclick: click }, label);

@@ -26,7 +26,15 @@ export function levelReached(habit: Habit, entry: Entry | undefined): number {
                 return value >= target;
         }
     };
-    return habit.levels.reduce((best, _, i) => (met(i) ? i : best), -1);
+    // A measured level only counts once every measured level below it is met, so the tiny version stays the floor.
+    const measuredBelowMet = (i: number) =>
+        habit.levels
+            .slice(0, i)
+            .every((_, j) => levelKind(habit, j) === "check" || met(j));
+    return habit.levels.reduce(
+        (best, _, i) => (met(i) && measuredBelowMet(i) ? i : best),
+        -1,
+    );
 }
 
 export const isDone = (habit: Habit, entry: Entry | undefined) =>

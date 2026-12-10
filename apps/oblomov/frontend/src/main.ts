@@ -2,10 +2,12 @@
 import "../styles.css";
 import { today } from "@oblomov/domain/dates";
 import { mountApp } from "./app.ts";
+import { createSupabaseAccount } from "./services/supabase-account.ts";
 
 mountApp({
     root: document,
     storage: localStorage,
-    day: today(),
+    today,
     newId: () => crypto.randomUUID(),
+    accountFactory: createSupabaseAccount,
 });

@@ -34,13 +34,20 @@ function goalStreaks(habit: Habit, log: HabitLog, today: DateKey): Streaks {
     if (!isFlexible(schedule)) {
         return { current: 0, best: 0, unit: "day" };
     }
-    const periods = new Map<DateKey, number>();
+    const periods = new Map<DateKey, { done: number; open: number }>();
     for (const d of range(habit.startDate, today)) {
         const p = periodStart(schedule, d);
-        periods.set(p, (periods.get(p) ?? 0) + (doneOn(habit, log, d) ? 1 : 0));
+        const sofar = periods.get(p) ?? { done: 0, open: 0 };
+        periods.set(p, {
+            done: sofar.done + (doneOn(habit, log, d) ? 1 : 0),
+            open: sofar.open + (log[d]?.skipped ? 0 : 1),
+        });
     }
+    // A period skipped from end to end counts neither for nor against; the current one always stays.
+    const current = periodStart(schedule, today);
+    const judged = [...periods].filter(([p, n]) => p === current || n.open > 0);
     return {
-        ...walk([...periods.values()].map((n) => n >= schedule.times)),
+        ...walk(judged.map(([, n]) => n.done >= schedule.times)),
         unit: schedule.type === "weekly" ? "week" : "month",
     };
 }

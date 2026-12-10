@@ -101,7 +101,7 @@ export function needsCheck(
     if (
         isFlexible(habit.schedule) ||
         log[today]?.skipped ||
-        doneOn(habit, log, today)
+        countsOn(habit, log, { day: today, today })
     ) {
         return false;
     }

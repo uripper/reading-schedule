@@ -13,10 +13,10 @@ describe("Oblomov navigation", () => {
         mountApp({
             root: document,
             storage: localStorage,
-            day: "2026-12-10",
+            today: () => "2026-12-10",
             newId: () => "new",
         });
-        for (const tab of ["Today", "Chains", "Stats", "Plan"]) {
+        for (const tab of ["Today", "Chains", "Stats", "Plan", "Account"]) {
             const link = [...document.querySelectorAll("#appHeader a")].find(
                 (a) => a.textContent === tab,
             );

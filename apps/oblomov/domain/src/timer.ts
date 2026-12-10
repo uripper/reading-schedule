@@ -33,7 +33,7 @@ export function formatDuration(minutes: number) {
 /** "10" or "2.5" minutes, "3:20", or "1:05:00". Null if it isn't a duration. */
 export function parseDuration(text: string): number | null {
     const t = text.trim();
-    if (/^\d+(\.\d+)?$/.test(t)) {
+    if (/^(\d+(\.\d+)?|\.\d+)$/.test(t)) {
         return Number(t);
     }
     return clockMinutes(t);

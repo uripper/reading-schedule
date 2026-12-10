@@ -17,7 +17,7 @@ describe("Today", () => {
             "Skip",
         );
         expect(must<HTMLElement>("main").textContent).toContain(
-            "After I brush my teeth, I will One tooth.",
+            "After I brush my teeth, I will one tooth.",
         );
         must<HTMLInputElement>('input[aria-label="Done: Floss"]').click();
         expect(must<HTMLElement>("main").textContent).toContain("1/1 done");

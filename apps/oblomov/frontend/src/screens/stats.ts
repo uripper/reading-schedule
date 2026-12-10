@@ -2,10 +2,16 @@ import { restore } from "@oblomov/domain/app-state";
 /** History, rates, and portable data. */
 import { fromBackup, toBackup } from "@oblomov/domain/backup";
 import { toCsv } from "@oblomov/domain/export";
-import { dayHistory, completionRate } from "@oblomov/domain/stats";
+import {
+    completionRate,
+    dayHistory,
+    type DayStat,
+} from "@oblomov/domain/stats";
 import { streaks } from "@oblomov/domain/streak";
+import type { DateKey } from "@oblomov/domain/types";
 import type { Context } from "../context.ts";
 import { button, h, heading } from "../dom.ts";
+import { dayLabel } from "../ui/day-label.ts";
 
 function download(name: string, type: string, content: string): void {
     const url = URL.createObjectURL(new Blob([content], { type }));
@@ -33,11 +39,21 @@ function restoreInput(ctx: Context): HTMLElement {
                 ctx.confirm(
                     "Replace all habits and history with this backup?",
                     () => ctx.store.commit((state) => restore(state, backup)),
+                    "Replace",
                 );
             })
             .catch(() => ctx.announce("This backup could not be read."));
     });
     return input;
+}
+
+/** The chart's numbers in words, since a screen reader reads an image only by its label. */
+function chartLabel(history: readonly DayStat[], today: DateKey): string {
+    const days = history.map(
+        (day) =>
+            `${dayLabel(day.date, today)}: ${day.done} done, ${day.scheduled - day.done} missed`,
+    );
+    return `Habits done and missed over 14 days. ${days.join("; ")}`;
 }
 
 function statTile(value: string, label: string): HTMLElement {
@@ -72,12 +88,12 @@ export function statsScreen(ctx: Context): HTMLElement {
             statTile(String(active.length), "Habits"),
         ),
     );
+    const history = dayHistory(active, state.log, { today: ctx.day, days: 14 });
     const chart = h("div", {
         class: "bar-chart",
         role: "img",
-        "aria-label": "Habits done and missed over 14 days",
+        "aria-label": chartLabel(history, ctx.day),
     });
-    const history = dayHistory(active, state.log, { today: ctx.day, days: 14 });
     const scale = Math.max(1, ...history.map((day) => day.scheduled));
     for (const day of history) {
         const bar = h("div", {

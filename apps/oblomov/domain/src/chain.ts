@@ -23,11 +23,17 @@ export function anchorFor(
     return habit.anchor;
 }
 
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/** Lowers a sentence's first letter to sit mid-sentence; an acronym ("SMS") keeps its capitals. */
+function lower(s: string): string {
+    const isAcronym = /^\p{Lu}{2}/u.test(s);
+    return isAcronym ? s : s.charAt(0).toLowerCase() + s.slice(1);
+}
 
-/** The anchor as a first-person cue: "After I brush my teeth". */
+const AFTER_I = /^after i\s+/iu;
+
+/** The anchor as a first-person cue: "After I brush my teeth". An anchor typed with "After I" isn't doubled. */
 export const afterI = (anchor: string) =>
-    anchor ? `After I ${lower(anchor)}` : "";
+    anchor ? `After I ${lower(anchor.replace(AFTER_I, ""))}` : "";
 
 export const recipe = (anchor: string, tiny: string) =>
     anchor && tiny ? `${afterI(anchor)}, I will ${lower(tiny)}.` : "";
