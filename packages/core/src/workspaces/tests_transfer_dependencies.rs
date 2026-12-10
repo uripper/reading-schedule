@@ -1,14 +1,16 @@
 //! Transfer tests for `blocked_by` conflicts, dependency removal, and undo.
 use serde_json::{json, Value};
 
+use super::library::transfer_books;
 use super::requests::{DependencyPolicy, ShelfPolicy};
 use super::test_support::{
     book, planner_snapshot, seed_two, stored_book, stored_needs_replan, stored_revision,
-    stored_state, transfer_books, transfer_request, TestStore,
+    stored_state, transfer_request,
 };
 use super::transfer::TransferReceipt;
 use super::transfer_dependencies::{DependencyConflict, DependencyDirection};
 use super::{TransferOutcome, TransferResult};
+use crate::host::memory::MemoryHost;
 use crate::workspace_model::DEFAULT_WORKSPACE_ID;
 
 /// `book-b` comes after `book-a`; `book-c` is independent.
@@ -22,8 +24,8 @@ fn chained_snapshot() -> Value {
     ])
 }
 
-fn seeded() -> (TestStore, String) {
-    let store = TestStore::new();
+fn seeded() -> (MemoryHost, String) {
+    let store = MemoryHost::default();
     let target_id = seed_two(&store, chained_snapshot(), planner_snapshot(vec![]));
     (store, target_id)
 }

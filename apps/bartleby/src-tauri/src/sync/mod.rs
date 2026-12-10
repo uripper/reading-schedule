@@ -1,10 +1,3 @@
-//! Desktop sync host: keyring, files, and Tauri commands around the shared rules in `bartleby_core::sync`.
-pub mod base;
+//! Desktop account and sync commands. The engine lives in `bartleby_core::sync::engine`;
+//! `DesktopHost` gives it the keyring and the data directory.
 pub mod commands;
-pub mod credentials;
-pub mod engine;
-
-#[cfg(test)]
-mod base_tests;
-#[cfg(test)]
-mod engine_tests;

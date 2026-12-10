@@ -1,12 +1,16 @@
-//! Persists the last successful cloud base for three-way merges and rollback checks.
+//! Files beside the library in the data directory: the last sync base, kept for
+//! three-way merges and rollback checks, and the copy of this device's library made
+//! before downloaded changes replace it.
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::Path;
 
 use bartleby_core::sync::base::SyncBase;
+use serde_json::Value;
 use uuid::Uuid;
 
 const BASE_FILE: &str = "bartleby_sync_base.json";
+const BEFORE_SYNC_FILE: &str = "bartleby_before_sync.json";
 const MAX_BASE_BYTES: u64 = 10 * 1024 * 1024;
 
 /// A damaged base fails closed instead of guessing which edits should win.
@@ -51,7 +55,17 @@ pub fn remove_base(data_directory: &Path) -> Result<(), String> {
     }
 }
 
-pub(super) fn write_temporary(path: &Path, bytes: &[u8]) -> Result<(), String> {
+/// Keeps the library this device had before downloaded changes replaced it.
+pub fn keep_before_sync(data_directory: &Path, state: &Value) -> Result<(), String> {
+    let bytes = serde_json::to_vec(state)
+        .map_err(|_| "Unable to back up this device's library.".to_string())?;
+    let path = data_directory.join(BEFORE_SYNC_FILE);
+    let temporary = data_directory.join(format!("bartleby_before_sync.{}.tmp", Uuid::new_v4()));
+    write_temporary(&temporary, &bytes)?;
+    fs::rename(temporary, path).map_err(|_| "Unable to back up this device's library.".to_string())
+}
+
+fn write_temporary(path: &Path, bytes: &[u8]) -> Result<(), String> {
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]

@@ -5,11 +5,12 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use bartleby_core::workspace_model::{self, KEY_SNAPSHOT};
-use serde_json::{json, Value};
+use serde_json::Value;
 use uuid::Uuid;
 
-use super::{create, save_snapshot, CreateRequest};
+use crate::desktop_host::DesktopLibrary;
 use crate::state_store;
+use bartleby_core::workspaces::test_support as core_support;
 pub use bartleby_core::workspaces::test_support::{
     active_snapshot, book, planner_snapshot, save_request, DAILY_GOAL_MINUTES,
     SECOND_WORKSPACE_NAME, TODAY,
@@ -33,23 +34,18 @@ impl Drop for TestDirectory {
     }
 }
 
+/// The data directory as the desktop host stores it.
+pub fn library_at(directory: &Path) -> DesktopLibrary {
+    DesktopLibrary::new(directory.to_path_buf())
+}
+
 pub fn create_named(directory: &Path, name: &str) -> String {
-    let request = CreateRequest {
-        inherit_settings_from: None,
-        name: name.to_string(),
-    };
-    create(directory, &request, &json!({}))
-        .expect("expected workspace creation")
-        .workspace_id
+    core_support::create_named(&library_at(directory), name)
 }
 
 /// Seeds the default workspace and a second workspace holding `target_snapshot`.
 pub fn seed_two(directory: &Path, source_snapshot: Value, target_snapshot: Value) -> String {
-    save_snapshot(directory, &save_request(None, source_snapshot)).expect("expected first save");
-    let target_id = create_named(directory, SECOND_WORKSPACE_NAME);
-    save_snapshot(directory, &save_request(Some(&target_id), target_snapshot))
-        .expect("expected second workspace save");
-    target_id
+    core_support::seed_two(&library_at(directory), source_snapshot, target_snapshot)
 }
 
 pub fn stored_state(directory: &Path) -> Value {

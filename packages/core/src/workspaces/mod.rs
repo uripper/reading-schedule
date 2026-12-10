@@ -1,13 +1,16 @@
 //! Rules for workspaces: independent reading and planning environments.
 //!
 //! The renderer holds exactly one workspace (the active one) in memory and exchanges
-//! version 1 planner snapshots with these operations. Each operation takes the
-//! application envelope as a value and changes it in place, so a host loads the state
-//! from its own storage, calls the rule, and persists the result in one write. That
-//! keeps creation, deletion, archival, and book transfers all-or-nothing. See
-//! `workspace_model` for the storage decision.
+//! version 1 planner snapshots with these operations. Each rule takes the application
+//! envelope as a value and changes it in place; `library` runs a rule over a host's
+//! saved library: one load, the rule, and one save. That keeps creation, deletion,
+//! archival, and book transfers all-or-nothing. See `workspace_model` for the storage
+//! decision.
 pub mod catalog;
 pub mod completion;
+pub mod library;
+#[cfg(test)]
+mod library_tests;
 pub mod lifecycle;
 pub mod requests;
 pub mod save;

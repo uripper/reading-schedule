@@ -1,14 +1,18 @@
 //! Save routing, revision checks, session completion, and aggregate snapshot tests.
 use serde_json::{json, Value};
 
+use super::library::{
+    delete, list, load, save_snapshot, set_archived, set_session_completion, snapshots,
+    transfer_books,
+};
 use super::save::STALE_REVISION_PREFIX;
 use super::test_support::{
-    book, create_named, delete, list, load, planner_snapshot, save_request, save_snapshot,
-    seed_default, seed_two, set_archived, set_session_completion, snapshots, stored_book,
-    stored_needs_replan, stored_revision, stored_snapshot, stored_state, transfer_books,
-    transfer_request, TestStore, SECOND_WORKSPACE_NAME, TODAY,
+    book, create_named, planner_snapshot, save_request, seed_default, seed_two, stored_book,
+    stored_needs_replan, stored_revision, stored_snapshot, stored_state, transfer_request,
+    SECOND_WORKSPACE_NAME, TODAY,
 };
 use super::{CompletionRequest, DeleteRequest, SaveRequest};
+use crate::host::memory::MemoryHost;
 use crate::workspace_model::DEFAULT_WORKSPACE_ID;
 
 const FIRST_REVISION: u64 = 1;
@@ -48,7 +52,7 @@ fn scheduled_snapshot() -> Value {
 
 #[test]
 fn first_save_creates_default_workspace() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let payload = save_snapshot(&store, &save_request(None, planner_snapshot(vec![])))
         .expect("expected first save");
     assert_eq!(payload["workspaceId"], DEFAULT_WORKSPACE_ID);
@@ -60,7 +64,7 @@ fn first_save_creates_default_workspace() {
 
 #[test]
 fn save_routes_by_workspace_id() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let target_id = seed_two(
         &store,
         planner_snapshot(vec![book("book-a", "Dune")]),
@@ -77,7 +81,7 @@ fn save_routes_by_workspace_id() {
 
 #[test]
 fn revisions_increase_and_stale_saves_write_nothing() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     seed_default(&store, planner_snapshot(vec![]));
     let request = revisioned_request(planner_snapshot(vec![]), FIRST_REVISION);
     let payload = save_snapshot(&store, &request).expect("expected second save");
@@ -97,7 +101,7 @@ fn revisions_increase_and_stale_saves_write_nothing() {
 
 #[test]
 fn saves_to_archived_or_deleted_workspaces_are_rejected() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     seed_default(&store, planner_snapshot(vec![]));
     let second_id = create_named(&store, SECOND_WORKSPACE_NAME);
     set_archived(&store, &second_id, true).expect("expected archive");
@@ -116,7 +120,7 @@ fn saves_to_archived_or_deleted_workspaces_are_rejected() {
 
 #[test]
 fn only_a_new_plan_clears_the_replan_request() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let source = planner_snapshot(vec![book("book-a", "Dune")]);
     let target_id = seed_two(&store, source, planner_snapshot(vec![]));
     transfer_books(&store, &transfer_request(&target_id, &["book-a"])).expect("expected transfer");
@@ -138,7 +142,7 @@ fn only_a_new_plan_clears_the_replan_request() {
 
 #[test]
 fn session_completion_marks_key_and_starts_book() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let target_id = seed_two(&store, planner_snapshot(vec![]), scheduled_snapshot());
     let revision_before = stored_revision(&store, &target_id);
     set_session_completion(&store, &completion_request(&target_id, SESSION_KEY))
@@ -151,7 +155,7 @@ fn session_completion_marks_key_and_starts_book() {
 
 #[test]
 fn session_completion_rejects_unknown_keys_and_archived_workspaces() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let target_id = seed_two(&store, planner_snapshot(vec![]), scheduled_snapshot());
     for session_key in ["2026-06-11|0|book-a", "not-a-key", "2026-06-10|0|"] {
         let request = completion_request(&target_id, session_key);
@@ -165,7 +169,7 @@ fn session_completion_rejects_unknown_keys_and_archived_workspaces() {
 
 #[test]
 fn snapshots_exclude_archived_workspaces() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let target_id = seed_two(&store, planner_snapshot(vec![]), scheduled_snapshot());
     assert_eq!(snapshots(&store).expect("snapshots").len(), 2);
     set_archived(&store, &target_id, true).expect("expected archive");
@@ -178,7 +182,7 @@ fn snapshots_exclude_archived_workspaces() {
 
 #[test]
 fn unchecking_a_session_clears_its_day_book_completion() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let target_id = seed_two(&store, planner_snapshot(vec![]), scheduled_snapshot());
     let mut request = completion_request(&target_id, SESSION_KEY);
     set_session_completion(&store, &request).expect("expected completion");
@@ -199,7 +203,7 @@ fn unchecking_a_session_clears_its_day_book_completion() {
 
 #[test]
 fn saves_never_copy_books_from_another_workspace() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let target_id = seed_two(
         &store,
         planner_snapshot(vec![book("book-a", "Dune")]),

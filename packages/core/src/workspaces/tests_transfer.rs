@@ -1,13 +1,14 @@
 //! Book transfer tests: preserved records, history bookkeeping, and validation.
 use serde_json::{json, Value};
 
+use super::library::{set_archived, transfer_books};
 use super::requests::ShelfPolicy;
 use super::test_support::{
-    book, planner_snapshot, seed_two, set_archived, stored_book, stored_needs_replan,
-    stored_revision, stored_snapshot, transfer_books, transfer_request, TestStore, FUTURE_DAY,
-    LATER_DAY, PAST_DAY, TODAY,
+    book, planner_snapshot, seed_two, stored_book, stored_needs_replan, stored_revision,
+    stored_snapshot, transfer_request, FUTURE_DAY, LATER_DAY, PAST_DAY, TODAY,
 };
 use super::{TransferOutcome, TransferResult};
+use crate::host::memory::MemoryHost;
 use crate::workspace_model::DEFAULT_WORKSPACE_ID;
 
 const REMOVED_ROW_COUNT: usize = 2;
@@ -65,7 +66,7 @@ fn schedule_keys(snapshot: &Value) -> Vec<String> {
 
 #[test]
 fn single_transfer_preserves_book_record_and_marks_replan() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let target_id = seed_two(&store, history_snapshot(), planner_snapshot(vec![]));
     let original = stored_book(&store, DEFAULT_WORKSPACE_ID, "book-a");
     let result = transfer_books(&store, &transfer_request(&target_id, &["book-a"]))
@@ -81,7 +82,7 @@ fn single_transfer_preserves_book_record_and_marks_replan() {
 
 #[test]
 fn bulk_transfer_moves_every_book_and_clears_shelves_on_request() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let target_id = seed_two(&store, history_snapshot(), planner_snapshot(vec![]));
     let mut request = transfer_request(&target_id, &["book-a", "book-b"]);
     request.shelf_policy = ShelfPolicy::Clear;
@@ -99,7 +100,7 @@ fn bulk_transfer_moves_every_book_and_clears_shelves_on_request() {
 
 #[test]
 fn transfer_keeps_history_in_source_and_drops_future_rows() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let target_id = seed_two(&store, history_snapshot(), planner_snapshot(vec![]));
     let result = transfer_books(&store, &transfer_request(&target_id, &["book-a"]))
         .expect("expected transfer");
@@ -124,7 +125,7 @@ fn transfer_keeps_history_in_source_and_drops_future_rows() {
 
 #[test]
 fn transfer_moves_only_future_exclusions_of_moved_books() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let target_id = seed_two(&store, history_snapshot(), planner_snapshot(vec![]));
     transfer_books(&store, &transfer_request(&target_id, &["book-a"])).expect("expected transfer");
     let source = stored_snapshot(&store, DEFAULT_WORKSPACE_ID);
@@ -142,7 +143,7 @@ fn transfer_moves_only_future_exclusions_of_moved_books() {
 
 #[test]
 fn transfer_rejects_invalid_requests() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let target_snapshot = planner_snapshot(vec![book("book-c", "Middlemarch")]);
     let target_id = seed_two(&store, history_snapshot(), target_snapshot);
     let cases = [
@@ -171,7 +172,7 @@ fn transfer_rejects_invalid_requests() {
 
 #[test]
 fn transfer_rejects_archived_destination() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let target_id = seed_two(&store, history_snapshot(), planner_snapshot(vec![]));
     set_archived(&store, &target_id, true).expect("expected archive");
     let error = transfer_books(&store, &transfer_request(&target_id, &["book-a"]))
@@ -181,7 +182,7 @@ fn transfer_rejects_archived_destination() {
 
 #[test]
 fn duplicate_titles_across_workspaces_are_allowed() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let target_snapshot = planner_snapshot(vec![book("book-other", "Dune")]);
     let target_id = seed_two(&store, history_snapshot(), target_snapshot);
     transfer_books(&store, &transfer_request(&target_id, &["book-a"]))

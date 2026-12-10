@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 /// Last cloud snapshot that this device successfully uploaded or accepted.
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 pub struct SyncBase {
     pub user_id: String,
     pub version: u64,

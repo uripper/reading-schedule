@@ -1,14 +1,11 @@
-//! Shared fixtures for workspace operation tests: planner snapshots and an in-memory
-//! store that stands in for a host's persisted application envelope.
-use std::cell::RefCell;
-
+//! Shared fixtures for workspace operation tests: planner snapshots, and seeding and
+//! reading a host's saved library through the real workspace operations.
 use serde_json::{json, Value};
 
+use super::library::{create, load, save_snapshot, select};
 use super::requests::{DependencyPolicy, ShelfPolicy};
-use super::{
-    saved_app_state, CompletionRequest, CreateRequest, DeleteRequest, SaveRequest, TransferRequest,
-    TransferResult, WorkspaceCatalog, WorkspaceCreated, WorkspaceLoad, WorkspaceSnapshotEntry,
-};
+use super::{CreateRequest, SaveRequest, TransferRequest, WorkspaceLoad};
+use crate::host::LibraryStore;
 use crate::workspace_model::{self, DEFAULT_WORKSPACE_ID, KEY_SNAPSHOT};
 
 pub const PAST_DAY: &str = "2026-06-09";
@@ -81,169 +78,58 @@ pub fn active_snapshot(state: &Value) -> Value {
         .unwrap_or_default()
 }
 
-/// The application envelope a host would persist, held in memory.
-pub struct TestStore {
-    state: RefCell<Value>,
-}
-
-impl TestStore {
-    pub fn new() -> Self {
-        Self {
-            state: RefCell::new(Value::Null),
-        }
-    }
-
-    fn read<T>(&self, operation: impl FnOnce(&Value) -> Result<T, String>) -> Result<T, String> {
-        let state = saved_app_state(&self.state.borrow())?;
-        operation(&state)
-    }
-
-    /// Runs `operation` on a copy and keeps the copy only when it succeeds and asks to.
-    fn mutate_when<T>(
-        &self,
-        operation: impl FnOnce(&mut Value) -> Result<(T, bool), String>,
-    ) -> Result<T, String> {
-        let mut state = saved_app_state(&self.state.borrow())?;
-        let (result, should_persist) = operation(&mut state)?;
-        if should_persist {
-            *self.state.borrow_mut() = state;
-        }
-        Ok(result)
-    }
-
-    fn mutate<T>(
-        &self,
-        operation: impl FnOnce(&mut Value) -> Result<T, String>,
-    ) -> Result<T, String> {
-        self.mutate_when(|state| operation(state).map(|result| (result, true)))
-    }
-}
-
-impl Default for TestStore {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-pub fn save_snapshot(store: &TestStore, request: &SaveRequest) -> Result<Value, String> {
-    let (state, outcome) = super::save::apply_save(&store.state.borrow(), request)?;
-    *store.state.borrow_mut() = state;
-    serde_json::to_value(outcome).map_err(|error| format!("Unable to encode save result: {error}"))
-}
-
-pub fn select(store: &TestStore, workspace_id: &str) -> Result<(), String> {
-    store.mutate_when(|state| {
-        let changed = super::select(state, workspace_id)?;
-        Ok(((), changed))
-    })
-}
-
-pub fn list(store: &TestStore) -> Result<WorkspaceCatalog, String> {
-    store.read(|state| Ok(super::catalog::catalog(state)))
-}
-
-pub fn load(store: &TestStore, workspace_id: &str) -> Result<WorkspaceLoad, String> {
-    store.read(|state| super::catalog::workspace_load(state, workspace_id))
-}
-
-pub fn snapshots(store: &TestStore) -> Result<Vec<WorkspaceSnapshotEntry>, String> {
-    store.read(|state| Ok(super::catalog::usable_snapshots(state)))
-}
-
-pub fn create(
-    store: &TestStore,
-    request: &CreateRequest,
-    default_settings: &Value,
-) -> Result<WorkspaceCreated, String> {
-    store.mutate(|state| super::create(state, request, default_settings))
-}
-
-pub fn rename(
-    store: &TestStore,
-    workspace_id: &str,
-    name: &str,
-) -> Result<WorkspaceCatalog, String> {
-    store.mutate(|state| super::rename(state, workspace_id, name))
-}
-
-pub fn set_archived(
-    store: &TestStore,
-    workspace_id: &str,
-    archived: bool,
-) -> Result<WorkspaceCatalog, String> {
-    store.mutate(|state| super::set_archived(state, workspace_id, archived))
-}
-
-pub fn delete(store: &TestStore, request: &DeleteRequest) -> Result<WorkspaceCatalog, String> {
-    store.mutate(|state| super::delete(state, request))
-}
-
-pub fn transfer_books(
-    store: &TestStore,
-    request: &TransferRequest,
-) -> Result<TransferResult, String> {
-    store.mutate_when(|state| {
-        let result = super::transfer_books(state, request)?;
-        let should_persist = matches!(result.outcome, super::TransferOutcome::Moved(_));
-        Ok((result, should_persist))
-    })
-}
-
-pub fn set_session_completion(
-    store: &TestStore,
-    request: &CompletionRequest,
-) -> Result<WorkspaceCatalog, String> {
-    store.mutate(|state| super::set_session_completion(state, request))
-}
-
 /// Seeds the default workspace through the first-save path.
-pub fn seed_default(store: &TestStore, snapshot: Value) {
-    save_snapshot(store, &save_request(None, snapshot)).expect("expected first save");
+pub fn seed_default(host: &impl LibraryStore, snapshot: Value) {
+    save_snapshot(host, &save_request(None, snapshot)).expect("expected first save");
 }
 
-pub fn create_named(store: &TestStore, name: &str) -> String {
+pub fn create_named(host: &impl LibraryStore, name: &str) -> String {
     let request = CreateRequest {
         inherit_settings_from: None,
         name: name.to_string(),
     };
-    create(store, &request, &json!({}))
+    create(host, &request, &json!({}))
         .expect("expected workspace creation")
         .workspace_id
 }
 
 /// Seeds the default workspace and a second workspace holding `target_snapshot`.
-pub fn seed_two(store: &TestStore, source_snapshot: Value, target_snapshot: Value) -> String {
-    seed_default(store, source_snapshot);
-    let target_id = create_named(store, SECOND_WORKSPACE_NAME);
-    save_snapshot(store, &save_request(Some(&target_id), target_snapshot))
+pub fn seed_two(
+    host: &impl LibraryStore,
+    source_snapshot: Value,
+    target_snapshot: Value,
+) -> String {
+    seed_default(host, source_snapshot);
+    let target_id = create_named(host, SECOND_WORKSPACE_NAME);
+    save_snapshot(host, &save_request(Some(&target_id), target_snapshot))
         .expect("expected second workspace save");
     target_id
 }
 
-pub fn stored_state(store: &TestStore) -> Value {
-    store.state.borrow().clone()
+pub fn stored_state(host: &impl LibraryStore) -> Value {
+    host.load_state().expect("expected saved state")
 }
 
-pub fn stored_entry(store: &TestStore, workspace_id: &str) -> Value {
-    workspace_model::find_workspace(&stored_state(store), workspace_id)
+pub fn stored_entry(host: &impl LibraryStore, workspace_id: &str) -> Value {
+    workspace_model::find_workspace(&stored_state(host), workspace_id)
         .cloned()
         .expect("expected stored workspace")
 }
 
-pub fn stored_snapshot(store: &TestStore, workspace_id: &str) -> Value {
-    stored_entry(store, workspace_id)[KEY_SNAPSHOT].clone()
+pub fn stored_snapshot(host: &impl LibraryStore, workspace_id: &str) -> Value {
+    stored_entry(host, workspace_id)[KEY_SNAPSHOT].clone()
 }
 
-pub fn stored_revision(store: &TestStore, workspace_id: &str) -> u64 {
-    workspace_model::revision(&stored_entry(store, workspace_id))
+pub fn stored_revision(host: &impl LibraryStore, workspace_id: &str) -> u64 {
+    workspace_model::revision(&stored_entry(host, workspace_id))
 }
 
-pub fn stored_needs_replan(store: &TestStore, workspace_id: &str) -> bool {
-    workspace_model::needs_replan(&stored_entry(store, workspace_id))
+pub fn stored_needs_replan(host: &impl LibraryStore, workspace_id: &str) -> bool {
+    workspace_model::needs_replan(&stored_entry(host, workspace_id))
 }
 
-pub fn stored_book(store: &TestStore, workspace_id: &str, book_id: &str) -> Option<Value> {
-    stored_snapshot(store, workspace_id)["books"]
+pub fn stored_book(host: &impl LibraryStore, workspace_id: &str, book_id: &str) -> Option<Value> {
+    stored_snapshot(host, workspace_id)["books"]
         .as_array()?
         .iter()
         .find(|book| book["book_id"] == book_id)
@@ -251,7 +137,7 @@ pub fn stored_book(store: &TestStore, workspace_id: &str, book_id: &str) -> Opti
 }
 
 /// Opens a workspace the way the renderer does: record the selection, then read it.
-pub fn activate(store: &TestStore, workspace_id: &str) -> Result<WorkspaceLoad, String> {
-    select(store, workspace_id)?;
-    load(store, workspace_id)
+pub fn activate(host: &impl LibraryStore, workspace_id: &str) -> Result<WorkspaceLoad, String> {
+    select(host, workspace_id)?;
+    load(host, workspace_id)
 }

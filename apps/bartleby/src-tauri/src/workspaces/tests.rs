@@ -1,18 +1,19 @@
-//! Tests for the file-backed wrapper around the core workspace rules: what reaches the
+//! Tests for the core workspace operations over `DesktopLibrary`: what reaches the
 //! data directory, and what does not.
 use std::fs;
 
+use bartleby_core::state::LoadResult;
 use bartleby_core::workspace_model::{self, DEFAULT_WORKSPACE_ID};
+use bartleby_core::workspaces::library::{load, project_active_load, select, transfer_books};
 use bartleby_core::workspaces::test_support::transfer_request;
 use bartleby_core::workspaces::TransferOutcome;
 use serde_json::{json, Value};
 
 use super::test_support::{
-    book, planner_snapshot, seed_two, stored_state, TestDirectory, SECOND_WORKSPACE_NAME,
+    book, library_at, planner_snapshot, seed_two, stored_state, TestDirectory,
+    SECOND_WORKSPACE_NAME,
 };
-use super::{load, project_active_load, select, transfer_books};
 use crate::state_store::paths::sqlite_state_path;
-use crate::state_store::LoadResult;
 
 /// `book-b` comes after `book-a`, so moving `book-a` alone splits the pair.
 fn chained_snapshot() -> Value {
@@ -32,8 +33,11 @@ fn transfer_conflict_writes_nothing() {
     let state_before = stored_state(&directory.path);
     let file_before = fs::read(sqlite_state_path(&directory.path)).expect("expected state file");
 
-    let result = transfer_books(&directory.path, &transfer_request(&target_id, &["book-a"]))
-        .expect("expected conflict outcome");
+    let result = transfer_books(
+        &library_at(&directory.path),
+        &transfer_request(&target_id, &["book-a"]),
+    )
+    .expect("expected conflict outcome");
 
     assert!(matches!(result.outcome, TransferOutcome::Conflict { .. }));
     assert_eq!(stored_state(&directory.path), state_before);
@@ -51,10 +55,10 @@ fn select_persists_the_active_workspace() {
     );
     assert_eq!(active_id(&directory), DEFAULT_WORKSPACE_ID);
 
-    select(&directory.path, &target_id).expect("expected selection");
+    select(&library_at(&directory.path), &target_id).expect("expected selection");
 
     assert_eq!(active_id(&directory), target_id);
-    let loaded = load(&directory.path, &target_id).expect("expected load");
+    let loaded = load(&library_at(&directory.path), &target_id).expect("expected load");
     assert_eq!(loaded.catalog.active_workspace_id, target_id);
     let names: Vec<_> = loaded
         .catalog

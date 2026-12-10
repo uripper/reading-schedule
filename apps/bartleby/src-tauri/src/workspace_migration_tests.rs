@@ -9,13 +9,13 @@ use crate::state_store::paths::pre_workspace_backup_path;
 use crate::state_store::{load_canonical_state_for_test, save_state_to_directory};
 use crate::workspace_storage_tests::archive_payload;
 use crate::workspaces::test_support::{
-    book, create_named, save_request, stored_snapshot, TestDirectory, DAILY_GOAL_MINUTES,
-    SECOND_WORKSPACE_NAME, TODAY,
+    book, create_named, library_at, save_request, stored_snapshot, TestDirectory,
+    DAILY_GOAL_MINUTES, SECOND_WORKSPACE_NAME, TODAY,
 };
-use crate::workspaces::{load, save_snapshot};
 use bartleby_core::workspace_model::{
     self, APP_STATE_VERSION, DEFAULT_WORKSPACE_ID, KEY_APP_PREFERENCES, KEY_FEATURE_FLAGS,
 };
+use bartleby_core::workspaces::library::{load, save_snapshot};
 
 const SECOND_GOAL_MINUTES: i64 = 90;
 const PLANNER_SNAPSHOT_VERSION: i64 = 1;
@@ -127,11 +127,12 @@ fn one_daily_goal_covers_every_workspace() {
     second_snapshot["preferences"] =
         json!({ "dailyGoalMinutes": SECOND_GOAL_MINUTES, "theme": "light" });
     save_snapshot(
-        &directory.path,
+        &library_at(&directory.path),
         &save_request(Some(&second_id), second_snapshot),
     )
     .expect("expected second save");
-    let default_load = load(&directory.path, DEFAULT_WORKSPACE_ID).expect("expected load");
+    let default_load =
+        load(&library_at(&directory.path), DEFAULT_WORKSPACE_ID).expect("expected load");
     let preferences = &default_load.state["preferences"];
     assert_eq!(preferences["dailyGoalMinutes"], SECOND_GOAL_MINUTES);
     assert_eq!(preferences["theme"], "light");
@@ -163,8 +164,11 @@ fn newer_saved_state_blocks_writes_instead_of_resetting() {
     save_state_to_directory(&directory.path, &state).expect("expected seeded newer state");
     let load_result = load_canonical_state_for_test(&directory.path);
     assert_eq!(load_result.warning_code, Some("STATE_WRITE_BLOCKED"));
-    let error = save_snapshot(&directory.path, &save_request(None, legacy_state()))
-        .expect_err("expected the save to be refused");
+    let error = save_snapshot(
+        &library_at(&directory.path),
+        &save_request(None, legacy_state()),
+    )
+    .expect_err("expected the save to be refused");
     assert!(error.contains("Unsupported saved state version"), "{error}");
     let stored = load_canonical_state_for_test(&directory.path);
     assert_eq!(stored.warning_code, Some("STATE_WRITE_BLOCKED"));

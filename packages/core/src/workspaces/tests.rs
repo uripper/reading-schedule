@@ -1,12 +1,13 @@
 //! Lifecycle regression tests: create, rename, archive, restore, delete, and activate.
 use serde_json::json;
 
+use super::library::{create, delete, list, load, rename, set_archived};
 use super::test_support::{
-    activate, book, create, create_named, delete, list, load, planner_snapshot, rename,
-    seed_default, seed_two, set_archived, stored_book, stored_snapshot, TestStore,
-    SECOND_WORKSPACE_NAME, TODAY,
+    activate, book, create_named, planner_snapshot, seed_default, seed_two, stored_book,
+    stored_snapshot, SECOND_WORKSPACE_NAME, TODAY,
 };
 use super::{CreateRequest, DeleteRequest};
+use crate::host::memory::MemoryHost;
 use crate::workspace_model::DEFAULT_WORKSPACE_ID;
 
 const MAX_NAME_CHARS: usize = 80;
@@ -27,13 +28,13 @@ fn delete_request(workspace_id: &str, transfer_books_to: Option<&str>) -> Delete
     }
 }
 
-fn seeded() -> TestStore {
-    let store = TestStore::new();
+fn seeded() -> MemoryHost {
+    let store = MemoryHost::default();
     seed_default(&store, planner_snapshot(vec![book("book-a", "Dune")]));
     store
 }
 
-fn create_error(store: &TestStore, name: &str) -> String {
+fn create_error(store: &MemoryHost, name: &str) -> String {
     create(store, &create_request(name, None), &json!({}))
         .expect_err("expected invalid workspace name")
 }
@@ -120,7 +121,7 @@ fn delete_keeps_one_usable_workspace() {
 
 #[test]
 fn delete_active_with_transfer_moves_books_and_active() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let books = vec![book("book-a", "Dune"), book("book-b", "Emma")];
     let target_id = seed_two(&store, planner_snapshot(books), planner_snapshot(vec![]));
     let request = delete_request(DEFAULT_WORKSPACE_ID, Some(&target_id));
@@ -147,7 +148,7 @@ fn unknown_workspace_ids_are_rejected() {
 
 #[test]
 fn operations_require_saved_data() {
-    let store = TestStore::new();
+    let store = MemoryHost::default();
     let error = list(&store).expect_err("expected missing data");
     assert!(error.contains("no saved data"));
 }

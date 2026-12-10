@@ -3,7 +3,7 @@ use tauri::AppHandle;
 use tauri_plugin_keyring_store::KeyringExt;
 
 use bartleby_core::sync::auth_flow::AuthAttempt;
-pub use bartleby_core::sync::session::{Session, StoredSession};
+use bartleby_core::sync::session::StoredSession;
 
 const SESSION_ACCOUNT: &str = "bartleby.sync.session";
 const AUTH_ATTEMPT_ACCOUNT: &str = "bartleby.sync.auth_attempt";
@@ -44,15 +44,19 @@ pub fn save_auth_attempt(app: &AppHandle, attempt: &AuthAttempt) -> Result<(), S
         .map_err(|_| KEYRING_ERROR.to_string())
 }
 
-pub fn load_auth_attempt(app: &AppHandle) -> Result<AuthAttempt, String> {
+/// `None` when no sign-in was started on this device.
+pub fn load_auth_attempt(app: &AppHandle) -> Result<Option<AuthAttempt>, String> {
     let stored = app
         .keyring()
         .store
         .get_password(AUTH_ATTEMPT_ACCOUNT)
-        .map_err(|_| KEYRING_ERROR.to_string())?
-        .ok_or("Start sign-in in Bartleby before opening its link.")?;
-    serde_json::from_str(&stored)
-        .map_err(|_| "Saved sign-in attempt is damaged. Start again.".to_string())
+        .map_err(|_| KEYRING_ERROR.to_string())?;
+    stored
+        .map(|json| {
+            serde_json::from_str(&json)
+                .map_err(|_| "Saved sign-in attempt is damaged. Start again.".to_string())
+        })
+        .transpose()
 }
 
 pub fn clear_auth_attempt(app: &AppHandle) -> Result<(), String> {
@@ -63,7 +67,7 @@ pub fn clear_auth_attempt(app: &AppHandle) -> Result<(), String> {
 }
 
 /// Removes local sync credentials while leaving the reading library intact.
-pub fn clear(app: &AppHandle) -> Result<(), String> {
+pub fn clear_session(app: &AppHandle) -> Result<(), String> {
     app.keyring()
         .store
         .delete(SESSION_ACCOUNT)

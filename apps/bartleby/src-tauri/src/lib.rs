@@ -3,6 +3,7 @@ mod app_paths;
 mod commands;
 mod cover_store;
 mod data_archive;
+mod desktop_host;
 #[cfg(desktop)]
 mod kobo;
 use bartleby_planner as native_planner;
@@ -14,6 +15,7 @@ pub mod sync;
 #[cfg(desktop)]
 mod window_zoom;
 mod workspace_commands;
+#[cfg(test)]
 mod workspaces;
 #[cfg(any(target_os = "linux", all(debug_assertions, windows)))]
 use tauri_plugin_deep_link::DeepLinkExt;
@@ -24,6 +26,8 @@ pub use state_store::RecoverySummary;
 
 #[cfg(test)]
 mod data_archive_tests;
+#[cfg(test)]
+mod desktop_host_tests;
 #[cfg(test)]
 mod state_store_cover_tests;
 #[cfg(test)]
