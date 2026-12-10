@@ -11,6 +11,7 @@ use crate::sync::session::StoredSession;
 
 pub struct MemoryHost {
     state: RefCell<Value>,
+    before_sync: RefCell<Option<Value>>,
     sync_base: RefCell<Option<SyncBase>>,
     session: RefCell<Option<StoredSession>>,
     auth_attempt: RefCell<Option<AuthAttempt>>,
@@ -21,11 +22,16 @@ impl MemoryHost {
     pub fn new(sign_in_callback: SignInCallback) -> Self {
         Self {
             state: RefCell::new(Value::Null),
+            before_sync: RefCell::new(None),
             sync_base: RefCell::new(None),
             session: RefCell::new(None),
             auth_attempt: RefCell::new(None),
             sign_in_callback,
         }
+    }
+
+    pub fn before_sync(&self) -> Option<Value> {
+        self.before_sync.borrow().clone()
     }
 }
 
@@ -44,6 +50,11 @@ impl LibraryStore for MemoryHost {
     fn save_state(&self, state: &Value) -> Result<Value, String> {
         *self.state.borrow_mut() = state.clone();
         Ok(json!({ "ok": true }))
+    }
+
+    fn keep_before_sync(&self, state: &Value) -> Result<(), String> {
+        *self.before_sync.borrow_mut() = Some(state.clone());
+        Ok(())
     }
 
     fn load_sync_base(&self) -> Result<Option<SyncBase>, String> {
@@ -93,6 +104,6 @@ impl CredentialStore for MemoryHost {
 
 impl Host for MemoryHost {
     fn sign_in_callback(&self) -> SignInCallback {
-        self.sign_in_callback
+        self.sign_in_callback.clone()
     }
 }

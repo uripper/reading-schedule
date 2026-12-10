@@ -59,7 +59,12 @@ function supabaseOrigin() {
 }
 
 function contentSecurityPolicy() {
-    const CONNECT_SOURCES = ["'self'", supabaseOrigin(), OPEN_LIBRARY_ORIGIN];
+    const CONNECT_SOURCES = [
+        "'self'",
+        "data:",
+        supabaseOrigin(),
+        OPEN_LIBRARY_ORIGIN,
+    ];
     return [
         "default-src 'self'",
         "script-src 'self' 'wasm-unsafe-eval'",

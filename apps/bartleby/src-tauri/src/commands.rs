@@ -91,8 +91,10 @@ pub async fn plan_generate(
         bartleby_core::planning::generate_plan_timed(
             &shared_cache,
             request,
-            command_started_at,
-            payload,
+            bartleby_core::planning::TimedPlanInput {
+                command_started_at,
+                payload,
+            },
         )
     })
     .await

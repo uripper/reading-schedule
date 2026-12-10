@@ -7,7 +7,9 @@ use serde_json::{json, Value};
 
 use super::auth_flow::SignInCallback;
 use super::base::SyncBase;
-use super::engine::{apply_changes, complete_sign_in, finish_sync, status};
+use super::engine::{
+    apply_changes, complete_sign_in, finish_sync, status, FinishedSync, ENGINE_TEST_LOCK,
+};
 use super::portable::cloud_state;
 use super::reconcile::{check_base_account, local_update, resolve, ResolveContext};
 use super::snapshot::encode_snapshot;
@@ -93,11 +95,20 @@ fn sync_with(host: &MemoryHost, cloud: &VaultRow) -> bool {
         version: cloud.version,
         state: cloud_state(&resolved.merged),
     };
-    finish_sync(host, local, resolved.merged, next_base).unwrap()
+    finish_sync(
+        host,
+        FinishedSync {
+            local,
+            merged: resolved.merged,
+            base: next_base,
+        },
+    )
+    .unwrap()
 }
 
 #[test]
 fn sync_now_merges_and_saves_base() {
+    let _guard = ENGINE_TEST_LOCK.lock().unwrap();
     let synced = library(json!([book("a", "Dune")]));
     let host = MemoryHost::default();
     let mut local = synced.clone();
@@ -116,6 +127,7 @@ fn sync_now_merges_and_saves_base() {
 
 #[test]
 fn downloaded_changes_wait_until_applied() {
+    let _guard = ENGINE_TEST_LOCK.lock().unwrap();
     let synced = library(json!([book("a", "Dune")]));
     let host = MemoryHost::default();
     let mut local = synced.clone();
@@ -138,6 +150,7 @@ fn downloaded_changes_wait_until_applied() {
     apply_changes(&host).unwrap();
 
     let saved = host.load_state().unwrap();
+    assert_eq!(host.before_sync(), Some(local.clone()));
     assert_eq!(book_ids(&saved), ["a", "b"]);
     assert_eq!(
         saved["workspaces"][0]["snapshot"]["books"][0]["title"],
@@ -147,6 +160,26 @@ fn downloaded_changes_wait_until_applied() {
         host.load_sync_base().unwrap().unwrap().version,
         CLOUD_VERSION
     );
+}
+
+#[test]
+fn empty_library_has_no_before_sync_copy() {
+    let _guard = ENGINE_TEST_LOCK.lock().unwrap();
+    let host = MemoryHost::default();
+    host.save_state(&Value::Null).unwrap();
+    let next = library(json!([book("a", "Dune")]));
+    let base = synced_base(&next);
+    assert!(finish_sync(
+        &host,
+        FinishedSync {
+            local: Value::Null,
+            merged: next,
+            base
+        }
+    )
+    .unwrap());
+    apply_changes(&host).unwrap();
+    assert_eq!(host.before_sync(), None);
 }
 
 #[test]

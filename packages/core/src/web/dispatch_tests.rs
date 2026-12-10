@@ -13,8 +13,9 @@ fn block_on<T>(future: impl Future<Output = T>) -> T {
     let mut future = Box::pin(future);
     let mut context = Context::from_waker(Waker::noop());
     loop {
-        if let Poll::Ready(output) = future.as_mut().poll(&mut context) {
-            return output;
+        match future.as_mut().poll(&mut context) {
+            Poll::Ready(output) => return output,
+            Poll::Pending => std::thread::yield_now(),
         }
     }
 }
@@ -43,20 +44,19 @@ fn desktop_only(list: &Value) -> Vec<String> {
 
 #[test]
 fn every_shared_command_has_a_web_handler() {
+    let _guard = crate::sync::engine::ENGINE_TEST_LOCK.lock().unwrap();
     let list = command_list();
     let desktop_only = desktop_only(&list);
     let host = MemoryHost::default();
-    for name in command_names(&list) {
-        if desktop_only.contains(&name) {
-            continue;
-        }
+    for name in command_names(&list)
+        .into_iter()
+        .filter(|name| !desktop_only.contains(name))
+    {
         let outcome = block_on(dispatch(&host, &name, &json!({})));
-        if let Err(message) = outcome {
-            assert!(
-                !message.starts_with("Unknown command"),
-                "{name} has no web handler"
-            );
-        }
+        assert!(
+            !matches!(outcome, Err(ref message) if message.starts_with("Unknown command")),
+            "{name} has no web handler"
+        );
     }
 }
 

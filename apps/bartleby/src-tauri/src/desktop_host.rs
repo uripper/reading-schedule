@@ -23,22 +23,15 @@ use crate::{app_paths, state_store};
 #[derive(Clone, Copy, Default)]
 struct WriteAccess {
     holds_lock: bool,
-    keeps_library_before_save: bool,
 }
 
 impl WriteAccess {
     fn in_transaction(self) -> Self {
-        Self {
-            holds_lock: true,
-            ..self
-        }
+        Self { holds_lock: true }
     }
 
     fn applying_sync_changes(self) -> Self {
-        Self {
-            holds_lock: true,
-            keeps_library_before_save: true,
-        }
+        Self { holds_lock: true }
     }
 }
 
@@ -90,8 +83,7 @@ impl DesktopLibrary {
         self.scoped(self.access.in_transaction(), operation)
     }
 
-    /// Like `transaction`, and keeps the library being replaced in
-    /// `bartleby_before_sync.json` before each save.
+    /// Like `transaction`, while the core applies downloaded changes.
     #[cfg(test)]
     pub fn applying_sync_changes<T>(
         &self,
@@ -126,27 +118,18 @@ fn save_library(
     access: WriteAccess,
 ) -> Result<Value, String> {
     locked_unless_held(access.holds_lock, || {
-        save_unlocked(data_directory, state, access)
+        state_store::save_state_to_directory(data_directory, state)
     })
 }
 
-fn save_unlocked(
+fn keep_before_sync(
     data_directory: &Path,
-    state: &Value,
     access: WriteAccess,
-) -> Result<Value, String> {
-    if access.keeps_library_before_save {
-        keep_library_before_save(data_directory)?;
-    }
-    state_store::save_state_to_directory(data_directory, state)
-}
-
-fn keep_library_before_save(data_directory: &Path) -> Result<(), String> {
-    let current = state_store::load_state_value_from_directory(data_directory);
-    if current.is_null() {
-        return Ok(());
-    }
-    files::keep_before_sync(data_directory, &current)
+    state: &Value,
+) -> Result<(), String> {
+    locked_unless_held(access.holds_lock, || {
+        files::keep_before_sync(data_directory, state)
+    })
 }
 
 impl LibraryStore for DesktopLibrary {
@@ -157,6 +140,10 @@ impl LibraryStore for DesktopLibrary {
 
     fn save_state(&self, state: &Value) -> Result<Value, String> {
         save_library(&self.data_directory, state, self.access)
+    }
+
+    fn keep_before_sync(&self, state: &Value) -> Result<(), String> {
+        keep_before_sync(&self.data_directory, self.access, state)
     }
 
     fn load_sync_base(&self) -> Result<Option<SyncBase>, String> {
@@ -229,6 +216,10 @@ impl LibraryStore for DesktopHost {
 
     fn save_state(&self, state: &Value) -> Result<Value, String> {
         self.library()?.save_state(state)
+    }
+
+    fn keep_before_sync(&self, state: &Value) -> Result<(), String> {
+        self.library()?.keep_before_sync(state)
     }
 
     fn load_sync_base(&self) -> Result<Option<SyncBase>, String> {

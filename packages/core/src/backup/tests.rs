@@ -10,6 +10,7 @@ use crate::state::migrate_loaded_state;
 const CREATED_AT: &str = "2026-12-09T00:00:00Z";
 const FIXTURE_COVER_RGB: [u8; 3] = [24, 96, 140];
 const NO_STATE_MESSAGE: &str = "Imported data archive did not contain planner_state.json.";
+type CoverFile<'a> = (&'a str, &'a [u8]);
 
 fn library_state(cover_local_path: &str) -> Value {
     json!({
@@ -34,7 +35,7 @@ fn png_cover_bytes() -> Vec<u8> {
     bytes.into_inner()
 }
 
-fn archive_json(state: &Value, cover_files: &[(&str, &[u8])]) -> String {
+fn archive_json(state: &Value, cover_files: &[CoverFile<'_>]) -> String {
     let mut files = vec![json!({
         "path": STATE_ARCHIVE_FILE_PATH,
         "bytesBase64": STANDARD.encode(state.to_string()),
@@ -149,5 +150,12 @@ fn import_rejects_state_without_books_or_settings() {
     assert_eq!(
         error,
         "Imported planner state is missing books or settings."
+    );
+}
+#[test]
+fn backup_file_name_uses_compact_utc_timestamp() {
+    assert_eq!(
+        super::backup_file_name("2026-12-09T23:45:06.123Z").unwrap(),
+        "bartleby-backup-20261209-234506.json"
     );
 }

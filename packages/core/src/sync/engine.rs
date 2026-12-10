@@ -11,7 +11,7 @@ use std::sync::{
 use serde::Serialize;
 use serde_json::Value;
 
-use super::auth::SupabaseClient;
+use super::auth::{EmailLinkRequest, SupabaseClient};
 use super::auth_flow::{callback_code, AuthAttempt};
 use super::base::SyncBase;
 use super::initial::FirstSyncChoice;
@@ -27,12 +27,20 @@ const NO_AUTH_ATTEMPT: &str =
 
 static SYNC_RUNNING: AtomicBool = AtomicBool::new(false);
 static WAITING: Mutex<Option<WaitingChanges>> = Mutex::new(None);
+#[cfg(test)]
+pub(crate) static ENGINE_TEST_LOCK: Mutex<()> = Mutex::new(());
 
 /// Downloaded changes held until the screen has saved its own edits.
 struct WaitingChanges {
     original: Value,
     merged: Value,
     base: SyncBase,
+}
+
+pub struct FinishedSync {
+    pub local: Value,
+    pub merged: Value,
+    pub base: SyncBase,
 }
 
 #[derive(Serialize)]
@@ -76,7 +84,11 @@ pub async fn request_email_link(host: &impl Host, email: &str) -> Result<(), Str
     let attempt = AuthAttempt::new();
     host.save_auth_attempt(&attempt)?;
     if let Err(error) = client
-        .request_email_link(email, &attempt, host.sign_in_callback())
+        .request_email_link(EmailLinkRequest {
+            email,
+            attempt: &attempt,
+            callback: host.sign_in_callback(),
+        })
         .await
     {
         host.clear_auth_attempt()?;
@@ -160,26 +172,28 @@ pub async fn sync_now(host: &impl Host, choice: Option<FirstSyncChoice>) -> Resu
         version,
         state: portable,
     };
-    finish_sync(host, local, merged, base)
+    finish_sync(
+        host,
+        FinishedSync {
+            local,
+            merged,
+            base,
+        },
+    )
 }
 
 /// After the cloud accepted `merged`, records the base when this device already
 /// matches it, or holds the changes for `apply_changes` and returns true.
-pub fn finish_sync(
-    host: &impl LibraryStore,
-    local: Value,
-    merged: Value,
-    base: SyncBase,
-) -> Result<bool, String> {
+pub fn finish_sync(host: &impl LibraryStore, finished: FinishedSync) -> Result<bool, String> {
     let latest = host.load_state()?;
-    if local_update(&local, &latest, &merged)?.is_none() {
-        host.save_sync_base(&base)?;
+    if local_update(&finished.local, &latest, &finished.merged)?.is_none() {
+        host.save_sync_base(&finished.base)?;
         return Ok(false);
     }
     set_waiting(Some(WaitingChanges {
-        original: local,
-        merged,
-        base,
+        original: finished.local,
+        merged: finished.merged,
+        base: finished.base,
     }))?;
     Ok(true)
 }
@@ -192,9 +206,17 @@ pub fn apply_changes(host: &impl Host) -> Result<(), String> {
     };
     let latest = host.load_state()?;
     if let Some(next) = local_update(&waiting.original, &latest, &waiting.merged)? {
+        keep_replaced_library(host, &latest)?;
         host.save_state(&next)?;
     }
     host.save_sync_base(&waiting.base)
+}
+
+fn keep_replaced_library(host: &impl LibraryStore, latest: &Value) -> Result<(), String> {
+    if latest.is_null() {
+        return Ok(());
+    }
+    host.keep_before_sync(latest)
 }
 
 fn set_waiting(next: Option<WaitingChanges>) -> Result<Option<WaitingChanges>, String> {

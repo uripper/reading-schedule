@@ -19,6 +19,7 @@ const STATE_KEY: &str = "state";
 const SYNC_BASE_KEY: &str = "sync_base";
 const SESSION_KEY: &str = "session";
 const AUTH_ATTEMPT_KEY: &str = "auth_attempt";
+const BEFORE_SYNC_KEY: &str = "before_sync";
 
 #[wasm_bindgen(js_namespace = bartlebyWebStore)]
 extern "C" {
@@ -28,6 +29,8 @@ extern "C" {
     fn store_put(key: &str, value: &str);
     #[wasm_bindgen(js_name = remove)]
     fn store_delete(key: &str);
+    #[wasm_bindgen(js_name = origin)]
+    fn store_origin() -> String;
 }
 
 pub struct JsStoreHost;
@@ -56,6 +59,10 @@ impl LibraryStore for JsStoreHost {
     fn save_state(&self, state: &Value) -> Result<Value, String> {
         write(STATE_KEY, state)?;
         Ok(json!({ "ok": true }))
+    }
+
+    fn keep_before_sync(&self, state: &Value) -> Result<(), String> {
+        write(BEFORE_SYNC_KEY, state)
     }
 
     fn load_sync_base(&self) -> Result<Option<SyncBase>, String> {
@@ -102,6 +109,6 @@ impl CredentialStore for JsStoreHost {
 
 impl Host for JsStoreHost {
     fn sign_in_callback(&self) -> SignInCallback {
-        SignInCallback::WEB
+        SignInCallback::web(&store_origin()).expect("worker origin is a valid URL")
     }
 }

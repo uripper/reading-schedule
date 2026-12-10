@@ -97,18 +97,26 @@ fn full_edit_distance(left: &str, right: &str) -> usize {
     let right_chars = right.chars().collect::<Vec<_>>();
     let mut previous = (0..=right_chars.len()).collect::<Vec<_>>();
     for (left_index, left_char) in left.chars().enumerate() {
-        let mut current = vec![left_index + 1];
-        for (right_index, right_char) in right_chars.iter().enumerate() {
-            let substitution = previous[right_index] + usize::from(left_char != *right_char);
-            current.push(
-                substitution
-                    .min(current[right_index] + 1)
-                    .min(previous[right_index + 1] + 1),
-            );
-        }
-        previous = current;
+        previous = next_edit_distance_row(&previous, &right_chars, (left_index, left_char));
     }
     previous[right_chars.len()]
+}
+
+fn next_edit_distance_row(
+    previous: &[usize],
+    right_chars: &[char],
+    left: (usize, char),
+) -> Vec<usize> {
+    let mut current = vec![left.0 + 1];
+    for (right_index, right_char) in right_chars.iter().enumerate() {
+        let substitution = previous[right_index] + usize::from(left.1 != *right_char);
+        current.push(
+            substitution
+                .min(current[right_index] + 1)
+                .min(previous[right_index + 1] + 1),
+        );
+    }
+    current
 }
 
 #[test]

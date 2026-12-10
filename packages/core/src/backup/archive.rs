@@ -72,10 +72,18 @@ fn validate_archive(archive: &AppDataArchive) -> Result<(), String> {
 fn validate_unique_paths<'a>(paths: impl Iterator<Item = &'a str>) -> Result<(), String> {
     let mut seen_paths = HashSet::new();
     for relative_path in paths {
-        let normalized_path = archive_target_path(Path::new("."), relative_path)?;
-        if !seen_paths.insert(normalized_path) {
-            return Err(format!("Archive contains duplicate path: {relative_path}"));
-        }
+        insert_unique_path(&mut seen_paths, relative_path)?;
+    }
+    Ok(())
+}
+
+fn insert_unique_path(
+    seen_paths: &mut HashSet<PathBuf>,
+    relative_path: &str,
+) -> Result<(), String> {
+    let normalized_path = archive_target_path(Path::new("."), relative_path)?;
+    if !seen_paths.insert(normalized_path) {
+        return Err(format!("Archive contains duplicate path: {relative_path}"));
     }
     Ok(())
 }

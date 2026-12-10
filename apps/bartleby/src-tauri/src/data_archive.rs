@@ -16,7 +16,6 @@ mod import_archive;
 mod import_verify;
 mod portable_state;
 
-const BACKUP_FILE_PREFIX: &str = "bartleby-backup";
 const BOOK_COVERS_DIRECTORY_PATH: &str = "book_covers";
 const ZOOM_SETTINGS_FILE_PATH: &str = "window_zoom_factor.txt";
 
@@ -27,7 +26,7 @@ pub fn export_app_data(app: &AppHandle) -> Result<AppDataExport, String> {
     let payload_json = serde_json::to_string_pretty(&archive)
         .map_err(|error| format!("Unable to encode app data export: {error}"))?;
     Ok(AppDataExport {
-        file_name: export_file_name(),
+        file_name: bartleby_core::backup::backup_file_name(&archive.created_at)?,
         payload_json,
     })
 }
@@ -76,13 +75,6 @@ pub(crate) fn import_archive_json_for_test(
     payload_json: &str,
 ) -> Result<AppDataImportResult, String> {
     import_archive::import_archive_json_to_directory(data_directory, payload_json)
-}
-
-fn export_file_name() -> String {
-    format!(
-        "{BACKUP_FILE_PREFIX}-{}.json",
-        Utc::now().format("%Y%m%d-%H%M%S")
-    )
 }
 
 fn archive_from_directory(data_directory: &Path) -> Result<AppDataArchive, String> {

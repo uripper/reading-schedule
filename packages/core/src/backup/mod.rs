@@ -15,4 +15,4 @@ pub use archive::{
     AppDataImportResult, ARCHIVE_FORMAT_VERSION, STATE_ARCHIVE_FILE_PATH,
 };
 pub use counts::{active_workspace_counts, verify_imported_state, ImportVerification};
-pub use library::{export_library, import_library};
+pub use library::{backup_file_name, export_library, import_library};

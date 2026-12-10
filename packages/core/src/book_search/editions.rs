@@ -108,13 +108,15 @@ mod tests {
 
     #[test]
     fn first_edition_ignores_missing_or_malformed_editions() {
-        for work in [
+        let works = [
             json!({}),
             json!({ "editions": "bad" }),
             json!({ "editions": { "docs": [] } }),
-        ] {
-            assert_eq!(first_edition(work.as_object().expect("object")), None);
-        }
+        ];
+        let editions = works
+            .iter()
+            .map(|work| first_edition(work.as_object().expect("object")));
+        assert!(editions.into_iter().all(|edition| edition.is_none()));
     }
 
     #[test]

@@ -2,5 +2,7 @@
 mod plan_cache;
 mod plan_response;
 
-pub use plan_cache::{generate_plan, generate_plan_timed, PlanCacheState, PlanRequest};
+pub use plan_cache::{
+    generate_plan, generate_plan_timed, PlanCacheState, PlanRequest, TimedPlanInput,
+};
 pub use plan_response::PlanResponse;

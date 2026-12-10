@@ -1,4 +1,5 @@
 use base64::{engine::general_purpose::STANDARD, Engine as _};
+use chrono::{DateTime, Utc};
 use serde_json::Value;
 
 use super::counts::{active_workspace_counts, verify_imported_state};
@@ -10,8 +11,8 @@ use crate::covers::{cover_data_url, shrink_cover};
 use crate::state::{migrate_loaded_state, parse_state_value};
 use crate::workspace_model;
 
-const BACKUP_FILE_PREFIX: &str = "bartleby-backup";
 const COVER_PATH_KEY: &str = "cover_local_path";
+type ImportedLibrary = (Value, AppDataImportResult);
 
 /// Builds the web backup: one archive file holding the whole library state, whose covers
 /// are already data URLs.
@@ -30,14 +31,14 @@ pub fn export_library(state: &Value, created_at: &str) -> Result<AppDataExport, 
     let payload_json = serde_json::to_string_pretty(&archive)
         .map_err(|error| format!("Unable to encode app data export: {error}"))?;
     Ok(AppDataExport {
-        file_name: export_file_name(created_at),
+        file_name: super::backup_file_name(created_at)?,
         payload_json,
     })
 }
 
 /// Reads a backup from either host into a migrated library state. Cover files in the
 /// archive become data URLs; a cover with no usable archive file is cleared.
-pub fn import_library(payload_json: &str) -> Result<(Value, AppDataImportResult), String> {
+pub fn import_library(payload_json: &str) -> Result<ImportedLibrary, String> {
     let archive = parse_archive(payload_json)?;
     let state = migrated_archive_state(&archive)?;
     let state = workspace_model::map_snapshots(&state, |snapshot| {
@@ -114,10 +115,12 @@ fn file_name(path: &str) -> &str {
     path.rsplit(['/', '\\']).next().unwrap_or(path)
 }
 
-fn export_file_name(created_at: &str) -> String {
-    let stamp: String = created_at
-        .chars()
-        .filter(|character| character.is_ascii_digit())
-        .collect();
-    format!("{BACKUP_FILE_PREFIX}-{stamp}.json")
+pub fn backup_file_name(created_at: &str) -> Result<String, String> {
+    let timestamp = DateTime::parse_from_rfc3339(created_at)
+        .map_err(|error| format!("Invalid backup timestamp: {error}"))?
+        .with_timezone(&Utc);
+    Ok(format!(
+        "bartleby-backup-{}.json",
+        timestamp.format("%Y%m%d-%H%M%S")
+    ))
 }

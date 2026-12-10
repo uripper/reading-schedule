@@ -97,6 +97,33 @@ fn web_callback_redirect_points_at_the_web_app() {
 }
 
 #[test]
+fn preview_callback_uses_its_own_origin() {
+    let callback = SignInCallback::web("https://preview.pages.dev").unwrap();
+    assert_eq!(
+        redirect_url(callback.clone(), "S"),
+        "https://preview.pages.dev/auth/callback?state=S"
+    );
+    assert_eq!(
+        callback_code(
+            "https://preview.pages.dev/auth/callback?state=S&code=C",
+            &attempt_with_state("S"),
+            callback.clone()
+        ),
+        Ok("C".to_string())
+    );
+    assert!(callback_code(
+        "https://app.readbartleby.com/auth/callback?state=S&code=C",
+        &attempt_with_state("S"),
+        callback
+    )
+    .is_err());
+    assert_eq!(
+        redirect_url(SignInCallback::web("http://localhost:5173").unwrap(), "S"),
+        "http://localhost:5173/auth/callback?state=S"
+    );
+}
+
+#[test]
 fn web_callback_rejects_desktop_scheme() {
     assert!(callback_code(
         "bartleby://auth/callback?state=S&code=C",

@@ -95,6 +95,11 @@ pub struct PlanRequest<'a> {
     request_id: u64,
 }
 
+pub struct TimedPlanInput {
+    pub command_started_at: Instant,
+    pub payload: Value,
+}
+
 impl PlanRequest<'_> {
     pub fn new(latest_request_id: &AtomicU64, request_id: u64) -> PlanRequest<'_> {
         PlanRequest {
@@ -151,14 +156,13 @@ fn cache_hit_response(
 pub fn generate_plan_timed(
     shared_cache: &Arc<Mutex<RecentPlanCache>>,
     request: PlanRequest<'_>,
-    command_started_at: Instant,
-    payload: Value,
+    input: TimedPlanInput,
 ) -> Result<PlanResponse, String> {
-    let mut response = generate_plan(shared_cache, request, payload)?;
+    let mut response = generate_plan(shared_cache, request, input.payload)?;
     native_planner::set_summary_timing(
         response.overlay_mut(),
         "command_total_ms",
-        command_started_at.elapsed().as_millis(),
+        input.command_started_at.elapsed().as_millis(),
     );
     Ok(response)
 }

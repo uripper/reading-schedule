@@ -176,7 +176,14 @@ fn generate_plan(payload: Value) -> Result<Value, String> {
         let state = state.borrow();
         let latest_request_id = state.latest_request_id();
         let request = PlanRequest::new(&latest_request_id, state.next_request_id());
-        planning::generate_plan_timed(&state.shared(), request, command_started_at, payload)
+        planning::generate_plan_timed(
+            &state.shared(),
+            request,
+            planning::TimedPlanInput {
+                command_started_at,
+                payload,
+            },
+        )
     })?;
     encoded(response)
 }

@@ -31,6 +31,10 @@ impl LibraryStore for WarningStore {
         Ok(json!({"ok": true, "warningMessage": WARNING}))
     }
 
+    fn keep_before_sync(&self, state: &Value) -> Result<(), String> {
+        self.memory.keep_before_sync(state)
+    }
+
     fn load_sync_base(&self) -> Result<Option<SyncBase>, String> {
         self.memory.load_sync_base()
     }

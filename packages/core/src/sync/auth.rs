@@ -30,6 +30,12 @@ pub struct SupabaseClient {
     pub http: Client,
 }
 
+pub struct EmailLinkRequest<'a> {
+    pub email: &'a str,
+    pub attempt: &'a AuthAttempt,
+    pub callback: SignInCallback,
+}
+
 struct PublicConfig {
     base_url: &'static str,
     publishable_key: &'static str,
@@ -47,14 +53,9 @@ impl SupabaseClient {
     }
 
     /// Sends the existing Supabase email link back to the host's callback with a PKCE code.
-    pub async fn request_email_link(
-        &self,
-        email: &str,
-        attempt: &AuthAttempt,
-        callback: SignInCallback,
-    ) -> Result<(), String> {
-        validate_email(email)?;
-        let redirect = redirect_url(callback, &attempt.state);
+    pub async fn request_email_link(&self, request: EmailLinkRequest<'_>) -> Result<(), String> {
+        validate_email(request.email)?;
+        let redirect = redirect_url(request.callback, &request.attempt.state);
         let endpoint = format!(
             "{}?redirect_to={}",
             self.endpoint("/auth/v1/otp"),
@@ -65,9 +66,9 @@ impl SupabaseClient {
             .post(endpoint)
             .header("apikey", &self.publishable_key)
             .json(&json!({
-                "email": email,
+                "email": request.email,
                 "create_user": true,
-                "code_challenge": challenge(&attempt.verifier),
+                "code_challenge": challenge(&request.attempt.verifier),
                 "code_challenge_method": "s256"
             }))
             .send()

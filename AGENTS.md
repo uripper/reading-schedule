@@ -12,17 +12,20 @@ A CHAT! NEVER TOUCH THE README.md!!!!
 - Web host: browser app in `apps/web/`, served at `app.readbartleby.com`; it runs `packages/core` as WebAssembly in a worker and keeps the library in IndexedDB.
 - Shared web frontend source of truth: `packages/frontend/`.
 - Planner source of truth: Rust crate in `packages/planner/`, shared by desktop and browser hosts.
-- Search, storage, and cover runtime source of truth: Rust crate in `apps/bartleby/src-tauri/`.
+- Sync, workspace, search, cover, and backup rules: Rust crate in `packages/core/`.
+- Desktop storage, keyring, Kobo, zoom, and updater host: `apps/bartleby/src-tauri/`.
 - Tests:
   - Shared frontend: `packages/frontend/tests/`
   - Planner: `packages/planner/` unit tests
+  - Shared core: `packages/core/` unit tests
   - Native desktop/runtime: `apps/bartleby/src-tauri/` unit tests
   - Web host: `apps/web/tests/`
 
 ## 2) High-Value Paths
 
 - `packages/planner/src/`: scheduling rules.
-- `apps/bartleby/src-tauri/src/`: native search, cover, state, and recovery logic.
+- `packages/core/src/`: sync, workspace, search, cover, and backup rules.
+- `apps/bartleby/src-tauri/src/`: desktop host storage and platform integration.
 - `apps/bartleby/src/`: desktop host bootstrap and Tauri adapter wiring.
 - `apps/web/src/`: web host bootstrap, core worker, IndexedDB store, and the cross-tab library lock.
 - `apps/web/scripts/`: web shell generation, security headers, and the WebAssembly toolchain.
@@ -72,6 +75,11 @@ Run commands relevant to touched areas before finishing:
   - `pnpm run build:desktop`
   - `pnpm run test:desktop`
   - `cargo clippy --manifest-path apps/bartleby/src-tauri/Cargo.toml -- -D warnings`
+
+- Shared core:
+  - `cargo test --locked --manifest-path packages/core/Cargo.toml`
+  - `cargo clippy --locked --manifest-path packages/core/Cargo.toml --all-targets -- -D warnings`
+  - `cargo clippy --locked --manifest-path packages/core/Cargo.toml --target wasm32-unknown-unknown --features wasm -- -D warnings`
 
 - Web:
   - `pnpm run lint:web`

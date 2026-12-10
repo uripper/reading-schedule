@@ -22,6 +22,8 @@ pub trait LibraryStore {
     fn load_state(&self) -> Result<Value, String>;
     /// Returns the saved state, as `state_store::save_state_to_directory` does today.
     fn save_state(&self, state: &Value) -> Result<Value, String>;
+    /// Keeps the local library before downloaded changes replace it.
+    fn keep_before_sync(&self, state: &Value) -> Result<(), String>;
     fn load_sync_base(&self) -> Result<Option<SyncBase>, String>;
     fn save_sync_base(&self, base: &SyncBase) -> Result<(), String>;
     fn remove_sync_base(&self) -> Result<(), String>;

@@ -163,15 +163,29 @@ fn timed_plan_keeps_the_callers_request_number_and_records_command_total() {
     let payload = native_planner::sample_payload().expect("expected sample payload");
     let stale = PlanRequest::new(&latest_request_id, CURRENT_REQUEST_ID);
     let started_at = web_time::Instant::now();
-    let error = match generate_plan_timed(&cache, stale, started_at, payload.clone()) {
+    let error = match generate_plan_timed(
+        &cache,
+        stale,
+        super::TimedPlanInput {
+            command_started_at: started_at,
+            payload: payload.clone(),
+        },
+    ) {
         Ok(_) => panic!("expected superseded planner error"),
         Err(error) => error,
     };
     assert_eq!(error, native_planner::PLANNER_SUPERSEDED_MESSAGE);
 
     let current = PlanRequest::new(&latest_request_id, CURRENT_REQUEST_ID + 1);
-    let response = generate_plan_timed(&cache, current, started_at, payload)
-        .expect("expected current request to plan");
+    let response = generate_plan_timed(
+        &cache,
+        current,
+        super::TimedPlanInput {
+            command_started_at: started_at,
+            payload,
+        },
+    )
+    .expect("expected current request to plan");
     assert!(as_json(&response)["summary"]["timings_ms"]["command_total_ms"].is_number());
 }
 

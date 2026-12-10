@@ -39,6 +39,15 @@ test("a flushed value is there when the store opens again", async () => {
     assert.equal(REOPENED.get(STATE_KEY), '{"books":[]}');
 });
 
+test("the before-sync library survives a new worker store", async () => {
+    const FACTORY = new IDBFactory();
+    const STORE = await openWebStore(FACTORY);
+    STORE.put("before_sync", '{"books":[{"title":"Dune"}]}');
+    await flushWebStore(STORE);
+    const REOPENED = await openWebStore(FACTORY);
+    assert.equal(REOPENED.get("before_sync"), '{"books":[{"title":"Dune"}]}');
+});
+
 test("a removed value stays removed after a flush", async () => {
     const FACTORY = new IDBFactory();
     const STORE = await openWebStore(FACTORY);

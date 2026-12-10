@@ -12,7 +12,13 @@
 const DATABASE_NAME = "bartleby";
 const DATABASE_VERSION = 1;
 const STORE_NAME = "library";
-const SAVED_KEYS = ["state", "sync_base", "session", "auth_attempt"] as const;
+const SAVED_KEYS = [
+    "state",
+    "sync_base",
+    "session",
+    "auth_attempt",
+    "before_sync",
+] as const;
 
 /** The connection, or why the browser refused one. */
 export type LibraryDatabase =
@@ -201,5 +207,10 @@ export async function flushWebStore(store: WebStore): Promise<void> {
 
 /** Hands the store to the Rust core, which reads `globalThis.bartlebyWebStore`. */
 export function installWebStore(store: WebStore): void {
-    Object.assign(globalThis, { bartlebyWebStore: store });
+    Object.assign(globalThis, {
+        bartlebyWebStore: {
+            ...store,
+            origin: () => globalThis.location.origin,
+        },
+    });
 }

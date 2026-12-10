@@ -1,5 +1,4 @@
 //! Auth responses become keyring-only sessions with verified account IDs.
-use reqwest::Client;
 
 use super::{
     auth::{parse_session, SupabaseClient},
@@ -30,7 +29,7 @@ fn google_sign_in_uses_pkce_and_bartleby_callback() {
     let client = SupabaseClient {
         base_url: "https://example.supabase.co".to_string(),
         publishable_key: "sb_publishable_test".to_string(),
-        http: Client::new(),
+        http: crate::https::client().unwrap(),
     };
     let attempt = AuthAttempt {
         state: "attempt-1".to_string(),

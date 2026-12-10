@@ -310,7 +310,7 @@ dependencies = [
 
 [[package]]
 name = "bartleby_app"
-version = "0.5.0-alpha"
+version = "0.5.1-alpha"
 dependencies = [
  "bartleby_core",
  "bartleby_planner",
