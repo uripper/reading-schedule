@@ -4,17 +4,15 @@
 
 import "../../../packages/frontend/styles.css";
 import "./styles/update-dialog.css";
+import { startAccountSync } from "../../../packages/frontend/src/account/account-sync.ts";
+import { installPlannerApi } from "../../../packages/frontend/src/host/planner-api.ts";
 import { closeTopDialog } from "../../../packages/frontend/src/renderer/accessibility/close-top-dialog.ts";
 import {
     logError,
     logInfo,
 } from "../../../packages/frontend/src/types/logger.ts";
-import { startAccountSync } from "./account/account-sync.ts";
 import { IS_MOBILE } from "./runtime/native-platform.ts";
-import {
-    installTauriPlannerApi,
-    runStateMaintenance,
-} from "./runtime/tauri-planner-api.ts";
+import { createTauriHost, runStateMaintenance } from "./runtime/tauri-host.ts";
 import { startTauriUpdater } from "./updater/tauri-updater.ts";
 
 /** Reports completed background state maintenance when data changed. */
@@ -51,11 +49,12 @@ function installBackButton(): void {
 
 /** Installs native adapters and starts the shared frontend runtime. */
 async function bootstrapApp(): Promise<void> {
-    installTauriPlannerApi();
+    const HOST = createTauriHost();
+    installPlannerApi(HOST);
     const FRONTEND =
         await import("../../../packages/frontend/src/renderer/app.ts");
     try {
-        await startAccountSync(FRONTEND);
+        await startAccountSync(HOST, FRONTEND);
     } catch (error) {
         logError("Account sync is unavailable.", error);
         const status = document.getElementById("accountStatus");

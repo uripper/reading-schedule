@@ -301,3 +301,20 @@ fn import_archive_json_writes_only_inside_the_data_directory() {
     assert!(!has_staging_files);
     fs::remove_dir_all(&parent_directory).expect("expected cleanup");
 }
+
+#[test]
+fn desktop_import_keeps_data_url_covers() {
+    let data_directory = temp_archive_directory("archive-data-url-cover");
+    let data_url = "data:image/jpeg;base64,/9j/4AAQ/abc/def";
+    let state = serde_json::json!({
+        "books": [{ "book_id": "book-1", "cover_local_path": data_url }],
+        "settings": { "start_date": "2026-05-22" }
+    });
+    let export = bartleby_core::backup::export_library(&state, "2026-12-09T00:00:00Z")
+        .expect("expected web export");
+    import_archive_json_for_test(&data_directory, &export.payload_json)
+        .expect("expected desktop import");
+    let imported = load_state_value_from_directory(&data_directory);
+    assert_eq!(first_book_cover_path(&active_snapshot(&imported)), data_url);
+    let _ = fs::remove_dir_all(&data_directory);
+}

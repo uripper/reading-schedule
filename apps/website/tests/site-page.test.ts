@@ -13,7 +13,6 @@ import {
 } from "../src/content/site-urls.ts";
 import { escapeHtml } from "../src/site/render-helpers.ts";
 import { renderPlatformLogo } from "../src/site/render-platform-logo.ts";
-import { renderRoadmapPage } from "../src/site/render-roadmap.ts";
 import { renderSite } from "../src/site/render-site.ts";
 import { resolveSitePage } from "../src/site/resolve-site-page.ts";
 
@@ -40,7 +39,18 @@ test("resolveSitePage defaults to landing when data-page is absent", () => {
 
 test("resolveSitePage accepts supported page ids", () => {
     assert.equal(resolveSitePage("landing"), "landing");
-    assert.equal(resolveSitePage("roadmap"), "roadmap");
+    assert.equal(resolveSitePage("performance"), "performance");
+});
+
+test("resolveSitePage no longer accepts the retired roadmap page", () => {
+    assert.throws(() => {
+        resolveSitePage("roadmap");
+    }, /"roadmap"/);
+});
+
+test("navigation does not link to a roadmap", () => {
+    const LANDING_MARKUP = renderSite(SITE_CONTENT, TEST_YEAR);
+    assert.doesNotMatch(LANDING_MARKUP, /roadmap/i);
 });
 
 test("resolveSitePage reports the invalid page id value", () => {
@@ -109,17 +119,6 @@ test("downloads follow How it works as a section outside the page turns", () => 
     );
 });
 
-test("renderRoadmapPage renders alternating roadmap cards with details", () => {
-    const ROADMAP_MARKUP = renderRoadmapPage(SITE_CONTENT);
-    const STAGE_COUNT =
-        ROADMAP_MARKUP.match(/data-roadmap-stage/g)?.length ?? 0;
-
-    assert.match(ROADMAP_MARKUP, /roadmap-stage--left/);
-    assert.match(ROADMAP_MARKUP, /roadmap-stage--right/);
-    assert.match(ROADMAP_MARKUP, /Add books/);
-    assert.equal(STAGE_COUNT, SITE_CONTENT.roadmap.stages.length);
-});
-
 test("landing page renders one continuous codex with every feature", () => {
     const LANDING_MARKUP = renderSite(SITE_CONTENT, TEST_YEAR);
     const SCENE_COUNT = LANDING_MARKUP.match(/data-codex-scene/g)?.length ?? 0;
@@ -168,14 +167,14 @@ test("workflow renders one explicit knob for each visual control", () => {
     assert.equal(KNOB_COUNT, WORKFLOW_CONTROL_COUNT);
 });
 
-test("landing page links directly to the live browser demo", () => {
+test("landing page links directly to the web app", () => {
     const LANDING_MARKUP = renderSite(SITE_CONTENT, TEST_YEAR);
     assert.match(
         LANDING_MARKUP,
-        /href="\.\/demo\.html"[^>]*>Try Bartleby<\/a>/,
+        /href="https:\/\/app\.readbartleby\.com\/"[^>]*>Open in your browser<\/a>/,
     );
     assert.match(
         LANDING_MARKUP,
-        /class="nav-link" href="\.\/demo\.html">Demo ↗<\/a>/,
+        /class="nav-link" href="https:\/\/app\.readbartleby\.com\/">Open in your browser<\/a>/,
     );
 });

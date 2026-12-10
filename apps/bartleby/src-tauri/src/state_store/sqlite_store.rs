@@ -5,9 +5,9 @@ use chrono::Utc;
 use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
 use serde_json::Value;
 
-use super::json_parse::parse_state_value;
 use super::paths::sqlite_state_path;
-use super::types::{
+use bartleby_core::state::parse_state_value;
+use bartleby_core::state::{
     path_string, LoadResult, SOURCE_SQLITE, SOURCE_SQLITE_JOURNAL_REPLAY,
     WARNING_RECOVERED_FROM_JOURNAL,
 };

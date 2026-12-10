@@ -6,13 +6,11 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::app_paths;
+use bartleby_core::covers::{self as core_covers};
 
-mod data_url;
 mod processing;
 pub use processing::{download_cover, import_cover};
-mod normalization;
 mod public_addresses;
-mod remote;
 mod resolver;
 #[cfg(test)]
 mod tests;
@@ -66,13 +64,13 @@ pub fn remove_orphaned_covers(state: &Value, data_directory: &Path) -> Result<us
 }
 
 fn detected_cover_extension(path: &Path, bytes: &[u8]) -> Result<&'static str, String> {
-    if data_url::bytes_match_cover_extension(bytes, EXTENSION_PNG) {
+    if core_covers::bytes_match_cover_extension(bytes, EXTENSION_PNG) {
         return Ok(EXTENSION_PNG);
     }
-    if data_url::bytes_match_cover_extension(bytes, EXTENSION_WEBP) {
+    if core_covers::bytes_match_cover_extension(bytes, EXTENSION_WEBP) {
         return Ok(EXTENSION_WEBP);
     }
-    if data_url::bytes_match_cover_extension(bytes, EXTENSION_JPG) {
+    if core_covers::bytes_match_cover_extension(bytes, EXTENSION_JPG) {
         return Ok(EXTENSION_JPG);
     }
 
@@ -86,9 +84,9 @@ fn detected_cover_extension(path: &Path, bytes: &[u8]) -> Result<&'static str, S
         Some("webp") => EXTENSION_WEBP,
         Some("jpeg") => EXTENSION_JPG,
         Some("jpg") => EXTENSION_JPG,
-        _ if data_url::bytes_match_cover_extension(bytes, EXTENSION_PNG) => EXTENSION_PNG,
-        _ if data_url::bytes_match_cover_extension(bytes, EXTENSION_WEBP) => EXTENSION_WEBP,
-        _ if data_url::bytes_match_cover_extension(bytes, EXTENSION_JPG) => EXTENSION_JPG,
+        _ if core_covers::bytes_match_cover_extension(bytes, EXTENSION_PNG) => EXTENSION_PNG,
+        _ if core_covers::bytes_match_cover_extension(bytes, EXTENSION_WEBP) => EXTENSION_WEBP,
+        _ if core_covers::bytes_match_cover_extension(bytes, EXTENSION_JPG) => EXTENSION_JPG,
         _ => {
             return Err("Stored cover asset has an unsupported format.".to_string());
         }
@@ -135,7 +133,7 @@ fn migrate_book_cover_path(
     let bytes = fs::read(&source_path)
         .map_err(|error| format!("Unable to read stored cover asset: {error}"))?;
     detected_cover_extension(&source_path, &bytes)?;
-    let normalized = normalization::normalize_cover_bytes(&bytes)?;
+    let normalized = core_covers::normalize_cover_bytes(&bytes)?;
     let destination = normalized_cover_destination(data_directory, &normalized.hash)?;
     if !destination.exists() {
         fs::write(&destination, normalized.bytes)
@@ -155,7 +153,7 @@ fn normalized_cover_destination(data_directory: &Path, hash: &str) -> Result<Pat
     let cover_directory = app_paths::canonical_cover_directory(data_directory)?;
     let file_name = format!(
         "{COVER_FILE_PREFIX}-{hash}{}",
-        normalization::NORMALIZED_COVER_EXTENSION
+        core_covers::NORMALIZED_COVER_EXTENSION
     );
     Ok(cover_directory.join(file_name))
 }
@@ -165,7 +163,7 @@ fn persist_cover_bytes(
     _book_id: Option<&str>,
     asset: CoverAsset<'_>,
 ) -> Result<String, String> {
-    let normalized = normalization::normalize_cover_bytes(asset.bytes)?;
+    let normalized = core_covers::normalize_cover_bytes(asset.bytes)?;
     let file_path = normalized_cover_destination(data_directory, &normalized.hash)?;
     if !file_path.exists() {
         fs::write(&file_path, normalized.bytes)

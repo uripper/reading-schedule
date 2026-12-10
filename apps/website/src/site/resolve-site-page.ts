@@ -6,7 +6,6 @@ import type { SitePage } from "../types/site-content.ts";
 
 const DEFAULT_SITE_PAGE: SitePage = "landing";
 const PERFORMANCE_PAGE: SitePage = "performance";
-const ROADMAP_PAGE: SitePage = "roadmap";
 
 /**
  * Resolve a page identifier into a valid SitePage, defaulting to DEFAULT_SITE_PAGE when undefined.
@@ -14,7 +13,7 @@ const ROADMAP_PAGE: SitePage = "roadmap";
  * resolveSitePage(undefined)
  * DEFAULT_SITE_PAGE
  * @param pageId - Page identifier to resolve; may be undefined or a known page id.
- * @returns Return the resolved SitePage constant (DEFAULT_SITE_PAGE, ROADMAP_PAGE, or the provided pageId).
+ * @returns Return the resolved SitePage constant (DEFAULT_SITE_PAGE or the provided pageId).
  **/
 export function resolveSitePage(pageId: string | undefined): SitePage {
     if (pageId === undefined) {
@@ -26,10 +25,6 @@ export function resolveSitePage(pageId: string | undefined): SitePage {
     }
 
     if (pageId === PERFORMANCE_PAGE) {
-        return pageId;
-    }
-
-    if (pageId === ROADMAP_PAGE) {
         return pageId;
     }
 

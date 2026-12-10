@@ -1,105 +1,93 @@
-//! Tauri command handlers for workspace persistence and lifecycle operations.
+//! Tauri command handlers for workspace persistence and lifecycle operations. Each one
+//! that changes the library runs as one `DesktopHost` transaction.
+use bartleby_core::workspaces::library;
+use bartleby_core::workspaces::{
+    CompletionRequest, CreateRequest, DeleteRequest, SaveRequest, TransferRequest, TransferResult,
+    WorkspaceCatalog, WorkspaceCreated, WorkspaceLoad, WorkspaceSnapshotEntry,
+};
 use serde_json::Value;
+use tauri::AppHandle;
 
-use crate::{app_paths, native_planner, state_store, workspaces};
+use crate::desktop_host::DesktopHost;
+use crate::{native_planner, state_store};
 
 #[tauri::command]
-pub fn state_load(app: tauri::AppHandle) -> Result<Value, String> {
-    workspaces::project_active_load(state_store::load_app_state(&app)?)
+pub fn state_load(app: AppHandle) -> Result<Value, String> {
+    library::project_active_load(state_store::load_app_state(&app)?)
 }
 
 #[tauri::command]
-pub fn state_save(
-    app: tauri::AppHandle,
-    request: workspaces::SaveRequest,
-) -> Result<Value, String> {
-    workspaces::save_snapshot(&app_paths::canonical_data_directory(&app)?, &request)
+pub fn state_save(app: AppHandle, request: SaveRequest) -> Result<Value, String> {
+    DesktopHost::new(app).transaction(|host| library::save_snapshot(host, &request))
 }
 
 #[tauri::command]
-pub fn workspace_list(app: tauri::AppHandle) -> Result<workspaces::WorkspaceCatalog, String> {
-    workspaces::list(&app_paths::canonical_data_directory(&app)?)
+pub fn workspace_list(app: AppHandle) -> Result<WorkspaceCatalog, String> {
+    library::list(&DesktopHost::new(app))
 }
 
 #[tauri::command]
-pub fn workspace_load(
-    app: tauri::AppHandle,
-    workspace_id: String,
-) -> Result<workspaces::WorkspaceLoad, String> {
-    workspaces::load(&app_paths::canonical_data_directory(&app)?, &workspace_id)
+pub fn workspace_load(app: AppHandle, workspace_id: String) -> Result<WorkspaceLoad, String> {
+    library::load(&DesktopHost::new(app), &workspace_id)
 }
 
 #[tauri::command]
-pub fn workspace_snapshots(
-    app: tauri::AppHandle,
-) -> Result<Vec<workspaces::WorkspaceSnapshotEntry>, String> {
-    workspaces::snapshots(&app_paths::canonical_data_directory(&app)?)
+pub fn workspace_snapshots(app: AppHandle) -> Result<Vec<WorkspaceSnapshotEntry>, String> {
+    library::snapshots(&DesktopHost::new(app))
 }
 
 #[tauri::command]
-pub fn workspace_select(app: tauri::AppHandle, workspace_id: String) -> Result<(), String> {
-    workspaces::select(&app_paths::canonical_data_directory(&app)?, &workspace_id)
+pub fn workspace_select(app: AppHandle, workspace_id: String) -> Result<(), String> {
+    DesktopHost::new(app).transaction(|host| library::select(host, &workspace_id))
 }
 
 #[tauri::command]
 pub fn workspace_create(
-    app: tauri::AppHandle,
-    request: workspaces::CreateRequest,
-) -> Result<workspaces::WorkspaceCreated, String> {
+    app: AppHandle,
+    request: CreateRequest,
+) -> Result<WorkspaceCreated, String> {
     let default_settings = native_planner::sample_payload()?["settings"].clone();
-    workspaces::create(
-        &app_paths::canonical_data_directory(&app)?,
-        &request,
-        &default_settings,
-    )
+    DesktopHost::new(app).transaction(|host| library::create(host, &request, &default_settings))
 }
 
 #[tauri::command]
 pub fn workspace_rename(
-    app: tauri::AppHandle,
+    app: AppHandle,
     workspace_id: String,
     name: String,
-) -> Result<workspaces::WorkspaceCatalog, String> {
-    workspaces::rename(
-        &app_paths::canonical_data_directory(&app)?,
-        &workspace_id,
-        &name,
-    )
+) -> Result<WorkspaceCatalog, String> {
+    DesktopHost::new(app).transaction(|host| library::rename(host, &workspace_id, &name))
 }
 
 #[tauri::command]
 pub fn workspace_set_archived(
-    app: tauri::AppHandle,
+    app: AppHandle,
     workspace_id: String,
     archived: bool,
-) -> Result<workspaces::WorkspaceCatalog, String> {
-    workspaces::set_archived(
-        &app_paths::canonical_data_directory(&app)?,
-        &workspace_id,
-        archived,
-    )
+) -> Result<WorkspaceCatalog, String> {
+    DesktopHost::new(app).transaction(|host| library::set_archived(host, &workspace_id, archived))
 }
 
 #[tauri::command]
 pub fn workspace_delete(
-    app: tauri::AppHandle,
-    request: workspaces::DeleteRequest,
-) -> Result<workspaces::WorkspaceCatalog, String> {
-    workspaces::delete(&app_paths::canonical_data_directory(&app)?, &request)
+    app: AppHandle,
+    request: DeleteRequest,
+) -> Result<WorkspaceCatalog, String> {
+    DesktopHost::new(app).transaction(|host| library::delete(host, &request))
 }
 
 #[tauri::command]
 pub fn workspace_transfer_books(
-    app: tauri::AppHandle,
-    request: workspaces::TransferRequest,
-) -> Result<workspaces::TransferResult, String> {
-    workspaces::transfer_books(&app_paths::canonical_data_directory(&app)?, &request)
+    app: AppHandle,
+    request: TransferRequest,
+) -> Result<TransferResult, String> {
+    DesktopHost::new(app).transaction(|host| library::transfer_books(host, &request))
 }
 
 #[tauri::command]
 pub fn workspace_set_session_completion(
-    app: tauri::AppHandle,
-    request: workspaces::CompletionRequest,
-) -> Result<workspaces::WorkspaceCatalog, String> {
-    workspaces::set_session_completion(&app_paths::canonical_data_directory(&app)?, &request)
+    app: AppHandle,
+    request: CompletionRequest,
+) -> Result<WorkspaceCatalog, String> {
+    DesktopHost::new(app).transaction(|host| library::set_session_completion(host, &request))
 }

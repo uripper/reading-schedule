@@ -11,6 +11,7 @@ const REPOSITORY_ROOT = path.resolve(SCRIPT_DIRECTORY, "..");
 const PACKAGE_MANIFEST_PATHS = [
     "package.json",
     "apps/bartleby/package.json",
+    "apps/web/package.json",
     "apps/website/package.json",
     "packages/contracts/package.json",
     "packages/frontend/package.json",

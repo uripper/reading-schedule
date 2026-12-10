@@ -5,6 +5,8 @@ import { z } from "zod";
 export const ACCOUNT_STATUS_SCHEMA = z.strictObject({
     configured: z.boolean(),
     email: z.email().nullable(),
+    /** Where this host's sign-in links return, such as `bartleby://auth/callback`. */
+    signInCallback: z.string().min(1),
 });
 export type AccountStatus = z.infer<typeof ACCOUNT_STATUS_SCHEMA>;
 

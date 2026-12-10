@@ -2,7 +2,8 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::{app_paths, state_store, workspace_model};
+use crate::{app_paths, state_store};
+use bartleby_core::workspace_model;
 
 pub fn prepare_directory_for_export(data_directory: &Path) -> Result<(), String> {
     state_store::run_state_maintenance(data_directory).map(|_| ())
