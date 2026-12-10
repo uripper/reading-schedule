@@ -45,12 +45,13 @@ mod word_stats;
 
 use web_time::Instant;
 
-use serde_json::{json, Value};
+use serde_json::Value;
 
 pub use timings::{set_summary_timing, set_summary_timing_flag};
 
-const BOOKS_SAMPLE_JSON: &str = include_str!("../../../../data/books.sample.json");
-const SETTINGS_SAMPLE_JSON: &str = include_str!("../../../../data/settings.json");
+const DEFAULT_SETTINGS_JSON: &str = include_str!("../../data/settings.json");
+#[cfg(any(test, feature = "test-support"))]
+const FIXTURE_BOOKS_JSON: &str = include_str!("fixture_books.json");
 
 pub type CancellationCheck<'a> = dyn Fn() -> bool + 'a;
 pub const PLANNER_SUPERSEDED_MESSAGE: &str = "Planner request superseded.";
@@ -99,13 +100,21 @@ pub fn generate_plan_with_cancel(
     Ok(output)
 }
 
-pub fn sample_payload() -> Result<Value, String> {
-    let books: Value = serde_json::from_str(BOOKS_SAMPLE_JSON)
-        .map_err(|error| format!("Unable to parse sample books: {error}"))?;
-    let settings: Value = serde_json::from_str(SETTINGS_SAMPLE_JSON)
-        .map_err(|error| format!("Unable to parse sample settings: {error}"))?;
+/// Settings a new library or workspace starts with.
+pub fn default_settings() -> Result<Value, String> {
+    serde_json::from_str(DEFAULT_SETTINGS_JSON)
+        .map_err(|error| format!("Unable to parse default settings: {error}"))
+}
+
+/// Books and default settings for tests; never part of a shipped build.
+#[cfg(any(test, feature = "test-support"))]
+pub fn fixture_payload() -> Result<Value, String> {
+    use serde_json::json;
+
+    let books: Value = serde_json::from_str(FIXTURE_BOOKS_JSON)
+        .map_err(|error| format!("Unable to parse fixture books: {error}"))?;
     Ok(json!({
         "books": books,
-        "settings": settings,
+        "settings": default_settings()?,
     }))
 }

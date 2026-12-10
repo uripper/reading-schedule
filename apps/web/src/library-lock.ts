@@ -17,7 +17,7 @@ const LIBRARY_FREE_COMMANDS: ReadonlySet<string> = new Set<HostCommand>([
     HOST_COMMANDS.coverDownload,
     HOST_COMMANDS.coverImport,
     HOST_COMMANDS.planGenerate,
-    HOST_COMMANDS.planSample,
+    HOST_COMMANDS.settingsDefaults,
 ]);
 
 /** Runs one core command: its name and JSON arguments in, its JSON result out. */

@@ -17,7 +17,6 @@ import {
     sessionInputs,
     toSavedRecord,
 } from "./load_state_compat.ts";
-import { withoutUntouchedSamples } from "./placeholder-books.ts";
 
 /**
  * Checks whether loaded state already contains full bootstrapping data.
@@ -40,34 +39,19 @@ function hasInitialSettingsAndBooks(
 }
 
 /**
- * Resolves initial boot source from saved state or sample fallback.
- * @param plannerApi - Planner API with sample data support.
+ * Resolves initial boot source: the saved library, or default settings and no books.
+ * @param plannerApi - Planner API that provides default settings.
  * @param saved - Loaded state from persistence.
  * @returns Settings and books used to initialize the UI.
  */
 async function resolveInitialSource(
-    plannerApi: Pick<PlannerApi, "sample">,
+    plannerApi: Pick<PlannerApi, "defaultSettings">,
     saved: LoadedPlannerState | null | undefined,
-): Promise<{ source: InitialDataSource; removedPlaceholderBooks: boolean }> {
+): Promise<InitialDataSource> {
     if (hasInitialSettingsAndBooks(saved)) {
-        const HAS_SAMPLES = saved.books?.some((book) =>
-            book.book_id.startsWith("sample-"),
-        );
-        if (!HAS_SAMPLES) {
-            return { source: saved, removedPlaceholderBooks: false };
-        }
-        const SAMPLE = await plannerApi.sample();
-        const CLEANED = withoutUntouchedSamples(saved, SAMPLE.books);
-        return {
-            source: { ...saved, books: CLEANED.books },
-            removedPlaceholderBooks: CLEANED.removed > 0,
-        };
+        return saved;
     }
-    const SAMPLE = await plannerApi.sample();
-    return {
-        source: { settings: SAMPLE.settings, books: [] },
-        removedPlaceholderBooks: false,
-    };
+    return { settings: await plannerApi.defaultSettings(), books: [] };
 }
 
 /**
@@ -236,16 +220,16 @@ function applyExperienceData(
 /**
  * Applies one planner snapshot to the running UI and runtime state. Used for the
  * startup load and for workspace switches, so both rebuild identical derived state.
- * @param saved - Snapshot to apply; sample data fills in when it cannot boot alone.
+ * @param saved - Snapshot to apply; default settings fill in when it cannot boot alone.
  * @param args - Runtime dependencies for normalizing and applying state.
  */
 export async function applySavedPlannerState(
     saved: LoadedPlannerState | null | undefined,
     args: LoadStateArgs,
-): Promise<boolean> {
+): Promise<void> {
     const SAVED_RECORD = toSavedRecord(saved);
-    const INITIAL = await resolveInitialSource(args.plannerApi, saved);
-    applyLoadedData(saved, INITIAL.source, args);
+    const SOURCE = await resolveInitialSource(args.plannerApi, saved);
+    applyLoadedData(saved, SOURCE, args);
     const PREFERENCES = args.normalizePreferences(saved?.preferences ?? {});
     const FEATURE_FLAGS = args.normalizeFeatureFlags(
         readFeatureFlags(saved, SAVED_RECORD),
@@ -254,7 +238,6 @@ export async function applySavedPlannerState(
     args.setFeatureFlags(FEATURE_FLAGS);
     applyExperienceData(args, PREFERENCES, FEATURE_FLAGS);
     applySessionAndResultData(saved, args);
-    return INITIAL.removedPlaceholderBooks;
 }
 
 /**
@@ -267,11 +250,8 @@ export async function loadInitialData(args: LoadStateArgs): Promise<void> {
         const LOAD_RESULT = await args.plannerApi.loadState();
         const SAVED = LOAD_RESULT.state;
         reportLoadRecovery(LOAD_RESULT, args);
-        const REMOVED_PLACEHOLDER_BOOKS = await applySavedPlannerState(
-            SAVED,
-            args,
-        );
-        args.onLoaded(SAVED, LOAD_RESULT, REMOVED_PLACEHOLDER_BOOKS);
+        await applySavedPlannerState(SAVED, args);
+        args.onLoaded(SAVED, LOAD_RESULT);
     } catch (error) {
         const ErrorMessage = `Failed to load initial data. \n ${String(error)}`;
         args.setStatus(ErrorMessage, true);

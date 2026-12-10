@@ -236,6 +236,8 @@ export interface PlannerDataImportResult {
 }
 
 export interface PlannerApi {
+    /** Settings a new library starts with. */
+    defaultSettings(): Promise<PlannerSettings>;
     downloadCover(
         url: string | undefined,
         bookId: string | undefined,
@@ -261,7 +263,6 @@ export interface PlannerApi {
      * reader leaves it. Absent on hosts where the browser can save files.
      */
     saveAppData?(this: void): Promise<boolean>;
-    sample(): Promise<Pick<PlannerStateSnapshot, "settings" | "books">>;
     saveState(state: PlannerStateSnapshot): Promise<PlannerSaveResult>;
     saveUploadedCover(
         dataUrl: string | undefined,

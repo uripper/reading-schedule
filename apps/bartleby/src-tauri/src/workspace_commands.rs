@@ -46,7 +46,7 @@ pub fn workspace_create(
     app: AppHandle,
     request: CreateRequest,
 ) -> Result<WorkspaceCreated, String> {
-    let default_settings = native_planner::sample_payload()?["settings"].clone();
+    let default_settings = native_planner::default_settings()?;
     DesktopHost::new(app).transaction(|host| library::create(host, &request, &default_settings))
 }
 

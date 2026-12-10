@@ -58,7 +58,7 @@ pub async fn dispatch(host: &impl Host, command: &str, args: &Value) -> Result<V
         "cover_download" => Ok(json!(remote_cover_url(optional(args, "url")?))),
         "cover_import" => import_cover(optional(args, "dataUrl")?),
         "plan_generate" => generate_plan(required(args, "payload")?),
-        "plan_sample" => bartleby_planner::sample_payload(),
+        "settings_defaults" => bartleby_planner::default_settings(),
         "state_load" => load_state(host),
         "state_save" => encoded(library::save_snapshot(host, &required(args, "request")?)?),
         "workspace_list" => encoded(library::list(host)?),
@@ -72,7 +72,7 @@ pub async fn dispatch(host: &impl Host, command: &str, args: &Value) -> Result<V
             Ok(Value::Null)
         }
         "workspace_create" => {
-            let default_settings = bartleby_planner::sample_payload()?["settings"].clone();
+            let default_settings = bartleby_planner::default_settings()?;
             encoded(library::create(
                 host,
                 &required(args, "request")?,

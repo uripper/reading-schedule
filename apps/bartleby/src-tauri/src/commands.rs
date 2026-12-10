@@ -113,8 +113,8 @@ pub async fn plan_generate(
 }
 
 #[tauri::command]
-pub fn plan_sample() -> Result<Value, String> {
-    native_planner::sample_payload()
+pub fn settings_defaults() -> Result<Value, String> {
+    native_planner::default_settings()
 }
 
 #[cfg(desktop)]

@@ -2,7 +2,7 @@
     {
         "author": "James Joyce",
         "blocked_by": null,
-        "book_id": "sample-001",
+        "book_id": "fixture-001",
         "cover_url": "https://images.penguinrandomhouse.com/cover/9780679722762?width=900&height=1400",
         "deadline": null,
         "difficulty": 9,
@@ -18,7 +18,7 @@
     {
         "author": "Jane Austen",
         "blocked_by": null,
-        "book_id": "sample-002",
+        "book_id": "fixture-002",
         "cover_url": "https://images.penguinrandomhouse.com/cover/9780141439518?width=900&height=1400",
         "deadline": null,
         "difficulty": 5,
@@ -33,8 +33,8 @@
     },
     {
         "author": "Herman Melville",
-        "blocked_by": "sample-001",
-        "book_id": "sample-003",
+        "blocked_by": "fixture-001",
+        "book_id": "fixture-003",
         "cover_url": "https://images.penguinrandomhouse.com/cover/9780141199603?width=900&height=1400",
         "deadline": "2026-12-01",
         "difficulty": 8,
@@ -50,7 +50,7 @@
     {
         "author": "Fyodor Dostoevsky",
         "blocked_by": null,
-        "book_id": "sample-004",
+        "book_id": "fixture-004",
         "cover_url": "https://images.penguinrandomhouse.com/cover/9780143107637?width=900&height=1400",
         "deadline": null,
         "difficulty": 7,
@@ -65,8 +65,8 @@
     },
     {
         "author": "Donna Tartt",
-        "blocked_by": "sample-002",
-        "book_id": "sample-005",
+        "blocked_by": "fixture-002",
+        "book_id": "fixture-005",
         "cover_url": "https://images.penguinrandomhouse.com/cover/9781400031702?width=900&height=1400",
         "deadline": null,
         "difficulty": 3,

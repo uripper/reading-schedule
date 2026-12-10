@@ -6,7 +6,7 @@ import type { JsonValue } from "./types_subfolders/types_core.js";
 import type {
     PlanGeneratePayload,
     PlannerResult,
-    PlannerStateSnapshot,
+    PlannerSettings,
 } from "./types_subfolders/types_planner.js";
 
 const BRIDGE_RESPONSE_ENVELOPE_SCHEMA = z.looseObject({
@@ -16,11 +16,6 @@ const BRIDGE_RESPONSE_ENVELOPE_SCHEMA = z.looseObject({
 });
 
 const PLAN_GENERATE_PAYLOAD_SCHEMA = z.object({
-    books: z.array(z.unknown()),
-    settings: plannerSettingsSchema(),
-});
-
-const SAMPLE_PAYLOAD_SCHEMA = z.object({
     books: z.array(z.unknown()),
     settings: plannerSettingsSchema(),
 });
@@ -69,14 +64,13 @@ export function parsePlanGenerateResult(
     );
 }
 
-export function parseSamplePayload(
-    input: unknown,
-): Pick<PlannerStateSnapshot, "books" | "settings"> {
-    const RESULT = SAMPLE_PAYLOAD_SCHEMA.safeParse(input);
+/** Validates the settings a host gives a new library. */
+export function parseDefaultSettings(input: unknown): PlannerSettings {
+    const RESULT = plannerSettingsSchema().safeParse(input);
     if (RESULT.success) {
-        return RESULT.data as Pick<PlannerStateSnapshot, "books" | "settings">;
+        return RESULT.data as PlannerSettings;
     }
     throw new Error(
-        schemaErrorMessage("Planner sample response", RESULT.error.issues),
+        schemaErrorMessage("Default settings response", RESULT.error.issues),
     );
 }

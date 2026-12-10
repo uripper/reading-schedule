@@ -242,10 +242,9 @@ export interface LoadStateArgs {
     onLoaded(
         saved: LoadedPlannerState | null | undefined,
         loadResult: PlannerStateLoadResult,
-        removedPlaceholderBooks: boolean,
     ): void;
-    /** Planner API subset used for loading or sampling initial data. */
-    plannerApi: Pick<PlannerApi, "loadState" | "sample">;
+    /** Planner API subset used for loading saved or default data. */
+    plannerApi: Pick<PlannerApi, "defaultSettings" | "loadState">;
     /** Updates blocked day books in runtime state. */
     setBlockedDayBooks(blockedDayBooks: BlockedDayBooks): void;
     /** Updates feature flags in runtime state. */

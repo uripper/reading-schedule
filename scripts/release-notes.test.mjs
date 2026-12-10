@@ -21,11 +21,18 @@ function temporaryRoot(context) {
     return ROOT;
 }
 
-test("notes live under changelog/<target>/<version>.md", () => {
+test("notes live under apps/bartleby/changelog/<target>/<version>.md", () => {
     const NOTES_PATH = releaseNotesPath("desktop", VERSION, "/repo");
     assert.equal(
         NOTES_PATH,
-        path.join("/repo", "changelog", "desktop", `${VERSION}.md`),
+        path.join(
+            "/repo",
+            "apps",
+            "bartleby",
+            "changelog",
+            "desktop",
+            `${VERSION}.md`,
+        ),
     );
 });
 

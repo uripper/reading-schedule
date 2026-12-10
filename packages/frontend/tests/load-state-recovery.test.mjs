@@ -37,11 +37,7 @@ function createNoopHooks() {
 function plannerApiFor(loadResult) {
     return {
         loadState: () => Promise.resolve(loadResult),
-        sample: () =>
-            Promise.resolve({
-                books: [],
-                settings: { start_date: "2026-04-01" },
-            }),
+        defaultSettings: () => Promise.resolve({ start_date: "2026-04-01" }),
     };
 }
 

@@ -92,7 +92,7 @@ pub fn run() {
             #[cfg(desktop)]
             commands::kobo_read_progress,
             commands::plan_generate,
-            commands::plan_sample,
+            commands::settings_defaults,
             commands::state_run_maintenance,
             #[cfg(desktop)]
             commands::window_zoom_in,

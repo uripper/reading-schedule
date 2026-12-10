@@ -21,7 +21,7 @@ export const HOST_COMMANDS = {
     coverImport: "cover_import",
     koboReadProgress: "kobo_read_progress",
     planGenerate: "plan_generate",
-    planSample: "plan_sample",
+    settingsDefaults: "settings_defaults",
     stateLoad: "state_load",
     stateRunMaintenance: "state_run_maintenance",
     stateSave: "state_save",

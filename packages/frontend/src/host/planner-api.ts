@@ -8,6 +8,7 @@ import type {
     PlannerApiGlobal,
     PlannerResult,
     PlannerSaveResult,
+    PlannerSettings,
     PlannerStateLoadResult,
     PlannerStateSnapshot,
     WorkspaceLoadMeta,
@@ -16,7 +17,7 @@ import {
     HOST_COMMANDS,
     parsePlanGenerateResult,
     parseWorkspaceLoadMeta,
-    parseSamplePayload,
+    parseDefaultSettings,
 } from "@reading-schedule/contracts";
 import type { AppHost } from "./host.ts";
 import { createSearchApi } from "./search-api.ts";
@@ -81,7 +82,9 @@ function createCoverApi(
     };
 }
 
-function createPlanApi(host: AppHost): Pick<PlannerApi, "generate" | "sample"> {
+function createPlanApi(
+    host: AppHost,
+): Pick<PlannerApi, "defaultSettings" | "generate"> {
     return {
         async generate(
             payload: PlanGeneratePayload,
@@ -94,11 +97,11 @@ function createPlanApi(host: AppHost): Pick<PlannerApi, "generate" | "sample"> {
             );
             return parsePlanGenerateResult(RESULT);
         },
-        async sample(): Promise<
-            Pick<PlannerStateSnapshot, "books" | "settings">
-        > {
-            const RESULT = await host.invoke<unknown>(HOST_COMMANDS.planSample);
-            return parseSamplePayload(RESULT);
+        async defaultSettings(): Promise<PlannerSettings> {
+            const RESULT = await host.invoke<unknown>(
+                HOST_COMMANDS.settingsDefaults,
+            );
+            return parseDefaultSettings(RESULT);
         },
     };
 }

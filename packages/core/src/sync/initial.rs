@@ -33,37 +33,17 @@ pub fn choose_initial(
     }
 }
 
-/// True once the library holds more than the untouched books Bartleby starts with.
+/// True once any workspace holds a book, a reading session, or a completed day.
 pub fn has_own_reading(state: &Value) -> Result<bool, String> {
-    let examples = bartleby_planner::sample_payload()?["books"].clone();
-    Ok(workspace_model::snapshots(state)
-        .into_iter()
-        .any(|snapshot| is_used(snapshot, &examples)))
+    Ok(workspace_model::snapshots(state).into_iter().any(is_used))
 }
 
-fn is_used(snapshot: &Value, examples: &Value) -> bool {
-    let has_sessions = snapshot["sessions"]
-        .as_array()
-        .is_some_and(|sessions| !sessions.is_empty());
-    let has_completions = snapshot["schedule_completions"]
+fn is_used(snapshot: &Value) -> bool {
+    ["books", "sessions"].iter().any(|list| {
+        snapshot[list]
+            .as_array()
+            .is_some_and(|items| !items.is_empty())
+    }) || snapshot["schedule_completions"]
         .as_object()
-        .is_some_and(|completions| !completions.is_empty());
-    has_sessions
-        || has_completions
-        || records(&snapshot["books"])
-            .any(|book| !records(examples).any(|example| is_untouched(book, example)))
-}
-
-fn records(list: &Value) -> impl Iterator<Item = &Value> {
-    list.as_array().into_iter().flatten()
-}
-
-/// Saving a book adds and drops fields, so only fields both have are compared.
-fn is_untouched(book: &Value, example: &Value) -> bool {
-    book["book_id"] == example["book_id"]
-        && example
-            .as_object()
-            .into_iter()
-            .flatten()
-            .all(|(field, value)| book.get(field).is_none_or(|saved| saved == value))
+        .is_some_and(|completions| !completions.is_empty())
 }

@@ -1,5 +1,5 @@
 //! First sync never silently overwrites an existing library.
-use serde_json::{json, Value};
+use serde_json::json;
 
 use super::initial::{choose_initial, FirstSyncChoice};
 
@@ -25,43 +25,26 @@ fn empty_local_library_accepts_the_cloud_copy() {
     assert_eq!(choose_initial(&local, &remote, None).unwrap(), remote);
 }
 
-fn examples() -> Value {
-    let books = bartleby_planner::sample_payload().unwrap()["books"].clone();
-    json!({"workspaces":[{"snapshot":{"books": books}}]})
-}
-
+/// Bartleby no longer ships starter books, so a library holding the old ones is a real library.
 #[test]
-fn untouched_examples_give_way_to_the_cloud_library() {
+fn former_starter_books_need_an_explicit_choice() {
+    let local = json!({"workspaces":[{"snapshot":{"books":[
+        {"book_id":"sample-001","title":"Ulysses","progress_percent":0}
+    ]}}]});
     let remote = json!({"workspaces":[{"snapshot":{"books":[{"book_id":"b"}]}}]});
-    assert_eq!(choose_initial(&examples(), &remote, None), Ok(remote));
+    assert!(choose_initial(&local, &remote, None).is_err());
+    assert_eq!(
+        choose_initial(&remote, &local, Some(FirstSyncChoice::UseCloud)),
+        Ok(local)
+    );
 }
 
 #[test]
-fn untouched_examples_in_the_cloud_give_way_to_this_device() {
-    let local = json!({"workspaces":[{"snapshot":{"books":[{"book_id":"b"}]}}]});
-    assert_eq!(choose_initial(&local, &examples(), None), Ok(local));
-}
-
-#[test]
-fn saving_examples_with_extra_fields_does_not_count_as_using_them() {
-    let mut local = examples();
-    let book = &mut local["workspaces"][0]["snapshot"]["books"][0];
-    book["shelf"] = json!("");
-    book.as_object_mut().unwrap().remove("total_pages");
+fn sessions_or_completions_alone_count_as_a_library() {
     let remote = json!({"workspaces":[{"snapshot":{"books":[{"book_id":"b"}]}}]});
-    assert_eq!(choose_initial(&local, &remote, None), Ok(remote));
-}
-
-#[test]
-fn examples_with_reading_progress_need_an_explicit_choice() {
-    let remote = json!({"workspaces":[{"snapshot":{"books":[{"book_id":"b"}]}}]});
-    let mut progress = examples();
-    progress["workspaces"][0]["snapshot"]["books"][0]["progress_percent"] = json!(40);
-    assert!(choose_initial(&progress, &remote, None).is_err());
-    let mut session = examples();
-    session["workspaces"][0]["snapshot"]["sessions"] = json!([{"id": "s"}]);
+    let session = json!({"workspaces":[{"snapshot":{"books":[],"sessions":[{"id":"s"}]}}]});
     assert!(choose_initial(&session, &remote, None).is_err());
-    let mut completed = examples();
-    completed["workspaces"][0]["snapshot"]["schedule_completions"] = json!({"row": true});
+    let completed =
+        json!({"workspaces":[{"snapshot":{"books":[],"schedule_completions":{"row":true}}}]});
     assert!(choose_initial(&completed, &remote, None).is_err());
 }

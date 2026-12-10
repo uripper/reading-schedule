@@ -50,7 +50,7 @@ apps/client/.vite/
 *.log
 *.pid
 planner_state*.json
-Issues/.sync-cache.tsv
+apps/bartleby/issues/.sync-cache.tsv
 
 # Local tooling config
 .sourcery.yaml
@@ -72,7 +72,7 @@ reading-schedule-0.2.0.tgz
 
 *.tgz
 
-/Issues/Meta-Issues/*
+/apps/bartleby/issues/Meta-Issues/*
 .coverage
 planner_state.sqlite3
 __pycache__

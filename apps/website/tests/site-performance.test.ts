@@ -38,7 +38,7 @@ test("performance chart preserves the original SVG without any changes", () => {
         path.join(WEBSITE_DIRECTORY, "public", BENCHMARK_FILENAME),
     );
     const ORIGINAL_CHART = fs.readFileSync(
-        path.join(REPOSITORY_DIRECTORY, BENCHMARK_FILENAME),
+        path.join(REPOSITORY_DIRECTORY, "apps", "bartleby", BENCHMARK_FILENAME),
     );
 
     assert.deepEqual(WEBSITE_CHART, ORIGINAL_CHART);

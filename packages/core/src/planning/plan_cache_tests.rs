@@ -39,7 +39,7 @@ fn lookup(cache: &mut RecentPlanCache, payload: &Value) -> Option<Arc<Value>> {
 #[test]
 fn generate_plan_returns_cached_result_for_matching_payload() {
     let cache = Arc::new(Mutex::new(RecentPlanCache::default()));
-    let payload = native_planner::sample_payload().expect("expected sample payload");
+    let payload = native_planner::fixture_payload().expect("expected fixture payload");
     let expected = json!({
         "schedule": [],
         "summary": {
@@ -64,7 +64,7 @@ fn generate_plan_returns_cached_result_for_matching_payload() {
 #[test]
 fn cache_hit_returns_the_same_plan_as_the_first_run() {
     let cache = Arc::new(Mutex::new(RecentPlanCache::default()));
-    let payload = native_planner::sample_payload().expect("expected sample payload");
+    let payload = native_planner::fixture_payload().expect("expected fixture payload");
     let first = run(&cache, payload.clone());
     let second = run(&cache, payload);
     assert_eq!(first["summary"]["timings_ms"]["cache_hit"], false);
@@ -76,7 +76,7 @@ fn cache_hit_returns_the_same_plan_as_the_first_run() {
 #[test]
 fn cache_hits_share_the_stored_result_without_changing_it() {
     let cache = Arc::new(Mutex::new(RecentPlanCache::default()));
-    let payload = native_planner::sample_payload().expect("expected sample payload");
+    let payload = native_planner::fixture_payload().expect("expected fixture payload");
     run(&cache, payload.clone());
     run(&cache, payload.clone());
     let stored = lookup(&mut cache.lock().expect("expected cache lock"), &payload)
@@ -141,7 +141,7 @@ fn reinserting_a_payload_replaces_its_entry() {
 fn generate_plan_returns_superseded_error_for_stale_request() {
     let cache = Arc::new(Mutex::new(RecentPlanCache::default()));
     let latest_request_id = Arc::new(AtomicU64::new(CURRENT_REQUEST_ID + 1));
-    let payload = native_planner::sample_payload().expect("expected sample payload");
+    let payload = native_planner::fixture_payload().expect("expected fixture payload");
     let request = PlanRequest::new(&latest_request_id, CURRENT_REQUEST_ID);
     let error = match generate_plan(&cache, request, payload) {
         Ok(_) => panic!("expected superseded planner error"),
@@ -160,7 +160,7 @@ fn generate_plan_returns_superseded_error_for_stale_request() {
 fn timed_plan_keeps_the_callers_request_number_and_records_command_total() {
     let cache = Arc::new(Mutex::new(RecentPlanCache::default()));
     let latest_request_id = Arc::new(AtomicU64::new(CURRENT_REQUEST_ID + 1));
-    let payload = native_planner::sample_payload().expect("expected sample payload");
+    let payload = native_planner::fixture_payload().expect("expected fixture payload");
     let stale = PlanRequest::new(&latest_request_id, CURRENT_REQUEST_ID);
     let started_at = web_time::Instant::now();
     let error = match generate_plan_timed(

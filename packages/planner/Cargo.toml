@@ -8,6 +8,10 @@ description = "Shared Bartleby scheduling core for desktop and browser hosts"
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+# Exposes fixture books to other crates' tests.
+test-support = []
+
 [dependencies]
 chrono = { version = "=0.4.45", features = ["clock"] }
 serde = { version = "=1.0.229", features = ["derive"] }

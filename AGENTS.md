@@ -32,7 +32,7 @@ A CHAT! NEVER TOUCH THE README.md!!!!
 - `packages/frontend/`: shared UI/runtime logic by feature area.
 - `scripts/`: style audit, issue sync, Windows helper scripts.
 - `STYLEGUIDE.md`: non-negotiable engineering rules (must follow).
-- `Issues/`: issue catalog synced to GitHub with `scripts/sync_issues.sh` (`Open/` and `Closed/`).
+- `apps/bartleby/issues/`: issue catalog synced to GitHub with `scripts/sync_issues.sh` (`Open/` and `Closed/`).
 
 ## 3) Working Rules (Non-Negotiable)
 

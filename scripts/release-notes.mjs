@@ -1,5 +1,5 @@
 /**
- * Manages per-version release notes in `changelog/<target>/<version>.md`.
+ * Manages per-version release notes in `apps/bartleby/changelog/<target>/<version>.md`.
  *
  * Targets are `desktop`, which also covers the phone app, and `website`. Each
  * file holds the notes body only (no version title): the release name already
@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const REPOSITORY_ROOT = path.resolve(SCRIPT_DIRECTORY, "..");
-const CHANGELOG_DIRECTORY = "changelog";
+const CHANGELOG_DIRECTORY = path.join("apps", "bartleby", "changelog");
 const NOTES_EXTENSION = ".md";
 const RELEASE_TARGETS = ["desktop", "website"];
 const DRAFT_MARKER = "release-notes:draft";

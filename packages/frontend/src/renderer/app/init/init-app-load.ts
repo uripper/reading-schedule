@@ -116,13 +116,10 @@ function createRuntimeLoadStateArgs(
         normalizeFeatureFlags,
         normalizePreferences,
         normalizeScheduleCompletions,
-        onLoaded: (saved, loadResult, removedPlaceholderBooks) => {
+        onLoaded: (saved, loadResult) => {
             setLoadedWorkspace(loadResult.workspace);
             markStartupWorkspaceApplied(loadResult.workspace?.workspaceId);
             finalizeLoad(args, loadResult, saved);
-            if (removedPlaceholderBooks) {
-                args.queuePersist();
-            }
         },
         plannerApi: args.context.plannerApi,
         setStatus: args.setStatus,

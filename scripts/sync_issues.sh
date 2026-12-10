@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DEFAULT_ISSUES_DIR="Issues"
+DEFAULT_ISSUES_DIR="apps/bartleby/issues"
 OPEN_DIR_NAME="Open"
 CLOSED_DIR_NAME="Closed"
 DEFAULT_CACHE_FILE_NAME=".sync-cache.tsv"
@@ -17,7 +17,7 @@ Usage:
   scripts/sync_issues.sh [options]
 
 Options:
-  --dir <path>       Path to issue directory root (default: Issues)
+  --dir <path>       Path to issue directory root (default: apps/bartleby/issues)
                      Expected layout: <dir>/Open/*.md and <dir>/Closed/*.md
   --cache <path>     Path to local sync cache file (default: <dir>/.sync-cache.tsv)
   --repo <owner/repo>

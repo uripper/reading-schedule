@@ -11,7 +11,7 @@ use super::engine::{
     apply_changes, complete_sign_in, finish_sync, status, FinishedSync, ENGINE_TEST_LOCK,
 };
 use super::portable::cloud_state;
-use super::reconcile::{check_base_account, local_update, resolve, ResolveContext};
+use super::reconcile::{check_base_account, resolve, ResolveContext};
 use super::snapshot::encode_snapshot;
 use super::vault::VaultRow;
 use crate::host::memory::MemoryHost;
@@ -224,17 +224,6 @@ fn fresh_device_accepts_an_existing_cloud_library() {
     })
     .unwrap();
     assert_eq!(result.merged, snapshot);
-}
-
-#[test]
-fn resaved_examples_do_not_return_after_taking_the_cloud_library() {
-    let examples = bartleby_planner::sample_payload().unwrap()["books"].clone();
-    let original = library(examples);
-    let mut latest = original.clone();
-    latest["workspaces"][0]["snapshot"]["books"][0]["shelf"] = json!("");
-    let cloud = library(json!([{"book_id": "cloud", "title": "Cloud book"}]));
-    let saved = local_update(&original, &latest, &cloud).unwrap().unwrap();
-    assert_eq!(book_ids(&saved), ["cloud"]);
 }
 
 #[test]

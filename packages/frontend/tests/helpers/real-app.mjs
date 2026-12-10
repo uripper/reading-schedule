@@ -67,6 +67,7 @@ function installHost(library) {
         throw new Error("Not available in tests");
     };
     globalThis.plannerApi = {
+        defaultSettings: REFUSE,
         downloadCover: async (url) => url ?? "",
         exportAppData: REFUSE,
         generate: async () => ({
@@ -77,7 +78,6 @@ function installHost(library) {
         loadState: async () => ({ source: "sqlite", state: library }),
         nativeZoom: false,
         resolveCoverSrc: (src) => src ?? "",
-        sample: REFUSE,
         saveState: async () => ({ ok: true }),
         saveUploadedCover: REFUSE,
         searchBooks: async () => [],

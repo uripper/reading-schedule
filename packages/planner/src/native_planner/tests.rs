@@ -2,13 +2,13 @@ use chrono::NaiveDate;
 use serde_json::{json, Value};
 
 use super::{
-    calendar::minutes_for_day, generate_plan, generate_plan_with_cancel, parse::planner_input,
-    sample_payload, PLANNER_SUPERSEDED_MESSAGE,
+    calendar::minutes_for_day, fixture_payload, generate_plan, generate_plan_with_cancel,
+    parse::planner_input, PLANNER_SUPERSEDED_MESSAGE,
 };
 
 #[test]
 fn generate_plan_returns_schedule_rows() {
-    let payload = sample_payload().expect("expected sample payload");
+    let payload = fixture_payload().expect("expected fixture payload");
     let generated = generate_plan(payload).expect("expected generated plan");
     let schedule = generated
         .get("schedule")
@@ -19,7 +19,7 @@ fn generate_plan_returns_schedule_rows() {
 
 #[test]
 fn planner_input_uses_minutes_per_day_for_missing_weekdays() {
-    let mut payload = sample_payload().expect("expected sample payload");
+    let mut payload = fixture_payload().expect("expected fixture payload");
     let settings = payload
         .get_mut("settings")
         .and_then(Value::as_object_mut)
@@ -40,7 +40,7 @@ fn planner_input_uses_minutes_per_day_for_missing_weekdays() {
 
 #[test]
 fn planner_input_rejects_invalid_minutes_by_weekday_keys() {
-    let mut payload = sample_payload().expect("expected sample payload");
+    let mut payload = fixture_payload().expect("expected fixture payload");
     let settings = payload
         .get_mut("settings")
         .and_then(Value::as_object_mut)
@@ -60,7 +60,7 @@ fn planner_input_rejects_invalid_minutes_by_weekday_keys() {
 
 #[test]
 fn generate_plan_rejects_blocker_cycles() {
-    let mut payload = sample_payload().expect("expected sample payload");
+    let mut payload = fixture_payload().expect("expected fixture payload");
     let books = payload
         .get_mut("books")
         .and_then(Value::as_array_mut)
@@ -83,7 +83,7 @@ fn generate_plan_rejects_blocker_cycles() {
         .expect("expected second book");
     second_book.insert(
         "blocked_by".to_string(),
-        Value::String("sample-001".to_string()),
+        Value::String("fixture-001".to_string()),
     );
     let error = generate_plan(payload).expect_err("expected blocker cycle error");
     assert!(error.contains("cycle"), "expected cycle error, got {error}");
@@ -91,7 +91,7 @@ fn generate_plan_rejects_blocker_cycles() {
 
 #[test]
 fn generate_plan_allows_missing_book_id() {
-    let mut payload = sample_payload().expect("expected sample payload");
+    let mut payload = fixture_payload().expect("expected fixture payload");
     let books = payload
         .get_mut("books")
         .and_then(Value::as_array_mut)
@@ -118,7 +118,7 @@ fn generate_plan_allows_missing_book_id() {
 
 #[test]
 fn generate_plan_uses_fast_profile_note() {
-    let mut payload = sample_payload().expect("expected sample payload");
+    let mut payload = fixture_payload().expect("expected fixture payload");
     payload
         .get_mut("settings")
         .and_then(Value::as_object_mut)
@@ -144,7 +144,7 @@ fn generate_plan_uses_fast_profile_note() {
 
 #[test]
 fn generate_plan_reports_spread_out_deprecation_notice() {
-    let mut payload = sample_payload().expect("expected sample payload");
+    let mut payload = fixture_payload().expect("expected fixture payload");
     payload
         .get_mut("settings")
         .and_then(Value::as_object_mut)
@@ -168,7 +168,7 @@ fn generate_plan_reports_spread_out_deprecation_notice() {
 
 #[test]
 fn generate_plan_can_be_cancelled_before_solve() {
-    let payload = sample_payload().expect("expected sample payload");
+    let payload = fixture_payload().expect("expected fixture payload");
     let error = generate_plan_with_cancel(&payload, &|| true)
         .expect_err("expected superseded planner error");
 
@@ -177,7 +177,7 @@ fn generate_plan_can_be_cancelled_before_solve() {
 
 #[test]
 fn generate_plan_treats_balanced_profile_as_fast() {
-    let mut payload = sample_payload().expect("expected sample payload");
+    let mut payload = fixture_payload().expect("expected fixture payload");
     payload
         .get_mut("settings")
         .and_then(Value::as_object_mut)
@@ -203,7 +203,7 @@ fn generate_plan_treats_balanced_profile_as_fast() {
 
 #[test]
 fn generate_plan_treats_thorough_profile_as_fast() {
-    let mut payload = sample_payload().expect("expected sample payload");
+    let mut payload = fixture_payload().expect("expected fixture payload");
     payload
         .get_mut("settings")
         .and_then(Value::as_object_mut)
