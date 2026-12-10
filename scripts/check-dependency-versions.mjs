@@ -10,17 +10,17 @@ const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const REPOSITORY_ROOT = path.resolve(SCRIPT_DIRECTORY, "..");
 const PACKAGE_MANIFEST_PATHS = [
     "package.json",
-    "apps/bartleby/package.json",
-    "apps/web/package.json",
-    "apps/website/package.json",
-    "packages/contracts/package.json",
-    "packages/frontend/package.json",
+    "apps/bartleby/desktop/package.json",
+    "apps/bartleby/web/package.json",
+    "apps/bartleby/website/package.json",
+    "apps/bartleby/contracts/package.json",
+    "apps/bartleby/frontend/package.json",
 ];
 const DEPENDENCY_SECTIONS = ["dependencies", "devDependencies"];
 const SHARED_DEPENDENCIES = ["@types/node", "tslog", "typescript", "vite-plus"];
-const CARGO_MANIFEST_PATH = "apps/bartleby/src-tauri/Cargo.toml";
-const CARGO_LOCK_PATH = "apps/bartleby/src-tauri/Cargo.lock";
-const TAURI_PACKAGE_PATH = "apps/bartleby/package.json";
+const CARGO_MANIFEST_PATH = "apps/bartleby/desktop/src-tauri/Cargo.toml";
+const CARGO_LOCK_PATH = "apps/bartleby/desktop/src-tauri/Cargo.lock";
+const TAURI_PACKAGE_PATH = "apps/bartleby/desktop/package.json";
 const TAURI_PLUGIN_PAIRS = [
     ["@tauri-apps/plugin-dialog", "tauri-plugin-dialog"],
     ["@tauri-apps/plugin-opener", "tauri-plugin-opener"],

@@ -1,5 +1,6 @@
 packages:
   - "apps/*"
+  - "apps/bartleby/*"
   - "packages/*"
   # The Expo app installs with npm until it moves to the shared frontend.
   - "!apps/oblomov"

@@ -6,7 +6,7 @@
             "entry": ["scripts/*.mjs"],
             "project": ["scripts/**/*.mjs"]
         },
-        "apps/website": {
+        "apps/bartleby/website": {
             "entry": ["src/*/*.ts"],
             "paths": {
                 "@api/*": ["./src/api/*"],
@@ -16,7 +16,7 @@
             },
             "project": ["src/*/*.ts", "!node_modules/**"]
         },
-        "apps/web": {
+        "apps/bartleby/web": {
             "entry": ["src/core-worker.ts", "scripts/*.mjs", "tests/*.mjs"],
             "project": [
                 "src/**/*.ts",
@@ -25,11 +25,11 @@
                 "!node_modules/**"
             ]
         },
-        "apps/bartleby": {
+        "apps/bartleby/desktop": {
             "entry": ["src/main.ts", "src/runtime/*.ts", "scripts/*.mjs"],
             "project": ["src/**/*.ts", "scripts/**/*.mjs", "!node_modules/**"]
         },
-        "packages/frontend": {
+        "apps/bartleby/frontend": {
             "entry": ["src/renderer/app.ts", "scripts/*.mjs", "tests/*.mjs"],
             "project": [
                 "src/**/*.ts",
@@ -39,7 +39,7 @@
                 "!node_modules/**"
             ]
         },
-        "packages/contracts": {
+        "apps/bartleby/contracts": {
             "project": ["src/**/*.ts", "!dist/**", "!node_modules/**"]
         }
     }

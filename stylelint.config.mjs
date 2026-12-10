@@ -4,7 +4,10 @@ import { readFileSync } from "node:fs";
 const MAX_STYLESHEET_LINES = 300;
 const TOKENS = JSON.parse(
     readFileSync(
-        new URL("packages/frontend/tokens/dtcg.tokens.json", import.meta.url),
+        new URL(
+            "apps/bartleby/frontend/tokens/dtcg.tokens.json",
+            import.meta.url,
+        ),
         "utf8",
     ),
 );
@@ -54,14 +57,14 @@ export default {
     overrides: [
         {
             files: [
-                "packages/frontend/styles.css",
-                "packages/frontend/styles/**/*.css",
-                "apps/bartleby/src/**/*.css",
+                "apps/bartleby/frontend/styles.css",
+                "apps/bartleby/frontend/styles/**/*.css",
+                "apps/bartleby/desktop/src/**/*.css",
             ],
             rules: DESIGN_SYSTEM_RULES,
         },
         {
-            files: ["packages/frontend/styles/screens/*.css"],
+            files: ["apps/bartleby/frontend/styles/screens/*.css"],
             rules: {
                 "rule-selector-property-disallowed-list": {
                     "/\\.btn\\b/": BUTTON_SIZE_PROPERTIES,
@@ -69,11 +72,11 @@ export default {
             },
         },
         {
-            files: ["packages/frontend/styles/palette.css"],
+            files: ["apps/bartleby/frontend/styles/palette.css"],
             rules: { "color-no-hex": null },
         },
         {
-            files: ["packages/frontend/styles/fonts.css"],
+            files: ["apps/bartleby/frontend/styles/fonts.css"],
             rules: { "declaration-property-value-allowed-list": null },
         },
     ],

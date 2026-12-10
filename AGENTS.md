@@ -8,28 +8,28 @@ A CHAT! NEVER TOUCH THE README.md!!!!
 ## 1) Project Snapshot
 
 - Product: Bartleby reading scheduler.
-- Desktop host: Tauri app in `apps/bartleby/`.
-- Web host: browser app in `apps/web/`, served at `app.readbartleby.com`; it runs `packages/core` as WebAssembly in a worker and keeps the library in IndexedDB.
-- Shared web frontend source of truth: `packages/frontend/`.
-- Planner source of truth: Rust crate in `packages/planner/`, shared by desktop and browser hosts.
-- Sync, workspace, search, cover, and backup rules: Rust crate in `packages/core/`.
-- Desktop storage, keyring, Kobo, zoom, and updater host: `apps/bartleby/src-tauri/`.
+- Desktop host: Tauri app in `apps/bartleby/desktop/`.
+- Web host: browser app in `apps/bartleby/web/`, served at `app.readbartleby.com`; it runs `apps/bartleby/core` as WebAssembly in a worker and keeps the library in IndexedDB.
+- Shared web frontend source of truth: `apps/bartleby/frontend/`.
+- Planner source of truth: Rust crate in `apps/bartleby/planner/`, shared by desktop and browser hosts.
+- Sync, workspace, search, cover, and backup rules: Rust crate in `apps/bartleby/core/`.
+- Desktop storage, keyring, Kobo, zoom, and updater host: `apps/bartleby/desktop/src-tauri/`.
 - Tests:
-  - Shared frontend: `packages/frontend/tests/`
-  - Planner: `packages/planner/` unit tests
-  - Shared core: `packages/core/` unit tests
-  - Native desktop/runtime: `apps/bartleby/src-tauri/` unit tests
-  - Web host: `apps/web/tests/`
+  - Shared frontend: `apps/bartleby/frontend/tests/`
+  - Planner: `apps/bartleby/planner/` unit tests
+  - Shared core: `apps/bartleby/core/` unit tests
+  - Native desktop/runtime: `apps/bartleby/desktop/src-tauri/` unit tests
+  - Web host: `apps/bartleby/web/tests/`
 
 ## 2) High-Value Paths
 
-- `packages/planner/src/`: scheduling rules.
-- `packages/core/src/`: sync, workspace, search, cover, and backup rules.
-- `apps/bartleby/src-tauri/src/`: desktop host storage and platform integration.
-- `apps/bartleby/src/`: desktop host bootstrap and Tauri adapter wiring.
-- `apps/web/src/`: web host bootstrap, core worker, IndexedDB store, and the cross-tab library lock.
-- `apps/web/scripts/`: web shell generation, security headers, and the WebAssembly toolchain.
-- `packages/frontend/`: shared UI/runtime logic by feature area.
+- `apps/bartleby/planner/src/`: scheduling rules.
+- `apps/bartleby/core/src/`: sync, workspace, search, cover, and backup rules.
+- `apps/bartleby/desktop/src-tauri/src/`: desktop host storage and platform integration.
+- `apps/bartleby/desktop/src/`: desktop host bootstrap and Tauri adapter wiring.
+- `apps/bartleby/web/src/`: web host bootstrap, core worker, IndexedDB store, and the cross-tab library lock.
+- `apps/bartleby/web/scripts/`: web shell generation, security headers, and the WebAssembly toolchain.
+- `apps/bartleby/frontend/`: shared UI/runtime logic by feature area.
 - `scripts/`: style audit, issue sync, Windows helper scripts.
 - `STYLEGUIDE.md`: non-negotiable engineering rules (must follow).
 - `apps/bartleby/issues/`: issue catalog synced to GitHub with `scripts/sync_issues.sh` (`Open/` and `Closed/`).
@@ -50,7 +50,7 @@ Follow `STYLEGUIDE.md` for code design. Lint owns what it can check; do not work
 ### Domain-Driven Design
 
 - Organize code by domain (planning, library, calendar, book search, sync, workspaces), not by technical kind. Name things with the words users see, and use one word per concept across Rust, TypeScript, and tests.
-- Give each business rule one owner and call it from there. Scheduling rules belong in `packages/planner/`.
+- Give each business rule one owner and call it from there. Scheduling rules belong in `apps/bartleby/planner/`.
 - Keep domain logic free of the DOM, Tauri, storage, and network. Hosts and renderers call the domain; the domain never imports them.
 - Convert external data to domain types at the boundary, and make invalid states unrepresentable.
 - Reach another domain through its public interface, not its internal files.
@@ -59,7 +59,7 @@ Follow `STYLEGUIDE.md` for code design. Lint owns what it can check; do not work
 ## 4) TypeScript
 
 - Treat lint findings in touched files as merge blockers.
-- Keep a type with the domain that owns it. Use `packages/contracts` only for shapes that cross a package or application boundary.
+- Keep a type with the domain that owns it. Use `apps/bartleby/contracts` only for shapes that cross a package or application boundary.
 
 ## 5) Error Handling and Runtime Safety
 
@@ -74,12 +74,12 @@ Run commands relevant to touched areas before finishing:
   - `pnpm run typecheck:desktop`
   - `pnpm run build:desktop`
   - `pnpm run test:desktop`
-  - `cargo clippy --manifest-path apps/bartleby/src-tauri/Cargo.toml -- -D warnings`
+  - `cargo clippy --manifest-path apps/bartleby/desktop/src-tauri/Cargo.toml -- -D warnings`
 
 - Shared core:
-  - `cargo test --locked --manifest-path packages/core/Cargo.toml`
-  - `cargo clippy --locked --manifest-path packages/core/Cargo.toml --all-targets -- -D warnings`
-  - `cargo clippy --locked --manifest-path packages/core/Cargo.toml --target wasm32-unknown-unknown --features wasm -- -D warnings`
+  - `cargo test --locked --manifest-path apps/bartleby/core/Cargo.toml`
+  - `cargo clippy --locked --manifest-path apps/bartleby/core/Cargo.toml --all-targets -- -D warnings`
+  - `cargo clippy --locked --manifest-path apps/bartleby/core/Cargo.toml --target wasm32-unknown-unknown --features wasm -- -D warnings`
 
 - Web:
   - `pnpm run lint:web`
@@ -107,12 +107,23 @@ If a required command fails, the change is not done.
 
 ## 7) Documentation and Change Scope
 
-- Don't make documents.
+- Do not create documentation files unless explicitly requested.
+- Do not create implementation summaries, progress reports,
+  audit reports, planning documents, completion reports,
+  migration reports, or other one-time artifacts.
+- Communicate findings, decisions, recommendations, and
+  implementation summaries directly in chat.
+- Do not modify existing documentation unless explicitly
+  requested.
+- Never modify README.md, unless explicitly requested or fixing something like a number inaccuracy in a benchmark. Never make any copy changes.
+  Mention suggested corrections in chat.
+- Code comments and docstrings are permitted where justified
+  by STYLEGUIDE.md.
 
 ## 8) Design
 
 - The app is a dark botanical, editorial design: square, flat, and quiet, with generated landscapes. Follow "Visual design" in `STYLEGUIDE.md`.
-- Compose screens from `packages/frontend/styles/components/`; a screen stylesheet only does layout.
+- Compose screens from `apps/bartleby/frontend/styles/components/`; a screen stylesheet only does layout.
 - Do not introduce new buttons, windows, or interactive elements without specific design approval.
 - Reuse existing design patterns and components whenever possible.
 
@@ -123,5 +134,5 @@ Before handing work back:
 - Required validation commands for touched areas pass.
 - No `STYLEGUIDE.md` violations introduced.
 - Tests updated for behavior changes.
-- Docs updated for behavior/config/API/command changes.
-- Change intent is clear without reverse-engineering.
+- - Any necessary documentation changes suggested in chat.
+- - Change intent is clear without reverse-engineering.

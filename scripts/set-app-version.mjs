@@ -15,15 +15,15 @@ const VERSION_PATTERN =
     /^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 const JSON_VERSION_FILES = [
     "package.json",
-    "apps/bartleby/package.json",
-    "apps/bartleby/src-tauri/tauri.conf.json",
-    "apps/web/package.json",
-    "apps/website/package.json",
-    "packages/contracts/package.json",
-    "packages/frontend/package.json",
+    "apps/bartleby/desktop/package.json",
+    "apps/bartleby/desktop/src-tauri/tauri.conf.json",
+    "apps/bartleby/web/package.json",
+    "apps/bartleby/website/package.json",
+    "apps/bartleby/contracts/package.json",
+    "apps/bartleby/frontend/package.json",
 ];
-const CARGO_MANIFEST_PATH = "apps/bartleby/src-tauri/Cargo.toml";
-const CARGO_LOCK_PATH = "apps/bartleby/src-tauri/Cargo.lock";
+const CARGO_MANIFEST_PATH = "apps/bartleby/desktop/src-tauri/Cargo.toml";
+const CARGO_LOCK_PATH = "apps/bartleby/desktop/src-tauri/Cargo.lock";
 const DESKTOP_NOTES_TARGET = "desktop";
 const CARGO_LOCK_VERSION_PATTERN =
     /(?<=\[\[package\]\]\nname = "bartleby_app"\nversion = ")[^"]+(?=")/;

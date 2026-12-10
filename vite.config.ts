@@ -54,8 +54,8 @@ export default defineConfig({
             "**/*.yaml",
             "**/*.yml",
             // Both hosts derive their shells using the shared template's markup.
-            "apps/bartleby/index.html",
-            "packages/frontend/index.html",
+            "apps/bartleby/desktop/index.html",
+            "apps/bartleby/frontend/index.html",
             // The audit scripts use tab indentation.
             "scripts/style_audit.mjs",
             "scripts/style_audit.test.mjs",
@@ -228,10 +228,10 @@ export default defineConfig({
             },
             {
                 files: [
-                    "apps/website/src/types/site-content.ts",
-                    "packages/contracts/src/index.ts",
-                    "packages/contracts/src/types_subfolders/types_app.ts",
-                    "packages/frontend/src/types/types.ts",
+                    "apps/bartleby/website/src/types/site-content.ts",
+                    "apps/bartleby/contracts/src/index.ts",
+                    "apps/bartleby/contracts/src/types_subfolders/types_app.ts",
+                    "apps/bartleby/frontend/src/types/types.ts",
                 ],
                 rules: {
                     // These public or shared entry points already re-export modules.

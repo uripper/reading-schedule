@@ -6,13 +6,13 @@ on:
       - main
     paths:
       - package.json
-      - apps/bartleby/package.json
-      - apps/bartleby/src-tauri/Cargo.lock
-      - apps/bartleby/src-tauri/Cargo.toml
-      - apps/website/package.json
-      - packages/contracts/package.json
-      - packages/frontend/package.json
-      - packages/planner/**
+      - apps/bartleby/desktop/package.json
+      - apps/bartleby/desktop/src-tauri/Cargo.lock
+      - apps/bartleby/desktop/src-tauri/Cargo.toml
+      - apps/bartleby/website/package.json
+      - apps/bartleby/contracts/package.json
+      - apps/bartleby/frontend/package.json
+      - apps/bartleby/planner/**
       - pnpm-lock.yaml
       - scripts/check-dependency-versions.mjs
   # Rebuilds the current version into its draft release, for example after a
@@ -156,8 +156,8 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: |
-            apps/bartleby/src-tauri -> target
-            packages/planner -> target
+            apps/bartleby/desktop/src-tauri -> target
+            apps/bartleby/planner -> target
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -167,9 +167,9 @@ jobs:
           pnpm run typecheck:desktop
           pnpm run build:desktop
           pnpm run test:desktop
-          cargo clippy --locked --manifest-path packages/planner/Cargo.toml -- -D warnings
+          cargo clippy --locked --manifest-path apps/bartleby/planner/Cargo.toml -- -D warnings
           cargo clippy --locked \
-            --manifest-path apps/bartleby/src-tauri/Cargo.toml \
+            --manifest-path apps/bartleby/desktop/src-tauri/Cargo.toml \
             -- -D warnings
 
   # Creates the one draft every platform build uploads into. Letting each
@@ -281,8 +281,8 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: |
-            apps/bartleby/src-tauri -> target
-            packages/planner -> target
+            apps/bartleby/desktop/src-tauri -> target
+            apps/bartleby/planner -> target
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -311,7 +311,7 @@ jobs:
         with:
           args: ${{ matrix.args }}
           owner: uripper
-          projectPath: apps/bartleby
+          projectPath: apps/bartleby/desktop
           releaseAssetNamePattern: ${{ matrix.asset_name }}
           releaseId: ${{ needs.create-release.outputs.id }}
           repo: Bartleby
@@ -368,8 +368,8 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: |
-            apps/bartleby/src-tauri -> target
-            packages/planner -> target
+            apps/bartleby/desktop/src-tauri -> target
+            apps/bartleby/planner -> target
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -388,9 +388,9 @@ jobs:
           test -n "$BARTLEBY_SUPABASE_PUBLISHABLE_KEY"
           trap 'rm -f "${ANDROID_KEYSTORE_PATH}"' EXIT
           base64 --decode <<< "${ANDROID_KEYSTORE_BASE64}" > "${ANDROID_KEYSTORE_PATH}"
-          pnpm -C apps/bartleby run tauri android build \
+          pnpm -C apps/bartleby/desktop run tauri android build \
             --apk --target aarch64 --ci -- --locked
-          cp apps/bartleby/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk \
+          cp apps/bartleby/desktop/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk \
             "${RUNNER_TEMP}/Bartleby.apk"
 
       - name: Verify APK signature

@@ -51,7 +51,7 @@ async function screenRules(code) {
     const ROOT = fileURLToPath(new URL("../../", import.meta.url));
     const { results } = await stylelint.lint({
         code,
-        codeFilename: `${ROOT}packages/frontend/styles/screens/sample.css`,
+        codeFilename: `${ROOT}apps/bartleby/frontend/styles/screens/sample.css`,
         configFile: `${ROOT}stylelint.config.mjs`,
         cwd: ROOT,
     });

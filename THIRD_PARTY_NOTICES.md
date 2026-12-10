@@ -2,12 +2,12 @@
 
 Bartleby's own source code is licensed under the Zero-Clause BSD license
 (`0BSD`); see `LICENSE`. The third-party material below keeps its own license.
-Full license texts ship with the app in `packages/frontend/public/assets/licenses/`.
+Full license texts ship with the app in `apps/bartleby/frontend/public/assets/licenses/`.
 
 ## Bundled fonts
 
 Licensed under the SIL Open Font License, Version 1.1. Each font's license
-file is `packages/frontend/public/assets/licenses/OFL-<family>.txt`.
+file is `apps/bartleby/frontend/public/assets/licenses/OFL-<family>.txt`.
 
 | Family | Files | License file |
 |---|---|---|
@@ -16,8 +16,8 @@ file is `packages/frontend/public/assets/licenses/OFL-<family>.txt`.
 
 ## Icons
 
-The UI icons in `packages/frontend/public/assets/icons/` (wired up in
-`packages/frontend/styles/icons.css`) are Lucide icons, stroke width
+The UI icons in `apps/bartleby/frontend/public/assets/icons/` (wired up in
+`apps/bartleby/frontend/styles/icons.css`) are Lucide icons, stroke width
 adjusted, licensed under the ISC License (`ISC-lucide.txt`); portions are
 from Feather (MIT). Source: https://lucide.dev
 

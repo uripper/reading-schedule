@@ -38,14 +38,14 @@ export const AUDIT_SELF_PATH = "scripts/style_audit.mjs";
 export const TYPE_COVERAGE_CHECKS = [
 	{
 		label: "bartleby app strict",
-		project: "apps/bartleby/tsconfig.json",
+		project: "apps/bartleby/desktop/tsconfig.json",
 	},
 	{
 		label: "shared frontend strict",
-		project: "packages/frontend/tsconfig.json",
+		project: "apps/bartleby/frontend/tsconfig.json",
 	},
 	{
 		label: "website strict",
-		project: "apps/website/tsconfig.json",
+		project: "apps/bartleby/website/tsconfig.json",
 	},
 ];

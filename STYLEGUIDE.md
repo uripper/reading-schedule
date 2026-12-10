@@ -50,8 +50,8 @@ A change must not merge if:
 - Prefer more precise alternatives to broad string types for constrained values (literal unions, template literal types, branded/distinct types when justified).
 - Use `Record<...>` for exhaustive key-to-value mappings (labels, status renderers, config maps) when the keyspace is known and should stay in sync.
 - Prefer `interface` for object-shaped types when either `type` or `interface` would work; use `type` when you need unions/intersections/tuples/aliases or when it is more ergonomic.
-- Keep a type with the domain that owns it. Put it in `packages/contracts` only when it crosses a package or application boundary, and never put DOM or host types there.
-- Define each cross-boundary shape once, in `packages/contracts`, and import it everywhere else.
+- Keep a type with the domain that owns it. Put it in `apps/bartleby/contracts` only when it crosses a package or application boundary, and never put DOM or host types there.
+- Define each cross-boundary shape once, in `apps/bartleby/contracts`, and import it everywhere else.
 - Export named types that appear in a module's public API.
 
 ### Runtime and Platform Safety
@@ -81,7 +81,7 @@ A change must not merge if:
 
 A dark, literary design around book covers and generated landscapes: square corners, thin edges, flat fills, no decorative copy or badges.
 
-- **Source of truth.** Colors live in `packages/frontend/styles/palette.css`; `packages/frontend/tokens/dtcg.tokens.json` turns them into the `--app-*` roles, sizes, spacing, and breakpoints that stylesheets use. `styles/components/` defines each control once; `styles/screens/` only lays them out. Stylelint rejects colors, type, and breakpoints from anywhere else.
+- **Source of truth.** Colors live in `apps/bartleby/frontend/styles/palette.css`; `apps/bartleby/frontend/tokens/dtcg.tokens.json` turns them into the `--app-*` roles, sizes, spacing, and breakpoints that stylesheets use. `styles/components/` defines each control once; `styles/screens/` only lays them out. Stylelint rejects colors, type, and breakpoints from anywhere else.
 - **Type.** Grenze sets book titles (`.book-name`), Ruda everything else. No text is under 16px; tell secondary text apart by color or weight. Lengths are rem, because the root grows on windows wider than 2000px; only lines and covers are px.
 - **Three depths.** Page (`--app-background`), then item (`--app-surface`), then control (`--app-raised`). Never a box in a box in a box.
 - **One item, one surface.** Each book, session, or group is an `.item`, parted from the next by a gap. One-pixel rules only part rows inside a group or edge a header, navigation, or dialog band.
@@ -141,14 +141,14 @@ line, or Node 26+. The workspace provides the Vite+ CLI through `pnpm exec vp`.
 - `pnpm run typecheck:desktop`
 - `pnpm run build:desktop`
 - `pnpm run test:desktop`
-- `cargo clippy --manifest-path apps/bartleby/src-tauri/Cargo.toml -- -D warnings`
+- `cargo clippy --manifest-path apps/bartleby/desktop/src-tauri/Cargo.toml -- -D warnings`
 
 ### Website
 
-- `pnpm -C apps/website run lint`
-- `pnpm -C apps/website run typecheck`
-- `pnpm -C apps/website run build`
-- `pnpm -C apps/website run test`
+- `pnpm -C apps/bartleby/website run lint`
+- `pnpm -C apps/bartleby/website run typecheck`
+- `pnpm -C apps/bartleby/website run build`
+- `pnpm -C apps/bartleby/website run test`
 - `pnpm run dev:website` for standard preview
 - `pnpm run dev:website:hot` for Vite hot reload
 

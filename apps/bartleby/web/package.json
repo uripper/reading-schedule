@@ -1,0 +1,25 @@
+{
+    "dependencies": {
+        "@reading-schedule/contracts": "workspace:*"
+    },
+    "devDependencies": {
+        "fake-indexeddb": "6.2.8",
+        "typescript": "^5.9.3",
+        "vite-plus": "catalog:"
+    },
+    "license": "0BSD",
+    "name": "bartleby-web",
+    "private": true,
+    "scripts": {
+        "build": "pnpm run clean && pnpm run prepare:web && pnpm --dir ../../.. exec tsc -p apps/bartleby/web/tsconfig.json --noEmit && vp build",
+        "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+        "dev": "pnpm run prepare:web && vp dev",
+        "lint": "pnpm --dir ../../.. exec vp lint apps/bartleby/web --format unix && pnpm --dir ../../.. exec vp fmt apps/bartleby/web --check && cargo clippy --locked --lib --features wasm --manifest-path ../core/Cargo.toml --target wasm32-unknown-unknown -- -D warnings",
+        "prepare:web": "pnpm -C ../contracts run build && pnpm -C ../frontend run build:tokens && node ./scripts/prepare-web.mjs",
+        "preview": "vp preview",
+        "test": "pnpm -C ../contracts run build && node --experimental-strip-types --test tests/*.test.mjs",
+        "typecheck": "pnpm run prepare:web && pnpm --dir ../../.. exec tsc -p apps/bartleby/web/tsconfig.json --noEmit"
+    },
+    "type": "module",
+    "version": "0.5.3-alpha"
+}
