@@ -60,6 +60,8 @@ export default defineConfig({
             "scripts/style_audit.mjs",
             "scripts/style_audit.test.mjs",
             "scripts/style_audit/**",
+            // The Expo app keeps its own tooling until it moves to the shared frontend.
+            "apps/oblomov/**",
         ],
         printWidth: PRINT_WIDTH,
         sortImports: {
@@ -70,6 +72,8 @@ export default defineConfig({
         tabWidth: INDENT_WIDTH,
     },
     lint: {
+        // The Expo app keeps its own tooling until it moves to the shared frontend.
+        ignorePatterns: ["apps/oblomov/**"],
         jsPlugins: [
             "./scripts/lint/function-body-lines.mjs",
             "oxlint-plugin-complexity",
