@@ -1,56 +1,53 @@
-# Welcome to your Expo app 👋
+# Habits
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Neobrutalist habit tracker for Android, built for Tiny Habits. Expo + Expo Router + neobrutalism-native.
 
-## Get started
+## Run on your phone (quickest)
 
-1. Install dependencies
+1. Install **Expo Go** from the Play Store.
+2. Run:
 
    ```bash
    npm install
    ```
 
-2. Start the app
-
    ```bash
-   npx expo start
+   npx expo start --tunnel
    ```
 
-In the output, you'll find options to open the app in a
+3. Scan the QR code with Expo Go. (`--tunnel` is needed from WSL because the phone can't reach WSL's network directly.)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Sign-in and sync (optional)
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Without this the app works offline on one device. With it, the Account tab signs in with Google or an email link and keeps devices in sync.
 
-## Get a fresh project
+1. Create a free project at [supabase.com](https://supabase.com).
+2. SQL Editor → run [`supabase/schema.sql`](supabase/schema.sql).
+3. Copy `.env.example` to `.env.local` and fill in the project URL and publishable (anon) key from Project Settings → API.
+4. Authentication → URL Configuration → Redirect URLs: add `habittrack://**` (APK) and `exp://**` (Expo Go). For the web build add its URL too, e.g. `http://localhost:8081/**`.
+5. Google: Authentication → Sign In / Providers → Google. Create an OAuth client ID (type *Web application*) in Google Cloud Console → APIs & Services → Credentials, add the callback URL Supabase shows as an authorized redirect URI, and paste the client ID and secret into Supabase.
+6. For EAS builds, add the two `EXPO_PUBLIC_…` values as EAS environment variables (`npx eas-cli@latest env:create`) so the APK gets them.
 
-When you're ready, run:
+## Install as a real app (APK)
 
 ```bash
-npm run reset-project
+npx eas-cli@latest build -p android --profile preview
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+This needs a free Expo account. Open the link it prints on your phone to install the APK.
 
-### Other setup steps
+## Develop
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npm test
+```
 
-## Learn more
+```bash
+npm run typecheck
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npx expo lint
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+See `AGENTS.md` for requirements, design and copy rules, and architecture.
