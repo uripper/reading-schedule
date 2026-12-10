@@ -1,5 +1,6 @@
-use futures_util::future::join_all;
-use reqwest::{header::RETRY_AFTER, Client, Response};
+use reqwest::{header::RETRY_AFTER, Client, RequestBuilder, Response};
+use std::sync::{Mutex, OnceLock};
+use std::time::Duration;
 use web_time::Instant;
 
 use super::{
@@ -12,16 +13,64 @@ struct ResponseMetadata {
     status: u16,
 }
 
-/// Runs every request at once on the caller's task, so no host runtime is needed.
+#[cfg(not(target_arch = "wasm32"))]
+const REQUEST_INTERVAL: Duration = Duration::from_millis(334);
+#[cfg(target_arch = "wasm32")]
+const REQUEST_INTERVAL: Duration = Duration::from_secs(1);
+static NEXT_REQUEST: OnceLock<Mutex<Instant>> = OnceLock::new();
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen(
+    inline_js = "export function waitForOpenLibrary(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }"
+)]
+extern "C" {
+    #[wasm_bindgen::prelude::wasm_bindgen(js_name = waitForOpenLibrary)]
+    fn wait_for_open_library(milliseconds: f64) -> js_sys::Promise;
+}
+
+/// Paces Open Library requests across concurrent lookups in this app instance.
 pub async fn fetch_all_docs(
     client: &Client,
     requests: Vec<SearchRequest>,
 ) -> Vec<(SearchRequest, Result<FetchedDocs, FetchError>)> {
-    let fetches = requests.into_iter().map(|request| async move {
+    let mut results = Vec::with_capacity(requests.len());
+    for request in requests {
+        wait_for_request().await;
         let result = fetched_docs(client, &request).await;
-        (request, result)
-    });
-    join_all(fetches).await
+        results.push((request, result));
+    }
+    results
+}
+
+fn request_wait(now: Instant, next_request: &mut Instant) -> Duration {
+    let scheduled = (*next_request).max(now);
+    *next_request = scheduled + REQUEST_INTERVAL;
+    scheduled.duration_since(now)
+}
+
+async fn wait_for_request() {
+    let now = Instant::now();
+    let schedule = NEXT_REQUEST.get_or_init(|| Mutex::new(now));
+    let duration = {
+        let mut next_request = schedule.lock().unwrap_or_else(|error| error.into_inner());
+        request_wait(now, &mut next_request)
+    };
+    if duration.is_zero() {
+        return;
+    }
+    sleep_for_request(duration).await;
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+async fn sleep_for_request(duration: Duration) {
+    tokio::time::sleep(duration).await;
+}
+
+#[cfg(target_arch = "wasm32")]
+async fn sleep_for_request(duration: Duration) {
+    let _ =
+        wasm_bindgen_futures::JsFuture::from(wait_for_open_library(duration.as_millis() as f64))
+            .await;
 }
 
 async fn fetched_docs(client: &Client, request: &SearchRequest) -> Result<FetchedDocs, FetchError> {
@@ -46,16 +95,32 @@ async fn send_search_request(
     request: &SearchRequest,
     started_at: &Instant,
 ) -> Result<Response, FetchError> {
-    client.get(&request.url).send().await.map_err(|error| {
-        fetch_error(
-            format!("Book search failed: {error}"),
-            FetchErrorContext {
-                elapsed_ms: elapsed_ms(started_at),
-                retry_after: None,
-                status: None,
-            },
-        )
-    })
+    search_request_builder(client, &request.url)
+        .send()
+        .await
+        .map_err(|error| {
+            fetch_error(
+                format!("Book search failed: {error}"),
+                FetchErrorContext {
+                    elapsed_ms: elapsed_ms(started_at),
+                    retry_after: None,
+                    status: None,
+                },
+            )
+        })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn search_request_builder(client: &Client, url: &str) -> RequestBuilder {
+    client.get(url).header(
+        reqwest::header::USER_AGENT,
+        "Bartleby (kripper11@gmail.com)",
+    )
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(super) fn search_request_builder(client: &Client, url: &str) -> RequestBuilder {
+    client.get(url)
 }
 
 fn validated_response_metadata(
@@ -110,4 +175,33 @@ fn retry_after(response: &Response) -> Option<String> {
 
 fn elapsed_ms(started_at: &Instant) -> u64 {
     u64::try_from(started_at.elapsed().as_millis()).unwrap_or(u64::MAX)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{request_wait, REQUEST_INTERVAL};
+    use std::time::Duration;
+    use web_time::Instant;
+
+    #[test]
+    fn search_requests_are_spaced_by_the_platform_interval() {
+        let now = Instant::now();
+        let mut next_request = now;
+
+        assert_eq!(request_wait(now, &mut next_request), Duration::ZERO);
+        assert_eq!(request_wait(now, &mut next_request), REQUEST_INTERVAL);
+        assert_eq!(request_wait(now, &mut next_request), REQUEST_INTERVAL * 2);
+    }
+
+    #[test]
+    fn idle_time_resets_the_request_schedule() {
+        let now = Instant::now();
+        let mut next_request = now;
+        request_wait(now, &mut next_request);
+
+        assert_eq!(
+            request_wait(now + Duration::from_secs(3), &mut next_request),
+            Duration::ZERO
+        );
+    }
 }

@@ -1,4 +1,4 @@
-use super::ranked_docs;
+use super::{has_confident_match, ranked_docs};
 use crate::book_search::{editions::SearchEdition, models::SearchDoc};
 
 const ROSE_WORK_KEY: &str = "/works/OL8996439W";
@@ -100,4 +100,47 @@ fn misspelled_author_queries_rank_only_matching_spellings() {
         Some("/works/OL166894W")
     );
     assert!(murakamy_ranked.is_empty());
+}
+
+#[test]
+fn exact_title_can_finish_a_general_search_early() {
+    let ranked = ranked_docs(
+        vec![SearchDoc {
+            title: Some("Dune".to_string()),
+            ..SearchDoc::default()
+        }],
+        "Dune",
+        false,
+    );
+
+    assert!(has_confident_match(&ranked, false));
+}
+
+#[test]
+fn partial_matches_need_more_searches() {
+    let ranked = ranked_docs(
+        vec![SearchDoc {
+            title: Some("Dune Messiah".to_string()),
+            ..SearchDoc::default()
+        }],
+        "Dune",
+        false,
+    );
+
+    assert!(!has_confident_match(&ranked, false));
+}
+
+#[test]
+fn author_searches_keep_gathering_until_the_result_list_is_full() {
+    let ranked = ranked_docs(
+        vec![SearchDoc {
+            author_name: Some(vec!["Frank Herbert".to_string()]),
+            title: Some("Dune".to_string()),
+            ..SearchDoc::default()
+        }],
+        "Frank Herbert",
+        true,
+    );
+
+    assert!(!has_confident_match(&ranked, true));
 }

@@ -15,6 +15,19 @@ use super::{
     title_author::{title_author_candidates, title_author_match_score, TitleAuthorCandidate},
 };
 
+pub const SEARCH_OUTPUT_LIMIT: usize = 12;
+const CONFIDENT_MATCH_SCORE: i64 = 950;
+
+/// A strong title or author match is enough to show without further requests.
+pub fn has_confident_match(ranked: &[ScoredDoc], author_only: bool) -> bool {
+    if author_only {
+        return ranked.len() >= SEARCH_OUTPUT_LIMIT;
+    }
+    ranked
+        .first()
+        .is_some_and(|entry| entry.score >= CONFIDENT_MATCH_SCORE)
+}
+
 struct QueryScorer {
     query: PreparedQuery,
     title_author_candidates: Vec<TitleAuthorCandidate>,
