@@ -10,4 +10,10 @@
 @import "@dedalus/design-system/styles/components/field.css";
 @import "@dedalus/design-system/styles/components/choice.css";
 @import "@dedalus/design-system/styles/components/list.css";
+@import "@dedalus/design-system/styles/components/tabs.css";
+@import "@dedalus/design-system/styles/components/chip.css";
+@import "@dedalus/design-system/styles/components/dialog.css";
+@import "@dedalus/design-system/styles/components/stepper.css";
 @import "./styles/screens/today.css";
+@import "./styles/screens/app.css";
+@import "./styles/screens/plan.css";

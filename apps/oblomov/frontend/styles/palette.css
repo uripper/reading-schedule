@@ -6,8 +6,10 @@
 :root {
     --color-teal-950: #04100f;
     --color-teal-900: #0a2420;
-    --color-teal-700: #246b61;
-    --color-teal-500: #59a69b;
+    --color-teal-800: #133832;
+    --color-teal-700: #185a51;
+    --color-teal-600: #246b61;
+    --color-teal-500: #6ab9ae;
     --color-teal-200: #bddbd7;
     --color-teal-50: #f1f9f8;
     --color-teal-bright: #5ae2cf;

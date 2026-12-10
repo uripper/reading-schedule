@@ -1,0 +1,117 @@
+/* Goal and focus map layout. */
+.plan-screen {
+    max-width: 50rem;
+}
+
+.plan-instructions {
+    max-width: 58ch;
+    color: var(--app-text-muted);
+}
+
+.plan-add-row {
+    display: flex;
+    gap: var(--app-space-2);
+    align-items: stretch;
+    min-width: 0;
+}
+
+.plan-add-row > input {
+    flex: 1;
+    min-width: 0;
+}
+
+.plan-add-row > .btn {
+    flex: none;
+}
+
+.plan-add-button {
+    width: var(--app-size-target);
+    padding: 0;
+    font-size: var(--app-font-size-figure);
+    font-weight: var(--app-weight-regular);
+}
+
+.plan-goal {
+    gap: var(--app-space-4);
+}
+
+.plan-goal-heading {
+    display: flex;
+    gap: var(--app-space-2);
+    align-items: center;
+    justify-content: space-between;
+}
+
+.plan-goal-heading > h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.goal-focus-map {
+    display: grid;
+    gap: var(--app-space-2);
+}
+
+.focus-unrated,
+.focus-cell {
+    display: grid;
+    gap: var(--app-space-2);
+    align-content: start;
+    padding: var(--app-space-3);
+    background: var(--app-raised);
+    border: var(--app-rule);
+}
+
+.focus-unrated {
+    border-style: dashed;
+}
+
+.focus-unrated > h3,
+.focus-cell > h3 {
+    margin: 0;
+    font-size: var(--app-font-size-label);
+}
+
+.focus-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.focus-cell {
+    min-width: 0;
+    min-height: 7rem;
+}
+
+.focus-recommended {
+    background: var(--app-accent-wash);
+}
+
+.behavior-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-2);
+    align-content: start;
+}
+
+.plan-behavior {
+    max-width: 100%;
+    min-height: var(--app-size-target);
+    overflow-wrap: anywhere;
+    text-align: start;
+}
+
+.plan-behavior.is-selected {
+    color: var(--app-accent-ink);
+    background: var(--app-accent);
+}
+
+.plan-selection {
+    display: grid;
+    gap: var(--app-space-3);
+    padding-block: var(--app-space-3);
+    border-top: var(--app-rule);
+}
+
+.plan-selection > h3 {
+    margin: 0;
+}

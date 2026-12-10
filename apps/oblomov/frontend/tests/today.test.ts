@@ -1,110 +1,155 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { beforeEach, describe, expect, it } from "vite-plus/test";
-import { mountToday } from "../src/today.ts";
-
-const TODAY = "2026-12-10";
-const PAGE = readFileSync(
-    path.join(import.meta.dirname, "..", "index.html"),
-    "utf8",
-);
-
-function freshPage(): void {
-    const BODY = /<body>([\s\S]*)<\/body>/u.exec(PAGE)?.[1] ?? "";
-    document.body.innerHTML = BODY;
-}
-
-let nextId = 0;
-const mount = () =>
-    mountToday({
-        root: document,
-        storage: localStorage,
-        today: TODAY,
-        newId: () => `h${(nextId += 1)}`,
-    });
-
-function field(name: string): HTMLInputElement {
-    const INPUT = document.querySelector<HTMLInputElement>(
-        `#addHabit [name="${name}"]`,
-    );
-    if (!INPUT) {
-        throw new Error(`No ${name} field`);
-    }
-    return INPUT;
-}
-
-function addHabit(name: string, tinyVersion: string, anchor: string): void {
-    field("name").value = name;
-    field("tinyVersion").value = tinyVersion;
-    field("anchor").value = anchor;
-    document.querySelector<HTMLFormElement>("#addHabit")?.requestSubmit();
-}
-
-const rows = () => [...document.querySelectorAll("#habitList > li")];
-const checkbox = (row: Element) =>
-    row.querySelector<HTMLInputElement>('input[type="checkbox"]');
+import { describe, expect, it } from "vite-plus/test";
+import { day, habit, mount, must } from "./helpers/app.ts";
 
 describe("Today", () => {
-    beforeEach(() => {
-        localStorage.clear();
-        nextId = 0;
-        freshPage();
-    });
-
-    it("says there are no habits yet", () => {
-        mount();
-        expect(rows()).toHaveLength(0);
-        expect(
-            document.querySelector("#emptyToday")?.hasAttribute("hidden"),
-        ).toBe(false);
-    });
-
-    it("adds a habit and shows its recipe", () => {
-        mount();
-        addHabit("Floss", "floss one tooth", "brush my teeth");
-        expect(rows()).toHaveLength(1);
-        expect(rows()[0]?.textContent).toContain("Floss");
-        expect(rows()[0]?.textContent).toContain(
-            "After I brush my teeth, I will floss one tooth.",
+    it("shows a due habit, its recipe, and today's progress", () => {
+        mount("#/today", {
+            habits: [habit],
+            log: {},
+            chains: [],
+            aspirations: [],
+            doneSteps: {},
+        });
+        expect(must<HTMLElement>("main").textContent).toContain("0/1 done");
+        expect(must<HTMLProgressElement>("progress").value).toBe(0);
+        expect(must<HTMLProgressElement>("progress").max).toBe(1);
+        expect(must<HTMLElement>(".habit-card").textContent).not.toContain(
+            "Skip",
         );
+        expect(must<HTMLElement>("main").textContent).toContain(
+            "After I brush my teeth, I will One tooth.",
+        );
+        must<HTMLInputElement>('input[aria-label="Done: Floss"]').click();
+        expect(must<HTMLElement>("main").textContent).toContain("1/1 done");
+        expect(must<HTMLProgressElement>("progress").value).toBe(1);
         expect(
-            document.querySelector("#emptyToday")?.hasAttribute("hidden"),
+            JSON.parse(localStorage.getItem("oblomov") ?? "{}").log.h1[day]
+                .value,
+        ).toBe(1);
+    });
+
+    it("shows habits due later under Not today", () => {
+        const later = {
+            ...habit,
+            schedule: { type: "weekdays" as const, days: [5] },
+        };
+        mount("#/today", {
+            habits: [later],
+            log: {},
+            chains: [],
+            aspirations: [],
+            doneSteps: {},
+        });
+        expect(must<HTMLElement>("summary").textContent).toContain("Not today");
+    });
+
+    it("shows progress within each goal and keeps a newly finished group open", () => {
+        mount("#/today", {
+            habits: [habit],
+            log: {},
+            chains: [],
+            aspirations: [
+                {
+                    id: "goal",
+                    text: "Better hygiene",
+                    behaviors: [
+                        {
+                            id: "idea",
+                            text: "Floss",
+                            impact: "high",
+                            ease: "easy",
+                            habitId: "h1",
+                        },
+                    ],
+                },
+            ],
+            doneSteps: {},
+        });
+        expect(
+            must<HTMLButtonElement>(".habit-group button").textContent,
+        ).toContain("0/1");
+        must<HTMLInputElement>('input[aria-label="Done: Floss"]').click();
+        expect(
+            must<HTMLButtonElement>(".habit-group button").textContent,
+        ).toContain("1/1");
+        expect(
+            must<HTMLInputElement>('input[aria-label="Done: Floss"]'),
+        ).toBeTruthy();
+    });
+
+    it("uses a habit's own color only after it is done", () => {
+        mount("#/today", {
+            habits: [{ ...habit, color: "#ef709d" }],
+            log: {},
+            chains: [],
+            aspirations: [],
+            doneSteps: {},
+        });
+        expect(
+            must<HTMLElement>(".habit-card").classList.contains("is-finished"),
+        ).toBe(false);
+        expect(
+            must<HTMLElement>(".habit-card").style.getPropertyValue(
+                "--habit-color",
+            ),
+        ).toBe("");
+        must<HTMLInputElement>('input[aria-label="Done: Floss"]').click();
+        expect(
+            must<HTMLElement>(".habit-card").classList.contains("is-finished"),
         ).toBe(true);
-        expect(field("name").value).toBe("");
+        expect(
+            must<HTMLElement>(".habit-card").style.getPropertyValue(
+                "--habit-color",
+            ),
+        ).toBe("#ef709d");
     });
 
-    it("shows just the tiny version when there's no anchor", () => {
-        mount();
-        addHabit("Floss", "floss one tooth", "");
-        expect(rows()[0]?.textContent).toContain("Floss one tooth.");
-        expect(rows()[0]?.textContent).not.toContain("After I");
+    it("shows compact amount controls with clear labels", () => {
+        const count = {
+            ...habit,
+            kind: "count" as const,
+            unit: "lessons",
+            levels: [{ label: "Do a lesson", target: 1 }],
+        };
+        mount("#/today", {
+            habits: [count],
+            log: {},
+            chains: [],
+            aspirations: [],
+            doneSteps: {},
+        });
+        const buttons = [
+            ...must<HTMLElement>(".habit-control").querySelectorAll("button"),
+        ];
+        expect(buttons.map((button) => button.textContent)).toEqual([
+            "−",
+            "0 / 1",
+            "+",
+        ]);
+        expect(
+            must<HTMLElement>(".habit-control .amount-unit").textContent,
+        ).toBe("lessons");
+        expect(buttons[0]?.getAttribute("aria-label")).toBe(
+            "Subtract one from Floss",
+        );
+        expect(buttons[2]?.getAttribute("aria-label")).toBe("Add one to Floss");
     });
+});
 
-    it("names each checkbox after its habit", () => {
-        mount();
-        addHabit("Floss", "", "");
-        const BOX = checkbox(rows()[0] as Element);
-        const LABEL = document.querySelector(`label[for="${BOX?.id}"]`);
-        expect(LABEL?.textContent).toBe("Floss");
-    });
-
-    it("keeps habits and today's ticks after a reload", () => {
-        mount();
-        addHabit("Floss", "", "");
-        checkbox(rows()[0] as Element)?.click();
-        freshPage();
-        mount();
-        expect(rows()).toHaveLength(1);
-        expect(checkbox(rows()[0] as Element)?.checked).toBe(true);
-    });
-
-    it("unticking clears the day", () => {
-        mount();
-        addHabit("Floss", "", "");
-        checkbox(rows()[0] as Element)?.click();
-        checkbox(rows()[0] as Element)?.click();
-        freshPage();
-        mount();
-        expect(checkbox(rows()[0] as Element)?.checked).toBe(false);
+describe("Today celebration", () => {
+    it("celebrates once when a habit becomes done", () => {
+        mount("#/today", {
+            habits: [{ ...habit, celebration: "Nice work" }],
+            log: {},
+            chains: [],
+            aspirations: [],
+            doneSteps: {},
+        });
+        must<HTMLInputElement>('input[aria-label="Done: Floss"]').click();
+        expect(must<HTMLElement>(".celebration-toast").textContent).toBe(
+            "Nice work",
+        );
+        must<HTMLInputElement>('input[aria-label="Done: Floss"]').click();
+        expect(document.querySelectorAll(".celebration-toast")).toHaveLength(1);
     });
 });

@@ -24,11 +24,11 @@
         "$description": "Three depths: the page, an item on it (surface), and a control in the item (raised).",
         "$root": {
             "$type": "color",
-            "$value": "color-mix(in srgb, var(--color-teal-700) 26%, var(--color-teal-900))"
+            "$value": "var(--color-teal-800)"
         },
         "hover": {
             "$type": "color",
-            "$value": "color-mix(in srgb, var(--color-teal-50) 6%, transparent)"
+            "$value": "var(--color-teal-700)"
         },
         "selected": {
             "$type": "color",
@@ -38,11 +38,11 @@
     "raised": {
         "$root": {
             "$type": "color",
-            "$value": "color-mix(in srgb, var(--color-teal-700) 48%, var(--color-teal-900))"
+            "$value": "var(--color-teal-700)"
         },
         "hover": {
             "$type": "color",
-            "$value": "color-mix(in srgb, var(--color-teal-700) 60%, var(--color-teal-900))"
+            "$value": "var(--color-teal-600)"
         }
     },
     "scrim": {
@@ -74,7 +74,7 @@
         },
         "wash": {
             "$type": "color",
-            "$value": "color-mix(in srgb, var(--color-teal-bright) 20%, transparent)"
+            "$value": "color-mix(in srgb, {accent} 20%, {surface})"
         },
         "track": {
             "$description": "Behind the pages already read on a ruler.",
@@ -88,7 +88,7 @@
     },
     "divider": {
         "$type": "color",
-        "$value": "var(--color-teal-700)"
+        "$value": "var(--color-teal-500)"
     },
     "field": {
         "border": {
@@ -141,6 +141,13 @@
             "$value": "\"Ruda\", \"Segoe UI\", sans-serif"
         },
         "size": {
+            "screen": {
+                "$type": "fontSize",
+                "$value": "4rem",
+                "$extensions": {
+                    "compact": "3.5rem"
+                }
+            },
             "$description": "No text renders below 1rem, so no size here may be smaller.",
             "label": {
                 "$type": "fontSize",

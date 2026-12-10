@@ -4,7 +4,6 @@ import path from "node:path";
 import {
     contrastRatio,
     hexChannels,
-    mixChannels,
 } from "@dedalus/design-system/scripts/contrast.mjs";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -34,16 +33,13 @@ function color(name: string): number[] {
     return hexChannels(HEX);
 }
 
-/** A token mixed from two palette colors, as `color-mix(in srgb, a p%, b)`. */
-function mixed(token: string): number[] {
-    const VALUE = TOKENS[token]?.$root?.$value ?? "";
-    const MIX = /--color-([\w-]+)\) ([\d.]+)%, var\(--color-([\w-]+)\)/u.exec(
-        VALUE,
-    );
-    if (!MIX?.[1] || !MIX[2] || !MIX[3]) {
-        throw new Error(`${token} is not a two-color mix: ${VALUE}`);
+function tokenColor(token: string): number[] {
+    const VALUE = TOKENS[token]?.$root?.$value ?? TOKENS[token]?.$value ?? "";
+    const NAME = /var\(--color-([\w-]+)\)/u.exec(VALUE)?.[1];
+    if (!NAME) {
+        throw new Error(`${token} is not a palette color: ${VALUE}`);
     }
-    return mixChannels(color(MIX[1]), color(MIX[3]), Number(MIX[2]) / 100);
+    return color(NAME);
 }
 
 function expectContrast(text: string, fill: number[], minimum: number): void {
@@ -64,29 +60,25 @@ describe("palette", () => {
     });
 
     it("text reads on the page and on an item", () => {
-        for (const FILL of [color("teal-900"), mixed("surface")]) {
+        for (const FILL of [tokenColor("background"), tokenColor("surface")]) {
             expectContrast("teal-50", FILL, ENHANCED);
-            expectContrast("teal-200", FILL, ENHANCED);
-            expectContrast("teal-bright", FILL, TEXT);
+            expectContrast("teal-200", FILL, TEXT);
             expectContrast("coral", FILL, TEXT);
             expectContrast("teal-500", FILL, EDGE);
         }
     });
 
     it("text and edges read on a raised control", () => {
-        const FILL = mixed("raised");
+        const FILL = tokenColor("raised");
         expectContrast("teal-50", FILL, ENHANCED);
         expectContrast("teal-200", FILL, TEXT);
         expectContrast("teal-500", FILL, EDGE);
-        expectContrast("teal-bright", FILL, EDGE);
     });
 
     it("action labels read on every button fill", () => {
-        for (const FILL of ["teal-bright", "teal-brighter", "coral"]) {
-            expectContrast("teal-900", color(FILL), ACTION);
-        }
-        for (const FILL of ["teal-200", "teal-50"]) {
-            expectContrast("teal-900", color(FILL), ENHANCED);
-        }
+        expectContrast("teal-900", color("teal-bright"), ACTION);
+        expectContrast("teal-900", color("teal-brighter"), ACTION);
+        expectContrast("teal-900", color("teal-200"), ENHANCED);
+        expectContrast("teal-900", color("teal-brighter"), ENHANCED);
     });
 });

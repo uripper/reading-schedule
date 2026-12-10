@@ -1,9 +1,13 @@
 {
     "dependencies": {
         "@dedalus/design-system": "workspace:*",
-        "@oblomov/domain": "workspace:*"
+        "@oblomov/domain": "workspace:*",
+        "@tauri-apps/plugin-haptics": "^2.4.2",
+        "@tauri-apps/plugin-notification": "^2.8.1",
+        "canvas-confetti": "^1.9.4"
     },
     "devDependencies": {
+        "@types/canvas-confetti": "^1.9.0",
         "happy-dom": "^21.0.4",
         "typescript": "^5.9.3",
         "vite-plus": "catalog:"

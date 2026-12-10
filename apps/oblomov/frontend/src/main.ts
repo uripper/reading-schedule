@@ -1,11 +1,11 @@
 /** Starts Oblomov in the page. */
 import "../styles.css";
 import { today } from "@oblomov/domain/dates";
-import { mountToday } from "./today.ts";
+import { mountApp } from "./app.ts";
 
-mountToday({
+mountApp({
     root: document,
     storage: localStorage,
-    today: today(),
+    day: today(),
     newId: () => crypto.randomUUID(),
 });
