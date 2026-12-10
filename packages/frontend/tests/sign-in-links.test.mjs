@@ -1,7 +1,7 @@
 /** Sign-in links run once even though the host repeats them after a reload. */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createSignInLinks } from "../src/account/sign-in-links.ts";
+import { createSignInLinks } from "../dist/account/sign-in-links.js";
 
 const LINK = "bartleby://auth/callback?state=one&code=first";
 

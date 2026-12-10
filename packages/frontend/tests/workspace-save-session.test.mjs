@@ -5,7 +5,7 @@ import {
     createWorkspaceApi,
     rememberLoadedWorkspace,
     saveWorkspaceState,
-} from "../src/runtime/tauri-workspace-api.ts";
+} from "../dist/host/workspace-api.js";
 
 const CAREER_ID = "workspace-career";
 const FRENCH_ID = "workspace-french";

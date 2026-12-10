@@ -2,19 +2,13 @@ import type {
     BookLookupItem,
     BookSearchDiagnostic,
     BookSearchResponse,
-    HostCommand,
     PlannerApi,
 } from "@reading-schedule/contracts";
 import { HOST_COMMANDS } from "@reading-schedule/contracts";
-import {
-    logDebug,
-    logError,
-} from "../../../../packages/frontend/src/types/logger.ts";
+import { logDebug, logError } from "../types/logger.ts";
+import type { AppHost } from "./host.ts";
 
-type InvokeCommand = <T>(
-    command: HostCommand,
-    args?: Record<string, unknown>,
-) => Promise<T>;
+type InvokeCommand = AppHost["invoke"];
 
 const UNKNOWN_RESPONSE_REASON = "invalid_bridge_response";
 const UNKNOWN_RESPONSE_KIND = "bridge";

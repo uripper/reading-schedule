@@ -1,5 +1,5 @@
 /**
- * Tauri-backed workspace API and the revision bookkeeping that guards saves.
+ * Host-backed workspace API and the revision bookkeeping that guards saves.
  *
  * A save goes to the workspace named on the data itself (`workspace_id`, set by the
  * renderer only after that workspace's data is on screen), never to whichever
@@ -27,7 +27,7 @@ import {
     parseWorkspaceTransferResult,
 } from "@reading-schedule/contracts";
 
-/** Invokes one typed Tauri command; matches the planner adapter's helper. */
+/** Invokes one typed host command; matches the planner adapter's helper. */
 type InvokeCommand = HostInvoke<HostCommand>;
 
 /** Revision of each workspace as of the last load or save the renderer saw. */
@@ -167,7 +167,7 @@ function dataApi(
     };
 }
 
-/** Builds the workspace API over the Tauri command bridge. */
+/** Builds the workspace API over the host command bridge. */
 export function createWorkspaceApi(invokeCommand: InvokeCommand): WorkspaceApi {
     return {
         load: async (workspaceId) =>
