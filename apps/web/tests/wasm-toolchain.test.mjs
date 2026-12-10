@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { prepareDemoToolchain, runTool } from "../scripts/demo-toolchain.mjs";
+import { prepareWasmToolchain, runTool } from "../scripts/wasm-toolchain.mjs";
 
 const BINDGEN_VERSION = "0.2.126";
 const EXECUTABLE_MODE = 0o755;
@@ -40,7 +40,7 @@ test("local builds report missing Rust without downloading or changing the envir
     const FIXTURE = fixture(context);
     const ORIGINAL = { ...FIXTURE.env };
     await assert.rejects(
-        prepareDemoToolchain(FIXTURE.root, FIXTURE.env),
+        prepareWasmToolchain(FIXTURE.root, FIXTURE.env),
         /Install Rust with rustup/u,
     );
     assert.deepEqual(FIXTURE.env, ORIGINAL);
@@ -52,7 +52,7 @@ test("a mismatched local CLI gives the exact matching install command", async (c
     fakeTool(FIXTURE.bin, "cargo", "cargo 1.97.1");
     fakeTool(FIXTURE.bin, "wasm-bindgen", "wasm-bindgen 0.2.125");
     await assert.rejects(
-        prepareDemoToolchain(FIXTURE.root, FIXTURE.env),
+        prepareWasmToolchain(FIXTURE.root, FIXTURE.env),
         /cargo install wasm-bindgen-cli --version 0\.2\.126 --locked/u,
     );
 });
@@ -63,7 +63,7 @@ test("tools installed in CARGO_HOME are found without a shell profile", async (c
     fs.mkdirSync(CARGO_BIN, { recursive: true });
     fakeTool(CARGO_BIN, "cargo", "cargo 1.97.1");
     fakeTool(CARGO_BIN, "wasm-bindgen", `wasm-bindgen ${BINDGEN_VERSION}`);
-    const ENV = await prepareDemoToolchain(FIXTURE.root, FIXTURE.env);
+    const ENV = await prepareWasmToolchain(FIXTURE.root, FIXTURE.env);
     assert.ok(ENV.PATH.split(path.delimiter).includes(CARGO_BIN));
 });
 
@@ -84,7 +84,7 @@ if (process.argv[2] === '--version') {
         mode: EXECUTABLE_MODE,
     });
     FIXTURE.env.CF_PAGES = "1";
-    await prepareDemoToolchain(FIXTURE.root, FIXTURE.env);
+    await prepareWasmToolchain(FIXTURE.root, FIXTURE.env);
     assert.deepEqual(JSON.parse(fs.readFileSync(CALLS, "utf8")), [
         "target",
         "add",
@@ -112,7 +112,21 @@ test("the CLI version must be pinned explicitly", async (context) => {
         'wasm-bindgen = "0.2"\n',
     );
     await assert.rejects(
-        prepareDemoToolchain(FIXTURE.root, FIXTURE.env),
+        prepareWasmToolchain(FIXTURE.root, FIXTURE.env),
         /Pin wasm-bindgen/u,
+    );
+});
+
+test("an optional pinned wasm-bindgen dependency gives the CLI version", async (context) => {
+    const FIXTURE = fixture(context);
+    fs.writeFileSync(
+        path.join(FIXTURE.root, "Cargo.toml"),
+        `wasm-bindgen = { version = "=${BINDGEN_VERSION}", optional = true }\n`,
+    );
+    fakeTool(FIXTURE.bin, "cargo", "cargo 1.97.1");
+    fakeTool(FIXTURE.bin, "wasm-bindgen", "wasm-bindgen 0.2.125");
+    await assert.rejects(
+        prepareWasmToolchain(FIXTURE.root, FIXTURE.env),
+        /cargo install wasm-bindgen-cli --version 0\.2\.126 --locked/u,
     );
 });

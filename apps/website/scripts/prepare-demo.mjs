@@ -1,7 +1,10 @@
 /** Builds the shared Rust core and derives the demo shell from the frontend. */
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { prepareDemoToolchain, runTool } from "./demo-toolchain.mjs";
+import {
+    prepareWasmToolchain as prepareDemoToolchain,
+    runTool,
+} from "../../web/scripts/wasm-toolchain.mjs";
 
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const WEBSITE_ROOT = fileURLToPath(new URL("../", import.meta.url));

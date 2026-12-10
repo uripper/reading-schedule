@@ -1,3 +1,4 @@
+/** Finds, or on Cloudflare Pages installs, the Rust and wasm-bindgen tools that build a crate for the browser. */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -44,16 +45,20 @@ function toolVersion(command, env) {
     return RESULT.stdout.trim();
 }
 
-function bindgenVersion(plannerRoot) {
+function bindgenVersion(crateRoot) {
     const MANIFEST = fs.readFileSync(
-        path.join(plannerRoot, "Cargo.toml"),
+        path.join(crateRoot, "Cargo.toml"),
         "utf8",
     );
-    const MATCH = /^wasm-bindgen\s*=\s*"=(\d+\.\d+\.\d+)"\s*$/mu.exec(MANIFEST);
+    // Either `wasm-bindgen = "=x.y.z"` or a table with `version = "=x.y.z"`.
+    const MATCH =
+        /^wasm-bindgen\s*=\s*(?:"=(\d+\.\d+\.\d+)"|\{[^}\n]*\bversion\s*=\s*"=(\d+\.\d+\.\d+)"[^}\n]*\})\s*$/mu.exec(
+            MANIFEST,
+        );
     if (!MATCH) {
         throw new Error("Pin wasm-bindgen to an exact version in Cargo.toml.");
     }
-    return MATCH[1];
+    return MATCH.slice(1).find(Boolean);
 }
 
 async function downloadFile(url, destination) {
@@ -156,12 +161,12 @@ async function prepareCloudflareTools(version, toolsBin, env) {
     }
 }
 
-export async function prepareDemoToolchain(
-    plannerRoot,
+export async function prepareWasmToolchain(
+    crateRoot,
     env = ProcessEnvironment,
 ) {
-    const VERSION = bindgenVersion(plannerRoot);
-    const TOOLS_BIN = path.join(plannerRoot, "target", "demo-tools", "bin");
+    const VERSION = bindgenVersion(crateRoot);
+    const TOOLS_BIN = path.join(crateRoot, "target", "wasm-tools", "bin");
     const ENV = toolEnvironment(TOOLS_BIN, env);
     if (ENV.CF_PAGES === "1") {
         await prepareCloudflareTools(VERSION, TOOLS_BIN, ENV);
