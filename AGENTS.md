@@ -44,6 +44,23 @@ Follow `STYLEGUIDE.md` for code design. Lint owns what it can check; do not work
 - Reach another domain through its public interface, not its internal files.
 - Merge duplicate code only when it is the same rule; code that merely looks alike in two domains may stay separate.
 
+### UI Copy
+
+Every word on screen costs attention. Fewer words beat more explanation; a screen that needs a hint under every field has a design problem, not a copy problem.
+
+- Fix the control before adding words. Use a clearer label, a better default, or a different control instead of a hint. Add a hint only for a concept a newcomer can't guess (a stretch, a chain anchor), and at most one per section.
+- Labels, not sentences. Buttons are a verb plus the thing ("Add goal", "Delete habit"), never "Submit", "OK", or a bare symbol.
+- Clear over clever, simple over complex: "use", not "utilize"; the user's words, not the code's ("Done or not", not "check").
+- Specific over vague: "2 days", not "2d"; "Delete", not "Confirm".
+- Active and confident: drop "very", "really", "just", "simply", "please".
+- No AI tells: no "It's not X, it's Y", no "The result? …", no colon reveals, no sentence that keeps going after its point with a comma and another clause, no stock phrases ("Unlock", "Seamless", "Take it to the next level"), no em dashes, no exclamation marks.
+- Don't restate what the screen already shows (a label repeated in a hint, a date the heading already gives).
+- Swap test: if a line could appear unchanged in any other app, it says nothing. Cut it or make it specific.
+- Read every new string aloud before finishing. Cut each sentence over 15 words, and each word that doesn't change the meaning.
+- Copy is part of the visual design: a hint that wraps a row, or text squeezed into a button that overflows, is a bug. Check it in a screenshot at phone and desktop widths.
+
+Adapted from https://github.com/coreyhaines31/marketingskills/blob/main/skills/copywriting/SKILL.md.
+
 ## 4) TypeScript
 
 - Treat lint findings in touched files as merge blockers.
@@ -86,4 +103,5 @@ Before handing work back:
 - No `STYLEGUIDE.md` violations introduced.
 - Tests updated for behavior changes.
 - Any necessary documentation changes suggested in chat.
+- Every new UI string passes "UI Copy" in section 3, and visual changes were checked in a screenshot.
 - Change intent is clear without reverse-engineering.

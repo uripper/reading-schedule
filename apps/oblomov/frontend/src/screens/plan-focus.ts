@@ -3,7 +3,7 @@ import { saveAspiration } from "@oblomov/domain/app-state";
 import { quadrant } from "@oblomov/domain/focus";
 import type { Aspiration, Behavior } from "@oblomov/domain/types";
 import type { Context } from "../context.ts";
-import { button, h } from "../dom.ts";
+import { button, h, uniqueId } from "../dom.ts";
 
 const quadrants = [
     "Big impact · easy",
@@ -26,7 +26,7 @@ function behaviorChip(ctx: Context, behavior: Behavior): HTMLElement {
         .habits.some((habit) => habit.id === behavior.habitId);
     const selected = ctx.selectedBehaviorId === behavior.id;
     const chip = button(
-        `${linked ? "✓ " : ""}${behavior.text}`,
+        linked ? `${behavior.text} · habit` : behavior.text,
         () => ctx.selectBehavior(selected ? null : behavior.id),
         selected ? "btn plan-behavior is-selected" : "btn plan-behavior",
     );
@@ -102,6 +102,15 @@ function ratingButton(
     return control;
 }
 
+/** A question shown above the rating buttons that answer it; the next group of buttons is labelled by it. */
+function question(text: string): HTMLElement {
+    return h(
+        "p",
+        { class: "field-label rating-question", id: uniqueId("question") },
+        text,
+    );
+}
+
 export function selectedBehavior(
     ctx: Context,
     goal: Aspiration,
@@ -119,6 +128,7 @@ export function selectedBehavior(
     );
     const selection = { goal, behavior };
     panel.append(
+        question("How much would it help?"),
         h(
             "div",
             { class: "segmented" },
@@ -135,6 +145,7 @@ export function selectedBehavior(
         ),
     );
     panel.append(
+        question("How easy is it?"),
         h(
             "div",
             { class: "segmented" },
@@ -150,6 +161,10 @@ export function selectedBehavior(
             }),
         ),
     );
+    for (const asked of panel.querySelectorAll(".rating-question")) {
+        asked.nextElementSibling?.setAttribute("role", "group");
+        asked.nextElementSibling?.setAttribute("aria-labelledby", asked.id);
+    }
     panel.append(behaviorActions(ctx, goal, behavior));
     return panel;
 }

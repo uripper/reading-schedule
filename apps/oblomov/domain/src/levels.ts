@@ -35,8 +35,8 @@ export function setKind(habit: Habit, kind: HabitKind): Habit {
     return { ...habit, kind, levels };
 }
 
-/** All levels ticked: a plain check habit. */
-const normalize = (habit: Habit): Habit =>
+/** A counted or timed habit whose levels are all ticked is a plain check habit. */
+export const settleKind = (habit: Habit): Habit =>
     habit.kind !== "check" &&
     habit.kind !== "limit" &&
     habit.levels.every((l) => l.check)
@@ -45,12 +45,12 @@ const normalize = (habit: Habit): Habit =>
 
 /** Drop a stretch. */
 export const removeLevel = (habit: Habit, i: number): Habit =>
-    normalize({ ...habit, levels: habit.levels.filter((_, j) => j !== i) });
+    settleKind({ ...habit, levels: habit.levels.filter((_, j) => j !== i) });
 
 /** Change one level's type. All measured levels share the habit's measure (count or timer). */
 export function setLevelKind(habit: Habit, i: number, kind: HabitKind): Habit {
     if (kind === "check") {
-        return normalize({
+        return settleKind({
             ...habit,
             levels: habit.levels.map((l, j) => (j === i ? ticked(l) : l)),
         });

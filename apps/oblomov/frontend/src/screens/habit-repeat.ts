@@ -1,228 +1,204 @@
-/** Repeat schedule controls shared by the habit form. */
+/** Repeat schedule controls shared by the habit form, and reading them back with plain-word problems. */
 import type { Habit, Schedule } from "@oblomov/domain/types";
-import { field, h, typedField } from "../dom.ts";
+import { field, h, hint } from "../dom.ts";
+import { DAYS_PER_MONTH, DAYS_PER_WEEK } from "./repeat-reading.ts";
 
-const repeats: Schedule["type"][] = [
-    "daily",
-    "weekdays",
-    "weekly",
-    "interval",
-    "dates",
-    "nth",
-    "monthly",
+const REPEAT_WORDS: Record<Schedule["type"], string> = {
+    daily: "Every day",
+    weekdays: "On chosen weekdays",
+    weekly: "A number of times a week",
+    interval: "Every few days",
+    dates: "On dates each month",
+    nth: "On a weekday each month",
+    monthly: "A number of times a month",
+};
+const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+/** Weeks start on Monday, as weekly goals count them. */
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const WEEKS_OF_MONTH: readonly (readonly [week: number, name: string])[] = [
+    [1, "First"],
+    [2, "Second"],
+    [3, "Third"],
+    [4, "Fourth"],
+    [-1, "Last"],
 ];
-const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 export const option = (value: string, label: string, selected = false) =>
     h("option", { value, selected: selected ? "" : false }, label);
-export const valueOf = (form: HTMLFormElement, name: string) =>
-    (
-        form.elements.namedItem(name) as
-            | HTMLInputElement
-            | HTMLSelectElement
-            | null
-    )?.value ?? "";
-
-export function scheduleFrom(form: HTMLFormElement): Schedule {
-    const type = valueOf(form, "repeat");
-    const amount = Math.max(1, Number(valueOf(form, `repeatAmount-${type}`)));
-    const days = [
-        ...form.querySelectorAll<HTMLInputElement>(
-            'input[name="weekday"]:checked',
-        ),
-    ].map((input) => Number(input.value));
-    switch (type) {
-        case "weekdays":
-            return { type, days };
-        case "weekly":
-            return { type, times: amount };
-        case "interval":
-            return { type, every: amount, from: valueOf(form, "repeatFrom") };
-        case "dates":
-            return {
-                type,
-                days: valueOf(form, "monthDates")
-                    .split(",")
-                    .map(Number)
-                    .filter((day) => day >= 1 && day <= 31),
-            };
-        case "nth":
-            return {
-                type,
-                week: Number(valueOf(form, "nthWeek")),
-                day: Number(valueOf(form, "nthDay")),
-            };
-        case "monthly":
-            return { type, times: amount };
-        default:
-            return { type: "daily" };
-    }
-}
-
 function amountFor(schedule: Schedule): number {
     if ("times" in schedule) {
         return schedule.times;
     }
-    if (schedule.type === "interval") {
-        return schedule.every;
-    }
-    return 1;
+    return schedule.type === "interval" ? schedule.every : 1;
+}
+
+/** A number box with its limits and, optionally, a line explaining it. */
+function numberField(
+    label: string,
+    name: string,
+    spec: {
+        readonly value: number;
+        readonly max?: number;
+        readonly hint?: string;
+    },
+): HTMLElement {
+    const input = h("input", {
+        name,
+        type: "number",
+        value: spec.value,
+        min: 1,
+        max: spec.max,
+        inputmode: "numeric",
+        "data-key": name,
+    });
+    const box = h("label", {}, label, input);
+    return spec.hint
+        ? h("div", { class: "explained" }, box, hint(input, spec.hint))
+        : box;
+}
+
+function amountFields(habit: Habit): HTMLElement[] {
+    const amount = (type: Schedule["type"]) =>
+        habit.schedule.type === type ? amountFor(habit.schedule) : 1;
+    return [
+        forType(
+            ["weekly"],
+            numberField("Times each week", "repeatAmount-weekly", {
+                value: amount("weekly"),
+                max: DAYS_PER_WEEK,
+                hint: "On any days of the week.",
+            }),
+        ),
+        forType(
+            ["interval"],
+            numberField("Every how many days", "repeatAmount-interval", {
+                value: amount("interval"),
+            }),
+        ),
+        forType(
+            ["monthly"],
+            numberField("Times each month", "repeatAmount-monthly", {
+                value: amount("monthly"),
+                max: DAYS_PER_MONTH,
+                hint: "On any days of the month.",
+            }),
+        ),
+    ];
+}
+
+const forType = (types: Schedule["type"][], child: HTMLElement): HTMLElement =>
+    h("div", { "data-repeat-for": types.join(" ") }, child);
+
+function weekdayFields(habit: Habit): HTMLElement {
+    const selected =
+        habit.schedule.type === "weekdays" ? habit.schedule.days : [];
+    return h(
+        "fieldset",
+        {},
+        h("legend", {}, "Weekdays"),
+        ...WEEK_ORDER.map((day) =>
+            h(
+                "label",
+                { class: "weekday-choice" },
+                h("input", {
+                    type: "checkbox",
+                    name: "weekday",
+                    value: day,
+                    checked: selected.includes(day),
+                }),
+                WEEKDAY_NAMES[day] ?? "",
+            ),
+        ),
+    );
+}
+
+function startFrom(habit: Habit): HTMLElement {
+    const from =
+        habit.schedule.type === "interval"
+            ? (habit.schedule.from ?? habit.startDate)
+            : habit.startDate;
+    const input = h("input", {
+        name: "repeatFrom",
+        type: "date",
+        value: from,
+        "data-key": "repeatFrom",
+    });
+    return h(
+        "div",
+        { class: "explained" },
+        h("label", {}, "Start from", input),
+        hint(input, "Days are counted from this first day."),
+    );
+}
+
+function monthDates(habit: Habit): HTMLElement {
+    const box = field(
+        "Days of the month",
+        "monthDates",
+        habit.schedule.type === "dates" ? habit.schedule.days.join(", ") : "1",
+    );
+    const input = box.querySelector("input") ?? box;
+    input.setAttribute("placeholder", "e.g. 1, 15");
+    return h(
+        "div",
+        { class: "explained" },
+        box,
+        hint(input, "31 means the last day of any month."),
+    );
+}
+
+function nthFields(habit: Habit): HTMLElement[] {
+    const nth = habit.schedule.type === "nth" ? habit.schedule : null;
+    return [
+        h(
+            "label",
+            {},
+            "Week of month",
+            h(
+                "select",
+                { name: "nthWeek" },
+                ...WEEKS_OF_MONTH.map(([week, name]) =>
+                    option(String(week), name, nth?.week === week),
+                ),
+            ),
+        ),
+        h(
+            "label",
+            {},
+            "Day of week",
+            h(
+                "select",
+                { name: "nthDay" },
+                ...WEEK_ORDER.map((day) =>
+                    option(
+                        String(day),
+                        WEEKDAY_NAMES[day] ?? "",
+                        nth?.day === day,
+                    ),
+                ),
+            ),
+        ),
+    ];
 }
 
 export function repeatFields(habit: Habit): HTMLElement {
-    const repeat = h("div", { class: "repeat-fields" });
     const select = h(
         "select",
-        { name: "repeat", "aria-label": "Repeat" },
-        ...repeats.map((type) =>
-            option(
-                type,
-                {
-                    daily: "Daily",
-                    weekdays: "Chosen weekdays",
-                    weekly: "Times a week",
-                    interval: "Every N days",
-                    dates: "Dates each month",
-                    nth: "Weekday each month",
-                    monthly: "Times a month",
-                }[type],
-                habit.schedule.type === type,
-            ),
+        { name: "repeat" },
+        ...(Object.keys(REPEAT_WORDS) as Schedule["type"][]).map((type) =>
+            option(type, REPEAT_WORDS[type], habit.schedule.type === type),
         ),
     );
-    repeat.append(h("label", {}, "Repeat", select));
-    const forType = (types: Schedule["type"][], child: HTMLElement) =>
-        h("div", { "data-repeat-for": types.join(" ") }, child);
-    repeat.append(
-        forType(
-            ["weekly"],
-            typedField("Times each week", "repeatAmount-weekly", {
-                value: String(
-                    habit.schedule.type === "weekly"
-                        ? amountFor(habit.schedule)
-                        : 1,
-                ),
-                type: "number",
-            }),
-        ),
-    );
-    repeat.append(
-        forType(
-            ["interval"],
-            typedField("Every how many days", "repeatAmount-interval", {
-                value: String(
-                    habit.schedule.type === "interval"
-                        ? amountFor(habit.schedule)
-                        : 1,
-                ),
-                type: "number",
-            }),
-        ),
-    );
-    repeat.append(
-        forType(
-            ["monthly"],
-            typedField("Times each month", "repeatAmount-monthly", {
-                value: String(
-                    habit.schedule.type === "monthly"
-                        ? amountFor(habit.schedule)
-                        : 1,
-                ),
-                type: "number",
-            }),
-        ),
-    );
-    const selectedDays =
-        habit.schedule.type === "weekdays" ? habit.schedule.days : [];
-    repeat.append(
-        forType(
-            ["weekdays"],
-            h(
-                "fieldset",
-                {},
-                h("legend", {}, "Weekdays"),
-                ...weekdays.map((day, index) =>
-                    h(
-                        "label",
-                        { class: "weekday-choice" },
-                        h("input", {
-                            type: "checkbox",
-                            name: "weekday",
-                            value: index,
-                            checked: selectedDays.includes(index),
-                        }),
-                        day,
-                    ),
-                ),
-            ),
-        ),
-    );
-    repeat.append(
-        forType(
-            ["interval"],
-            typedField("Start from", "repeatFrom", {
-                value:
-                    habit.schedule.type === "interval"
-                        ? (habit.schedule.from ?? habit.startDate)
-                        : habit.startDate,
-                type: "date",
-            }),
-        ),
-    );
-    repeat.append(
-        forType(
-            ["dates"],
-            field(
-                "Days of the month (for example, 1, 15)",
-                "monthDates",
-                habit.schedule.type === "dates"
-                    ? habit.schedule.days.join(",")
-                    : "1",
-            ),
-        ),
-    );
-    repeat.append(
-        forType(
-            ["nth"],
-            h(
-                "label",
-                {},
-                "Week of month",
-                h(
-                    "select",
-                    { name: "nthWeek" },
-                    ...[1, 2, 3, 4, -1].map((week) =>
-                        option(
-                            String(week),
-                            week === -1 ? "Last" : String(week),
-                            habit.schedule.type === "nth" &&
-                                habit.schedule.week === week,
-                        ),
-                    ),
-                ),
-            ),
-        ),
-    );
-    repeat.append(
-        forType(
-            ["nth"],
-            h(
-                "label",
-                {},
-                "Day of week",
-                h(
-                    "select",
-                    { name: "nthDay" },
-                    ...weekdays.map((day, index) =>
-                        option(
-                            String(index),
-                            day,
-                            habit.schedule.type === "nth" &&
-                                habit.schedule.day === index,
-                        ),
-                    ),
-                ),
-            ),
-        ),
+    const repeat = h(
+        "div",
+        { class: "repeat-fields" },
+        h("label", {}, "Repeat", select),
+        ...amountFields(habit),
+        forType(["weekdays"], weekdayFields(habit)),
+        forType(["interval"], startFrom(habit)),
+        forType(["dates"], monthDates(habit)),
+        ...nthFields(habit).map((child) => forType(["nth"], child)),
+        h("p", { class: "empty next-due" }),
     );
     const update = () => {
         for (const group of repeat.querySelectorAll<HTMLElement>(

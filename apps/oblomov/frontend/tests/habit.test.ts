@@ -13,7 +13,7 @@ describe("Habit page", () => {
         click("Previous day");
         document
             .querySelector<HTMLInputElement>(
-                'main input[aria-label="Done: Floss"]',
+                'main button[data-key="level-h1-0"]',
             )
             ?.click();
         expect(

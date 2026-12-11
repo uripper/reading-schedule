@@ -1,31 +1,29 @@
 /** One control per kind, shared by Today and the habit history. */
-import { add, check, skip } from "@oblomov/domain/app-state";
-import { doneOn, nextTarget } from "@oblomov/domain/progress";
+import { add, skip } from "@oblomov/domain/app-state";
+import { nextTarget } from "@oblomov/domain/progress";
 import type { HabitKind } from "@oblomov/domain/types";
 import { asOf } from "@oblomov/domain/versions";
-import { button, h } from "../dom.ts";
+import { button, h, hint } from "../dom.ts";
 import {
     amountDialog,
     at,
     commitProgress,
     type ControlInput,
 } from "./amount.ts";
+import { hasLadder, levelToggles, showsAmount } from "./level-view.ts";
 import { timerControl } from "./timer-control.ts";
 
+/** A check habit is one labelled toggle per version (the tiny one alone, if that's all), never a bare checkbox. */
 function checkControl(input: ControlInput): HTMLElement {
-    const { ctx, habit, day } = input;
-    const box = h("input", {
-        type: "checkbox",
-        checked: doneOn(habit, ctx.store.current().log[habit.id] ?? {}, day),
-        "aria-label": `Done: ${habit.name}`,
-        "data-key": `check-${habit.id}`,
-    });
-    box.addEventListener("change", () => {
-        commitProgress(input, (s) =>
-            check(s, { ...at(input), level: box.checked ? 0 : null }),
-        );
-    });
-    return h("div", { class: "habit-control" }, box);
+    return h(
+        "div",
+        {
+            class: "habit-control level-ladder",
+            role: "group",
+            "aria-label": input.habit.name,
+        },
+        ...levelToggles(input),
+    );
 }
 
 /** "0 / 2" toward a target, or "0 / 2 max" for a limit, with the matching spoken label. */
@@ -90,11 +88,32 @@ function countControl(input: ControlInput): HTMLElement {
     );
     amount.setAttribute("aria-label", labels.spoken);
     amount.dataset.key = `amount-${habit.id}`;
+    const tapHint = hint(amount, "Tap to type an amount.");
+    tapHint.classList.add("visually-hidden");
+    const ladder = hasLadder(asOf(habit, day)) ? levelToggles(input) : [];
     return h(
         "div",
         { class: "habit-control" },
-        h("div", { class: "stepper" }, subtract, amount, increase),
-        h("span", { class: "amount-unit" }, habit.unit),
+        ...(ladder.length
+            ? [h("div", { class: "level-ladder" }, ...ladder)]
+            : []),
+        ...(showsAmount(input)
+            ? [
+                  h(
+                      "div",
+                      { class: "control-row" },
+                      h(
+                          "div",
+                          { class: "stepper" },
+                          subtract,
+                          amount,
+                          increase,
+                      ),
+                      h("span", { class: "amount-unit" }, habit.unit),
+                  ),
+                  tapHint,
+              ]
+            : []),
     );
 }
 
@@ -116,6 +135,6 @@ export function skipButton(input: ControlInput): HTMLButtonElement {
             input.ctx.store.commit((s) =>
                 skip(s, { ...at(input), on: !skipped }),
             ),
-        "btn btn-quiet",
+        "btn",
     );
 }

@@ -37,17 +37,17 @@ describe("Newcomer: repeat choices", () => {
 
     it("names weeks of the month in words", () => {
         openWithRepeat("nth");
-        const weeks = [...control<HTMLSelectElement>("Week of month").options].map(
-            (option) => option.textContent,
-        );
+        const weeks = [
+            ...control<HTMLSelectElement>("Week of month").options,
+        ].map((option) => option.textContent);
         expect(weeks).toEqual(["First", "Second", "Third", "Fourth", "Last"]);
     });
 
     it("starts the week on Monday, like weekly goals do", () => {
         openWithRepeat("weekdays");
-        const days = [
-            ...document.querySelectorAll("main .weekday-choice"),
-        ].map((label) => label.textContent.trim());
+        const days = [...document.querySelectorAll("main .weekday-choice")].map(
+            (label) => label.textContent.trim(),
+        );
         expect(days[0]).toBe("Mon");
     });
 
@@ -88,7 +88,9 @@ describe("Newcomer: repeats that never come up", () => {
         openWithRepeat("weekdays");
         submitForm();
         expect(savedHabits()).toHaveLength(0);
-        expect(must("main form").textContent).toMatch(/pick at least one day/iu);
+        expect(must("main form").textContent).toMatch(
+            /pick at least one day/iu,
+        );
     });
 
     it("refuses month dates that are not dates", () => {

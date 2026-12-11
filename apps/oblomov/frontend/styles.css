@@ -16,4 +16,7 @@
 @import "@dedalus/design-system/styles/components/stepper.css";
 @import "./styles/screens/today.css";
 @import "./styles/screens/app.css";
+@import "./styles/screens/charts.css";
+@import "./styles/screens/chains.css";
 @import "./styles/screens/plan.css";
+@import "./styles/screens/form.css";

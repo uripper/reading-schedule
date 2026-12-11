@@ -25,10 +25,7 @@
 }
 
 .plan-add-button {
-    width: var(--app-size-target);
-    padding: 0;
-    font-size: var(--app-font-size-figure);
-    font-weight: var(--app-weight-regular);
+    min-width: var(--app-size-target);
 }
 
 .plan-goal {
@@ -45,6 +42,8 @@
 .plan-goal-heading > h2 {
     min-width: 0;
     overflow-wrap: anywhere;
+    font-family: var(--app-font-title);
+    font-size: var(--app-font-size-figure);
 }
 
 .goal-focus-map {
@@ -69,6 +68,7 @@
 .focus-unrated > h3,
 .focus-cell > h3 {
     margin: 0;
+    font-family: var(--app-font-title);
     font-size: var(--app-font-size-label);
 }
 

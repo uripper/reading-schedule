@@ -25,7 +25,7 @@ describe("Night-shift worker: midnight", () => {
         vi.advanceTimersByTime(2 * MS_PER_MINUTE);
         document.dispatchEvent(new Event("visibilitychange"));
         globalThis.dispatchEvent(new Event("focus"));
-        must<HTMLInputElement>('input[aria-label="Done: Floss"]').click();
+        must<HTMLButtonElement>('button[data-key="level-h1-0"]').click();
         expect(Object.keys(savedLog("h1"))).toEqual(["2026-12-11"]);
     });
 });

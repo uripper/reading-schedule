@@ -8,7 +8,7 @@ describe("Account", () => {
         mount("#/account");
         expect(must<HTMLElement>("main h1").textContent).toBe("Account");
         expect(must<HTMLElement>("main").textContent).toContain(
-            "Sync is not set up on this build",
+            "Sync between devices isn't available",
         );
         expect(
             must<HTMLAnchorElement>('#mobileNav a[href="#/account"]'),

@@ -12,9 +12,10 @@ import {
 } from "./helpers/personas.ts";
 
 describe("Accessibility engineer: names and states", () => {
-    it("labels the done checkbox with the habit", () => {
+    it("names the done buttons' group with the habit", () => {
         mount("#/today", { ...empty, habits: [habit] });
-        expect(must('input[aria-label="Done: Floss"]')).toBeTruthy();
+        const group = must('[role="group"][aria-label="Floss"]');
+        expect(group.querySelector("button[aria-pressed]")).toBeTruthy();
     });
 
     it("marks the current tab", () => {
@@ -54,7 +55,12 @@ describe("Accessibility engineer: chains", () => {
                 },
             ],
         });
-        const step = must(".chain-steps button");
+        const step = [...document.querySelectorAll("main button")].find(
+            (button) => button.textContent === "Make coffee",
+        );
+        if (!step) {
+            throw new Error("No Make coffee step");
+        }
         const hasState =
             step.hasAttribute("aria-pressed") ||
             step.getAttribute("role") === "checkbox";

@@ -15,6 +15,8 @@ export interface Context {
     selectBehavior(id: string | null): void;
     refresh(): void;
     go(path: string): void;
+    /** While `hasChanges` says so, leaving this screen asks first. Cleared on every redraw. */
+    guardLeaving(hasChanges: () => boolean): void;
     /** Asks before `action`; `actionLabel` names it on the button ("Delete"). */
     confirm(message: string, action: () => void, actionLabel?: string): void;
     announce(message: string): void;

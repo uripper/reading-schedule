@@ -1,0 +1,152 @@
+/* Layout for hints, errors, choice groups, keys, and Today's stretch buttons. */
+.field-group {
+    display: grid;
+    gap: var(--app-space-3);
+}
+
+.explained {
+    display: grid;
+    gap: var(--app-space-1);
+    justify-items: start;
+}
+
+.explained > label,
+.explained > .choice-row {
+    justify-self: stretch;
+}
+
+.field-hint {
+    display: block;
+    color: var(--app-text-muted);
+    font-size: var(--app-font-size-label);
+}
+
+.field-error:empty {
+    display: none;
+}
+
+.field-error {
+    color: var(--app-danger);
+}
+
+fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.choice-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-2) var(--app-space-4);
+}
+
+.choice-option,
+.color-choice {
+    display: inline-flex;
+    gap: var(--app-space-1);
+    align-items: center;
+    color: var(--app-text);
+}
+
+.color-choice > input {
+    appearance: none;
+    min-height: 0;
+    width: var(--app-size-target);
+    height: var(--app-size-target);
+    background: var(--swatch);
+    border: var(--app-rule);
+}
+
+/* The chosen color keeps its own fill; the ring marks the choice. */
+.color-choice > input:checked,
+.color-choice > input:checked:hover {
+    background: var(--swatch);
+    border-color: var(--app-text);
+    outline: 2px solid var(--app-text);
+    outline-offset: 2px;
+}
+
+/* Each level is one group: name, kind, target, and Remove sit together, apart from the next level. */
+.level-fields {
+    display: grid;
+    gap: var(--app-space-6);
+}
+
+.level-row {
+    display: grid;
+    gap: var(--app-space-2);
+    padding: var(--app-space-3);
+    border: var(--app-rule);
+}
+
+.level-row > .btn {
+    justify-self: start;
+}
+
+.key-swatch {
+    display: inline-block;
+    margin-inline-end: var(--app-space-1);
+    width: var(--app-space-4);
+    height: var(--app-space-4);
+    border: var(--app-rule);
+}
+
+.key-swatch.done {
+    background: var(--app-accent);
+}
+
+.key-swatch.missed {
+    background: var(--app-raised);
+}
+
+.key-swatch.skipped {
+    border-style: dashed;
+}
+
+.key-swatch.not-due {
+    background: transparent;
+}
+
+.chart-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-2);
+    align-items: center;
+}
+
+.recipe-preview:empty {
+    display: none;
+}
+
+.group-toggle[aria-expanded="true"] .group-disclosure > .icon {
+    rotate: 180deg;
+}
+
+/* A ladder is one even column read from the left; each level is as wide as the longest. */
+.level-ladder {
+    display: grid;
+    gap: var(--app-space-1);
+    width: max-content;
+    max-width: 100%;
+}
+
+.stretch-toggle {
+    gap: var(--app-space-2);
+    justify-content: start;
+    width: 100%;
+    min-width: 0;
+    text-align: start;
+    white-space: normal;
+}
+
+/* Levels reached are ticked; only the highest one is filled, so a long ladder stays calm. */
+.stretch-toggle[aria-pressed="true"] {
+    color: var(--app-accent);
+}
+
+.stretch-toggle[aria-pressed="true"]:not(:has(+ [aria-pressed="true"])) {
+    color: var(--app-accent-ink);
+    background: var(--app-accent);
+}

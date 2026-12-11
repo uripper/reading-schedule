@@ -9,7 +9,8 @@ import {
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Store } from "../store.ts";
 
-const TABLE = "oblomov_habit_sync";
+/** The table the habit tracker has synced to since before Oblomov, so existing accounts keep their data. */
+const TABLE = "habit_sync";
 const baseKey = (userId: string) => `oblomov-sync-base:${userId}`;
 interface SyncRow {
     entries: Entries;

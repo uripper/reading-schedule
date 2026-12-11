@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { afterI, anchorFor, recipe } from "../src/chain.ts";
+import { afterI, anchorFor, recipe, recipeOf } from "../src/chain.ts";
 import type { Chain } from "../src/types.ts";
 import { makeHabit } from "./fixtures.ts";
 
@@ -45,5 +45,44 @@ describe("afterI", () => {
         expect(afterI("Brush my teeth")).toBe("After I brush my teeth");
         expect(afterI("Call Mom")).toBe("After I call Mom");
         expect(afterI("")).toBe("");
+    });
+});
+
+describe("recipeOf", () => {
+    const breathe = makeHabit({
+        id: "breathe",
+        anchor: "my phone buzzes",
+        pearl: true,
+        levels: [{ label: "Take one slow breath", target: 1 }],
+    });
+
+    it("reads an annoyance cue as When", () => {
+        expect(recipeOf(breathe, [], [breathe])).toBe(
+            "When my phone buzzes, I will take one slow breath.",
+        );
+    });
+
+    it("doesn't double a typed When", () => {
+        expect(
+            recipeOf(
+                { ...breathe, anchor: "When my phone buzzes" },
+                [],
+                [breathe],
+            ),
+        ).toBe("When my phone buzzes, I will take one slow breath.");
+    });
+
+    it("uses the step before it in a chain, which is something the user does", () => {
+        const morning: Chain = {
+            id: "c",
+            name: "Morning",
+            steps: [
+                { id: "s", type: "note", text: "Make coffee" },
+                { id: "t", type: "habit", habitId: breathe.id },
+            ],
+        };
+        expect(recipeOf(breathe, [morning], [breathe])).toBe(
+            "After I make coffee, I will take one slow breath.",
+        );
     });
 });

@@ -7,6 +7,7 @@
         "tslog": "^5.4.0"
     },
     "devDependencies": {
+        "@dedalus/browser-testing": "workspace:*",
         "@types/node": "^25.9.9",
         "typescript": "^5.9.3",
         "vite-plus": "catalog:"

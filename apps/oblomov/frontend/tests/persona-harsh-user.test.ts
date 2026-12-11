@@ -21,12 +21,13 @@ describe("Harsh user: logging a forgotten day", () => {
     it("stays on that day after ticking it", () => {
         mount("#/habit/h1", { ...empty, habits: [habit] });
         click("Previous day");
-        must<HTMLInputElement>('main input[aria-label="Done: Floss"]').click();
+        must<HTMLButtonElement>('main button[data-key="level-h1-0"]').click();
         expect(savedLog("h1")["2026-12-09"]?.value).toBe(1);
         expect(
-            must<HTMLInputElement>('main input[aria-label="Done: Floss"]')
-                .checked,
-        ).toBe(true);
+            must<HTMLButtonElement>(
+                'main button[data-key="level-h1-0"]',
+            ).getAttribute("aria-pressed"),
+        ).toBe("true");
     });
 });
 
@@ -48,7 +49,9 @@ describe("Harsh user: timers", () => {
             timers: { t: Date.now() },
         });
         vi.advanceTimersByTime(65 * MS_PER_SECOND);
-        expect(must(".habit-card .btn-figure").textContent).toBe("1:05");
+        expect(must(".habit-card .btn-figure").textContent).toBe(
+            "1:05 / 1 min",
+        );
     });
 });
 

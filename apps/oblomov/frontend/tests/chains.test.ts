@@ -15,7 +15,7 @@ describe("Chains", () => {
         if (note) {
             note.value = "Make coffee";
         }
-        click("Add note step");
+        click("Add step");
         expect(document.querySelector("main")?.textContent).toContain(
             "Make coffee",
         );

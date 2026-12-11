@@ -53,12 +53,22 @@ function signedOut(ctx: Context): HTMLElement {
         autocomplete: "email",
         "aria-label": "Email address",
     });
+    const error = h("p", { class: "field-error", role: "alert" });
     const send = button(
         "Email me a sign-in link",
-        () => ctx.account.sendEmailLink(email.value.trim()),
+        () => {
+            const address = email.value.trim();
+            if (!address) {
+                email.setAttribute("aria-invalid", "true");
+                error.textContent = "Enter your email address first.";
+                email.focus();
+                return;
+            }
+            return ctx.account.sendEmailLink(address);
+        },
         "btn btn-secondary",
     );
-    screen.append(h("label", {}, "Email address", email), send);
+    screen.append(h("label", {}, "Email address", email), error, send);
     return screen;
 }
 
@@ -70,7 +80,9 @@ export function accountScreen(ctx: Context): HTMLElement {
         heading("Account"),
     );
     if (!account.available) {
-        screen.append(h("p", {}, "Sync is not set up on this build."));
+        screen.append(
+            h("p", {}, "Sync between devices isn't available in this version."),
+        );
         return screen;
     }
     screen.append(account.email ? signedIn(ctx) : signedOut(ctx));

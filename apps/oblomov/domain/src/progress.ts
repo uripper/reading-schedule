@@ -60,6 +60,28 @@ export function nextTarget(habit: Habit, entry: Entry | undefined): number {
     return next?.target ?? 1;
 }
 
+/** The level to aim for next: the one after the highest reached, or -1 once the top is reached. Limits have none. */
+export function nextLevel(habit: Habit, entry: Entry | undefined): number {
+    if (habit.kind === "limit") {
+        return -1;
+    }
+    const next = levelReached(habit, entry) + 1;
+    return next < habit.levels.length ? next : -1;
+}
+
+/**
+ * The levels to put in front of someone on a day (Tiny Habits): only the tiny version until it's done, then
+ * the level reached and the one after it. Bigger stretches stay out of sight until they're the next step.
+ */
+export function shownLevels(habit: Habit, entry: Entry | undefined): number[] {
+    const reached = levelReached(habit, entry);
+    if (reached < 0) {
+        return [0];
+    }
+    const next = nextLevel(habit, entry);
+    return next < 0 ? [reached] : [reached, next];
+}
+
 /** Per-day versions: use the habit's settings as they were on that day. */
 export const levelOn = (habit: Habit, log: HabitLog, day: DateKey) =>
     levelReached(asOf(habit, day), log[day]);

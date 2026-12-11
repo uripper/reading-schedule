@@ -25,7 +25,8 @@ describe("Accessibility researcher: dates", () => {
             ...empty,
             habits: [{ ...habit, schedule: { type: "weekdays", days: [5] } }],
         });
-        expect(must("details p").textContent).not.toMatch(ISO_DAY);
+        must<HTMLButtonElement>(".group-toggle").click();
+        expect(must(".habit-group .list-row").textContent).not.toMatch(ISO_DAY);
     });
 
     it("names the day being logged in words", () => {

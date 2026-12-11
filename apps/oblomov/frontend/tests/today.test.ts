@@ -19,7 +19,7 @@ describe("Today", () => {
         expect(must<HTMLElement>("main").textContent).toContain(
             "After I brush my teeth, I will one tooth.",
         );
-        must<HTMLInputElement>('input[aria-label="Done: Floss"]').click();
+        must<HTMLButtonElement>('button[data-key="level-h1-0"]').click();
         expect(must<HTMLElement>("main").textContent).toContain("1/1 done");
         expect(must<HTMLProgressElement>("progress").value).toBe(1);
         expect(
@@ -40,7 +40,9 @@ describe("Today", () => {
             aspirations: [],
             doneSteps: {},
         });
-        expect(must<HTMLElement>("summary").textContent).toContain("Not today");
+        expect(must<HTMLElement>(".group-toggle").textContent).toContain(
+            "Not today",
+        );
     });
 
     it("shows progress within each goal and keeps a newly finished group open", () => {
@@ -68,18 +70,18 @@ describe("Today", () => {
         expect(
             must<HTMLButtonElement>(".habit-group button").textContent,
         ).toContain("0/1");
-        must<HTMLInputElement>('input[aria-label="Done: Floss"]').click();
+        must<HTMLButtonElement>('button[data-key="level-h1-0"]').click();
         expect(
             must<HTMLButtonElement>(".habit-group button").textContent,
         ).toContain("1/1");
         expect(
-            must<HTMLInputElement>('input[aria-label="Done: Floss"]'),
+            must<HTMLButtonElement>('button[data-key="level-h1-0"]'),
         ).toBeTruthy();
     });
 
     it("uses a habit's own color only after it is done", () => {
         mount("#/today", {
-            habits: [{ ...habit, color: "#ef709d" }],
+            habits: [{ ...habit, color: "#8a3f6b" }],
             log: {},
             chains: [],
             aspirations: [],
@@ -93,7 +95,7 @@ describe("Today", () => {
                 "--habit-color",
             ),
         ).toBe("");
-        must<HTMLInputElement>('input[aria-label="Done: Floss"]').click();
+        must<HTMLButtonElement>('button[data-key="level-h1-0"]').click();
         expect(
             must<HTMLElement>(".habit-card").classList.contains("is-finished"),
         ).toBe(true);
@@ -101,7 +103,7 @@ describe("Today", () => {
             must<HTMLElement>(".habit-card").style.getPropertyValue(
                 "--habit-color",
             ),
-        ).toBe("#ef709d");
+        ).toBe("#8a3f6b");
     });
 
     it("shows compact amount controls with clear labels", () => {
@@ -145,11 +147,11 @@ describe("Today celebration", () => {
             aspirations: [],
             doneSteps: {},
         });
-        must<HTMLInputElement>('input[aria-label="Done: Floss"]').click();
+        must<HTMLButtonElement>('button[data-key="level-h1-0"]').click();
         expect(must<HTMLElement>(".celebration-toast").textContent).toBe(
             "Nice work",
         );
-        must<HTMLInputElement>('input[aria-label="Done: Floss"]').click();
+        must<HTMLButtonElement>('button[data-key="level-h1-0"]').click();
         expect(document.querySelectorAll(".celebration-toast")).toHaveLength(1);
     });
 });

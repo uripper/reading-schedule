@@ -1,8 +1,9 @@
 /** Chain list and ordered step editor. */
 import { deleteChain, saveChain } from "@oblomov/domain/app-state";
-import type { Chain, Step } from "@oblomov/domain/types";
+import { recipeOf } from "@oblomov/domain/chain";
+import type { Chain, Habit, Step } from "@oblomov/domain/types";
 import type { Context } from "../context.ts";
-import { button, field, h, heading } from "../dom.ts";
+import { button, h, heading, typedField } from "../dom.ts";
 
 export function chainsScreen(ctx: Context): HTMLElement {
     const state = ctx.store.current();
@@ -11,13 +12,16 @@ export function chainsScreen(ctx: Context): HTMLElement {
         h(
             "p",
             { class: "empty" },
-            "Put habits and untracked steps in the order you do them.",
+            "Put habits and other steps, like Make coffee, in the order you do them.",
         ),
     );
     for (const chain of state.chains) {
+        const steps = chain.steps
+            .map((step) => stepName(step, state.habits))
+            .join(", ");
         section.append(
             button(
-                `${chain.name} · ${chain.steps.length} steps`,
+                steps ? `${chain.name} · ${steps}` : chain.name,
                 () => ctx.go(`/chain/${chain.id}`),
                 "btn list-row",
             ),
@@ -27,6 +31,14 @@ export function chainsScreen(ctx: Context): HTMLElement {
         button("Add a chain", () => ctx.go(`/chain/new`), "btn btn-primary"),
     );
     return section;
+}
+
+/** What a step is called: its own words for a note, its habit's name for a habit. */
+function stepName(step: Step, habits: readonly Habit[]): string {
+    return step.type === "note"
+        ? step.text
+        : (habits.find((habit) => habit.id === step.habitId)?.name ??
+              "Habit removed");
 }
 
 /** One step in the editor; `changed` saves the chain with new steps (and the name as typed). */
@@ -48,13 +60,51 @@ function stepAction(
     return control;
 }
 
+function disabledIf(
+    isDisabled: boolean,
+    control: HTMLButtonElement,
+): HTMLButtonElement {
+    control.disabled = isDisabled;
+    return control;
+}
+
+/** A pick list of habits not already in the chain; picking one adds it. */
+function habitPicker(
+    ctx: Context,
+    chain: Chain,
+    addStep: (step: Step) => void,
+): HTMLSelectElement {
+    const inChain = new Set(
+        chain.steps.flatMap((s) => (s.type === "habit" ? [s.habitId] : [])),
+    );
+    const picker = h(
+        "select",
+        { "aria-label": "Add habit" },
+        h("option", { value: "" }, "Add a habit…"),
+        ...ctx.store
+            .current()
+            .habits.filter((h) => !h.archived && !inChain.has(h.id))
+            .map((h) => hOption(h.id, h.name)),
+    );
+    picker.addEventListener("change", () => {
+        if (picker.value) {
+            addStep({ id: ctx.newId(), type: "habit", habitId: picker.value });
+        }
+    });
+    return picker;
+}
+
 function stepRow(ctx: Context, row: StepRow): HTMLElement {
     const { chain, step, index, changed } = row;
-    const label =
-        step.type === "note"
-            ? step.text
-            : (ctx.store.current().habits.find((h) => h.id === step.habitId)
-                  ?.name ?? "Habit removed");
+    const isFirst = index === 0;
+    const isLast = index === chain.steps.length - 1;
+    const { habits, chains } = ctx.store.current();
+    const label = stepName(step, habits);
+    const habit =
+        step.type === "habit"
+            ? habits.find((h) => h.id === step.habitId)
+            : undefined;
+    const recipe = habit ? recipeOf(habit, chains, habits) : "";
     const move = (offset: number) => {
         const steps = [...chain.steps];
         const swap = steps[index + offset];
@@ -66,14 +116,26 @@ function stepRow(ctx: Context, row: StepRow): HTMLElement {
         changed(steps);
     };
     return h(
-        "div",
-        { class: "list-row" },
-        h("span", {}, label),
-        stepAction({ text: "Move up", spoken: `Move ${label} up` }, () =>
-            move(-1),
+        "li",
+        { class: "list-row chain-step" },
+        h(
+            "div",
+            { class: "chain-step-text" },
+            h("span", {}, label),
+            recipe ? h("small", { class: "field-hint" }, recipe) : "",
         ),
-        stepAction({ text: "Move down", spoken: `Move ${label} down` }, () =>
-            move(1),
+        disabledIf(
+            isFirst,
+            stepAction({ text: "Move up", spoken: `Move ${label} up` }, () =>
+                move(-1),
+            ),
+        ),
+        disabledIf(
+            isLast,
+            stepAction(
+                { text: "Move down", spoken: `Move ${label} down` },
+                () => move(1),
+            ),
         ),
         stepAction(
             { text: "Remove", spoken: `Remove ${label}` },
@@ -91,8 +153,13 @@ export function chainScreen(ctx: Context, id: string): HTMLElement {
         { class: "screen" },
         heading(saved ? "Edit chain" : "New chain"),
     );
-    const name = field("Name", "name", chain.name);
+    const name = typedField("Name", "name", {
+        value: chain.name,
+        type: "text",
+        placeholder: "e.g. Morning",
+    });
     const nameInput = name.querySelector("input");
+    const nameError = h("p", { class: "field-error", role: "alert" });
     const addStep = (step: Step) => {
         ctx.store.commit((state) =>
             saveChain(state, {
@@ -105,7 +172,11 @@ export function chainScreen(ctx: Context, id: string): HTMLElement {
             ctx.go(`/chain/${chain.id}`);
         }
     };
-    section.append(name);
+    section.append(
+        name,
+        nameError,
+        h("p", { class: "empty" }, "Each habit's cue is the step before it."),
+    );
     const changed = (steps: Step[]) =>
         ctx.store.commit((s) =>
             saveChain(s, {
@@ -114,38 +185,24 @@ export function chainScreen(ctx: Context, id: string): HTMLElement {
                 steps,
             }),
         );
-    for (const [index, step] of chain.steps.entries()) {
-        section.append(stepRow(ctx, { chain, step, index, changed }));
-    }
-    const addHabit = h(
-        "select",
-        { "aria-label": "Add habit" },
-        h("option", { value: "" }, "Choose a habit"),
-        ...ctx.store
-            .current()
-            .habits.filter((h) => !h.archived)
-            .map((h) => hOption(h.id, h.name)),
-    );
     section.append(
         h(
-            "div",
-            { class: "action-row" },
-            addHabit,
-            button("Add habit", () => {
-                if (addHabit.value) {
-                    addStep({
-                        id: ctx.newId(),
-                        type: "habit",
-                        habitId: addHabit.value,
-                    });
-                }
-            }),
+            "ol",
+            { class: "chain-step-list" },
+            ...chain.steps.map((step, index) =>
+                stepRow(ctx, { chain, step, index, changed }),
+            ),
         ),
     );
-    const note = field("Note step", "note", "");
+    section.append(habitPicker(ctx, chain, addStep));
+    const note = typedField("Other step", "note", {
+        value: "",
+        type: "text",
+        placeholder: "e.g. Make coffee",
+    });
     section.append(
         note,
-        button("Add note step", () => {
+        button("Add step", () => {
             const text = note.querySelector("input")?.value.trim() ?? "";
             if (text) {
                 addStep({ id: ctx.newId(), type: "note", text });
@@ -158,7 +215,9 @@ export function chainScreen(ctx: Context, id: string): HTMLElement {
             () => {
                 const text = nameInput?.value.trim() ?? "";
                 if (!text) {
-                    ctx.announce("Enter a chain name.");
+                    nameInput?.setAttribute("aria-invalid", "true");
+                    nameError.textContent = "Enter a chain name.";
+                    nameInput?.focus();
                     return;
                 }
                 ctx.store.commit((s) => saveChain(s, { ...chain, name: text }));

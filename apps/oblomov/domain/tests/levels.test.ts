@@ -4,6 +4,7 @@ import {
     levelKind,
     removeLevel,
     setKind,
+    settleKind,
     setLevelKind,
     tapLevel,
 } from "../src/levels.ts";
@@ -130,6 +131,17 @@ describe("tapLevel", () => {
         expect(tapLevel(2, 1)).toBe(1);
         expect(tapLevel(2, 2)).toBe(1);
         expect(tapLevel(0, 0)).toBe(0);
+    });
+});
+
+describe("settleKind", () => {
+    it("turns a counted habit whose levels are all ticked into a check habit", () => {
+        const stuck = { ...math, levels: math.levels.slice(0, 2) };
+        expect(settleKind(stuck).kind).toBe("check");
+    });
+
+    it("leaves a habit with a measured level alone", () => {
+        expect(settleKind(math)).toBe(math);
     });
 });
 

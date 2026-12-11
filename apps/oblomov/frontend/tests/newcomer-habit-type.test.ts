@@ -33,11 +33,16 @@ describe("Newcomer: choosing a type", () => {
         ["count", /count|how many/iu],
         ["timer", /minutes|time/iu],
         ["limit", /at most|no more than/iu],
-    ])("explains what the %s type means", (value, explanation) => {
-        openForm();
-        chooseType(value);
-        expect(hintFor(control("Type"))).toMatch(explanation);
-    });
+    ])(
+        "says in the choice itself what the %s type means",
+        (value, explanation) => {
+            openForm();
+            chooseType(value);
+            const chosen =
+                control<HTMLSelectElement>("Type").selectedOptions[0];
+            expect(chosen?.textContent ?? "").toMatch(explanation);
+        },
+    );
 });
 
 describe("Newcomer: units", () => {
@@ -152,9 +157,7 @@ describe("Newcomer: stretches", () => {
         const remove = [...document.querySelectorAll("main button")].find(
             (b) => b.textContent === "Remove stretch",
         );
-        expect(remove?.getAttribute("aria-label") ?? "").toMatch(
-            /stretch 1/iu,
-        );
+        expect(remove?.getAttribute("aria-label") ?? "").toMatch(/stretch 1/iu);
     });
 
     it("points at the empty stretch when saving without its name", () => {

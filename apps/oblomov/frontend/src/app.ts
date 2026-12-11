@@ -92,6 +92,12 @@ export function mountApp(setup: AppSetup): void {
     const main = required(setup.root, "#mainContent");
     const mobile = required(setup.root, "#mobileNav");
     let route = parseRoute(location.hash);
+    let hasUnsavedChanges: () => boolean = () => false;
+    function navigate(path: string): void {
+        route = parseRoute(`#${path}`);
+        location.hash = `#${path}`;
+        render();
+    }
     let shownDay = setup.today();
     const account =
         setup.account ??
@@ -115,9 +121,18 @@ export function mountApp(setup: AppSetup): void {
             render();
         },
         go(path) {
-            route = parseRoute(`#${path}`);
-            location.hash = `#${path}`;
-            render();
+            if (!hasUnsavedChanges()) {
+                navigate(path);
+                return;
+            }
+            ctx.confirm(
+                "Leave without saving your changes?",
+                () => navigate(path),
+                "Leave",
+            );
+        },
+        guardLeaving(hasChanges) {
+            hasUnsavedChanges = hasChanges;
         },
         announce(message) {
             const status = setup.root.querySelector("#status");
@@ -157,16 +172,16 @@ export function mountApp(setup: AppSetup): void {
         );
         mobile.replaceChildren(nav(ctx, tab, "mobile-tabs"));
         const focused = setup.root.activeElement?.getAttribute("data-key");
+        hasUnsavedChanges = () => false;
         main.replaceChildren(screen(ctx, route));
         const title = main.querySelector("h1")?.textContent;
         setup.root.title = title ? `${title} · ${APP_NAME}` : APP_NAME;
-        if (focused) {
-            setup.root
-                .querySelector<HTMLElement>(
-                    `[data-key="${CSS.escape(focused)}"]`,
-                )
-                ?.focus();
-        }
+        const restored = focused
+            ? setup.root.querySelector<HTMLElement>(
+                  `[data-key="${CSS.escape(focused)}"]`,
+              )
+            : null;
+        (restored ?? main.querySelector<HTMLElement>("[autofocus]"))?.focus();
     }
     /** Moves to the new day after midnight; otherwise keeps running timers counting. */
     function tick(): void {
@@ -176,7 +191,9 @@ export function mountApp(setup: AppSetup): void {
             render();
             return;
         }
-        tickTimers(main);
+        if (tickTimers(main)) {
+            render();
+        }
     }
     account.subscribe(render);
     store.subscribe(() => {

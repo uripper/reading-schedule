@@ -61,7 +61,7 @@ describe("Newcomer: the recipe", () => {
         openForm();
         const order = labels().map(ownText);
         const cue = order.findIndex((text) => text.startsWith("After I"));
-        const tiny = order.indexOf("Tiny version");
+        const tiny = order.findIndex((text) => text.startsWith("Tiny version"));
         expect(cue).toBeLessThan(tiny);
     });
 
@@ -74,7 +74,12 @@ describe("Newcomer: the recipe", () => {
 
     it("explains what the cue is", () => {
         openForm();
-        expect(hintFor(control("After I"))).toMatch(/already do|every day/iu);
+        const cueChoices = [
+            ...document.querySelectorAll<HTMLInputElement>(
+                'input[name="pearl"]',
+            ),
+        ].map((input) => input.closest("label")?.textContent ?? "");
+        expect(cueChoices.join(" ")).toMatch(/already do/iu);
     });
 });
 

@@ -1,7 +1,7 @@
 /** Logging progress on one habit and day: celebrating when it becomes done, and typing an amount. */
 import { add, setTotal, type AppState } from "@oblomov/domain/app-state";
 import { doneOn } from "@oblomov/domain/progress";
-import { parseDuration } from "@oblomov/domain/timer";
+import { formatDuration, parseDuration } from "@oblomov/domain/timer";
 import type { DateKey, Habit } from "@oblomov/domain/types";
 import type { Context } from "../context.ts";
 import { button, h } from "../dom.ts";
@@ -43,6 +43,16 @@ function typedValue(habit: Habit, text: string): number | null {
     return value;
 }
 
+/** The day's amount in its unit: "12 push-ups", or "3:12" for a timer. */
+function soFar(input: ControlInput): string {
+    const value =
+        input.ctx.store.current().log[input.habit.id]?.[input.day]?.value ?? 0;
+    if (input.habit.kind === "timer") {
+        return formatDuration(value);
+    }
+    return `${value} ${input.habit.unit}`.trim();
+}
+
 /** Type an amount to add to the day, or to replace its total. Enter adds. */
 export function amountDialog(input: ControlInput): void {
     const { habit } = input;
@@ -54,7 +64,11 @@ export function amountDialog(input: ControlInput): void {
     });
     const error = h("p", { class: "field-error" });
     const form = h("form", { method: "dialog" });
-    const dialog = openDialog(h("h2", {}, "Enter an amount"), form);
+    const dialog = openDialog(
+        h("h2", {}, habit.name),
+        h("p", { class: "field-hint" }, `So far today: ${soFar(input)}`),
+        form,
+    );
     error.id = `${dialog.getAttribute("aria-labelledby") ?? "amount"}-error`;
     amount.setAttribute("aria-describedby", error.id);
     const apply = (mode: "add" | "set") => {

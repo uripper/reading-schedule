@@ -34,7 +34,7 @@ function addInput(
             add();
         }
     });
-    const addButton = button("+", add, "btn btn-primary plan-add-button");
+    const addButton = button("Add", add, "btn btn-primary plan-add-button");
     addButton.setAttribute("aria-label", label);
     return h("div", { class: "plan-add-row" }, input, addButton);
 }
@@ -86,13 +86,14 @@ function goalCard(ctx: Context, goal: Aspiration): HTMLElement {
                             ctx.store.commit((state) =>
                                 deleteAspiration(state, goal.id),
                             ),
+                        "Delete",
                     ),
                 "btn btn-quiet btn-danger",
             ),
         ),
     );
     card.append(
-        addInput("Add behavior", "A behavior that could help", (text) =>
+        addInput("Add behavior", "Behavior, e.g. Read", (text) =>
             saveBehaviors(ctx, goal, [
                 ...goal.behaviors,
                 { id: ctx.newId(), text, impact: null, ease: null },
@@ -124,7 +125,7 @@ export function planScreen(ctx: Context): HTMLElement {
         h(
             "p",
             { class: "plan-instructions" },
-            "Write a goal. List behaviors that could help you reach it. Tap each behavior to rate it, then make habits from the ones with big impact that are easy.",
+            "List behaviors that could help a goal. Tap one to rate it. Start with the easy, big-impact ones.",
         ),
     );
     screen.append(

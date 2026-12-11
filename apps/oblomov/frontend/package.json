@@ -10,6 +10,7 @@
         "canvas-confetti": "^1.9.4"
     },
     "devDependencies": {
+        "@dedalus/browser-testing": "workspace:*",
         "@types/canvas-confetti": "^1.9.0",
         "happy-dom": "^21.0.4",
         "typescript": "^5.9.3",
@@ -24,7 +25,8 @@
         "dev": "pnpm run build:tokens && vp dev",
         "lint": "pnpm --dir ../../.. exec vp lint apps/oblomov/frontend --format unix && pnpm --dir ../../.. exec vp fmt apps/oblomov/frontend --check",
         "test": "pnpm run build:tokens && vp test run",
-        "typecheck": "tsc -p tsconfig.json --noEmit"
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "test:layout": "pnpm run build && vp test run tests/layout"
     },
     "type": "module",
     "version": "0.1.0"

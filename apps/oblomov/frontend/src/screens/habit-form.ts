@@ -1,252 +1,195 @@
-/** Create and edit a habit, including its levels and repeat schedule. */
+/** Create and edit a habit: a form that explains itself, shows the recipe as it is typed, and points at mistakes. */
 import {
     fileUnderPlan,
     linkBehavior,
     saveHabit,
 } from "@oblomov/domain/app-state";
+import { recipeOf } from "@oblomov/domain/chain";
 import { newHabit } from "@oblomov/domain/habit";
-import { setKind, setLevelKind } from "@oblomov/domain/levels";
+import { settleKind } from "@oblomov/domain/levels";
 import { nextDue } from "@oblomov/domain/schedule";
-import { parseDuration } from "@oblomov/domain/timer";
-import type { Habit, HabitKind, Level } from "@oblomov/domain/types";
+import type { Habit } from "@oblomov/domain/types";
 import { applyEdit } from "@oblomov/domain/versions";
 import type { Context } from "../context.ts";
-import { button, field, h, heading, typedField } from "../dom.ts";
-import { option, repeatFields, scheduleFrom, valueOf } from "./habit-repeat.ts";
+import { button, h, heading, typedField } from "../dom.ts";
+import { dayLabel } from "../ui/day-label.ts";
+import { chosen, cueFields, detailFields, planField } from "./habit-details.ts";
+import { levelsEditor, unitFor } from "./habit-levels.ts";
+import { repeatFields } from "./habit-repeat.ts";
+import { input, levelProblems, type Problem } from "./level-problems.ts";
+import { readSchedule, valueOf } from "./repeat-reading.ts";
 
-const kinds: HabitKind[] = ["check", "count", "timer", "limit"];
-function levelFields(input: {
-    level: Level;
-    index: number;
-    habit: Habit;
-    remove: () => void;
-}): HTMLElement {
-    const { level, index, habit, remove } = input;
-    const row = h(
-        "div",
-        { class: "level-row" },
-        field(
-            index === 0 ? "Tiny version" : `Stretch ${index}`,
-            `level-${index}`,
-            level.label,
-        ),
-    );
-    if (habit.kind !== "check" || index > 0) {
-        row.append(field("Target", `target-${index}`, String(level.target)));
-    }
-    if (index > 0) {
-        if (habit.kind !== "limit") {
-            row.append(
-                h(
-                    "label",
-                    {},
-                    "Type",
-                    h(
-                        "select",
-                        { name: `levelKind-${index}` },
-                        ...["check", "count", "timer"].map((kind) =>
-                            option(
-                                kind,
-                                kind,
-                                (level.check ? "check" : habit.kind) === kind,
-                            ),
-                        ),
-                    ),
-                ),
-            );
-        }
-        row.append(
-            button("Remove stretch", remove, "btn btn-quiet btn-danger"),
-        );
-    }
-    return row;
+/** Everything the form shows, built once per screen. */
+interface HabitForm {
+    readonly ctx: Context;
+    readonly form: HTMLFormElement;
+    readonly current: () => Habit;
+    readonly saved: Habit | undefined;
+    readonly query: URLSearchParams;
 }
 
-function readLevels(form: HTMLFormElement, habit: Habit): Level[] {
-    return habit.levels.map((old, index) => {
-        const targetText = valueOf(form, `target-${index}`);
-        const target =
-            habit.kind === "timer"
-                ? parseDuration(targetText)
-                : Number(targetText);
-        return {
-            label: valueOf(form, `level-${index}`).trim(),
-            target: habit.kind === "check" ? 1 : Math.max(1, target ?? 1),
-            ...(valueOf(form, `levelKind-${index}`) === "check"
-                ? { check: true }
-                : {}),
-        };
+function problemsWith(form: HTMLFormElement, habit: Habit): Problem[] {
+    const found: Problem[] = [];
+    if (!valueOf(form, "name").trim()) {
+        found.push({ field: input(form, "name"), message: "Enter a name." });
+    }
+    found.push(...levelProblems(form, habit));
+    const schedule = readSchedule(form);
+    if (!schedule.ok) {
+        found.push({ field: schedule.field, message: schedule.message });
+    }
+    return found;
+}
+
+function showProblems(form: HTMLFormElement, problems: Problem[]): void {
+    for (const marked of form.querySelectorAll("[aria-invalid]")) {
+        marked.removeAttribute("aria-invalid");
+    }
+    for (const { field } of problems) {
+        field?.setAttribute("aria-invalid", "true");
+    }
+    const summary = form.querySelector(".field-error");
+    if (summary) {
+        summary.textContent = problems.map((p) => p.message).join(" ");
+    }
+    const first = problems[0]?.field;
+    if (first instanceof HTMLElement) {
+        first.focus();
+    }
+}
+
+function habitFrom(view: HabitForm): Habit {
+    const { form } = view;
+    const habit = view.current();
+    const schedule = readSchedule(form);
+    return settleKind({
+        ...habit,
+        name: valueOf(form, "name").trim(),
+        unit: unitFor(habit, valueOf(form, "unit")),
+        schedule: schedule.ok ? schedule.schedule : habit.schedule,
+        anchor: valueOf(form, "anchor").trim(),
+        pearl: chosen(form, "pearl") === "annoyance",
+        celebration: valueOf(form, "celebration").trim(),
+        reminder: valueOf(form, "reminder") || null,
+        color: chosen(form, "color"),
     });
 }
 
-function updatedHabit(form: HTMLFormElement, habit: Habit): Habit {
-    let next: Habit = {
-        ...habit,
-        name: valueOf(form, "name").trim(),
-        unit: valueOf(form, "unit"),
-        levels: readLevels(form, habit),
-        schedule: scheduleFrom(form),
-        anchor: valueOf(form, "anchor"),
-        pearl:
-            form.querySelector<HTMLInputElement>('input[name="pearl"]')
-                ?.checked ?? false,
-        celebration: valueOf(form, "celebration"),
-        reminder: valueOf(form, "reminder") || null,
-        color: valueOf(form, "color"),
-    };
-    for (const [index] of next.levels.entries()) {
-        const kind = valueOf(form, `levelKind-${index}`);
-        if (kind) {
-            next = setLevelKind(next, index, kind as HabitKind);
-        }
-    }
-    return next;
-}
-
-function saveForm(
-    ctx: Context,
-    form: HTMLFormElement,
-    input: { habit: Habit; saved?: Habit; query: URLSearchParams },
-): void {
-    let next = updatedHabit(form, input.habit);
-    if (!next.name || next.levels.some((level) => !level.label)) {
-        ctx.announce("Enter a name and a label for every level.");
+function save(view: HabitForm): void {
+    const { ctx, form, saved, query } = view;
+    const problems = problemsWith(form, view.current());
+    if (problems.length) {
+        showProblems(form, problems);
         return;
     }
-    if (input.saved) {
-        next = applyEdit(input.saved, next, ctx.day);
-    }
-    const habit = next;
+    const edited = habitFrom(view);
+    const habit = saved ? applyEdit(saved, edited, ctx.day) : edited;
     ctx.store.commit((state) => saveHabit(state, habit));
-    const [aspirationId, behaviorId] =
-        input.query.get("from")?.split(":") ?? [];
-    if (aspirationId && behaviorId) {
-        ctx.store.commit((state) =>
-            linkBehavior(state, {
-                aspirationId,
-                behaviorId,
-                habitId: habit.id,
-            }),
-        );
-    } else {
-        ctx.store.commit((state) =>
-            fileUnderPlan(state, {
-                habitId: habit.id,
-                planId: valueOf(form, "plan") || null,
-                newBehaviorId: ctx.newId(),
-            }),
-        );
-    }
+    const [aspirationId, behaviorId] = query.get("from")?.split(":") ?? [];
+    ctx.store.commit((state) =>
+        aspirationId && behaviorId
+            ? linkBehavior(state, {
+                  aspirationId,
+                  behaviorId,
+                  habitId: habit.id,
+              })
+            : fileUnderPlan(state, {
+                  habitId: habit.id,
+                  planId: valueOf(form, "plan") || null,
+                  newBehaviorId: ctx.newId(),
+              }),
+    );
     ctx.go(`/habit/${habit.id}`);
 }
 
-function levelsEditor(form: HTMLFormElement, initial: Habit): () => Habit {
-    let habit = initial;
-    const levels = h("div", { class: "level-fields" });
-    const render = () => {
-        levels.replaceChildren(
-            ...habit.levels.map((level, index) =>
-                levelFields({
-                    level,
-                    index,
-                    habit,
-                    remove: () => {
-                        habit = {
-                            ...habit,
-                            levels: readLevels(form, habit).filter(
-                                (_, at) => at !== index,
-                            ),
-                        };
-                        render();
-                    },
-                }),
-            ),
+/** Keeps the recipe line and the next due day in step with what is typed. */
+function preview(view: HabitForm): void {
+    const { ctx, form } = view;
+    const habit = habitFrom(view);
+    const state = ctx.store.current();
+    const tiny = valueOf(form, "level-0").trim() || habit.name;
+    const [first, ...rest] = habit.levels;
+    const line = form.querySelector(".recipe-preview");
+    if (line && first) {
+        line.textContent = recipeOf(
+            { ...habit, levels: [{ ...first, label: tiny }, ...rest] },
+            state.chains,
+            state.habits,
         );
-    };
-    const type = form.querySelector<HTMLSelectElement>('select[name="kind"]');
-    type?.addEventListener("change", () => {
-        habit = setKind(
-            { ...habit, levels: readLevels(form, habit) },
-            type.value as HabitKind,
-        );
-        render();
+    }
+    const next = form.querySelector(".next-due");
+    const schedule = readSchedule(form);
+    if (next && !schedule.ok) {
+        next.textContent = schedule.message;
+    } else if (next) {
+        const due = nextDue(habit, ctx.day, state.log[habit.id] ?? {});
+        next.textContent = `Next: ${due ? dayLabel(due, ctx.day) : "—"}`;
+    }
+}
+
+function draftHabit(ctx: Context, name: string): Habit {
+    const habit = newHabit({
+        id: ctx.newId(),
+        name: name || "New habit",
+        tinyVersion: name,
+        anchor: "",
+        startDate: ctx.day,
     });
-    render();
-    form.append(
-        levels,
-        button("Add stretch", () => {
-            habit = {
-                ...habit,
-                levels: [...readLevels(form, habit), { label: "", target: 1 }],
-            };
-            render();
-        }),
-    );
-    return () => habit;
+    return {
+        ...habit,
+        name,
+        levels: [{ label: name, target: 1 }],
+        color: "",
+    };
 }
 
-function appendPlanFields(
-    form: HTMLFormElement,
-    ctx: Context,
-    habit: Habit,
-): void {
-    const plans = ctx.store.current().aspirations;
-    const planId =
-        plans.find((a) => a.behaviors.some((b) => b.habitId === habit.id))
-            ?.id ?? "";
-    form.append(
-        h(
-            "label",
-            {},
-            "Plan",
-            h(
-                "select",
-                { name: "plan" },
-                option("", "No plan", !planId),
-                ...plans.map((plan) =>
-                    option(plan.id, plan.text, plan.id === planId),
-                ),
-            ),
-        ),
-    );
-    form.append(
-        field("After I…", "anchor", habit.anchor),
-        h(
-            "label",
-            {},
-            h("input", {
-                type: "checkbox",
-                name: "pearl",
-                checked: habit.pearl,
-            }),
-            "Use an annoyance as the cue",
-        ),
-    );
-    form.append(
-        field("Celebrate with", "celebration", habit.celebration),
-        typedField("Reminder time", "reminder", {
-            value: habit.reminder ?? "",
-            type: "time",
-        }),
-        typedField("Color", "color", {
-            value: habit.color || "#246b61",
-            type: "color",
-        }),
-    );
+/** Whether the form has unsaved changes; the tiny version copies the name until the user types their own. */
+interface EditTracker {
+    isChanged: boolean;
 }
 
-export function habitFormScreen(ctx: Context, id?: string): HTMLElement {
-    const saved = ctx.store.current().habits.find((h) => h.id === id);
-    const query = new URLSearchParams(location.hash.split("?")[1] ?? "");
-    const draft = () =>
-        newHabit({
-            id: ctx.newId(),
-            name: query.get("name") ?? "New habit",
-            tinyVersion: "",
-            anchor: "",
-            startDate: ctx.day,
-        });
-    const habit = saved ?? draft();
+function trackEdits(view: HabitForm, isTinyTyped: boolean): EditTracker {
+    const tracker: EditTracker = { isChanged: false };
+    let isOwnTiny = isTinyTyped;
+    const { form } = view;
+    form.addEventListener("input", (event) => {
+        tracker.isChanged = true;
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement)) {
+            preview(view);
+            return;
+        }
+        if (target.name === "level-0") {
+            isOwnTiny = target.value !== "";
+        }
+        const tiny = input(form, "level-0");
+        if (target.name === "name" && tiny && !isOwnTiny) {
+            tiny.value = target.value;
+        }
+        preview(view);
+    });
+    form.addEventListener("change", () => preview(view));
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        tracker.isChanged = false;
+        save(view);
+    });
+    return tracker;
+}
+
+function nameField(habit: Habit, isNew: boolean): HTMLElement {
+    const name = typedField("Name", "name", {
+        value: habit.name,
+        type: "text",
+        placeholder: "e.g. Floss",
+    });
+    if (isNew) {
+        name.querySelector("input")?.setAttribute("autofocus", "");
+    }
+    return name;
+}
+
+function screenTop(saved: Habit | undefined): HTMLElement {
     const section = h(
         "section",
         { class: "screen" },
@@ -261,35 +204,57 @@ export function habitFormScreen(ctx: Context, id?: string): HTMLElement {
             ),
         );
     }
-    const form = h("form", { class: "habit-form" });
+    return section;
+}
+
+function formEnd(view: HabitForm, tracker: EditTracker): HTMLElement[] {
+    const { ctx, saved } = view;
+    return [
+        h("div", { class: "field-error", role: "alert" }),
+        h(
+            "div",
+            { class: "action-row" },
+            h("button", { type: "submit", class: "btn btn-primary" }, "Save"),
+            button("Cancel", () => {
+                tracker.isChanged = false;
+                ctx.go(saved ? `/habit/${saved.id}` : "/today");
+            }),
+        ),
+    ];
+}
+
+export function habitFormScreen(ctx: Context, id?: string): HTMLElement {
+    const saved = ctx.store.current().habits.find((h) => h.id === id);
+    const query = new URLSearchParams(location.hash.split("?")[1] ?? "");
+    const habit = saved ?? draftHabit(ctx, query.get("name") ?? "");
+    const section = screenTop(saved);
+    const form = h("form", { class: "habit-form", novalidate: true });
+    form.append(nameField(habit, !saved));
+    const editor = levelsEditor(form, habit);
+    const view: HabitForm = {
+        ctx,
+        form,
+        current: () => editor.current(),
+        saved,
+        query,
+    };
     form.append(
-        field("Name", "name", saved ? saved.name : (query.get("name") ?? "")),
+        editor.typeFields,
+        cueFields(habit),
+        editor.levelFields,
+        repeatFields(habit),
     );
-    const type = h(
-        "select",
-        { name: "kind" },
-        ...kinds.map((kind) => option(kind, kind, habit.kind === kind)),
+    const plan = planField(ctx.store.current().aspirations, habit.id);
+    if (plan) {
+        form.append(plan);
+    }
+    const tracker = trackEdits(
+        view,
+        Boolean(saved && habit.levels[0]?.label !== habit.name),
     );
-    form.append(
-        h("label", {}, "Type", type),
-        field("Unit", "unit", habit.unit),
-    );
-    const currentHabit = levelsEditor(form, habit);
-    form.append(repeatFields(habit));
-    appendPlanFields(form, ctx, habit);
-    const next = h(
-        "p",
-        { class: "empty" },
-        `Next: ${nextDue(habit, ctx.day, ctx.store.current().log[habit.id] ?? {}) ?? "—"}`,
-    );
-    form.append(
-        next,
-        h("button", { type: "submit", class: "btn btn-primary" }, "Save"),
-    );
-    form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        saveForm(ctx, form, { habit: currentHabit(), saved, query });
-    });
+    form.append(detailFields(habit), ...formEnd(view, tracker));
+    ctx.guardLeaving(() => tracker.isChanged);
+    preview(view);
     section.append(form);
     return section;
 }

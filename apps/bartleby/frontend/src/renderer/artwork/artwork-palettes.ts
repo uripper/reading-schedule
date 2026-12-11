@@ -1,4 +1,4 @@
-/** Holds the colour bands an artwork is printed in, lowest ground first. */
+/** Holds the color bands for contour landscapes; palette names describe colors, not depicted objects. */
 
 export interface ArtworkPalette {
     readonly name: "Botanical" | "Oceanic" | "Violet" | "Verdant" | "Cover";

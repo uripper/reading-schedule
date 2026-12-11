@@ -37,3 +37,27 @@ export const afterI = (anchor: string) =>
 
 export const recipe = (anchor: string, tiny: string) =>
     anchor && tiny ? `${afterI(anchor)}, I will ${lower(tiny)}.` : "";
+
+const WHEN = /^when\s+/iu;
+
+/** An annoyance as a cue: "When my phone buzzes". A cue typed with "When" isn't doubled. */
+export const whenCue = (annoyance: string) =>
+    annoyance ? `When ${lower(annoyance.replace(WHEN, ""))}` : "";
+
+/**
+ * A habit's whole recipe: "After I brush my teeth, I will floss one tooth." An annoyance cue (a pearl habit)
+ * reads "When …"; in a chain, the cue is the step before, which is always something the user does.
+ */
+export function recipeOf(
+    habit: Habit,
+    chains: Chain[],
+    habits: Habit[],
+): string {
+    const cue = anchorFor(habit, chains, habits);
+    const tiny = habit.levels[0]?.label ?? "";
+    const isOwnAnnoyance = habit.pearl && cue === habit.anchor;
+    if (!isOwnAnnoyance) {
+        return recipe(cue, tiny);
+    }
+    return cue && tiny ? `${whenCue(cue)}, I will ${lower(tiny)}.` : "";
+}

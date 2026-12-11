@@ -7,15 +7,18 @@ import {
 } from "@oblomov/domain/app-state";
 import { anchorFor, recipe } from "@oblomov/domain/chain";
 import { range, shift } from "@oblomov/domain/dates";
+import { levelKind } from "@oblomov/domain/levels";
 import { levelOn } from "@oblomov/domain/progress";
 import { isScheduled, nextDue } from "@oblomov/domain/schedule";
-import { completionRate, needsCheck } from "@oblomov/domain/stats";
+import { completionRate, needsCheck, rateDays } from "@oblomov/domain/stats";
 import { streaks } from "@oblomov/domain/streak";
 import type { DateKey, Habit } from "@oblomov/domain/types";
 import type { Context } from "../context.ts";
-import { button, h, heading } from "../dom.ts";
+import { button, explained, h, heading } from "../dom.ts";
 import { control, skipButton } from "../ui/control.ts";
 import { dayLabel } from "../ui/day-label.ts";
+import { statTile } from "../ui/stat-tile.ts";
+import { plural } from "../ui/words.ts";
 
 /** How a history square reads: done, skipped, missed, or not due that day. */
 function dayState(ctx: Context, habit: Habit, day: DateKey): string {
@@ -38,7 +41,11 @@ function heatmap(
         class: "heatmap",
         "aria-label": "16 weeks of habit history",
     });
-    for (const day of range(shift(ctx.day, -111), ctx.day)) {
+    const first = shift(ctx.day, -111);
+    for (const day of range(
+        habit.startDate > first ? habit.startDate : first,
+        ctx.day,
+    )) {
         const state = dayState(ctx, habit, day);
         const square = button(
             day.slice(5),
@@ -61,7 +68,7 @@ function troubleshoot(ctx: Context, habit: Habit): HTMLElement {
         h("h2", { class: "section-heading" }, "What got in the way?"),
     );
     card.append(
-        button("Forgot: change the anchor", () =>
+        button("Forgot: change the cue", () =>
             ctx.go(`/habit/edit?id=${habit.id}`),
         ),
         button("Too hard: make the tiny version smaller", () =>
@@ -115,93 +122,146 @@ function logSection(ctx: Context, habit: Habit, day: DateKey): HTMLElement {
             next,
         ),
         control({ ctx, habit, day }),
-        skipButton({ ctx, habit, day }),
+        explained(
+            skipButton({ ctx, habit, day }),
+            "A day off. Won't affect the streak.",
+        ),
     );
 }
 
-function habitDetails(ctx: Context, habit: Habit, day: DateKey): HTMLElement {
+function recipeSection(ctx: Context, habit: Habit): HTMLElement {
     const state = ctx.store.current();
-    const id = habit.id;
-    const log = state.log[id] ?? {};
-    const streak = streaks(habit, log, ctx.day);
-    const section = h("section", { class: "screen" }, heading(habit.name));
-    const due = nextDue(habit, ctx.day, log);
-    section.append(
+    return h(
+        "section",
+        { class: "item" },
+        h("h2", { class: "section-heading" }, "Recipe"),
         h(
             "p",
             {},
-            `Next: ${due ? dayLabel(due, ctx.day) : "—"}${reminderLabel(habit)}`,
-        ),
-        button("Edit", () => ctx.go(`/habit/edit?id=${id}`)),
-    );
-    section.append(
-        h(
-            "section",
-            { class: "item" },
-            h("h2", { class: "section-heading" }, "Recipe"),
-            h(
-                "p",
-                {},
-                recipe(
-                    anchorFor(habit, state.chains, state.habits),
-                    habit.levels[0]?.label ?? habit.name,
-                ),
-            ),
-            h("p", {}, habit.celebration),
-        ),
-    );
-    if (needsCheck(habit, log, ctx.day)) {
-        section.append(troubleshoot(ctx, habit));
-    }
-    section.append(
-        h(
-            "div",
-            { class: "stat-grid" },
-            h("div", { class: "item" }, `${streak.current} current streak`),
-            h("div", { class: "item" }, `${streak.best} best streak`),
-            h(
-                "div",
-                { class: "item" },
-                `${Math.round(100 * completionRate(habit, log, { today: ctx.day }))}% rate`,
+            recipe(
+                anchorFor(habit, state.chains, state.habits),
+                habit.levels[0]?.label ?? habit.name,
             ),
         ),
+        habit.celebration && h("p", {}, `Celebrate: ${habit.celebration}`),
     );
-    section.append(
+}
+
+function statGrid(ctx: Context, habit: Habit): HTMLElement {
+    const log = ctx.store.current().log[habit.id] ?? {};
+    const streak = streaks(habit, log, ctx.day);
+    const days = rateDays(habit);
+    const rate = Math.round(
+        100 * completionRate(habit, log, { today: ctx.day, days }),
+    );
+    return h(
+        "div",
+        { class: "stat-grid" },
+        statTile(plural(streak.current, streak.unit), "Streak"),
+        statTile(plural(streak.best, streak.unit), "Best streak"),
+        statTile(`${rate}%`, `Done, last ${days} days`),
+    );
+}
+
+function historySection(
+    ctx: Context,
+    habit: Habit,
+    day: DateKey,
+): HTMLElement[] {
+    return [
         h("h2", { class: "section-heading" }, "History"),
         heatmap(ctx, habit, (chosen) => {
-            ctx.go(`/habit/${id}?day=${chosen}`);
+            ctx.go(`/habit/${habit.id}?day=${chosen}`);
             document.querySelector(".log-day")?.scrollIntoView();
         }),
-        logSection(ctx, habit, day),
-    );
-    section.append(h("h2", { class: "section-heading" }, "Levels"));
-    for (const [index, level] of habit.levels.entries()) {
-        section.append(
-            h(
-                "p",
-                { class: "list-row" },
-                `${index === 0 ? "Tiny" : `Stretch ${index}`} · ${level.label}`,
-            ),
-        );
-    }
-    section.append(
-        button(`Rehearse · ${habit.rehearsals}/7`, () => {
-            ctx.store.commit((s) => rehearse(s, id));
-            ctx.announce("Practiced once.");
-        }),
-    );
-    section.append(
-        button("Move to top", () => ctx.store.commit((s) => moveToTop(s, id))),
-    );
-    const archiveLabel = habit.archived ? "Unarchive" : "Archive";
-    section.append(
-        button(archiveLabel, () =>
-            ctx.store.commit((s) =>
-                saveHabit(s, { ...habit, archived: !habit.archived }),
+        h(
+            "p",
+            { class: "chart-key" },
+            ...["done", "missed", "skipped", "not-due"].map((state) =>
+                h(
+                    "span",
+                    { class: "key-item" },
+                    h("span", {
+                        class: `key-swatch ${state}`,
+                        "aria-hidden": "true",
+                    }),
+                    state === "not-due"
+                        ? "Not due"
+                        : `${state[0]?.toUpperCase()}${state.slice(1)}`,
+                ),
             ),
         ),
+        logSection(ctx, habit, day),
+    ];
+}
+
+/** A measured level's target in its unit ("5 min", "10 push-ups"); nothing for a ticked level. */
+function levelTarget(habit: Habit, index: number): string {
+    const target = habit.levels[index]?.target ?? 0;
+    switch (levelKind(habit, index)) {
+        case "check":
+            return "";
+        case "timer":
+            return `${target} min`;
+        case "limit":
+            return `at most ${target} ${habit.unit}`.trim();
+        case "count":
+            return `${target} ${habit.unit}`.trim();
+    }
+}
+
+function levelsSection(habit: Habit): HTMLElement[] {
+    const rows = habit.levels.map((level, index) =>
+        h(
+            "p",
+            { class: "list-row" },
+            [
+                index === 0 ? "Tiny" : `Stretch ${index}`,
+                level.label,
+                levelTarget(habit, index),
+            ]
+                .filter(Boolean)
+                .join(" · "),
+        ),
     );
-    section.append(
+    const note =
+        habit.levels.length > 1 &&
+        h(
+            "p",
+            { class: "empty" },
+            "Stretches are optional. The tiny version always counts.",
+        );
+    return [
+        h("h2", { class: "section-heading" }, "Levels"),
+        ...rows,
+        note || h("span", {}),
+    ];
+}
+
+function actions(ctx: Context, habit: Habit): HTMLElement[] {
+    const id = habit.id;
+    return [
+        explained(
+            button(`Rehearse · ${habit.rehearsals}/7`, () => {
+                ctx.store.commit((s) => rehearse(s, id));
+                ctx.announce("Practiced once.");
+            }),
+            "Practice cue, habit, and celebration seven times.",
+        ),
+        explained(
+            button("Move to top", () =>
+                ctx.store.commit((s) => moveToTop(s, id)),
+            ),
+            "First in its group on Today.",
+        ),
+        explained(
+            button(habit.archived ? "Unarchive" : "Archive", () =>
+                ctx.store.commit((s) =>
+                    saveHabit(s, { ...habit, archived: !habit.archived }),
+                ),
+            ),
+            "Hides it from Today. History stays.",
+        ),
         button(
             "Delete habit",
             () =>
@@ -215,6 +275,33 @@ function habitDetails(ctx: Context, habit: Habit, day: DateKey): HTMLElement {
                 ),
             "btn btn-danger",
         ),
+    ];
+}
+
+function habitDetails(ctx: Context, habit: Habit, day: DateKey): HTMLElement {
+    const log = ctx.store.current().log[habit.id] ?? {};
+    const due = nextDue(habit, ctx.day, log);
+    const section = h(
+        "section",
+        { class: "screen" },
+        button("Back to Today", () => ctx.go("/today"), "btn btn-quiet"),
+        heading(habit.name),
+        h(
+            "p",
+            {},
+            `Next: ${due ? dayLabel(due, ctx.day) : "—"}${reminderLabel(habit)}`,
+        ),
+        button("Edit", () => ctx.go(`/habit/edit?id=${habit.id}`)),
+        recipeSection(ctx, habit),
+    );
+    if (needsCheck(habit, log, ctx.day)) {
+        section.append(troubleshoot(ctx, habit));
+    }
+    section.append(
+        statGrid(ctx, habit),
+        ...historySection(ctx, habit, day),
+        ...levelsSection(habit),
+        ...actions(ctx, habit),
     );
     return section;
 }

@@ -9,6 +9,7 @@ on:
       - apps/bartleby/frontend/**
       - apps/bartleby/contracts/**
       - packages/design-system/**
+      - packages/browser-testing/**
       - pnpm-lock.yaml
       - .github/workflows/bartleby-browser-tests.yml
   push:
@@ -18,6 +19,7 @@ on:
       - apps/bartleby/frontend/**
       - apps/bartleby/contracts/**
       - packages/design-system/**
+      - packages/browser-testing/**
       - pnpm-lock.yaml
       - .github/workflows/bartleby-browser-tests.yml
   workflow_dispatch:

@@ -75,14 +75,14 @@ Run commands relevant to touched areas before finishing:
 
 ## 5) Design
 
-- The app is a dark botanical, editorial design: square, flat, and quiet, with generated landscapes.
+- The app is a dark editorial design with botanical greens, pink accents, book covers, and generated topographic landscapes. Its surfaces are square, flat, and quiet.
 - Compose screens from the shared components in `packages/design-system/styles/components/` and Bartleby's own in `frontend/styles/components/`; a screen stylesheet only does layout.
 - Do not introduce new buttons, windows, or interactive elements without specific design approval.
 - Reuse existing design patterns and components whenever possible.
 
 ### Visual design
 
-A dark, literary design around book covers and generated landscapes: square corners, thin edges, flat fills, no decorative copy or badges.
+A dark, literary design around book covers and generated topographic landscapes. Pine and sage greens color the interface; pink marks actions and progress. Surfaces have square corners, thin edges, and flat fills, with no decorative copy or badges.
 
 - **Source of truth.** Colors live in `apps/bartleby/frontend/styles/palette.css`; `apps/bartleby/frontend/tokens/dtcg.tokens.json` turns them into the `--app-*` roles, sizes, spacing, and breakpoints that stylesheets use. Each control is defined once: shared ones (with the fonts, icons, and foundation) in `packages/design-system/styles/`, book-specific ones in `frontend/styles/components/`; `styles/screens/` only lays them out. Stylelint rejects colors, type, and breakpoints from anywhere else.
 - **Type.** Grenze sets book titles (`.book-name`), Ruda everything else. No text is under 16px; tell secondary text apart by color or weight. Lengths are rem, because the root grows on windows wider than 2000px; only lines and covers are px.
@@ -93,6 +93,6 @@ A dark, literary design around book covers and generated landscapes: square corn
 - **Pink** means a primary action, selection, progress, or focus. Selection, completion, and off states also change in shape or word, never in hue alone.
 - **Ticks** (`.ruler`) mean pages read in a book. Any other share is a `.meter` or a number.
 - **Covers** keep their own shape: never cropped, never above 600x900px, and never enlarged past their own pixels except a hero's 240px floor. Only the selected book tilts.
-- **Artwork.** `src/renderer/artwork/` grows the same landscape for a book every time: `artwork-seed.ts` seeds it from the book's details, `artwork-plan.ts` and `terrain.ts` shape it, and the colors come from the cover (`artwork-cover-palette.ts`) or a built-in palette. It is drawn off the main thread.
+- **Artwork.** `src/renderer/artwork/` draws the same contour landscape for a book every time: `artwork-seed.ts` derives its seed from the book's details, `artwork-plan.ts` and `terrain.ts` shape it, and the colors come from the cover (`artwork-cover-palette.ts`) or a built-in palette. It is drawn off the main thread.
 - **Layout.** Breakpoints are 1320px, 920px (bottom navigation), and 480px. Touch targets are at least 44px. Check 320px and 3840px wide.
 - **Squint test.** Blur a screenshot by 8px: you should still be able to count the items, find the primary action, and see where each section starts.

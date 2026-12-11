@@ -82,10 +82,16 @@ export const field = (
     name: string,
     value: string,
 ): HTMLLabelElement => typedField(label, name, { value, type: "text" });
+/** A text-like input: its value, input type, and an example shown while it is empty. */
+export interface InputSpec {
+    readonly value: string;
+    readonly type: string;
+    readonly placeholder?: string;
+}
 export const typedField = (
     label: string,
     name: string,
-    input: { value: string; type: string },
+    input: InputSpec,
 ): HTMLLabelElement =>
     h(
         "label",
@@ -95,6 +101,30 @@ export const typedField = (
             name,
             type: input.type,
             value: input.value,
+            placeholder: input.placeholder,
             "data-key": name,
         }),
     );
+
+let idCount = 0;
+/** An id no other element on the page has. */
+export const uniqueId = (prefix: string): string => `${prefix}-${++idCount}`;
+
+/** A short explanation for `control`, tied to it so screen readers read it too. Place it next to the control. */
+export function hint(control: Element, text: string): HTMLElement {
+    const note = h(
+        "small",
+        { class: "field-hint", id: uniqueId("hint") },
+        text,
+    );
+    const ids = control.getAttribute("aria-describedby");
+    control.setAttribute(
+        "aria-describedby",
+        ids ? `${ids} ${note.id}` : note.id,
+    );
+    return note;
+}
+
+/** A control with its explanation underneath. */
+export const explained = (control: HTMLElement, text: string): HTMLElement =>
+    h("div", { class: "explained" }, control, hint(control, text));

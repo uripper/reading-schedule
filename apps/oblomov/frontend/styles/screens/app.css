@@ -15,6 +15,11 @@
     line-height: var(--app-leading-title);
 }
 
+/* Tabs are marked by the active rule under them, not underlined like a link in text. */
+.tab-link {
+    text-decoration: none;
+}
+
 .tab-link.is-active {
     color: var(--app-text);
 }
@@ -31,8 +36,23 @@
     font-family: var(--app-font-title);
 }
 
-.screen > .btn-primary {
+/* Buttons take the width of their words; list rows and the habit page's sections span the column. */
+.screen > .btn,
+.screen > .explained,
+.log-day > .btn {
     justify-self: start;
+}
+
+/* A back link's words line up with the heading under it. */
+.screen > .btn-quiet:first-child,
+.habit-group > .btn-quiet {
+    justify-self: start;
+    padding-inline: 0;
+}
+
+.btn.list-row {
+    justify-content: start;
+    text-align: start;
 }
 
 .account-actions {
@@ -60,18 +80,22 @@
 .habit-card,
 .plan-goal,
 .habit-form,
-.level-fields,
 .repeat-fields {
     display: grid;
     gap: var(--app-space-3);
 }
 
+.habit-group {
+    padding: var(--app-space-3);
+    border: var(--app-rule);
+}
+
 .habit-group > .btn-heading {
     justify-content: start;
+    padding-inline: 0;
 }
 
 .habit-card-heading,
-.habit-control,
 .action-row,
 .chain-steps {
     display: flex;
@@ -80,19 +104,51 @@
     align-items: center;
 }
 
-.habit-control > .btn-figure {
+/* A control's buttons and unit stay on one line; what it has reached sits under it. */
+.habit-control {
+    display: grid;
+    gap: var(--app-space-2);
+    justify-items: start;
+}
+
+.control-row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--app-space-2);
+    align-items: center;
+}
+
+.habit-control .btn-figure {
     width: auto;
 }
 
+/* A delete looks like one before it is hovered; a quiet one stays text only. */
+.btn-danger:where(:not(:disabled)) {
+    color: var(--app-danger);
+}
+
+.btn-danger:where(:not(:disabled, .btn-quiet)) {
+    border-color: var(--app-danger);
+}
+
+/* A habit's name leads its card. */
+.habit-card-heading h3 > .btn-heading {
+    padding-inline: 0;
+    text-align: start;
+    font-size: var(--app-font-size-section);
+}
+
+/* Done sits right after the name it belongs to. */
 .habit-card-heading {
-    justify-content: space-between;
+    justify-content: start;
+    column-gap: var(--app-space-3);
 }
 
 .habit-card {
     display: flex;
     flex-wrap: wrap;
     gap: var(--app-space-4);
-    align-items: center;
+    align-items: start;
     justify-content: space-between;
     min-width: 0;
     border: var(--app-rule);
@@ -125,13 +181,55 @@
 
 .habit-card-actions {
     justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .group-toggle {
     width: 100%;
-    justify-content: space-between;
-    font-size: var(--app-font-size-section);
+    gap: var(--app-space-3);
+    justify-content: start;
+    padding: var(--app-space-3) var(--app-space-4);
+    font-family: var(--app-font-title);
+    font-size: var(--app-font-size-figure);
     text-align: start;
+    background: var(--app-surface);
+}
+
+.group-title {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.group-progress {
+    flex: none;
+    min-width: 3.5rem;
+    padding: var(--app-space-2);
+    font-family: var(--app-font-ui);
+    font-size: var(--app-font-size-label);
+    font-weight: var(--app-weight-semibold);
+    text-align: center;
+    color: var(--app-accent);
+    background: var(--app-accent-wash);
+    border: var(--app-rule);
+}
+
+.group-disclosure {
+    display: grid;
+    flex: none;
+    width: var(--app-size-target);
+    height: var(--app-size-target);
+    place-items: center;
+    color: var(--app-text);
+    background: var(--app-raised);
+    border: var(--app-rule);
+}
+
+.group-disclosure > .icon {
+    --icon-size: 2.5rem;
+
+    transition: rotate var(--app-motion-fast) var(--app-motion-ease);
 }
 
 .habit-recipe {
@@ -157,122 +255,14 @@ progress {
     background: var(--app-raised);
 }
 
-.stat-grid,
-.focus-map {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    gap: var(--app-space-3);
-}
-
-.stat-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--app-space-2);
-}
-
-.stat-tile {
-    display: grid;
-    gap: var(--app-space-1);
-    padding: var(--app-space-4);
-    border: var(--app-rule);
-}
-
-.stat-tile > strong {
-    font-family: var(--app-font-title);
-    font-size: var(--app-font-size-figure);
-    line-height: var(--app-leading-title);
-}
-
-.stat-tile > span {
-    font-size: var(--app-font-size-label);
-    line-height: var(--app-leading-tight);
-}
-
-.stat-tile:first-child {
-    color: var(--app-accent-ink);
-    background: var(--app-accent);
-}
-
+/* A finished card darkens its own color; mixing it with the teal surface would turn it muddy. */
 .habit-card.is-finished {
     background: color-mix(
-        in srgb,
-        var(--habit-color, var(--app-accent)) 24%,
-        var(--app-surface)
+        in oklab,
+        var(--habit-color, var(--app-accent)) 45%,
+        black
     );
     border-color: var(--habit-color, var(--app-accent));
-}
-
-.bar-chart {
-    display: grid;
-    grid-template-columns: repeat(14, minmax(0, 1fr));
-    gap: var(--app-space-1);
-    align-items: stretch;
-    min-height: 12rem;
-    padding: var(--app-space-4);
-    background: var(--app-surface);
-    border: var(--app-rule);
-}
-
-.bar-day {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.bar-stack {
-    display: flex;
-    flex: 1;
-    flex-direction: column-reverse;
-    height: 9rem;
-    border-bottom: var(--app-rule);
-}
-
-.bar-label {
-    text-align: center;
-}
-
-.chart-key {
-    justify-self: center;
-}
-
-.bar-done,
-.bar-missed {
-    display: block;
-    min-height: 0;
-}
-
-.bar-done {
-    background: var(--app-accent);
-}
-
-.bar-missed {
-    background: var(--app-text-muted);
-}
-
-.heatmap {
-    display: grid;
-    grid-template-columns: repeat(16, minmax(0, 1fr));
-    gap: var(--app-space-1);
-}
-
-.heatmap-day {
-    min-width: 0;
-    min-height: var(--app-size-target);
-    overflow: hidden;
-    font-size: 0;
-    background: var(--app-raised);
-    border: var(--app-rule);
-}
-
-.heatmap-day.done {
-    background: var(--app-accent);
-}
-
-.heatmap-day.skipped {
-    border-style: dashed;
-}
-
-.heatmap-day.not-due {
-    background: transparent;
 }
 
 .weekday-choice {
@@ -314,11 +304,12 @@ progress {
 }
 
 @media (width <= 480px) {
-    .heatmap {
-        grid-template-columns: repeat(8, minmax(0, 1fr));
-    }
-
     .behavior-row {
         flex-wrap: wrap;
     }
+}
+
+/* A button with a hint under it lines up with its neighbors by their tops. */
+.action-row:has(> .explained) {
+    align-items: start;
 }
