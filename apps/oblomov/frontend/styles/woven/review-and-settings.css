@@ -1,0 +1,235 @@
+#reviewNote,
+#formError {
+    color: #ffcd94;
+    margin: 9px 0;
+}
+dialog label.check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 7px 0;
+    cursor: pointer;
+    min-height: 44px;
+}
+dialog .check input {
+    width: 23px;
+    height: 23px;
+    min-height: 0;
+    accent-color: #f7bf80;
+}
+.help {
+    border-radius: 50%;
+    width: 44px;
+    color: #ffd491;
+    font-size: 21px;
+}
+.cueType {
+    margin-top: 12px;
+}
+#hint {
+    background: #32273e;
+    padding: 10px 16px;
+}
+#more select,
+#levelFind {
+    width: 100%;
+    margin: 6px 0;
+}
+#stretchState,
+#more,
+#dates button,
+#rows button {
+    overflow-wrap: anywhere;
+}
+#level {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+#settings select,
+#settings label {
+    font-size: 17px;
+}
+#settings h2 {
+    font-size: 32px;
+}
+.simple #ribbon,
+.simple #mini {
+    display: none;
+}
+.large,
+.large button,
+.large select,
+.large input,
+.large textarea,
+.large .muted,
+.large .compact,
+.large .row .muted,
+.large #chainBar button,
+.large #chainBox button {
+    font-size: 19px;
+}
+.large small,
+.large .tag {
+    font-size: 17px;
+}
+.contrast {
+    background: #050413;
+    color: #fff;
+}
+.contrast
+    :is(button, select, input, textarea, .row, .quad, .pick, aside, dialog) {
+    border-color: #cec4e1;
+}
+.contrast :is(.muted, p, .quiet, .tag, small, .chip) {
+    color: #fff3cf;
+}
+.contrast button[aria-pressed="true"],
+.contrast .primary {
+    background: #ffdb9b;
+    color: #120b1a;
+}
+.contrast .current {
+    background: #47345d;
+}
+#pop textarea {
+    max-height: 42vh;
+}
+#levelCount {
+    color: #ffd49d;
+}
+header nav {
+    flex-wrap: wrap;
+}
+#stretchState {
+    margin-bottom: 6px;
+}
+.reviewGrid h3 {
+    margin: 14px 0;
+}
+.reviewGrid .line {
+    margin-top: 12px;
+}
+@media (max-width: 930px) {
+    .reviewGrid {
+        display: block;
+    }
+    #reviewCard {
+        margin: 14px 0;
+    }
+    #reviewList {
+        max-height: 32vh;
+        overflow: auto;
+    }
+    header nav {
+        order: 3;
+        width: 100%;
+    }
+    header nav button {
+        flex: 1;
+        min-width: 88px;
+    }
+    header #scale {
+        max-width: 54%;
+    }
+}
+@media (max-width: 550px) {
+    header nav {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+    }
+    header nav button {
+        padding: 6px;
+        min-width: 0;
+    }
+    #reviewCard {
+        padding: 14px;
+    }
+    #reviewScope {
+        flex-basis: 100%;
+    }
+    .large header nav {
+        grid-template-columns: 1fr 1fr;
+    }
+    .large #chainBar {
+        flex-wrap: wrap;
+    }
+    .large #cf {
+        min-width: 100%;
+    }
+}
+#settings {
+    max-width: 970px;
+    margin: 32px auto;
+}
+#settings section {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 24px;
+    border-top: 1px solid #504459;
+    padding: 22px 0;
+}
+#settings section > div {
+    min-width: 0;
+}
+#settings .check {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    cursor: pointer;
+    min-height: 46px;
+}
+#settings input {
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    accent-color: #f9c483;
+}
+#settings select {
+    width: 100%;
+    margin: 6px 0 12px;
+}
+#settings h2 {
+    font-size: 28px;
+}
+#settings h1 {
+    margin-top: 8px;
+}
+#settings label {
+    display: block;
+}
+#settings .check input {
+    flex: none;
+}
+#settings .between {
+    margin-bottom: 14px;
+}
+#settings .check {
+    display: flex;
+}
+#hint {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-width: calc(100vw - 24px);
+    width: 340px;
+    max-height: 60vh;
+    overflow: auto;
+    background: #32273e;
+    color: #fff5e1;
+    border: 1px solid #ac927b;
+    box-shadow: 0 10px 28px #070510aa;
+    padding: 15px 18px;
+}
+#hint p {
+    margin-bottom: 0;
+    color: #eee4f4;
+}
+#hintBtn[aria-expanded="true"] {
+    background: #f9c483;
+    color: #1b1524;
+}
+#hint .quiet {
+    padding: 0 8px;
+    min-height: 38px;
+}

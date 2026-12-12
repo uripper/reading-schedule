@@ -1,0 +1,217 @@
+#editHabit {
+    border: 1px solid #937963;
+    background: transparent;
+    color: #ffcf97;
+}
+.habitHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+#ribbon {
+    max-height: 92px;
+}
+#stretchPanel {
+    margin-top: 16px;
+    border-top: 1px solid #57475d;
+    padding-top: 6px;
+}
+#stretchPrompt {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+#suggestion {
+    min-width: 115px;
+    flex: 1;
+    font:
+        23px/1.2 Georgia,
+        serif;
+    overflow-wrap: anywhere;
+}
+#stretchPanel #more {
+    border: 0;
+    margin: 6px 0 0;
+}
+#more summary {
+    padding: 9px 0;
+}
+#stretchPanel .line {
+    margin-top: 5px;
+}
+#quick {
+    color: #f9dcaf;
+    border-color: #a78c72;
+}
+#stretchPanel .between {
+    margin-bottom: 6px;
+}
+#stretchPanel small {
+    color: #d3c6df;
+}
+#stretchToggle {
+    font-size: 16px;
+}
+#stretchToggle[aria-pressed="true"] {
+    background: #282236;
+    color: #f6c585;
+}
+#rows .editRow {
+    color: #f5cb9d;
+    background: transparent;
+    border-color: #6a5a70;
+}
+#rows .row .rowTools {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+#rows .name {
+    overflow-wrap: anywhere;
+}
+#status {
+    min-height: 0;
+}
+.large #suggestion {
+    font-size: 26px;
+}
+#tinyForm .saveArea {
+    position: sticky;
+    bottom: -15px;
+    background: #191626;
+    padding: 10px 0 4px;
+    border-top: 1px solid #59465b;
+    margin-top: 10px;
+}
+#pop {
+    scroll-padding-bottom: 90px;
+}
+#tinyForm input,
+#bigger {
+    scroll-margin-bottom: 70px;
+}
+@media (max-width: 720px) {
+    #settings section {
+        display: block;
+        padding: 16px 0;
+    }
+    #settings h2 {
+        margin-bottom: 14px;
+    }
+    #settings {
+        margin: 20px 0;
+    }
+    #settings select {
+        font-size: 16px;
+    }
+    #rows .row {
+        gap: 6px;
+    }
+    #rows .row .rowTools {
+        flex-direction: column;
+    }
+    #tinyForm .saveArea {
+        bottom: -10px;
+    }
+}
+@media (max-width: 420px) {
+    #stretchPanel .between {
+        gap: 2px;
+    }
+    #stretchToggle {
+        padding-inline: 3px;
+    }
+    .habitHead small {
+        font-size: 12px;
+    }
+    #editHabit {
+        padding-inline: 7px;
+    }
+}
+#jumpList,
+#backList {
+    display: none;
+}
+#tools #search {
+    flex: 1;
+    min-width: 0;
+}
+#filterBox {
+    margin-top: 10px;
+}
+#tinyLabel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    cursor: pointer;
+    width: fit-content;
+}
+#tiny {
+    accent-color: #fac489;
+    width: 21px;
+    height: 21px;
+    min-height: 0;
+    margin: 0;
+    cursor: pointer;
+}
+#rows .row {
+    padding: 3px 6px 3px 0;
+    gap: 4px;
+    align-items: flex-start;
+    min-height: 54px;
+}
+#rows .row.current {
+    box-shadow: inset 3px 0 #f5be85;
+}
+#rows .body {
+    flex: 1;
+    min-width: 0;
+}
+#rows .name {
+    display: flex;
+    width: 100%;
+    gap: 10px;
+    align-items: center;
+    padding: 3px 0;
+}
+#rows .name canvas {
+    width: 26px;
+    height: 26px;
+    flex: none;
+}
+#rows .name:hover .title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+#rows .tick {
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    width: 46px;
+    padding: 0;
+    flex: none;
+}
+.tick span {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1.7px solid #bbadc7;
+    border-radius: 100%;
+    font: 700 16px system-ui;
+}
+.tick[aria-pressed="true"] span {
+    background: #9cdbc8;
+    border-color: #9cdbc8;
+    color: #112329;
+}
+#rows .tick:hover span {
+    border-color: #fac489;
+    box-shadow: 0 0 0 4px #fac48925;
+}

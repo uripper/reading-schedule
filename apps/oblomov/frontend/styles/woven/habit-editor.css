@@ -1,0 +1,189 @@
+#manageHabits {
+    max-width: 1080px;
+    margin: 22px auto;
+}
+#lookup {
+    flex: 1;
+    min-width: 150px;
+}
+#notice {
+    margin: 14px 0;
+    color: #a7e4cd;
+}
+.bookRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid #51435e;
+    padding: 15px 0;
+}
+.bookRow > div:first-child {
+    flex: 1 1 300px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.bookRow h3 {
+    margin-bottom: 5px;
+}
+.bookRow .muted {
+    font-size: 15px;
+    color: #d3c8de;
+}
+#pop details {
+    margin: 14px 0;
+    border-top: 1px solid #51435e;
+    padding-top: 8px;
+}
+#pop .weekday {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin: 0;
+}
+#pop .weekday input {
+    width: 20px;
+    height: 20px;
+    min-height: 0;
+    accent-color: #fac489;
+}
+#pop .weekdays {
+    display: flex;
+    gap: 6px 14px;
+    flex-wrap: wrap;
+}
+#pop .entryLine {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 6px 0;
+}
+.entryLine select {
+    min-width: 0;
+    flex: 1;
+}
+#pop h2,
+#pop p,
+#pop summary {
+    overflow-wrap: anywhere;
+}
+#pop .muted {
+    color: #cec1d6;
+}
+#entries {
+    max-height: 38vh;
+    overflow: auto;
+}
+#pop .actionList button {
+    display: block;
+    margin-top: 10px;
+    width: 100%;
+}
+#pop #when,
+#pop #interval,
+#pop #entryDate {
+    width: 100%;
+}
+#dates .row {
+    flex-wrap: wrap;
+}
+#dates .name {
+    flex-basis: 150px;
+}
+#scheduleHint {
+    color: #e8c795;
+    margin: 6px 0;
+}
+#pop .saveArea {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+@media (max-width: 650px) {
+    .bookRow .line {
+        gap: 5px;
+    }
+    .bookRow button {
+        padding: 6px 8px;
+    }
+    #lookup {
+        flex-basis: 100%;
+    }
+}
+#finder {
+    width: min(560px, 95vw);
+    max-height: 88dvh;
+    overflow: auto;
+}
+#finder input,
+#finder select {
+    width: 100%;
+    margin: 8px 0 0;
+}
+#anchorItems {
+    max-height: 48dvh;
+    overflow: auto;
+    margin: 12px 0;
+}
+#anchorItems button {
+    display: block;
+    text-align: left;
+    width: 100%;
+    margin: 5px 0;
+    overflow-wrap: anywhere;
+}
+#anchorItems small {
+    display: block;
+    margin-top: 12px;
+}
+#anchorItems button span {
+    display: block;
+    color: #d4c5df;
+    font-size: 14px;
+}
+#tinyForm .anchorLabel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+#tinyForm .anchorLabel label {
+    margin: 0;
+}
+#tinyForm #linkChoice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+}
+#tinyForm #linkChoice input {
+    width: 21px;
+    height: 21px;
+    min-height: 0;
+    accent-color: #fac489;
+    flex: none;
+}
+#linkNote {
+    color: #d4c5df;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+#guide {
+    border-top: 1px solid #5c4e65;
+    padding-top: 18px;
+}
+#guide h3 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+#guide p {
+    overflow-wrap: anywhere;
+}
+#guide .choices button.primary {
+    color: #211426;
+    background: #fac489;
+}

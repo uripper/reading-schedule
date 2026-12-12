@@ -1,0 +1,265 @@
+#welcome {
+    display: grid;
+    grid-template-columns: 53% 47%;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    margin: 0 0 32px;
+}
+.firstArt {
+    position: relative;
+    min-width: 0;
+    min-height: clamp(360px, 32vw, 600px);
+}
+#sampler {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+#firstForm {
+    min-width: 0;
+    padding: clamp(22px, 3vw, 56px);
+    align-self: center;
+}
+#firstForm h2 {
+    font: 600 clamp(34px, 3.2vw, 50px)/1.1 grenze;
+}
+#firstForm p,
+.blank p {
+    max-width: 46ch;
+    color: var(--muted);
+}
+#firstForm label {
+    display: block;
+    font-weight: 600;
+}
+#firstForm input {
+    width: 100%;
+    margin: 6px 0 18px;
+    min-height: 46px;
+}
+#firstForm .line {
+    margin-top: 8px;
+}
+#firstForm .quiet {
+    padding-inline: 6px;
+}
+#firstForm .between {
+    gap: 0;
+}
+.simple #welcome {
+    display: block;
+}
+.simple .firstArt {
+    display: none;
+}
+#directory.single #tools,
+#directory.single #rows,
+#directory.single #chips,
+#directory.single #listTitle h2,
+#directory.single #filterBox {
+    display: none;
+}
+#directory.single #listTitle {
+    justify-content: flex-start;
+}
+.blank {
+    padding: 26px 0;
+    grid-column: 1/-1;
+}
+#reviewList:empty {
+    display: none;
+}
+@media (max-width: 860px) {
+    #welcome {
+        display: flex;
+        flex-direction: column;
+    }
+    .firstArt {
+        min-height: 0;
+        height: clamp(120px, 35vw, 225px);
+    }
+    #firstForm {
+        width: 100%;
+        padding: 18px;
+    }
+    #firstForm p {
+        margin: 10px 0;
+    }
+    #firstForm .line {
+        gap: 6px;
+    }
+}
+@media (max-width: 380px) {
+    #firstForm {
+        padding: 14px;
+    }
+    #firstForm button {
+        padding: 6px 9px;
+    }
+}
+#destinations {
+    display: contents;
+}
+#mobileNav {
+    display: none;
+}
+header.mobileBar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    padding-block: 4px;
+    gap: 4px;
+}
+header.mobileBar b {
+    font-size: 24px;
+    gap: 8px;
+}
+header.mobileBar b svg {
+    width: 27px;
+}
+.mobileBar #mobileNav {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 48px;
+    padding: 5px 5px 5px 10px;
+    color: var(--accent);
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: 17px;
+    font-weight: 600;
+}
+#mobileNav[aria-expanded="false"] path:last-child,
+#mobileNav[aria-expanded="true"] path:first-child {
+    display: none;
+}
+.mobileBar #destinations {
+    display: none;
+}
+.mobileBar #mobileNav[aria-expanded="true"] + #destinations {
+    display: block;
+    position: absolute;
+    right: var(--gutter);
+    top: 100%;
+    width: min(280px, calc(100% - 2 * var(--gutter)));
+    max-height: calc(100dvh - 68px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    z-index: 50;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    padding: 5px;
+    box-shadow: 0 12px 30px #07031180;
+}
+.mobileBar #destinations nav {
+    display: block;
+    width: 100%;
+}
+.mobileBar #destinations button {
+    display: block;
+    text-align: left;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 16px;
+    margin: 0;
+    line-height: 1.3;
+    border: 0;
+    border-left: 3px solid transparent;
+    color: var(--ink);
+    background: transparent;
+}
+.mobileBar #destinations button[aria-pressed="true"] {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--field);
+}
+.mobileBar #destinations button:hover {
+    background: var(--field);
+}
+.mobileBar #destinations #help {
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+}
+.large .mobileBar #destinations button,
+.large .mobileBar #mobileNav {
+    font-size: 19px;
+}
+@media (max-width: 350px) {
+    header.mobileBar b {
+        font-size: 22px;
+        gap: 6px;
+    }
+    .mobileBar #mobileNav {
+        gap: 7px;
+        padding-inline: 4px;
+    }
+}
+#destinations button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+#destinations svg {
+    flex: none;
+    pointer-events: none;
+}
+.mobileBar #destinations button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+}
+.mobileBar #destinations svg {
+    width: 21px;
+    height: 21px;
+}
+@media (min-width: 981px) and (max-width: 1150px) {
+    header:not(.mobileBar) {
+        gap: 20px;
+    }
+    header:not(.mobileBar) nav {
+        gap: 14px;
+    }
+}
+header .lucide-bed-double {
+    color: var(--accent);
+}
+#notifyRow {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+#traced canvas {
+    width: 100%;
+    max-height: 95px;
+}
+#account .account-actions {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+}
+#account .account-actions label {
+    display: grid;
+    gap: 6px;
+}
+#account input {
+    max-width: 100%;
+    min-width: 0;
+}
+#account .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+}
+#saveError {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    padding: 12px;
+}

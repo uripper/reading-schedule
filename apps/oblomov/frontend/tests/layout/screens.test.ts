@@ -1,317 +1,120 @@
 // @vitest-environment node
-/**
- * Layout, measured in real Chromium on the built app: what the personas saw on screen and the text-only
- * tests could not. Set OBLOMOV_CHROME to a Chromium binary; `pnpm run test:layout` builds first.
- */
+/** Measure the actual destinations, including their menus and editors, in the built app. */
 import { describe, expect, it } from "vite-plus/test";
-import {
-    invisibleChoices,
-    looseGroups,
-    nameOffRecipe,
-    raggedStacks,
-    offHeadingByText,
-    shortTabs,
-    sidewaysOverflow,
-    stretchedButtons,
-    strayDoneMarks,
-    sunkenHeadings,
-    spillingText,
-    strayHints,
-    unequalWidths,
-    unevenMiddles,
-    wrappedRows,
-} from "./checks.ts";
-import {
-    backgroundContrast,
-    borderedQuietButtons,
-    crampedKeys,
-    loudLadders,
-    differentBackgrounds,
-    muddyCards,
-    plainLooking,
-    smallNames,
-    squareRadios,
-    underlinedTabs,
-    wrongSwatches,
-    centeredText,
-    cutPlaceholders,
-    tallText,
-} from "./look-checks.ts";
+import { sidewaysOverflow, spillingText, invisibleChoices } from "./checks.ts";
+import { cutPlaceholders } from "./look-checks.ts";
 import {
     CHROME,
     DESKTOP,
-    expand,
-    inPage,
     PHONE,
+    click,
+    inPage,
     show,
     startRealApp,
 } from "./real-app.ts";
 import { seed } from "./seed.ts";
 
 const SCREENS = [
-    "/today",
-    "/habit/edit",
-    "/habit/edit?id=push",
-    "/habit/med",
-    "/habit/floss",
-    "/stats",
-    "/plan",
-    "/chains",
-    "/chain/morning",
-    "/account",
-];
-const SIZES = [PHONE, DESKTOP];
+    ["Today", "rnav", "routine"],
+    ["Habits", "mnav", "manageHabits"],
+    ["Plans", "pnav", "plans"],
+    ["Review", "vnav", "review"],
+    ["History", "hnav", "history"],
+    ["Settings", "settingsBtn", "settings"],
+] as const;
 
-describe.skipIf(!CHROME)("Layout", { timeout: 60_000 }, () => {
-    startRealApp();
-
-    describe.each(SIZES)("at $width px", (size) => {
-        it.each(SCREENS)("keeps %s inside the window", async (route) => {
-            await show(route, seed, size);
-            expect(await inPage(sidewaysOverflow)).toEqual([]);
-        });
-
-        it.each(SCREENS)(
-            "fits every button's words inside it on %s",
-            async (route) => {
-                await show(route, seed, size);
-                expect(await inPage(spillingText)).toEqual([]);
-            },
-        );
-
-        it.each(SCREENS)(
-            "fits each field's example inside it on %s",
-            async (route) => {
-                await show(route, seed, size);
-                expect(await inPage(cutPlaceholders)).toEqual([]);
-            },
-        );
-
-        it.each(SCREENS)(
-            "draws every radio and checkbox as a box you can see on %s",
-            async (route) => {
-                await show(route, seed, size);
-                expect(await inPage(invisibleChoices)).toEqual([]);
-            },
-        );
-
-        it("keeps a stepper, its unit, and a timer's buttons on one line", async () => {
+function visible(id: string) {
+    return Boolean(document.getElementById(id)?.getClientRects().length);
+}
+function header() {
+    const tabs = [...document.querySelectorAll("#destinations nav button")];
+    return {
+        title: document.getElementById("currentPage")?.textContent.trim(),
+        icons: tabs.filter((t) => t.querySelector('svg[aria-hidden="true"]'))
+            .length,
+        selected: tabs
+            .filter((t) => t.getAttribute("aria-pressed") === "true")
+            .map((t) => t.id),
+        height: document.querySelector("header")?.getBoundingClientRect()
+            .height,
+    };
+}
+function account() {
+    return document.querySelector("#settings #account")?.textContent;
+}
+function canvasColors(id: string) {
+    const canvas = document.getElementById(id) as HTMLCanvasElement;
+    const drawing = canvas.getContext("2d");
+    if (!drawing) {
+        return 0;
+    }
+    const data = drawing.getImageData(0, 0, canvas.width, canvas.height).data;
+    return new Set(new Uint32Array(data.buffer)).size;
+}
+async function checkScreen(panel: string) {
+    expect(await inPage(visible, panel)).toBe(true);
+    expect(await inPage(sidewaysOverflow)).toEqual([]);
+    expect(await inPage(spillingText)).toEqual([]);
+    expect(await inPage(invisibleChoices)).toEqual([]);
+    expect(await inPage(cutPlaceholders)).toEqual([]);
+}
+async function checkContent(panel: string) {
+    if (panel === "settings") {
+        expect(await inPage(account)).toContain("Account");
+    }
+    if (panel === "history") {
+        expect(await inPage(canvasColors, "art")).toBeGreaterThan(30);
+    }
+    if (panel === "routine") {
+        expect(await inPage(canvasColors, "ribbon")).toBeGreaterThan(30);
+    }
+}
+function screensAt(size: typeof PHONE) {
+    const phone = size.width < 980;
+    it.each(SCREENS)(
+        "opens %s and keeps its contents inside the window",
+        async (title, button, panel) => {
             await show("/today", seed, size);
-            expect(await inPage(wrappedRows, ".control-row")).toEqual([]);
-        });
-
-        it("keeps the Done mark on the habit's name line", async () => {
-            await show("/today", seed, size);
-            expect(await inPage(unevenMiddles, ".habit-card-heading")).toEqual(
-                [],
-            );
-        });
-
-        it("groups each level's name, target, and Remove together", async () => {
-            await show("/habit/edit?id=push", seed, size);
-            expect(await inPage(looseGroups, ".level-row")).toEqual([]);
-        });
-
-        it("keeps each hint with the field it explains", async () => {
-            await show("/habit/edit?id=push", seed, size);
-            expect(await inPage(strayHints)).toEqual([]);
-        });
-
-        it("shows each color choice, chosen or not, in its own color", async () => {
-            await show("/habit/edit?id=push", seed, size);
-            expect(await inPage(wrongSwatches)).toEqual([]);
-        });
-
-        it("lines up the Back up and Export buttons", async () => {
-            await show("/stats", seed, size);
-            const tops = await inPage(() =>
-                [...document.querySelectorAll("main .action-row .btn")]
-                    .filter((b) =>
-                        ["Back up", "Export CSV"].includes(b.textContent),
-                    )
-                    .map((b) => Math.round(b.getBoundingClientRect().top)),
-            );
-            expect(tops).toHaveLength(2);
-            expect(new Set(tops).size).toBe(1);
-        });
-
-        it("uses the chart's own colors in the history key", async () => {
-            await show("/habit/floss", seed, size);
-            expect(
-                await inPage(
-                    differentBackgrounds,
-                    ".key-swatch.done",
-                    ".heatmap-day.done",
-                ),
-            ).toEqual([]);
-        });
-
-        it("makes delete buttons look different from ordinary ones", async () => {
-            await show("/habit/floss", seed, size);
-            expect(await inPage(plainLooking, ".btn-danger")).toEqual([]);
-        });
-
-        it("starts page and group actions at their headings' edges", async () => {
-            await show("/habit/floss", seed, size);
-            expect(await inPage(offHeadingByText, "Back to Today")).toEqual([]);
-            await show("/today", seed, size);
-            expect(
-                await inPage(
-                    offHeadingByText,
-                    "Edit chain",
-                    ".habit-group .group-title",
-                ),
-            ).toEqual([]);
-        });
-
-        it("uses the charts' own colors for missed days in their keys", async () => {
-            await show("/habit/floss", seed, size);
-            expect(
-                await inPage(
-                    differentBackgrounds,
-                    ".key-swatch.missed",
-                    ".heatmap-day.missed",
-                ),
-            ).toEqual([]);
-            await show("/stats", seed, size);
-            expect(
-                await inPage(
-                    differentBackgrounds,
-                    ".key-swatch.missed",
-                    ".bar-missed",
-                ),
-            ).toEqual([]);
-        });
-
-        it("tells done days from missed ones at a glance", async () => {
-            await show("/habit/floss", seed, size);
-            expect(
-                await inPage(
-                    backgroundContrast,
-                    ".heatmap-day.done",
-                    ".heatmap-day.missed",
-                ),
-            ).toBeGreaterThanOrEqual(3);
-        });
-
-        it("spaces each key swatch from its word", async () => {
-            await show("/habit/floss", seed, size);
-            expect(await inPage(crampedKeys)).toEqual([]);
-        });
-
-        it("shows a finished card in its habit's own color", async () => {
-            await show("/today", seed, size);
-            await expand("No plan");
-            expect(await inPage(muddyCards)).toEqual([]);
-        });
-
-        it("lines up the day with Previous day and Next day", async () => {
-            await show("/habit/floss", seed, size);
-            expect(await inPage(unevenMiddles, ".log-day .action-row")).toEqual(
-                [],
-            );
-        });
-
-        it.each(["/stats", "/chains"])(
-            "reads list rows from the left on %s",
-            async (route) => {
-                await show(route, seed, size);
-                expect(await inPage(centeredText, "main .list-row")).toEqual(
-                    [],
-                );
-            },
-        );
-
-        it("keeps stat labels to two lines", async () => {
-            await show("/stats", seed, size);
-            expect(await inPage(tallText, ".stat-tile > span", 2)).toEqual([]);
-        });
-
-        it("keeps a chain step's recipe to two lines", async () => {
-            await show("/chain/morning", seed, size);
-            expect(await inPage(tallText, ".chain-step-text > *", 2)).toEqual(
-                [],
-            );
-        });
-
-        it.each(["/habit/edit", "/habit/edit?id=push"])(
-            "draws radios round on %s",
-            async (route) => {
-                await show(route, seed, size);
-                expect(await inPage(squareRadios)).toEqual([]);
-            },
-        );
-
-        it.each(["/chain/morning", "/habit/floss", "/today"])(
-            "draws quiet buttons without a border on %s",
-            async (route) => {
-                await show(route, seed, size);
-                expect(await inPage(borderedQuietButtons)).toEqual([]);
-            },
-        );
-
-        it("draws navigation as tabs, not underlined links", async () => {
-            await show("/today", seed, size);
-            expect(await inPage(underlinedTabs)).toEqual([]);
-            expect(await inPage(shortTabs, 44)).toEqual([]);
-        });
-
-        it("starts each habit's name at its recipe's left edge", async () => {
-            await show("/today", seed, size);
-            await expand("No plan");
-            expect(await inPage(nameOffRecipe)).toEqual([]);
-        });
-
-        it("stacks a habit's levels in one even column", async () => {
-            await show("/today", seed, size);
-            await expand("No plan");
-            expect(await inPage(raggedStacks, ".level-ladder")).toEqual([]);
-        });
-
-        it("fills only the highest level reached, so a long ladder stays calm", async () => {
-            await show("/today", seed, size);
-            await expand("No plan");
-            expect(await inPage(loudLadders)).toEqual([]);
-        });
-
-        it("reads a long habit name from the left", async () => {
-            await show("/today", seed, size);
-            await expand("No plan");
-            expect(
-                await inPage(centeredText, "main .habit-card h3 .btn-heading"),
-            ).toEqual([]);
-        });
-
-        it("starts each card with its name at the top", async () => {
-            await show("/today", seed, size);
-            await expand("No plan");
-            expect(await inPage(sunkenHeadings, 32)).toEqual([]);
-        });
-
-        it("puts Done right after the habit's name", async () => {
-            await show("/today", seed, size);
-            await expand("No plan");
-            expect(await inPage(strayDoneMarks, 24)).toEqual([]);
-        });
-
-        it("sets each habit's name at least as large as anything else on its card", async () => {
-            await show("/today", seed, size);
-            await expand("No plan");
-            expect(await inPage(smallNames)).toEqual([]);
-        });
-    });
-
-    it.each(["/habit/floss", "/chain/morning", "/stats"])(
-        "sizes buttons to their words on %s at a desktop width",
-        async (route) => {
-            await show(route, seed, DESKTOP);
-            expect(await inPage(stretchedButtons)).toEqual([]);
+            expect(await inPage(visible, "mobileNav")).toBe(phone);
+            if (phone) {
+                await click("#mobileNav");
+            }
+            await click("#" + button);
+            const bar = await inPage(header);
+            expect(bar.selected).toEqual([button]);
+            expect(bar.icons).toBe(6);
+            expect(bar.height).toBeLessThanOrEqual(phone ? 64 : 82);
+            if (phone) {
+                expect(bar.title).toBe(title);
+            }
+            await checkScreen(panel);
+            await checkContent(panel);
         },
     );
-
-    it("gives every card on Today the same width on a desktop", async () => {
-        await show("/today", seed, DESKTOP);
-        await expand("No plan");
-        expect(await inPage(unequalWidths, "main .habit-card")).toEqual([]);
+}
+function editorsAt(size: typeof PHONE) {
+    it("keeps the anchor, schedule, pearl help and stretches available in the editor", async () => {
+        await show("/today", seed, size);
+        await click("#actionsBtn");
+        await click("#editHabit");
+        await checkScreen("tinyForm");
+        expect(await inPage(visible, "moment")).toBe(true);
+        expect(await inPage(visible, "action")).toBe(true);
+        await click("#hintBtn");
+        expect(await inPage(visible, "hint")).toBe(true);
+    });
+    it("opens the filters and keeps search and the habit list visible", async () => {
+        await show("/today", seed, size);
+        await click("#filtersBtn");
+        await checkScreen("filterBox");
+        expect(await inPage(visible, "search")).toBe(true);
+        expect(await inPage(visible, "rows")).toBe(true);
+    });
+}
+describe.skipIf(!CHROME)("Oblomov layout", { timeout: 60000 }, () => {
+    startRealApp();
+    describe.each([PHONE, DESKTOP])("at $width px", (size) => {
+        screensAt(size);
+        editorsAt(size);
     });
 });

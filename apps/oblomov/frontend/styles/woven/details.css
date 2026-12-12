@@ -1,0 +1,224 @@
+#manageHabits .bookRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 16%) 92px auto;
+    gap: 16px;
+}
+.scheduleCell,
+.stateCell,
+.frequency,
+.refno,
+.stamp,
+.historyExtra {
+    font:
+        400 15px/1.4 ruda,
+        sans-serif;
+    color: var(--muted);
+}
+.stateCell,
+.latest,
+.historyExtra {
+    color: #ace1c8;
+}
+.latest {
+    margin-bottom: 12px;
+}
+.latest strong,
+.historyExtra strong {
+    color: var(--ink);
+    margin-left: 6px;
+}
+.historyExtra {
+    display: block;
+    margin-top: 4px;
+}
+.refno,
+.frequency,
+.stamp,
+.ordinal {
+    display: inline-block;
+    margin-inline-start: 12px;
+}
+.ordinal {
+    margin: 0 10px 0 0;
+    font-weight: 700;
+}
+#scheduleHint:not(:empty) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 15px;
+}
+#scheduleHint span:first-child {
+    color: var(--muted);
+}
+#connections summary span {
+    color: var(--muted);
+    margin-right: 8px;
+}
+#routine #connections summary {
+    border: 1px solid var(--edge);
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+}
+#routine #connections {
+    margin-block: 8px;
+}
+#routine #trace,
+#focus button.quiet {
+    border: 1px solid var(--edge);
+    padding: 8px 12px;
+}
+#focus button.quiet {
+    margin: 0 0 10px;
+}
+#routine #connections[open] summary {
+    background: var(--field);
+}
+#routine #connections summary:hover {
+    background: var(--field);
+}
+@media (max-width: 1050px) {
+    #manageHabits .bookRow {
+        grid-template-columns: 1fr auto auto;
+    }
+    #manageHabits .bookRow .line {
+        grid-column: 1/-1;
+    }
+}
+@media (max-width: 660px) {
+    #manageHabits .bookRow {
+        grid-template-columns: 1fr auto;
+        gap: 8px 12px;
+    }
+    #manageHabits .bookRow > div:first-child {
+        grid-column: 1/-1;
+    }
+}
+#collection.filtered .stateCell {
+    display: none;
+}
+@media (min-width: 1051px) {
+    #manageHabits #collection.filtered .bookRow {
+        grid-template-columns: minmax(0, 1fr) minmax(150px, 20%) auto;
+    }
+}
+@media (min-width: 661px) and (max-width: 1050px) {
+    #manageHabits #collection.filtered .bookRow {
+        grid-template-columns: 1fr auto;
+    }
+}
+@media (max-width: 660px) {
+    #collection.filtered .scheduleCell {
+        grid-column: 1/-1;
+    }
+}
+#overview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3vw;
+    align-items: start;
+}
+#overview section {
+    min-width: 0;
+    border-top: 1px solid var(--line);
+    padding: 20px 0;
+}
+#overview h2 {
+    margin: 6px 0 16px;
+}
+#overview h3 {
+    font: 600 24px/1.2 grenze;
+}
+.planRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #584960;
+    padding: 16px 0;
+}
+.planRow > div:first-child {
+    flex: 1 1 185px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+#plans .planbody {
+    display: block;
+    max-width: 1050px;
+    margin: auto;
+}
+#plans #stages {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+#overview section > .line,
+#ideaForm {
+    margin-top: 18px;
+}
+#overview #ideaForm {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+#ideaText {
+    flex: 1;
+    min-width: 160px;
+}
+#plans #goal {
+    overflow-wrap: anywhere;
+}
+#plans #choosePlan {
+    min-width: 0;
+}
+#actions {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 5px;
+    width: 210px;
+    border: 1px solid var(--edge);
+    background: var(--panel);
+    box-shadow: 0 10px 35px #10091790;
+}
+#actions button,
+#actions #editHabit {
+    color: var(--ink);
+    text-align: left;
+    display: block;
+    width: 100%;
+    border: none;
+    background: none;
+    padding: 9px 14px;
+}
+#actions button:hover,
+#actions #editHabit:hover {
+    background: var(--field);
+}
+#chips:not(:empty) {
+    margin: 4px 0 18px;
+}
+#chips button {
+    overflow-wrap: anywhere;
+}
+#mini {
+    display: block;
+    width: 100%;
+    max-height: 80px;
+}
+.chainStep {
+    display: block;
+    text-align: left;
+    background: none;
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+.chainStep[aria-current] {
+    color: var(--accent);
+}
+#chainBox .wrap {
+    margin: 12px 0;
+}

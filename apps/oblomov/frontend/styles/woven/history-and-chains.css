@@ -1,0 +1,276 @@
+#picker {
+    position: relative;
+}
+#options {
+    position: absolute;
+    background: #211b30;
+    z-index: 5;
+    width: 100%;
+    max-height: 320px;
+    overflow: auto;
+    box-shadow: 0 15px 30px #0008;
+}
+#options button {
+    display: block;
+    width: 100%;
+    text-align: left;
+}
+.full {
+    width: 100%;
+}
+#dates {
+    max-height: 34vh;
+    overflow: auto;
+}
+#dates button {
+    min-height: 44px;
+}
+.compact {
+    font-size: 15px;
+}
+#zoomlevel {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    background: #171121d9;
+    padding: 3px 6px;
+    color: #decede;
+    pointer-events: none;
+}
+[hidden] {
+    display: none !important;
+}
+@media (max-width: 930px) {
+    .layout,
+    .hist {
+        display: block;
+    }
+    aside {
+        position: static;
+        margin: 10px 0 20px;
+        padding: 14px;
+    }
+    #art {
+        height: min(88vw, 580px);
+    }
+    #ribbon {
+        max-height: 90px;
+    }
+    header {
+        gap: 7px;
+    }
+    #summary {
+        margin: 12px 0;
+    }
+    .list {
+        max-height: 65vh;
+    }
+    .status {
+        min-height: 0;
+    }
+    #dates {
+        max-height: 55vh;
+    }
+    .hist {
+        margin: 12px 0;
+    }
+    b {
+        font-size: 27px;
+    }
+    .fields > * {
+        min-width: 125px;
+    }
+}
+@media (max-width: 480px) {
+    header b {
+        flex: 1;
+        font-size: 25px;
+    }
+    button,
+    input,
+    select {
+        padding: 6px 8px;
+    }
+    nav {
+        gap: 4px;
+    }
+    #scale {
+        width: 100%;
+    }
+    .row .name .title {
+        font-size: 19px;
+    }
+    .row {
+        gap: 5px;
+    }
+    #jumpList {
+        display: block;
+    }
+}
+@media (min-width: 931px) {
+    #jumpList {
+        display: none;
+    }
+}
+dialog {
+    background: #191626;
+    color: inherit;
+    width: min(620px, 95%);
+    border: 1px solid #927b82;
+    padding: 20px;
+    max-height: 90vh;
+}
+dialog::backdrop {
+    background: #06050ec9;
+}
+dialog label {
+    display: block;
+    margin: 12px 0 4px;
+}
+dialog select,
+dialog input {
+    width: 100%;
+}
+dialog .row {
+    flex-wrap: wrap;
+}
+dialog input {
+    cursor: text;
+}
+#steps {
+    margin: 14px 0;
+}
+#chainBox {
+    border-top: 1px solid #57475d;
+    margin-top: 10px;
+    padding-top: 10px;
+}
+#chainBox button,
+#chainBox select,
+#chainBar button,
+#chainBar select {
+    font-size: 15px;
+    padding: 6px 8px;
+}
+#chainBar {
+    margin-bottom: 9px;
+}
+#chainBar select,
+#hc {
+    flex: 1;
+    min-width: 0;
+}
+#chainBox .wrap {
+    margin-top: 8px;
+}
+#week {
+    width: 100%;
+    display: block;
+    background: #161322;
+}
+.week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+.week button {
+    font-size: 14px;
+    padding: 2px;
+}
+#braidInfo {
+    margin: 10px 0;
+}
+.chip {
+    color: #ffd598;
+}
+.chainLegend {
+    border-left: 4px solid var(--c);
+    padding-left: 9px;
+    margin: 7px 0;
+    font-size: 15px;
+}
+#history .hist {
+    grid-template-columns: minmax(0, 1.8fr) minmax(342px, 1fr);
+}
+#summary {
+    margin: 12px 0;
+}
+#focus h1 {
+    font-size: clamp(31px, 3vw, 48px);
+}
+#ribbon {
+    margin: 5px 0;
+    max-height: 120px;
+}
+.status:empty {
+    display: none;
+}
+#chainBox p {
+    margin: 3px 0;
+}
+aside {
+    position: static;
+}
+#chMessage {
+    color: #ffd598;
+}
+#scopeNotice {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+#scopeNotice:empty {
+    display: none;
+}
+.row .name .tag {
+    font-size: 14px;
+}
+.stepControl {
+    width: 100%;
+}
+#addOpts {
+    max-height: 170px;
+    overflow: auto;
+}
+#addOpts button {
+    display: block;
+    width: 100%;
+    text-align: left;
+}
+#addOpts:empty {
+    display: none;
+}
+#editor .row {
+    gap: 6px;
+}
+#editor .row span {
+    flex: 1;
+    min-width: 128px;
+}
+#history .controls {
+    align-items: center;
+}
+#history .controls button {
+    font-size: 15px;
+}
+#date {
+    min-width: 0;
+}
+#hc {
+    max-width: 65%;
+}
+@media (max-width: 520px) {
+    #scale {
+        width: 100%;
+    }
+    aside {
+        padding: 12px;
+    }
+    #chainBar {
+        gap: 4px;
+    }
+    dialog {
+        padding: 12px;
+    }
+    #chainBar button {
+        font-size: 14px;
+    }
+}

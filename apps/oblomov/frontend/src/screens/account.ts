@@ -2,7 +2,7 @@
 import type { Context } from "../context.ts";
 import { button, h, heading } from "../dom.ts";
 
-function signedIn(ctx: Context): HTMLElement {
+function signedIn(ctx: Pick<Context, "account">): HTMLElement {
     const account = ctx.account.current();
     const screen = h(
         "div",
@@ -32,7 +32,7 @@ function signedIn(ctx: Context): HTMLElement {
     return screen;
 }
 
-function signedOut(ctx: Context): HTMLElement {
+function signedOut(ctx: Pick<Context, "account">): HTMLElement {
     const account = ctx.account.current();
     const screen = h("div", { class: "account-actions" });
     screen.append(h("p", {}, "Sign in to sync your habits across devices."));
@@ -72,7 +72,7 @@ function signedOut(ctx: Context): HTMLElement {
     return screen;
 }
 
-export function accountScreen(ctx: Context): HTMLElement {
+export function accountScreen(ctx: Pick<Context, "account">): HTMLElement {
     const account = ctx.account.current();
     const screen = h(
         "section",

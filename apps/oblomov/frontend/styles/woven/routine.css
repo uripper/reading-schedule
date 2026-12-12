@@ -1,0 +1,259 @@
+#rows .stretchLink {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: -4px 0 0 36px;
+    max-width: calc(100% - 36px);
+    color: #ffca91;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    padding: 0 5px 0 0;
+    line-height: 1.25;
+}
+#rows .stretchLink:hover {
+    background: #372a3a;
+}
+.stretchLink strong {
+    font-size: 22px;
+    font-weight: 400;
+}
+#rows .group {
+    border-top: 1px solid #76637e;
+    margin: 0 0 16px;
+}
+#rows .groupHead {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #1c192b;
+}
+#rows .fold {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    text-align: left;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    color: #f8e4cd;
+    padding: 6px 10px;
+}
+#rows .fold span {
+    font: normal 15px system-ui;
+    color: #c9bed2;
+}
+#rows .groupHead button {
+    border: 0;
+    background: none;
+}
+#rows .groupHead button:hover {
+    background: #392e44;
+}
+#rows .turn {
+    width: 44px;
+    font-size: 23px;
+    padding: 0;
+}
+#rows .range {
+    font-size: 14px;
+    color: #d9ccdf;
+}
+@media (max-width: 930px) {
+    .layout {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+    .layout > * {
+        width: 100%;
+    }
+    #directory {
+        order: -1;
+    }
+    #backList {
+        display: block;
+    }
+    #rows .fold {
+        gap: 5px;
+        padding: 4px;
+        font-size: 16px;
+    }
+    #rows .groupHead {
+        gap: 0;
+    }
+    #rows .range {
+        font-size: 12px;
+    }
+    #rows .tick {
+        width: 44px;
+    }
+    #rows .row {
+        gap: 0;
+    }
+    #rows .name {
+        gap: 6px;
+    }
+    #rows .stretchLink {
+        margin-left: 32px;
+    }
+}
+#routine .layout {
+    display: block;
+}
+#routine aside {
+    display: grid;
+    position: static;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 5%;
+    margin: 0 0 18px;
+    align-items: center;
+    padding: 16px 24px;
+    border-top: 1px solid #62495f;
+}
+.lead,
+.weaving {
+    min-width: 0;
+}
+.weaving {
+    text-align: center;
+}
+.weaving details {
+    text-align: left;
+    margin: 4px 0;
+    padding: 0;
+}
+#focus h1 {
+    font-size: clamp(30px, 3vw, 48px);
+    margin: 4px 0;
+    overflow-wrap: anywhere;
+}
+#focus p {
+    margin: 5px 0 10px;
+}
+#status:empty {
+    display: none;
+}
+#tools {
+    margin-bottom: 12px;
+}
+#tools #tinyLabel {
+    order: 3;
+    margin-left: 15px;
+}
+#rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+#rows .group:only-child {
+    grid-column: 1/-1;
+}
+#rows .editRow {
+    border: 0;
+    padding: 0 10px;
+}
+#rows .editRow:hover {
+    text-decoration: underline;
+}
+#rows .record {
+    display: flex;
+    gap: 6px 12px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin: 0 4px 6px 36px;
+    color: #f5d6b3;
+}
+.record span {
+    overflow-wrap: anywhere;
+    flex: 1 1 130px;
+}
+.record em,
+#stretchPrompt em {
+    font-style: normal;
+    display: block;
+    color: #c6b8d0;
+    font-size: 14px;
+}
+#rows .logged,
+#rows .logged em {
+    color: #9cdbc8;
+}
+#rows .body {
+    margin-right: -50px;
+}
+#rows .body .name {
+    width: calc(100% - 50px);
+}
+#rows .editRow {
+    width: 50px;
+    position: relative;
+}
+#rows .record button {
+    font-size: 15px;
+    width: 110px;
+    padding: 6px;
+}
+#rows .logged button {
+    color: #a4e4d1;
+    background: none;
+    border-color: #55746d;
+}
+#stretchPrompt {
+    margin-bottom: 4px;
+}
+#stretchPrompt > span {
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+@media (max-width: 930px) {
+    #routine aside {
+        display: block;
+        padding: 10px 14px;
+    }
+    #routine #backList {
+        display: block;
+    }
+    #rows {
+        display: block;
+    }
+    #ribbon {
+        max-height: 72px;
+        object-fit: contain;
+    }
+    .weaving {
+        margin-top: 10px;
+    }
+    .weaving details {
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 8px;
+    }
+    .weaving details[open] {
+        display: block;
+    }
+    #tools #tinyLabel {
+        margin: 0;
+    }
+    #tools #search {
+        flex-basis: 52%;
+    }
+    #rows .record {
+        margin-left: 0;
+    }
+    #rows .body {
+        margin-right: -46px;
+    }
+    #rows .editRow {
+        width: 46px;
+        padding: 0;
+    }
+    #rows .record button {
+        width: auto;
+    }
+    #rows .habitHead {
+        gap: 3px;
+    }
+}

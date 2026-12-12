@@ -1,0 +1,233 @@
+#plans {
+    margin: 24px 0;
+}
+#plans h1 {
+    margin: 16px 0 24px;
+    overflow-wrap: anywhere;
+}
+#plans h2,
+#pop h2 {
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+}
+#stages {
+    margin-bottom: 20px;
+}
+.planbody {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 4%;
+    align-items: start;
+}
+.planbody > * {
+    min-width: 0;
+}
+#linked,
+.pick {
+    background: #1c192b;
+    padding: 20px;
+}
+#linked .row {
+    border-top: 1px solid #584658;
+    border-bottom: 0;
+    padding: 15px 0;
+}
+.word {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.quadrants {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 18px;
+}
+.quad {
+    background: #1b192a;
+    border: 1px solid #514563;
+    padding: 14px;
+    min-height: 135px;
+    min-width: 0;
+}
+.golden {
+    background: #2a2028;
+    border-color: #efb876;
+}
+.qtitle {
+    color: #f0c9a0;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+.quad button,
+#found button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 5px 0;
+    overflow-wrap: anywhere;
+}
+#found {
+    max-height: 45vh;
+    overflow: auto;
+}
+#plans .line,
+#pop .line {
+    margin-top: 10px;
+}
+.tail,
+.pick {
+    margin-top: 16px;
+}
+#plans h3 {
+    margin: 6px 0 10px;
+    overflow-wrap: anywhere;
+}
+textarea {
+    width: 100%;
+    font: inherit;
+    padding: 10px;
+    background: #1b1829;
+    color: inherit;
+    border: 1px solid #85728b;
+    resize: vertical;
+}
+textarea:focus-visible {
+    outline: 3px solid #96dfdf;
+}
+.rate {
+    padding: 14px 0;
+}
+#pop select {
+    width: auto;
+    flex: 1;
+}
+#choosePlan {
+    max-width: min(100%, 540px);
+}
+#work,
+#linked,
+#focus,
+dialog,
+#traced {
+    overflow-wrap: anywhere;
+}
+#focus .quiet {
+    text-align: left;
+    padding-left: 0;
+}
+#pf {
+    min-width: 0;
+    max-width: 100%;
+}
+#plans .between {
+    gap: 10px;
+}
+#pop button {
+    overflow-wrap: anywhere;
+}
+#plans select {
+    min-width: 0;
+}
+@media (max-width: 960px) {
+    .planbody {
+        display: block;
+    }
+    #linked {
+        margin: 20px 0;
+    }
+    #stages {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+    }
+    #plans #stages button {
+        font-size: 16px;
+        padding: 7px 4px;
+    }
+    .rate {
+        flex-wrap: wrap;
+    }
+    .rate .word {
+        flex-basis: 100%;
+    }
+    .quad {
+        padding: 7px;
+    }
+    .quad button {
+        font-size: 16px;
+        padding: 7px;
+    }
+    .quadrants {
+        gap: 4px;
+    }
+    #plans select {
+        max-width: 100%;
+    }
+    #plans .row {
+        flex-wrap: wrap;
+    }
+}
+@media (max-width: 520px) {
+    header nav {
+        order: 3;
+        width: 100%;
+    }
+    header nav button {
+        flex: 1;
+    }
+    #scale {
+        width: auto;
+        max-width: 52%;
+    }
+    #stages button {
+        min-height: 48px;
+    }
+    .qtitle {
+        font-size: 15px;
+    }
+}
+.reviewGrid {
+    display: grid;
+    grid-template-columns: 1fr 1.18fr;
+    gap: 4%;
+    align-items: start;
+    margin: 24px 0;
+}
+.reviewGrid > * {
+    min-width: 0;
+}
+.reviewGrid h2 {
+    margin: 12px 0;
+}
+#reviewCard {
+    background: #1c192b;
+    padding: 22px;
+    overflow-wrap: anywhere;
+}
+.choices button,
+#reviewList button {
+    display: block;
+    text-align: left;
+    width: 100%;
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+.reviewDates {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 12px 0 22px;
+}
+.reviewDates span {
+    background: #30253b;
+    padding: 9px;
+    text-align: center;
+    flex: 1;
+    min-width: 90px;
+}
+#reviewSearch,
+#reviewScope {
+    flex: 1;
+    min-width: 140px;
+}
