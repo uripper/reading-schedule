@@ -232,3 +232,22 @@
 #habitNav button:hover {
     background: var(--field);
 }
+.habitHead #habitNav {
+    align-items: center;
+    margin-inline-start: -10px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.habitHead #category {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+.lead:has(#habitNav:not([hidden])) {
+    justify-content: flex-start;
+}
+@media (max-width: 480px) {
+    .habitHead:has(#habitNav:not([hidden])) #category {
+        order: 1;
+        flex-basis: 100%;
+    }
+}

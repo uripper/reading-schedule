@@ -34,6 +34,10 @@ function border() {
     const item = document.getElementById("trace");
     return item && getComputedStyle(item).borderTopWidth;
 }
+function position() {
+    return document.querySelector(".habitHead #habitNav #habitPosition")
+        ?.textContent;
+}
 function cue() {
     return document.querySelector("#focus p")?.textContent;
 }
@@ -48,7 +52,9 @@ describe.skipIf(!CHROME)("Habit navigation", () => {
     it("cycles both ways through search results, including completed habits", async () => {
         await show("/today", DATA);
         await inPage(search);
+        expect(await inPage(position)).toBe("1 of 2");
         await click("#previous");
+        expect(await inPage(position)).toBe("2 of 2");
         expect(await inPage(selection)).toBe("Open notebook");
         await click("#mark");
         await click("#next");

@@ -96,4 +96,40 @@ describe.skipIf(!CHROME)("Daily counts", () => {
         await click("#firstHistory");
         expect(await inPage(textOf, "#dates")).toContain("2 chinups");
     });
+
+    it("keeps a long list open when adjusting the count", async () => {
+        const levels = Array.from({ length: 21 }, (_, i) => ({
+            target: i + 1,
+            label: "",
+        }));
+        await show("/today", {
+            ...example(18),
+            habits: [{ ...CHINS, levels }],
+        });
+        await click("#countStretches summary");
+        await click("#increaseCount");
+        expect(await inPage(textOf, "#countStretches[open] summary")).toContain(
+            "20 chinups",
+        );
+        await click("#countStretches li:last-child button");
+        expect(await inPage(total)).toBe("21");
+    });
+    it("shows the next stretch, keeps all targets accessible and respects Tiny only", async () => {
+        await show("/today", example(5));
+        expect(await inPage(textOf, "#countStretches summary")).toContain(
+            "Next stretch: 10 chinups",
+        );
+        await click("#countStretches summary");
+        expect(await inPage(textOf, "#countStretches")).toContain(
+            "✓ 4 chinups",
+        );
+        await click("#countStretches button");
+        expect(await inPage(total)).toBe("10");
+        expect(await inPage(textOf, "#countStretches summary")).toContain(
+            "All stretches reached",
+        );
+        await click("#tiny");
+        expect(await inPage(textOf, "#countStretches")).toBeUndefined();
+        expect(await inPage(total)).toBe("10");
+    });
 });

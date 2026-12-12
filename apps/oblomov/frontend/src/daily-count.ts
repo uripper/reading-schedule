@@ -112,3 +112,70 @@ function bindInput(
         }
     };
 }
+
+function targetText(level: Level, unit: string) {
+    if (level.check) {
+        return level.label || "Check off stretch";
+    }
+    const amount = [level.target, unit].filter(Boolean).join(" ");
+    return level.label && level.label !== amount
+        ? amount + " (" + level.label + ")"
+        : amount;
+}
+
+export function countStretches(
+    counter: Counter,
+    day: number,
+    save: (value: number) => void,
+) {
+    const value = counter.values[day] ?? 0;
+    const reached = countLevel(counter, value);
+    const next = counter.levels[Math.max(1, reached + 1)];
+    const summary = next
+        ? "Next stretch: " + targetText(next, counter.unit)
+        : "All stretches reached";
+    const list = h("ul");
+    for (const [index, level] of counter.levels.entries()) {
+        if (!index) {
+            continue;
+        }
+        const text = targetText(level, counter.unit);
+        const row = h("li", {}, index <= reached ? "✓ " + text : text);
+        if (!level.check && level.target > value) {
+            row.append(
+                button(
+                    "Set total to " + level.target,
+                    () => save(level.target),
+                    "quiet",
+                ),
+            );
+        }
+        list.append(row);
+    }
+    return stretchList(summary, list);
+}
+function stretchList(summary: string, list: HTMLUListElement) {
+    const panel = h(
+        "details",
+        { id: "countStretches" },
+        h("summary", {}, summary),
+        list,
+    );
+
+    panel.ontoggle = () => {
+        if (!panel.open) {
+            return;
+        }
+        const target =
+            list.querySelector("button")?.parentElement ??
+            list.lastElementChild;
+        if (target) {
+            list.scrollTop =
+                target.getBoundingClientRect().top -
+                list.getBoundingClientRect().top +
+                list.scrollTop -
+                list.clientHeight / 2;
+        }
+    };
+    return panel;
+}
