@@ -667,6 +667,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
         <script type="module">
             import {
                 countStretches,
+                countTargets,
+                countUnit,
                 countLevel,
                 countInput,
                 counterControl,
@@ -1476,11 +1478,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 return (
                     '<strong class="count-total">' +
                     fmt(value) +
-                    (h.counter.unit ? " " + esc(h.counter.unit) : "") +
+                    (h.counter.unit
+                        ? " " + esc(countUnit(h.counter.unit, value))
+                        : "") +
                     "</strong>"
                 );
             }
-            function logCount(h, d, value) {
+            function recordCount(h, d, value) {
                 const level = countLevel(h.counter, value);
                 if (d === T && value > 0) h.skip = false;
                 h.counter.values[d] = value;
@@ -1488,10 +1492,17 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 const stretch =
                     level > 0 ? h.levels[level - 1] || String(value) : null;
                 writeDay(h, d, level >= 0 ? [{ ...record, stretch }] : []);
+            }
+            function logCount(h, d, value) {
+                recordCount(h, d, value);
                 undo = null;
                 $("status").textContent = "";
                 $("notifyRow").textContent =
-                    h.raw + ", " + value + " " + h.counter.unit;
+                    h.raw +
+                    ", " +
+                    value +
+                    " " +
+                    countUnit(h.counter.unit, value);
                 render(false);
             }
             function displayCounter(h) {
@@ -3721,7 +3732,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                     '<label for=celebrate>How will you celebrate?</label><input id=celebrate maxlength=130 placeholder="Smile and say “I did it”">' +
                     scheduleForm(h) +
                     (!h || h.canCount || h.counter
-                        ? '<label class=check><input type=checkbox id=trackCount>Track a daily count</label><div id=countSettings hidden><label for=countUnit>Unit (optional)</label><input id=countUnit maxlength=40 placeholder="chinups"><p class=compact id=countTargets></p></div>'
+                        ? '<label class=check><input type=checkbox id=trackCount>Track a daily count</label><fieldset id=countSettings hidden disabled><div class=count-fields><div id=tinyField><label for=tinyTarget>Tiny target</label><input id=tinyTarget type=number inputmode=numeric required min=1 step=1 value=1></div><div><label for=countUnit>Unit (optional)</label><input id=countUnit maxlength=40 placeholder="pushups"></div></div><div id=targetField><label for=countTargets>Stretch targets (optional)</label><input id=countTargets placeholder="10, 15, 20"></div></fieldset>'
                         : "") +
                     "<details id=stretchFields " +
                     (reason === "levels" ? "open" : "") +
@@ -3788,14 +3799,19 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                     track.checked = !!h?.counter;
                     track.disabled = track.checked;
                     $("countUnit").value = h?.counter?.unit ?? "";
-                    const targets = h?.counter?.levels
-                        .filter((l) => !l.check)
-                        .map((l) => l.target);
-                    $("countTargets").textContent = targets?.length
-                        ? "Targets: " + targets.join(", ")
-                        : "The first one completes the habit. You can keep adding more.";
+                    const targets = h?.counter?.levels ?? [];
+                    $("tinyField").hidden = $("tinyTarget").disabled =
+                        !!targets[0]?.check;
+                    $("tinyTarget").value = targets[0]?.target ?? 1;
+                    $("targetField").hidden = targets.some((l) => l.check);
+                    $("countTargets").value = targets
+                        .slice(1)
+                        .map((l) => l.target)
+                        .join(", ");
                     track.onchange = () => {
-                        $("countSettings").hidden = !track.checked;
+                        $("countSettings").hidden = $(
+                            "countSettings",
+                        ).disabled = !track.checked;
                         $("stretchFields").hidden = track.checked;
                     };
                     track.onchange();
@@ -3851,11 +3867,28 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                             "Add both a cue and a tiny action.";
                         return;
                     }
+                    const counting = $("trackCount")?.checked;
+                    const numericLevels = counting
+                        ? countTargets(
+                              h?.counter?.levels ?? [],
+                              $("tinyTarget").valueAsNumber,
+                              $("countTargets").value,
+                          )
+                        : null;
+                    if (counting && !numericLevels) {
+                        $("formError").textContent = $("targetField").hidden
+                            ? "Choose a tiny target below your first stretch."
+                            : "Enter whole numbers in increasing order, starting above your tiny target.";
+                        $("targetField").hidden
+                            ? $("tinyTarget").focus()
+                            : $("countTargets").focus();
+                        return;
+                    }
                     let raw = t[0].toUpperCase() + t.slice(1),
                         cat = $("kind").value,
                         time = $("part").value,
-                        levels = $("trackCount")?.checked
-                            ? (h?.levels ?? [])
+                        levels = numericLevels
+                            ? numericLevels.slice(1).map((l) => l.label)
                             : lines();
                     if (
                         !$("trackCount")?.checked &&
@@ -3952,14 +3985,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                     }
                     if (chosen && $("linkAnchor").checked && canJoin(h, chosen))
                         joinHabits(h, chosen);
-                    if ($("trackCount")?.checked) {
-                        h.counter ??= {
-                            values: Object.fromEntries(
-                                h.dates.map((d) => [d, 1]),
-                            ),
-                            levels: [{ target: 1, label: raw }],
+                    if (numericLevels) {
+                        h.counter = {
+                            values:
+                                h.counter?.values ??
+                                Object.fromEntries(h.dates.map((d) => [d, 1])),
+                            levels: numericLevels,
+                            unit: $("countUnit").value.trim(),
                         };
-                        h.counter.unit = $("countUnit").value.trim();
                     }
                     h.schedule = schedule;
                     if (fresh) {
@@ -3967,7 +4000,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                         h.entries = {};
                         h.created = T;
                     }
-                    if (h.done) {
+                    if (numericLevels && h.counter.values[T] > 0) {
+                        recordCount(h, T, h.counter.values[T]);
+                    } else if (h.done) {
                         let a = entries(h, T);
                         h.level = h.counter
                             ? Math.max(
@@ -4742,8 +4777,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                         iso(T) +
                         " value=" +
                         iso(d) +
-                        "><label for=historyCount>Daily total " +
-                        esc(h.counter.unit) +
+                        "><label for=historyCount>Daily total" +
+                        (h.counter.unit
+                            ? " (" + esc(countUnit(h.counter.unit, 0)) + ")"
+                            : "") +
                         "</label><button class=primary>Save total</button></form>",
                     "Daily log",
                 );

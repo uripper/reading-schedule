@@ -89,3 +89,31 @@
     min-height: 36px;
     overflow-wrap: anywhere;
 }
+#countSettings {
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+    border: 0;
+}
+.count-fields {
+    display: flex;
+    gap: 12px;
+}
+.count-fields > div {
+    flex: 1;
+    min-width: 0;
+}
+.count-fields #tinyField {
+    flex: 0 0 38%;
+}
+@media (max-width: 350px) {
+    #dailyCount {
+        min-width: 56px;
+        width: 56px;
+        font-size: 20px;
+    }
+    .daily-counter,
+    .count-controls {
+        gap: 3px;
+    }
+}

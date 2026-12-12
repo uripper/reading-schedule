@@ -3,6 +3,24 @@ import { levelReached } from "@oblomov/domain/progress";
 import type { Habit, HabitLog, Level, Entry } from "@oblomov/domain/types";
 import { button, h } from "./dom.ts";
 
+// Only inflect known units. Abbreviations and custom labels stay as entered.
+const regularUnits = new Set(
+    (
+        "thing item time rep repetition set chinup chin-up pullup pull-up pushup push-up situp sit-up squat step lap mile kilometer metre meter minute second hour day week month " +
+        "cup bottle coffee page book chapter word sentence paragraph lesson problem question card flashcard exercise session round breath task point song run walk"
+    ).split(" "),
+);
+export function countUnit(unit: string, value: number) {
+    return unit.replace(/[a-z-]+$/iu, (word) => {
+        const singular = word.replace(/s$/iu, "");
+        if (!regularUnits.has(singular.toLowerCase())) {
+            return word;
+        }
+        const suffix = word === word.toUpperCase() ? "S" : "s";
+        return value === 1 ? singular : singular + suffix;
+    });
+}
+
 export interface Counter {
     unit: string;
     levels: Level[];
@@ -79,14 +97,22 @@ export function counterControl(
         control.onmousedown = (event) => event.preventDefault();
         return control;
     }
+    const unit = countSuffix(counter, input, value);
     bindInput(input, value, save);
     return h(
         "div",
         { class: "daily-counter" },
         h("label", { for: input.id }, "Today"),
         h("div", { class: "count-controls" }, step(-1), input, step(1)),
-        h("span", {}, counter.unit),
+        unit,
     );
+}
+function countSuffix(counter: Counter, input: HTMLInputElement, value: number) {
+    const unit = h("span", {}, progressText(counter, value));
+    input.oninput = () => {
+        unit.textContent = progressText(counter, input.valueAsNumber);
+    };
+    return unit;
 }
 function bindInput(
     input: HTMLInputElement,
@@ -96,6 +122,7 @@ function bindInput(
     input.onchange = () => {
         if (!input.checkValidity()) {
             input.value = String(value);
+            input.dispatchEvent(new Event("input"));
             return;
         }
         if (input.valueAsNumber !== value) {
@@ -108,6 +135,7 @@ function bindInput(
         }
         if (event.key === "Escape") {
             input.value = String(value);
+            input.dispatchEvent(new Event("input"));
             input.blur();
         }
     };
@@ -117,8 +145,12 @@ function targetText(level: Level, unit: string) {
     if (level.check) {
         return level.label || "Check off stretch";
     }
-    const amount = [level.target, unit].filter(Boolean).join(" ");
-    return level.label && level.label !== amount
+    const amount = [level.target, countUnit(unit, level.target)]
+        .filter(Boolean)
+        .join(" ");
+    return level.label &&
+        level.label !== amount &&
+        level.label !== [level.target, unit].join(" ")
         ? amount + " (" + level.label + ")"
         : amount;
 }
@@ -178,4 +210,59 @@ function stretchList(summary: string, list: HTMLUListElement) {
         }
     };
     return panel;
+}
+
+function progressText(counter: Counter, value: number) {
+    const tiny = counter.levels[0];
+    if (tiny && !tiny.check && tiny.target > 1 && value < tiny.target) {
+        return (
+            "of " +
+            tiny.target +
+            " " +
+            countUnit(counter.unit, tiny.target)
+        ).trim();
+    }
+    return countUnit(counter.unit, value);
+}
+
+export function countTargets(
+    existing: Level[],
+    tiny: number,
+    stretchText: string,
+): Level[] | null {
+    const first = existing[0] ?? { label: "", target: 1 };
+    if (first.check) {
+        return existing;
+    }
+    if (!Number.isSafeInteger(tiny) || tiny < 1) {
+        return null;
+    }
+    const floor = { ...first, target: tiny };
+    const rest = existing.slice(1);
+    if (rest.some((level) => level.check)) {
+        return rest.some((level) => !level.check && level.target <= tiny)
+            ? null
+            : [floor, ...rest];
+    }
+    return measuredTargets(floor, rest, stretchText);
+}
+
+function measuredTargets(first: Level, rest: Level[], stretchText: string) {
+    const levels = [first];
+    const targets = stretchText.trim()
+        ? stretchText
+              .trim()
+              .split(/[,\s]+/u)
+              .map(Number)
+        : [];
+    const byTarget = new Map(rest.map((level) => [level.target, level]));
+    let last = first.target;
+    for (const target of targets) {
+        if (!Number.isSafeInteger(target) || target <= last) {
+            return null;
+        }
+        levels.push(byTarget.get(target) ?? { target, label: "" });
+        last = target;
+    }
+    return levels;
 }

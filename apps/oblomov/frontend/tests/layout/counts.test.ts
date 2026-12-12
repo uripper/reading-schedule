@@ -36,8 +36,64 @@ function example(value: number) {
         log: { h1: { [today()]: { value } } },
     };
 }
+function setTargets() {
+    const target = document.querySelector<HTMLInputElement>("#tinyTarget");
+    const stretches = document.querySelector<HTMLInputElement>("#countTargets");
+    if (target) {
+        target.value = "5";
+    }
+    if (stretches) {
+        stretches.value = "10, 15";
+    }
+}
 describe.skipIf(!CHROME)("Daily counts", () => {
     startRealApp();
+    it("requires five for completion after a target edit and keeps prior days", async () => {
+        const yesterday = shift(today(), -1);
+        await show("/today", {
+            ...example(3),
+            habits: [{ ...CHINS, unit: "pushups", startDate: yesterday }],
+            log: { h1: { [yesterday]: { value: 1 }, [today()]: { value: 3 } } },
+        });
+        await click("#actionsBtn");
+        await click("#editHabit");
+        await inPage(setTargets);
+        await click("#tinyForm button.primary");
+        expect(await inPage(textOf, "#stats")).toBe("0 / 1");
+        expect(await inPage(textOf, ".daily-counter")).toContain(
+            "of 5 pushups",
+        );
+        const state = await inPage(saved);
+        expect(state.habits[0].past[0].levels[0].target).toBe(1);
+        expect(state.log.h1[yesterday].value).toBe(1);
+        await show("/today", state);
+        expect(await inPage(total)).toBe("3");
+        await click("#increaseCount");
+        expect(await inPage(textOf, "#stats")).toBe("0 / 1");
+        await click("#increaseCount");
+        expect(await inPage(textOf, "#stats")).toBe("1 / 1");
+        expect(await inPage(textOf, "#countStretches summary")).toContain(
+            "10 pushups",
+        );
+    });
+    it("uses the target and the daily total independently for unit wording", async () => {
+        const levels = [1, 3].map((target) => ({ target, label: "" }));
+        await show("/today", {
+            ...example(0),
+            habits: [{ ...CHINS, unit: "thing", levels }],
+        });
+        expect(await inPage(textOf, ".daily-counter span")).toBe("things");
+        await click("#increaseCount");
+        expect(await inPage(textOf, ".daily-counter span")).toBe("thing");
+        expect(await inPage(textOf, "#countStretches summary")).toBe(
+            "Next stretch: 3 things",
+        );
+        await inPage(enter, "3");
+        expect(await inPage(textOf, "#rows")).toContain("3 things");
+        await click("#hnav");
+        expect(await inPage(textOf, "#dates")).toContain("3 things");
+        expect((await inPage(saved)).habits[0].unit).toBe("thing");
+    });
     it("shows an existing count, adds one, and restores it in History", async () => {
         await show("/today", example(4));
         expect(await inPage(total)).toBe("4");
