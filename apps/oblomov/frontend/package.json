@@ -7,11 +7,13 @@
         "@tauri-apps/plugin-haptics": "^2.4.2",
         "@tauri-apps/plugin-notification": "^2.8.1",
         "@tauri-apps/plugin-opener": "2.7.3",
-        "canvas-confetti": "^1.9.4"
+        "canvas-confetti": "^1.9.4",
+        "pluralize": "8.0.0"
     },
     "devDependencies": {
         "@dedalus/browser-testing": "workspace:*",
         "@types/canvas-confetti": "^1.9.0",
+        "@types/pluralize": "0.0.33",
         "happy-dom": "^21.0.4",
         "typescript": "^5.9.3",
         "vite-plus": "catalog:"

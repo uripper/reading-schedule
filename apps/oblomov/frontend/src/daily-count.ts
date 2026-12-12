@@ -1,25 +1,8 @@
 /** Numeric progress is a daily total, independent of the number of check-ins. */
 import { levelReached } from "@oblomov/domain/progress";
 import type { Habit, HabitLog, Level, Entry } from "@oblomov/domain/types";
+import { countUnit } from "./count-unit.ts";
 import { button, h } from "./dom.ts";
-
-// Only inflect known units. Abbreviations and custom labels stay as entered.
-const regularUnits = new Set(
-    (
-        "thing item time rep repetition set chinup chin-up pullup pull-up pushup push-up situp sit-up squat step lap mile kilometer metre meter minute second hour day week month " +
-        "cup bottle coffee page book chapter word sentence paragraph lesson problem question card flashcard exercise session round breath task point song run walk"
-    ).split(" "),
-);
-export function countUnit(unit: string, value: number) {
-    return unit.replace(/[a-z-]+$/iu, (word) => {
-        const singular = word.replace(/s$/iu, "");
-        if (!regularUnits.has(singular.toLowerCase())) {
-            return word;
-        }
-        const suffix = word === word.toUpperCase() ? "S" : "s";
-        return value === 1 ? singular : singular + suffix;
-    });
-}
 
 export interface Counter {
     unit: string;
