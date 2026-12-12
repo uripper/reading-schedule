@@ -27,6 +27,15 @@ export interface AppSetup {
     accountFactory?: (store: Store, storage: Storage) => AccountService;
 }
 const tabs = ["Today", "Chains", "Stats", "Plan", "Account"] as const;
+const icons = {
+    Today: "today",
+    Chains: "link",
+    Stats: "stats",
+    Plan: "flag",
+    Account: "settings",
+};
+const glyph = (name: string) =>
+    h("span", { class: "icon icon-" + name, "aria-hidden": "true" });
 const APP_NAME = "Oblomov";
 /** How often running timers redraw and the day is checked for midnight. */
 const TICK_MS = 1000;
@@ -52,9 +61,13 @@ function nav(ctx: Context, active: string, className: string): HTMLElement {
                     class: active === id ? "tab-link is-active" : "tab-link",
                     onclick: (event: Event) => {
                         event.preventDefault();
+                        document
+                            .querySelector<HTMLElement>("#mobileNav")
+                            ?.hidePopover?.();
                         ctx.go(`/${id}`);
                     },
                 },
+                glyph(icons[tab]),
                 tab,
             );
             if (active === id) {
@@ -110,6 +123,8 @@ export function mountApp(setup: AppSetup): void {
             return shownDay;
         },
         newId: setup.newId,
+        focusedHabit: null,
+        tinyDay: null,
         selectedBehaviorId: null,
         groupCompletion: new Map(),
         peekGroups: new Set(),
@@ -166,9 +181,20 @@ export function mountApp(setup: AppSetup): void {
             h(
                 "div",
                 { class: "brand" },
+                glyph("bed"),
                 h("p", { class: "brand-name" }, APP_NAME),
             ),
             nav(ctx, tab, "tabs tab-strip"),
+            h(
+                "button",
+                {
+                    class: "btn btn-quiet menu-trigger",
+                    type: "button",
+                    popovertarget: "mobileNav",
+                },
+                tabs.find((name) => name.toLowerCase() === tab),
+                glyph("menu"),
+            ),
         );
         mobile.replaceChildren(nav(ctx, tab, "mobile-tabs"));
         const focused = setup.root.activeElement?.getAttribute("data-key");
@@ -188,6 +214,7 @@ export function mountApp(setup: AppSetup): void {
         const now = setup.today();
         if (now !== shownDay) {
             shownDay = now;
+            ctx.focusedHabit = null;
             render();
             return;
         }

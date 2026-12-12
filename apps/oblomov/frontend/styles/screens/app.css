@@ -276,31 +276,9 @@ progress {
     width: auto;
 }
 
-.mobile-tabs {
-    display: contents;
-}
-
-.mobile-tabs > .tab-link {
-    display: grid;
-    align-items: center;
-    min-height: var(--app-size-nav);
-    text-align: center;
-}
-
 .app-header .tabs {
     align-items: center;
     border-bottom: 0;
-}
-
-.app-header .tab-link {
-    display: grid;
-    align-items: center;
-}
-
-@media (width <= 920px) {
-    .app-header {
-        display: none;
-    }
 }
 
 @media (width <= 480px) {

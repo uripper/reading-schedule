@@ -132,7 +132,9 @@ function draftHabit(ctx: Context, name: string): Habit {
         id: ctx.newId(),
         name: name || "New habit",
         tinyVersion: name,
-        anchor: "",
+        anchor:
+            new URLSearchParams(location.hash.split("?")[1]).get("anchor") ??
+            "",
         startDate: ctx.day,
     });
     return {

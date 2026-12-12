@@ -8,6 +8,7 @@ import type { Chain, Habit, Step } from "@oblomov/domain/types";
 import type { Context } from "../context.ts";
 import { button, h, heading } from "../dom.ts";
 import { dayLabel } from "../ui/day-label.ts";
+import { routine } from "./routine.ts";
 import { card } from "./today-card.ts";
 import { summary, timers } from "./today-top.ts";
 
@@ -217,7 +218,7 @@ function planGroups(ctx: Context): HTMLElement[] {
     return byPlan(active, state.aspirations).map((item) =>
         habitGroup(ctx, {
             id: item.plan?.id ?? "none",
-            title: item.plan?.text ?? "No plan",
+            title: item.plan?.text ?? "Habits",
             habits: item.habits,
         }),
     );
@@ -270,6 +271,7 @@ export function todayScreen(ctx: Context): HTMLElement {
         heading("Today"),
         ...summary(ctx),
         ...timers(ctx),
+        routine(ctx),
         ...state.chains.map((item) => chain(ctx, item)),
         ...planGroups(ctx),
     );
@@ -277,17 +279,14 @@ export function todayScreen(ctx: Context): HTMLElement {
     if (later) {
         section.append(later);
     }
-    if (!state.habits.length) {
+    if (state.habits.length) {
         section.append(
-            h(
-                "p",
-                { class: "empty" },
-                "No habits yet. For example: After I brush my teeth, I will floss one tooth.",
+            button(
+                "Add a habit",
+                () => ctx.go("/habit/edit"),
+                "btn btn-primary",
             ),
         );
     }
-    section.append(
-        button("Add a habit", () => ctx.go("/habit/edit"), "btn btn-primary"),
-    );
     return section;
 }

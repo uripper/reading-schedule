@@ -44,7 +44,27 @@ export function card(ctx: Context, habit: Habit): HTMLElement {
         details.append(h("p", { class: "habit-recipe" }, sentence));
     }
     details.append(badges(ctx, habit));
-    const actions = control({ ctx, habit, day: ctx.day });
-    card.append(details, h("div", { class: "habit-card-actions" }, actions));
+    const actions =
+        ctx.tinyDay === ctx.day && isDone && habit.levels.length > 1
+            ? button("View habit", () => ctx.go("/habit/" + habit.id))
+            : control({ ctx, habit, day: ctx.day });
+    const focus = button(
+        "Focus",
+        () => {
+            ctx.focusedHabit = habit.id;
+            ctx.refresh();
+            const panel =
+                document.querySelector<HTMLElement>(".routine-focus h2");
+            panel?.focus();
+            panel?.scrollIntoView?.({ block: "center" });
+        },
+        "btn btn-quiet",
+    );
+    focus.setAttribute("aria-label", "Focus " + habit.name);
+    card.append(
+        details,
+        focus,
+        h("div", { class: "habit-card-actions" }, actions),
+    );
     return card;
 }

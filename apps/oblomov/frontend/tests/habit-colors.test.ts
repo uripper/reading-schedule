@@ -1,4 +1,4 @@
-/** UI designer: a finished habit's color must stand out from the app's own teal. */
+/** UI designer: a finished habit's color must stand out from the app's own plum. */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vite-plus/test";
@@ -29,7 +29,7 @@ function hue(hex: string): number {
 }
 
 const appHue = hue(
-    /--color-teal-600:\s*(#[0-9a-f]{6})/iu.exec(
+    /--color-plum-600:\s*(#[0-9a-f]{6})/iu.exec(
         readFileSync(
             path.join(import.meta.dirname, "..", "styles/palette.css"),
             "utf8",

@@ -1,18 +1,14 @@
-/*
- * Color palette: one teal hue around #246b61, plus coral for danger so a
- * delete never looks like any other action. Only tokens/dtcg.tokens.json reads
- * these names; stylesheets use the --app-* roles it defines.
- */
+/* Oblomov surfaces, actions and destructive controls. */
 :root {
-    --color-teal-950: #04100f;
-    --color-teal-900: #0a2420;
-    --color-teal-800: #133832;
-    --color-teal-700: #185a51;
-    --color-teal-600: #246b61;
-    --color-teal-500: #6ab9ae;
-    --color-teal-200: #bddbd7;
-    --color-teal-50: #f1f9f8;
-    --color-teal-bright: #5ae2cf;
-    --color-teal-brighter: #8beee0;
+    --color-plum-950: #100f20;
+    --color-plum-900: #1d172a;
+    --color-plum-800: #31263e;
+    --color-plum-700: #40324e;
+    --color-plum-600: #513e62;
+    --color-plum-500: #a28fac;
+    --color-plum-200: #d1c4d9;
+    --color-plum-50: #f7f2fa;
+    --color-apricot-bright: #ffba88;
+    --color-apricot-brighter: #ffdaa9;
     --color-coral: #ffa79c;
 }

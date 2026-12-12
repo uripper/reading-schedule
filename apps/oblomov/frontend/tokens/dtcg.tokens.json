@@ -18,17 +18,17 @@
     },
     "background": {
         "$type": "color",
-        "$value": "var(--color-teal-900)"
+        "$value": "var(--color-plum-900)"
     },
     "surface": {
         "$description": "Three depths: the page, an item on it (surface), and a control in the item (raised).",
         "$root": {
             "$type": "color",
-            "$value": "var(--color-teal-800)"
+            "$value": "var(--color-plum-800)"
         },
         "hover": {
             "$type": "color",
-            "$value": "var(--color-teal-700)"
+            "$value": "var(--color-plum-700)"
         },
         "selected": {
             "$type": "color",
@@ -38,39 +38,39 @@
     "raised": {
         "$root": {
             "$type": "color",
-            "$value": "var(--color-teal-700)"
+            "$value": "var(--color-plum-700)"
         },
         "hover": {
             "$type": "color",
-            "$value": "var(--color-teal-600)"
+            "$value": "var(--color-plum-600)"
         }
     },
     "scrim": {
         "$type": "color",
-        "$value": "color-mix(in srgb, var(--color-teal-950) 72%, transparent)"
+        "$value": "color-mix(in srgb, var(--color-plum-950) 72%, transparent)"
     },
     "text": {
         "$root": {
             "$type": "color",
-            "$value": "var(--color-teal-50)"
+            "$value": "var(--color-plum-50)"
         },
         "muted": {
             "$type": "color",
-            "$value": "var(--color-teal-200)"
+            "$value": "var(--color-plum-200)"
         }
     },
     "accent": {
         "$root": {
             "$type": "color",
-            "$value": "var(--color-teal-bright)"
+            "$value": "var(--color-apricot-bright)"
         },
         "hover": {
             "$type": "color",
-            "$value": "var(--color-teal-brighter)"
+            "$value": "var(--color-apricot-brighter)"
         },
         "ink": {
             "$type": "color",
-            "$value": "var(--color-teal-900)"
+            "$value": "var(--color-plum-900)"
         },
         "wash": {
             "$type": "color",
@@ -88,12 +88,12 @@
     },
     "divider": {
         "$type": "color",
-        "$value": "var(--color-teal-500)"
+        "$value": "var(--color-plum-500)"
     },
     "field": {
         "border": {
             "$type": "color",
-            "$value": "var(--color-teal-500)"
+            "$value": "var(--color-plum-500)"
         }
     },
     "focus": {
@@ -124,11 +124,11 @@
     "shadow": {
         "cover": {
             "$type": "shadow",
-            "$value": "0 0.75rem 1.75rem color-mix(in srgb, var(--color-teal-950) 46%, transparent)"
+            "$value": "0 0.75rem 1.75rem color-mix(in srgb, var(--color-plum-950) 46%, transparent)"
         },
         "float": {
             "$type": "shadow",
-            "$value": "0 1rem 2.5rem color-mix(in srgb, var(--color-teal-950) 55%, transparent)"
+            "$value": "0 1rem 2.5rem color-mix(in srgb, var(--color-plum-950) 55%, transparent)"
         }
     },
     "font": {

@@ -50,35 +50,37 @@ function expectContrast(text: string, fill: number[], minimum: number): void {
 }
 
 describe("palette", () => {
-    it("stays one hue apart from danger", () => {
+    it("uses plum surfaces, apricot actions and coral danger", () => {
         const NAMES = [...PALETTE.matchAll(/--color-([\w-]+):/gu)].map(
             (m) => m[1],
         );
-        expect(NAMES.filter((name) => !name?.startsWith("teal-"))).toEqual([
+        expect(NAMES.filter((name) => !name?.startsWith("plum-"))).toEqual([
+            "apricot-bright",
+            "apricot-brighter",
             "coral",
         ]);
     });
 
     it("text reads on the page and on an item", () => {
         for (const FILL of [tokenColor("background"), tokenColor("surface")]) {
-            expectContrast("teal-50", FILL, ENHANCED);
-            expectContrast("teal-200", FILL, TEXT);
+            expectContrast("plum-50", FILL, ENHANCED);
+            expectContrast("plum-200", FILL, TEXT);
             expectContrast("coral", FILL, TEXT);
-            expectContrast("teal-500", FILL, EDGE);
+            expectContrast("plum-500", FILL, EDGE);
         }
     });
 
     it("text and edges read on a raised control", () => {
         const FILL = tokenColor("raised");
-        expectContrast("teal-50", FILL, ENHANCED);
-        expectContrast("teal-200", FILL, TEXT);
-        expectContrast("teal-500", FILL, EDGE);
+        expectContrast("plum-50", FILL, ENHANCED);
+        expectContrast("plum-200", FILL, TEXT);
+        expectContrast("plum-500", FILL, EDGE);
     });
 
     it("action labels read on every button fill", () => {
-        expectContrast("teal-900", color("teal-bright"), ACTION);
-        expectContrast("teal-900", color("teal-brighter"), ACTION);
-        expectContrast("teal-900", color("teal-200"), ENHANCED);
-        expectContrast("teal-900", color("teal-brighter"), ENHANCED);
+        expectContrast("plum-900", color("apricot-bright"), ACTION);
+        expectContrast("plum-900", color("apricot-brighter"), ACTION);
+        expectContrast("plum-900", color("plum-200"), ENHANCED);
+        expectContrast("plum-900", color("apricot-brighter"), ENHANCED);
     });
 });

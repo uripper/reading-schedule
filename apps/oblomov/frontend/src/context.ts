@@ -9,6 +9,8 @@ export interface Context {
     /** Today, kept current: it moves on at midnight while the app is open. */
     readonly day: DateKey;
     readonly newId: () => string;
+    focusedHabit: string | null;
+    tinyDay: DateKey | null;
     selectedBehaviorId: string | null;
     readonly groupCompletion: Map<string, boolean>;
     readonly peekGroups: Set<string>;

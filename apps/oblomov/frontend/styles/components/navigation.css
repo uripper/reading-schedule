@@ -1,0 +1,76 @@
+/*!
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
+.icon-bed {
+    --icon: url("../../icons/bed-double.svg");
+    --icon-size: var(--app-font-size-brand);
+    color: var(--app-accent);
+}
+.icon-link {
+    --icon: url("../../icons/link.svg");
+}
+.icon-menu {
+    --icon: url("../../icons/menu.svg");
+}
+.app-header .tab-link,
+.mobile-tabs .tab-link {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-2);
+}
+.tab-link.is-active {
+    color: var(--app-accent);
+}
+.app-header .menu-trigger,
+.mobile-nav[popover] {
+    display: none;
+}
+@media (width <= 920px) {
+    .app-header .tabs {
+        display: none;
+    }
+    .app-header {
+        justify-content: space-between;
+        gap: var(--app-space-1);
+        min-height: calc(var(--app-size-nav) + env(safe-area-inset-top));
+    }
+    .app-header .menu-trigger {
+        display: flex;
+        gap: var(--app-space-2);
+    }
+    .mobile-nav:popover-open {
+        display: block;
+        position: fixed;
+        inset: calc(var(--app-size-nav) + env(safe-area-inset-top))
+            var(--app-space-2) auto auto;
+        margin: 0;
+        padding: var(--app-space-2);
+        width: min(90vw, var(--app-size-menu));
+        max-height: calc(
+            100dvh - var(--app-size-nav) - env(safe-area-inset-top)
+        );
+        overflow: auto;
+        background: var(--app-surface);
+        color: var(--app-text);
+        border: var(--app-rule);
+        box-shadow: var(--app-shadow-float);
+    }
+    .mobile-tabs .tab-link {
+        padding-inline: var(--app-space-3);
+        min-height: var(--app-size-target);
+    }
+}

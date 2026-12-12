@@ -44,7 +44,8 @@ export function summary(ctx: Context): HTMLElement[] {
         h(
             "p",
             { class: "today-summary" },
-            `${date} · ${progress.done}/${progress.due} done`,
+            h("span", {}, date),
+            h("span", {}, `${progress.done}/${progress.due} done`),
         ),
         h("progress", {
             max: progress.due,

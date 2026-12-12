@@ -20,3 +20,5 @@
 @import "./styles/screens/chains.css";
 @import "./styles/screens/plan.css";
 @import "./styles/screens/form.css";
+@import "./styles/components/routine.css";
+@import "./styles/components/navigation.css";
