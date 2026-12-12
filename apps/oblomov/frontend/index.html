@@ -400,6 +400,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                                 </button>
                             </div>
                             <div id="focus"></div>
+                            <div id="counterSlot"></div>
                             <div class="wrap">
                                 <button id="mark" class="primary"></button
                                 ><span
@@ -663,6 +664,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             ><dialog id="practice" aria-label="Practice chain"></dialog>
         </main>
         <script type="module">
+            import {
+                countLevel,
+                countInput,
+                counterControl,
+            } from "./src/daily-count.ts";
             import {
                 connect,
                 readModel,
@@ -1462,48 +1468,102 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 target.focus({ preventScroll: true });
                 target.scrollIntoView({ block: "center" });
             };
+            function countLabel(h, d) {
+                if (!h.counter) return "";
+                const value = h.counter.values[d] ?? 0;
+                return (
+                    '<strong class="count-total">' +
+                    fmt(value) +
+                    (h.counter.unit ? " " + esc(h.counter.unit) : "") +
+                    "</strong>"
+                );
+            }
+            function logCount(h, d, value) {
+                const level = countLevel(h.counter, value);
+                if (d === T && value > 0) h.skip = false;
+                h.counter.values[d] = value;
+                const record = entries(h, d)[0] ?? snapshot(h);
+                const stretch =
+                    level > 0 ? h.levels[level - 1] || String(value) : null;
+                writeDay(h, d, level >= 0 ? [{ ...record, stretch }] : []);
+                undo = null;
+                $("status").textContent = "";
+                $("notifyRow").textContent =
+                    h.raw + ", " + value + " " + h.counter.unit;
+                render(false);
+            }
+            function displayCounter(h) {
+                const slot = $("counterSlot");
+                slot.replaceChildren();
+                $("mark").hidden =
+                    !!h.counter &&
+                    !h.skip &&
+                    (!h.counter.levels[0]?.check || h.counter.values[T] > 0);
+                if (!h.counter || h.skip) return;
+                if (!h.due || h.paused || h.archived) {
+                    slot.innerHTML = countLabel(h, T);
+                    return;
+                }
+                const control = counterControl(h.counter, T, (value) => {
+                    const focused = document.activeElement?.id;
+                    logCount(h, T, value);
+                    if (focused && slot.querySelector("button"))
+                        $(focused)?.focus({ preventScroll: true });
+                });
+                slot.append(control);
+            }
             function habitRow(h) {
                 let next =
-                    h.done && !h.paused && canStretch()
+                    !h.counter && h.done && !h.paused && canStretch()
                         ? h.levels[h.level]
                         : null;
                 return (
                     '<div class="row ' +
                     (active === h.i ? "current" : "") +
                     '">' +
-                    (h.due
-                        ? '<button class=tick data-do="' +
-                          h.i +
-                          '" aria-pressed="' +
-                          h.done +
-                          '" aria-label="' +
-                          (h.skip
-                              ? "Restore "
-                              : h.done
-                                ? "Undo latest completion of "
-                                : "Complete ") +
-                          txt(h) +
-                          '"><span>' +
-                          (h.done ? "✓" : h.skip ? "↶" : "") +
-                          "</span></button>"
-                        : "") +
+                    (h.counter && !h.skip
+                        ? '<span class="count-check" aria-hidden="true">' +
+                          (h.done ? "✓" : "") +
+                          "</span>"
+                        : h.due
+                          ? '<button class=tick data-do="' +
+                            h.i +
+                            '" aria-pressed="' +
+                            h.done +
+                            '" aria-label="' +
+                            (h.skip
+                                ? "Restore "
+                                : h.done
+                                  ? "Undo latest completion of "
+                                  : "Complete ") +
+                            txt(h) +
+                            '"><span>' +
+                            (h.done ? "✓" : h.skip ? "↶" : "") +
+                            "</span></button>"
+                          : "") +
                     '<div class=body><button class=name data-open="' +
                     h.i +
                     '" aria-label="View details for ' +
                     txt(h) +
                     '"><canvas width=64 height=64 aria-hidden=true></canvas><span class=title>' +
                     h.name +
-                    (h.done && entries(h, T).length > 1
-                        ? "<span class=frequency>" +
-                          entries(h, T).length +
-                          " times</span>"
-                        : "") +
+                    (h.counter
+                        ? countLabel(h, T)
+                        : h.done && entries(h, T).length > 1
+                          ? "<span class=frequency>" +
+                            entries(h, T).length +
+                            " times</span>"
+                          : "") +
                     "</span>" +
                     (h.pin
                         ? '<span class=gold aria-label="Pinned">★</span>'
                         : "") +
                     "</button>" +
-                    (h.done && canStretch() && h.level && !h.paused
+                    (!h.counter &&
+                    h.done &&
+                    canStretch() &&
+                    h.level &&
+                    !h.paused
                         ? '<div class="record logged"><span><em>✓ Stretch logged</em>' +
                           esc(h.levels[h.level - 1]) +
                           '</span><button data-revert="' +
@@ -1523,7 +1583,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                           esc(next) +
                           '">Log stretch</button></div>'
                         : "") +
-                    (h.done && !h.paused
+                    (!h.counter && h.done && !h.paused
                         ? '<button class=quiet data-repeat="' +
                           h.i +
                           '">Log again</button>'
@@ -1697,7 +1757,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                     "</h1>" +
                     (description ? "<p>" + description + "</p>" : "") +
                     (status ? "<div class=tag>" + status + "</div>" : "") +
-                    (h.done && h.stretch && canStretch()
+                    (!h.counter && h.done && h.stretch && canStretch()
                         ? "<div class=latest>Stretch logged <strong>" +
                           esc(h.levels[h.level - 1]) +
                           "</strong></div>"
@@ -1725,7 +1785,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                               },
                               "quiet",
                           ));
-                $("repeat").hidden = !h.done || h.paused || !!h.archived;
+                displayCounter(h);
+                $("repeat").hidden =
+                    !!h.counter || !h.done || h.paused || !!h.archived;
                 $("mark").textContent = h.done
                     ? entries(h, T).length > 1
                         ? "Undo latest"
@@ -1736,12 +1798,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 $("mark").disabled = !h.due;
                 $("mark").classList.toggle("primary", !h.done);
                 $("undoStretch").hidden =
-                    !h.level || !canStretch() || h.paused || !!h.archived;
+                    !!h.counter ||
+                    !h.level ||
+                    !canStretch() ||
+                    h.paused ||
+                    !!h.archived;
                 $("pin").textContent = h.pin ? "Unpin" : "Pin";
                 levelsUI(h);
                 $("firstHistory").hidden = !h.done;
                 $("trace").hidden = !$("firstHistory").hidden;
-                $("skip").hidden = !remaining(h);
+                $("skip").hidden = !remaining(h) || h.counter?.values[T] > 0;
                 chainBox(h);
                 ribbon(h);
                 if (h.chain != null) braid($("mini"), h.chain, [T], true);
@@ -2549,9 +2615,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
             }
             function dateSet(d, recenter = true) {
                 layoutSpiral();
-                $("noHistory").hidden = !!total;
-                $("history").querySelector(".hist").hidden = !total;
-                if (!total) {
+                const hasProgress =
+                    total ||
+                    H.some(
+                        (h) =>
+                            h.counter &&
+                            Object.values(h.counter.values).some((v) => v > 0),
+                    );
+                $("noHistory").hidden = !!hasProgress;
+                $("history").querySelector(".hist").hidden = !hasProgress;
+                if (!hasProgress) {
                     $("noHistory").innerHTML =
                         "<h1>History</h1><p>Complete a habit to add your first flower.</p>" +
                         (H.length
@@ -2586,7 +2659,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 $("date").value = iso(day);
                 $("back").disabled = !day;
                 $("forward").disabled = day === T;
-                let a = days[day],
+                let a = [
+                        ...days[day],
+                        ...H.filter(
+                            (h) =>
+                                h.counter?.values[day] > 0 &&
+                                !h.entries[day]?.length,
+                        ).map((h) => h.i),
+                    ],
                     h = H[selected];
                 $("traced").innerHTML = h
                     ? "<h3>" +
@@ -2595,7 +2675,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                       fmt(completions(h)) +
                       " completions</p><p>" +
                       (a.includes(selected)
-                          ? "✓ Done this day"
+                          ? h.counter
+                              ? countLabel(h, day)
+                              : "✓ Done this day"
                           : "No entry this day") +
                       "</p><div class=line><button id=older>Previous entry</button><button id=newer>Next entry</button></div><canvas id=sample width=1000 height=220  aria-hidden=true></canvas>"
                     : "<p>" +
@@ -2604,8 +2686,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                       fmt(H.length) +
                       " habits</p>";
                 if (h) {
-                    let prev = h.dates.findLast((d) => d < day),
-                        next = h.dates.find((d) => d > day);
+                    let recorded = recordedDays(h),
+                        prev = recorded.findLast((d) => d < day),
+                        next = recorded.find((d) => d > day);
                     $("older").disabled = prev === undefined;
                     $("newer").disabled = next === undefined;
                     $("older").onclick = () => dateSet(prev);
@@ -2656,7 +2739,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                             '" class=name>' +
                             pastName(H[i], day) +
                             entrySummary(H[i], day) +
-                            (i === selected ? " ✓" : "") +
+                            (i === selected && entries(H[i], day).length
+                                ? " ✓"
+                                : "") +
                             "</button>" +
                             pb(
                                 "Edit",
@@ -2673,6 +2758,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 if (recenter) center();
                 else paint();
             }
+            function recordedDays(h) {
+                if (!h.counter) return h.dates;
+                const dates = new Set(h.dates);
+                for (const [key, value] of Object.entries(h.counter.values)) {
+                    if (value > 0 && Number(key) <= T) dates.add(Number(key));
+                }
+                return [...dates].sort((a, b) => a - b);
+            }
             function trace(i, jump = false) {
                 chainView = -1;
                 $("hc").value = "";
@@ -2680,7 +2773,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 cache = null;
                 $("find").value = "";
                 $("options").innerHTML = "";
-                dateSet(jump && i >= 0 ? (H[i].dates.at(-1) ?? T) : day);
+                dateSet(
+                    jump && i >= 0 ? (recordedDays(H[i]).at(-1) ?? T) : day,
+                );
             }
             function openHistory(i) {
                 day = T;
@@ -3417,7 +3512,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                     : "";
             function levelsUI(h) {
                 let a = h.levels;
-                let visible = canStretch();
+                let visible = !h.counter && canStretch();
                 $("stretchPanel").hidden =
                     !visible || !a.length || h.skip || !h.due || h.paused;
                 $("stretchTitle").textContent = h.done ? "Completed today" : "";
@@ -3605,6 +3700,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                         : "") +
                     '<label for=celebrate>How will you celebrate?</label><input id=celebrate maxlength=130 placeholder="Smile and say “I did it”">' +
                     scheduleForm(h) +
+                    (!h || h.canCount || h.counter
+                        ? '<label class=check><input type=checkbox id=trackCount>Track a daily count</label><div id=countSettings hidden><label for=countUnit>Unit (optional)</label><input id=countUnit maxlength=40 placeholder="chinups"><p class=compact id=countTargets></p></div>'
+                        : "") +
                     "<details id=stretchFields " +
                     (reason === "levels" ? "open" : "") +
                     "><summary>Stretches" +
@@ -3628,6 +3726,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                     : h?.pearl
                       ? existing
                       : existing.replace(/^I /i, "");
+                if (h && !$("moment").value.trim())
+                    $("moment").required = false;
                 let oldMoment = $("moment").value,
                     chosen = null;
                 function clearSource() {
@@ -3663,6 +3763,23 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 $("pearl").checked = !!h?.pearl;
                 bindHint();
                 bindSchedule(h);
+                if ($("trackCount")) {
+                    const track = $("trackCount");
+                    track.checked = !!h?.counter;
+                    track.disabled = track.checked;
+                    $("countUnit").value = h?.counter?.unit ?? "";
+                    const targets = h?.counter?.levels
+                        .filter((l) => !l.check)
+                        .map((l) => l.target);
+                    $("countTargets").textContent = targets?.length
+                        ? "Targets: " + targets.join(", ")
+                        : "The first one completes the habit. You can keep adding more.";
+                    track.onchange = () => {
+                        $("countSettings").hidden = !track.checked;
+                        $("stretchFields").hidden = track.checked;
+                    };
+                    track.onchange();
+                }
                 function updateCue() {
                     let f = $("pearl").checked;
                     $("cueLabel").textContent = f ? "When…" : "After I…";
@@ -3709,7 +3826,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                             .value.trim()
                             .replace(/^i will\s+/i, ""),
                         celebrate = $("celebrate").value.trim();
-                    if (!a || !t) {
+                    if ((!a && $("moment").required) || !t) {
                         $("formError").textContent =
                             "Add both a cue and a tiny action.";
                         return;
@@ -3717,16 +3834,20 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                     let raw = t[0].toUpperCase() + t.slice(1),
                         cat = $("kind").value,
                         time = $("part").value,
-                        levels = lines();
+                        levels = $("trackCount")?.checked
+                            ? (h?.levels ?? [])
+                            : lines();
                     if (
+                        !$("trackCount")?.checked &&
                         $("keepOld")?.checked &&
                         raw !== minimal &&
                         !levels.includes(minimal)
                     )
                         levels.unshift(minimal);
                     if (
+                        !$("trackCount")?.checked &&
                         new Set(levels.map((x) => x.toLowerCase())).size !==
-                        levels.length
+                            levels.length
                     ) {
                         $("formError").textContent =
                             "Two stretches have the same name. Give each level a distinct label.";
@@ -3811,6 +3932,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                     }
                     if (chosen && $("linkAnchor").checked && canJoin(h, chosen))
                         joinHabits(h, chosen);
+                    if ($("trackCount")?.checked) {
+                        h.counter ??= {
+                            values: Object.fromEntries(
+                                h.dates.map((d) => [d, 1]),
+                            ),
+                            levels: [{ target: 1, label: raw }],
+                        };
+                        h.counter.unit = $("countUnit").value.trim();
+                    }
                     h.schedule = schedule;
                     if (fresh) {
                         $("firstForm").reset();
@@ -3819,7 +3949,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                     }
                     if (h.done) {
                         let a = entries(h, T);
-                        h.level = h.levels.indexOf(a.at(-1)?.stretch) + 1;
+                        h.level = h.counter
+                            ? Math.max(
+                                  0,
+                                  countLevel(
+                                      h.counter,
+                                      h.counter.values[T] ?? 0,
+                                  ),
+                              )
+                            : h.levels.indexOf(a.at(-1)?.stretch) + 1;
                         h.stretch = !!h.level;
                     }
                     setDue(h);
@@ -4306,6 +4444,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 return esc(entries(h, d)[0]?.name || h.raw);
             }
             function entrySummary(h, d) {
+                if (h.counter) return countLabel(h, d);
                 let a = entries(h, d);
                 return (
                     (a.length > 1
@@ -4342,7 +4481,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                             pages[1] = 0;
                         }
                     }
-                    h.level = h.levels.indexOf(records.at(-1)?.stretch) + 1;
+                    h.level = h.counter
+                        ? Math.max(
+                              0,
+                              countLevel(h.counter, h.counter.values[T] ?? 0),
+                          )
+                        : h.levels.indexOf(records.at(-1)?.stretch) + 1;
                     h.stretch = !!h.level;
                     setDue(h);
                 }
@@ -4416,6 +4560,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                             (h) =>
                                 "<div class=bookRow><div><h3>" +
                                 h.name +
+                                (h.counter ? countLabel(h, T) : "") +
                                 "</h3><div class=muted>" +
                                 phrase(h) +
                                 "</div></div><div class=scheduleCell>" +
@@ -4567,7 +4712,47 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                         "quiet",
                     );
             }
+            function editCount(h, d) {
+                sheet(
+                    "<h2>" +
+                        h.name +
+                        "</h2><form id=countForm><label for=countDate>Date</label><input type=date id=countDate required min=" +
+                        iso(0) +
+                        " max=" +
+                        iso(T) +
+                        " value=" +
+                        iso(d) +
+                        "><label for=historyCount>Daily total " +
+                        esc(h.counter.unit) +
+                        "</label><button class=primary>Save total</button></form>",
+                    "Daily log",
+                );
+                const field = countInput(
+                    h.counter.values[d] ?? 0,
+                    "Daily total",
+                    "historyCount",
+                );
+                $("countForm").querySelector("button").before(field);
+                $("countDate").onchange = (e) => {
+                    if (e.target.validity.valid) {
+                        d = Date.parse(e.target.value) / D;
+                        field.value = h.counter.values[d] ?? 0;
+                    }
+                };
+                $("countForm").onsubmit = (e) => {
+                    e.preventDefault();
+                    logCount(h, d, field.valueAsNumber);
+                    $("pop").close();
+                    if (historyOpen) dateSet(d);
+                    if (!$("manageHabits").hidden) listHabits();
+                    if (!$("review").hidden) refreshReview();
+                };
+            }
             function entryDialog(i, d) {
+                if (H[i]?.counter) {
+                    editCount(H[i], d);
+                    return;
+                }
                 let h = H[i],
                     a = h ? structuredClone(entries(h, d)) : [],
                     original = a.length;
@@ -5502,7 +5687,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                 }
                 const records = h.entries[T] ?? [];
                 h.done = !!records.length;
-                h.level = h.levels.indexOf(records.at(-1)?.stretch) + 1;
+                h.level = h.counter
+                    ? Math.max(
+                          0,
+                          countLevel(h.counter, h.counter.values[T] ?? 0),
+                      )
+                    : h.levels.indexOf(records.at(-1)?.stretch) + 1;
                 h.stretch = h.level > 0;
                 h.reviewDays = [];
                 for (
@@ -5539,6 +5729,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
                         h.schedule,
                         h.reviewed,
                         h.skip,
+                        h.counter?.unit,
+                        h.counter?.levels,
                         h.changed?.size,
                     ]),
                     chains,

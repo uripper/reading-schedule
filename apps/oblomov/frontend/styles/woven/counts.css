@@ -1,0 +1,65 @@
+.daily-counter,
+.count-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.daily-counter {
+    flex-wrap: wrap;
+    margin: 6px 0 16px;
+}
+.daily-counter label {
+    margin: 0;
+    color: var(--muted);
+}
+.count-controls {
+    gap: 4px;
+}
+.count-controls button {
+    min-height: 44px;
+    width: 44px;
+    padding: 0;
+    color: var(--accent);
+    font-size: 24px;
+}
+#dailyCount {
+    width: 5ch;
+    min-width: 74px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+    min-height: 44px;
+    appearance: textfield;
+    padding: 4px;
+}
+#dailyCount::-webkit-inner-spin-button,
+#dailyCount::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+.count-total {
+    display: inline-block;
+    margin-inline-start: 12px;
+    font:
+        600 17px ruda,
+        sans-serif;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+.count-check {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 42px;
+    color: var(--accent);
+}
+#countForm {
+    display: grid;
+    gap: 12px;
+}
+@media (max-width: 420px) {
+    .daily-counter:has(span:not(:empty)) label {
+        display: none;
+    }
+}

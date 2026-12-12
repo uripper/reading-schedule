@@ -8,6 +8,7 @@ import type { Entry, Habit, HabitLog, Schedule } from "@oblomov/domain/types";
 import { applyEdit } from "@oblomov/domain/versions";
 import { readLinks, saveLinks, type Links } from "./routine-links.ts";
 
+import { type Counter, counterOf, countEntry } from "./daily-count.ts";
 const DAY = 86400000;
 const dayOf = (key: string) => Date.parse(key) / DAY;
 const iso = (n: number) => new Date(n * DAY).toISOString().slice(0, 10);
@@ -40,6 +41,8 @@ interface Action {
     created: number;
     entries: Records;
     skip: boolean;
+    canCount?: boolean;
+    counter?: Counter;
     changed?: Set<number>;
     reviewed: boolean;
     cat: string;
@@ -83,7 +86,13 @@ function scheduleOf(s: Repeat, old: Habit): Schedule {
     return { type: "daily" };
 }
 function previousStretch(h: Habit, level: number) {
-    return level > 0 ? (h.levels[level]?.label ?? null) : null;
+    if (level <= 0) {
+        return null;
+    }
+    const stretch = h.levels[level];
+    return (
+        stretch?.label || (h.kind === "count" ? String(stretch?.target) : null)
+    );
 }
 function readEntries(h: Habit, log: HabitLog): Records {
     const out: Records = {};
@@ -94,7 +103,7 @@ function readEntries(h: Habit, log: HabitLog): Records {
         if (entry.skipped || date > today()) {
             continue;
         }
-        if (repetitions?.length) {
+        if (h.kind !== "count" && repetitions?.length) {
             out[dayOf(date)] = structuredClone(repetitions);
         } else if (level >= 0) {
             out[dayOf(date)] = [
@@ -126,6 +135,8 @@ function actionOf(h: SavedHabit, log: HabitLog) {
         levels: h.levels.slice(1).map((l) => l.label),
         schedule: repeatOf(h),
         entries: readEntries(h, log),
+        canCount: h.kind === "check" && h.levels.length === 1,
+        counter: counterOf(h, log),
         skip: Boolean(log[today()]?.skipped),
         ...appearance(h),
         scheduled: isShown(h, today(), log),
@@ -177,7 +188,9 @@ function saveAction(a: Action, previous: Habit | undefined): SavedHabit {
         archived: Boolean(a.archived),
         pearl: a.pearl,
         celebration: a.celebrate,
-        levels: levelsOf(a, old),
+        kind: a.counter ? ("count" as const) : old.kind,
+        unit: a.counter?.unit ?? old.unit,
+        levels: a.counter?.levels ?? levelsOf(a, old),
         schedule: scheduleOf(a.schedule, old),
     };
     return { ...applyEdit(old, edited, today()), routine: detailsOf(a) };
@@ -195,6 +208,15 @@ function saveLog(a: Action, log: HabitLog): HabitLog {
     for (const d of a.changed ?? []) {
         const repetitions = a.entries[d] ?? [];
         const key = iso(d);
+        if (a.counter) {
+            const entry = countEntry(d, a.counter, repetitions.length > 0);
+            if (entry) {
+                next[key] = entry;
+            } else {
+                delete next[key];
+            }
+            continue;
+        }
         const stretch = repetitions.at(-1)?.stretch;
         if (!repetitions.length) {
             delete next[key];
