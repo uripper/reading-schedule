@@ -215,3 +215,20 @@
     border-color: #fac489;
     box-shadow: 0 0 0 4px #fac48925;
 }
+#habitNav {
+    display: inline-flex;
+    gap: 4px;
+}
+#habitNav button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    color: var(--accent);
+    background: transparent;
+    border-color: transparent;
+}
+#habitNav button:hover {
+    background: var(--field);
+}

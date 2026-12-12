@@ -247,7 +247,6 @@ progress::-webkit-progress-value {
 #connections[open] {
     flex-basis: 100%;
 }
-#trace,
 #editHabit {
     padding-inline: 4px;
 }
