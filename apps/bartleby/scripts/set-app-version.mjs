@@ -22,6 +22,7 @@ const JSON_VERSION_FILES = [
     "contracts/package.json",
     "frontend/package.json",
 ];
+const JSON_VERSION_PATTERN = /(?<=^ {4}"version": ")[^"]+(?=")/m;
 const CARGO_MANIFEST_PATH = "desktop/src-tauri/Cargo.toml";
 const CARGO_LOCK_PATH = "desktop/src-tauri/Cargo.lock";
 const DESKTOP_NOTES_TARGET = "desktop";
@@ -36,12 +37,6 @@ function absolutePath(relativePath) {
 /** Reads and parses a Bartleby JSON file. */
 function readJson(relativePath) {
     return JSON.parse(fs.readFileSync(absolutePath(relativePath), "utf8"));
-}
-
-/** Writes consistently formatted Bartleby JSON. */
-function writeJson(relativePath, payload) {
-    const SERIALIZED = `${JSON.stringify(payload, null, 4)}\n`;
-    fs.writeFileSync(absolutePath(relativePath), SERIALIZED, "utf8");
 }
 
 /** Reads Bartleby's package version, the canonical version. */
@@ -116,12 +111,19 @@ function checkVersions(version) {
     throw new Error(`Bartleby version mismatch: ${DETAILS}`);
 }
 
-/** Updates all top-level JSON version fields. */
+/** Updates all top-level JSON version fields, leaving other formatting alone. */
 function updateJsonVersions(version) {
     for (const RELATIVE_PATH of JSON_VERSION_FILES) {
-        const PAYLOAD = readJson(RELATIVE_PATH);
-        PAYLOAD.version = version;
-        writeJson(RELATIVE_PATH, PAYLOAD);
+        const FILE_PATH = absolutePath(RELATIVE_PATH);
+        const CONTENTS = fs.readFileSync(FILE_PATH, "utf8");
+        if (!JSON_VERSION_PATTERN.test(CONTENTS)) {
+            throw new Error(`${RELATIVE_PATH} version was not found.`);
+        }
+        fs.writeFileSync(
+            FILE_PATH,
+            CONTENTS.replace(JSON_VERSION_PATTERN, version),
+            "utf8",
+        );
     }
 }
 

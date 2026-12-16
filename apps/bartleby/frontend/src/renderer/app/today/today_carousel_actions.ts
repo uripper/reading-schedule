@@ -1,4 +1,5 @@
 import type { CalendarRowWithFinish } from "../../../types/types.ts";
+import { roundedProgressPercent } from "../../books/progress-rounding.ts";
 import { normalizedPercentValue } from "./today-progress-percent.ts";
 import { normalizedPagesValue } from "./today_carousel_progress.ts";
 
@@ -86,10 +87,6 @@ function invalidProgressPayload(
     };
 }
 
-function roundedCurrentPercent(currentPercent: number): number {
-    return Math.round(Number(currentPercent || 0) * 10) / 10;
-}
-
 interface NormalizedProgressValues {
     error: string;
     pagesRead: number | null;
@@ -156,7 +153,7 @@ function progressPayloadChanges(
     }
     if (
         changedValue(
-            roundedCurrentPercent(options.currentPercent),
+            roundedProgressPercent(options.currentPercent),
             options.progressPercent,
         )
     ) {

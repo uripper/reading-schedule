@@ -3,7 +3,7 @@ import { setDateInputValue, syncDateInputDisabled } from "../date_control.ts";
 import { WORDS_PER_PAGE } from "./constants.ts";
 import { reserveImageShape } from "./cover-shapes.ts";
 import { isLocalAssetSource, resolveCoverSource } from "./cover-source.ts";
-import { pagesFromPercent, percentFromPages } from "./progress-rounding.ts";
+import { pagesFromPercent, percentMatchingPages } from "./progress-rounding.ts";
 import { SHELF_SELECT_CREATE_NEW } from "./shelf.ts";
 import {
     BOOK_STATUS_DROPPED,
@@ -204,7 +204,11 @@ function normalizedPageProgress(
     );
     return {
         pagesRead: CLAMPED_PAGES_READ,
-        progress: percentFromPages(CLAMPED_PAGES_READ, pagesTotal),
+        progress: percentMatchingPages(
+            CLAMPED_PAGES_READ,
+            pagesTotal,
+            progress,
+        ),
     };
 }
 

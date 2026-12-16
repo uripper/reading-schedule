@@ -221,3 +221,21 @@ test("ending page saves the numeric value and leaves the session incomplete", (c
     assert.equal(HANDLERS.getBookById(ROW.book_id).pages_read, 140);
     assert.equal(HANDLERS.isSessionCompleted("2026-11-05|1|book-1"), false);
 });
+
+test("an ending percentage keeps two decimals and an ending page is whole", (context) => {
+    const DOM = installFakeDom();
+    context.after(() => DOM.restore());
+    const FORM =
+        cardFixture(calendarHandlers()).querySelector(".day-ending-metric");
+    const UNIT = FORM.querySelector("select");
+    const { action, input, value } = editorNodes(FORM);
+
+    assert.equal(input.step, "1");
+    UNIT.value = "percent";
+    UNIT.onchange();
+    action.click();
+    assert.equal(input.step, "0.01");
+    input.value = "33.33";
+    FORM.onsubmit(editorEvent("Enter"));
+    assert.equal(value.textContent, "33.33%");
+});

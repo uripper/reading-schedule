@@ -26,7 +26,7 @@ select {
 
 label
     > :is(
-        input:not([type="checkbox"], [type="radio"], .field-inline),
+        input:not([type="checkbox"], [type="radio"]),
         select:not(.select-plain),
         textarea
     ) {
@@ -116,6 +116,10 @@ select {
     border-color: transparent;
 }
 
+.select-plain:disabled {
+    border-color: transparent;
+}
+
 .select-plain:enabled:hover {
     color: var(--app-accent);
     border-color: transparent;
@@ -131,17 +135,11 @@ input:is([type="number"], .field-number) {
 }
 
 /* A figure's placeholder is its current value, shown until it is edited. */
-.field-figure > input::placeholder,
-.field-inline::placeholder {
+.field-figure > input::placeholder {
     color: var(--app-text);
 }
 
-input:is(
-        [type="number"],
-        .field-number,
-        .field-inline,
-        .field-title
-    ):focus-visible {
+input:is([type="number"], .field-number, .field-title):focus-visible {
     outline: none;
     box-shadow: inset 0 -1px var(--app-accent);
 }
@@ -200,26 +198,6 @@ input.field-title {
 
 .field-search > input:focus-visible {
     outline: none;
-}
-
-/* A short value edited inside a line of text; its size attribute is the fallback width. */
-input.field-inline {
-    width: auto;
-    field-sizing: content;
-    min-width: 1ch;
-    min-height: 0;
-    padding: 0;
-    margin: 0;
-    font-size: inherit;
-    line-height: inherit;
-    color: inherit;
-    background: transparent;
-    border-width: 0 0 var(--app-rule-width);
-    border-color: transparent;
-}
-
-input.field-inline::placeholder {
-    color: inherit;
 }
 
 /* A figure with its unit or total beside it, on one baseline. */

@@ -53,19 +53,19 @@ function estimate(overrides = {}) {
 }
 
 test("the session estimate gives the page reached and the pages gained", () => {
-    assert.deepEqual(afterSessionSummary(estimate()), {
+    assert.deepEqual(afterSessionSummary(estimate(), "pages"), {
         gain: "+16 pages",
         value: "583",
     });
     assert.equal(
-        afterSessionSummary(estimate({ afterPagesRead: 568 })).gain,
+        afterSessionSummary(estimate({ afterPagesRead: 568 }), "pages").gain,
         "+1 page",
     );
 });
 
 test("a session that gains nothing shows no gain", () => {
     assert.equal(
-        afterSessionSummary(estimate({ afterPagesRead: 567 })).gain,
+        afterSessionSummary(estimate({ afterPagesRead: 567 }), "pages").gain,
         "",
     );
 });
@@ -79,9 +79,17 @@ test("a book without pages is estimated in percent", () => {
                 pagesRead: null,
                 progressPercent: 10,
             }),
+            "pages",
         ),
         { gain: "+2.3%", value: "12.3%" },
     );
+});
+
+test("the session estimate is in percent when percent is chosen", () => {
+    assert.deepEqual(afterSessionSummary(estimate(), "percent"), {
+        gain: "+0.5%",
+        value: "18.5%",
+    });
 });
 
 test("the ruler marks the estimate only when it lies ahead", () => {

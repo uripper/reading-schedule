@@ -56,6 +56,14 @@
     width: 7rem;
 }
 
+/* The unit reads as the label its neighbors have. */
+.today-position > select {
+    min-height: var(--app-size-target);
+    margin-block: calc((1lh - var(--app-size-target)) / 2);
+    font-size: inherit;
+    color: inherit;
+}
+
 .today-unit {
     font-size: var(--app-font-size-label);
 }
@@ -70,18 +78,6 @@
 
 .today-progress {
     margin: clamp(0.75rem, 1.8dvh, 2rem) 0;
-}
-
-.today-percent {
-    display: flex;
-    align-items: baseline;
-    font-size: inherit;
-    cursor: text;
-}
-
-.today-percent input {
-    padding-block: var(--app-space-1);
-    margin-block: calc(-1 * var(--app-space-1));
 }
 
 .today-actions {
@@ -126,11 +122,13 @@
     }
 
     .today-measures {
-        display: grid;
-        grid-template-columns: repeat(3, auto);
         gap: var(--app-space-2);
-        justify-content: space-between;
         margin-top: var(--app-space-3);
+    }
+
+    /* Labels wrap first; a column moves down only when large text leaves no room. */
+    .today-measures > * {
+        flex-basis: min-content;
     }
 
     .today-measures input {
@@ -144,11 +142,6 @@
 
     .today-progress {
         margin-block: var(--app-space-3) 0;
-    }
-
-    .today-percent input {
-        padding-block: 0.875rem;
-        margin-block: -0.875rem;
     }
 
     .today-actions {

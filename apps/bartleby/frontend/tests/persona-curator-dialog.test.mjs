@@ -126,5 +126,24 @@ test("curator: typing the second-last page shows less than 100 percent", (t) => 
     });
     REFS.pagesReadInput.dispatch("input");
 
-    assert.equal(REFS.progressInput.value, "99.9");
+    assert.equal(REFS.progressInput.value, "99.98");
+});
+
+test("curator: a percentage keeps two decimals", (t) => {
+    const REFS = openDialog(t, {
+        pagesReadInput: "100",
+        pagesTotalInput: "300",
+        progressInput: "",
+    });
+    REFS.progressInput.value = "33.33";
+    REFS.progressInput.dispatch("input");
+    assert.equal(REFS.progressInput.value, "33.33");
+    assert.equal(REFS.pagesReadInput.value, "100");
+});
+
+test("curator: a percentage being typed is left as written", (t) => {
+    const REFS = openDialog(t, { ...FINISHED, progressInput: "33.0" });
+    REFS.progressInput.dispatch("input");
+
+    assert.equal(REFS.progressInput.value, "33.0");
 });

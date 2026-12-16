@@ -2,10 +2,7 @@
  * Renders and resets the active Today carousel control panel.
  */
 import { el } from "../../dom.ts";
-import {
-    afterSessionSummary,
-    projectedPercent,
-} from "./today-after-session.ts";
+import { projectedPercent } from "./today-after-session.ts";
 import { logSessionButtonText } from "./today_carousel_actions.ts";
 import type { TodayCarouselActiveItem } from "./today_carousel_model.ts";
 import { formatPagesTotalText } from "./today_carousel_progress.ts";
@@ -33,6 +30,7 @@ export function setProgressInputsDisabled(completed: boolean): void {
     const DISABLED = completed;
     el<HTMLInputElement>("todayPagesInput").disabled = DISABLED;
     el<HTMLInputElement>("todayPercentInput").disabled = DISABLED;
+    el<HTMLSelectElement>("todayProgressUnit").disabled = DISABLED;
 }
 
 /**
@@ -57,16 +55,14 @@ export function clearNoDataHandlers(): void {
     el<HTMLInputElement>("todayPagesInput").oninput = null;
     el<HTMLInputElement>("todayPercentInput").oninput = null;
     el<HTMLInputElement>("todayPercentInput").onblur = null;
+    el<HTMLSelectElement>("todayProgressUnit").onchange = null;
 }
 
-/** Shows the book's name and where the session is expected to end. */
+/** Shows the book's name, its length, and the mark for the session's end. */
 export function renderActivePanel(active: TodayCarouselActiveItem): void {
-    const AFTER = afterSessionSummary(active);
     el("todayFocusPanel").classList.remove(EMPTY_CLASS);
     setText("todayBookTitle", active.book.title);
     setText("todayBookAuthor", active.book.author);
-    setText("todayAfterSessionValue", AFTER.value);
-    setText("todayAfterSessionGain", AFTER.gain);
     setText(
         "todayProgressPagesTotalText",
         formatPagesTotalText(active.pagesTotal),

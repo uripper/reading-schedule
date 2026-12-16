@@ -76,7 +76,7 @@ function syncEndingValue(
         value.textContent = String(NUMBER);
     }
     if (UNIT === "percent") {
-        input.step = "0.1";
+        input.step = "0.01";
         input.max = String(PERCENT_MAX);
         if (NUMBER !== null) {
             value.textContent = `${NUMBER}%`;

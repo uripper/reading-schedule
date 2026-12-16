@@ -20,5 +20,5 @@
         "typecheck": "pnpm --dir ../../.. exec tsc -p apps/bartleby/website/tsconfig.json --noEmit"
     },
     "type": "module",
-    "version": "0.5.3-alpha"
+    "version": "0.5.4-alpha"
 }

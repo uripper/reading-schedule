@@ -108,14 +108,12 @@ test("settings reader: switching sections leaves only one selected tab", () => {
     });
 });
 
-test("screen-reader user: Today progress fields have visible labels", () => {
+test("screen-reader user: Today progress fields and their unit are named", () => {
+    assert.match(HTML, /id="todayPagesInput"[^>]*aria-label="Page reached"/u);
+    assert.match(HTML, /id="todayPercentInput"[^>]*aria-label="% reached"/u);
     assert.match(
         HTML,
-        /<label[^>]* for="todayPagesInput">[\s\S]*?Page reached/u,
-    );
-    assert.match(
-        HTML,
-        /<label[^>]* for="todayPercentInput">[\s\S]*?% reached[\s\S]*?<\/label>/u,
+        /id="todayProgressUnit"[^>]*aria-label="Progress unit"/u,
     );
 });
 

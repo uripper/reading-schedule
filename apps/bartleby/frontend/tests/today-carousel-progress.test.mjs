@@ -29,9 +29,9 @@ test("buildTodayProgressInputViewModel uses placeholders for saved progress", ()
 
     assert.equal(VIEW_MODEL.pagesText, "");
     assert.equal(VIEW_MODEL.pagesPlaceholder, "120");
+    assert.equal(VIEW_MODEL.pagesMax, "328");
     assert.equal(VIEW_MODEL.percentText, "");
     assert.equal(VIEW_MODEL.percentPlaceholder, "36.6");
-    assert.equal(VIEW_MODEL.pagesMax, "328");
 });
 
 test("buildTodayProgressInputViewModel derives percent hint from typed pages", () => {
@@ -113,22 +113,26 @@ test("percentage drafts discard additional decimal separators", () => {
     assert.equal(DRAFT.percentText, "9.2");
 });
 
-test("percentage drafts finalize to one decimal place on blur", () => {
+test("percentage drafts finalize to two decimal places on blur", () => {
     assert.equal(finalizedPercentDraftText("9."), "9");
-    assert.equal(finalizedPercentDraftText("9,95"), "10");
+    assert.equal(finalizedPercentDraftText("9,955"), "9.96");
     assert.equal(finalizedPercentDraftText("."), "");
 });
 
 test("committed percentage validation accepts commas and rejects malformed decimals", () => {
     const COMMA = normalizedPercentValue({
         currentPercent: 0,
-        percentText: "12,55",
+        percentText: "12,555",
     });
     const MALFORMED = normalizedPercentValue({
         currentPercent: 0,
         percentText: "12..5",
     });
 
-    assert.deepEqual(COMMA, { error: "", value: 12.6 });
+    assert.deepEqual(COMMA, { error: "", value: 12.56 });
     assert.equal(MALFORMED.error, "% reached must be a number.");
+});
+
+test("a nearly finished percentage is never rounded up to finished", () => {
+    assert.equal(finalizedPercentDraftText("99.999"), "99.99");
 });

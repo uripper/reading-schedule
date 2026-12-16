@@ -7,6 +7,9 @@ interface ProgressDraft {
     percentText: string;
 }
 
+/** What the reader enters progress in. */
+export type ProgressUnit = "pages" | "percent";
+
 interface MinutesEditorState {
     rowKey: string;
     valueText: string;
@@ -16,6 +19,7 @@ interface TodayCarouselUiState {
     minutesEditor: MinutesEditorState | null;
     pinnedRowKeyByBookId: Record<string, string>;
     progressDraftByRowKey: Record<string, ProgressDraft>;
+    progressUnit: ProgressUnit | null;
     selectedBookId: string;
 }
 
@@ -25,6 +29,7 @@ const UI_STATE: TodayCarouselUiState = {
     minutesEditor: null,
     pinnedRowKeyByBookId: {},
     progressDraftByRowKey: {},
+    progressUnit: null,
     selectedBookId: EMPTY_TEXT,
 };
 
@@ -115,6 +120,22 @@ export function setProgressDraft(options: {
 }
 
 /**
+ * Returns the unit the reader last chose for entering progress.
+ * @returns Chosen unit, or `null` before any choice.
+ */
+export function chosenProgressUnit(): ProgressUnit | null {
+    return UI_STATE.progressUnit;
+}
+
+/**
+ * Keeps the chosen progress unit across sessions and rerenders.
+ * @param unit - Unit picked in the Today panel.
+ */
+export function chooseProgressUnit(unit: ProgressUnit): void {
+    UI_STATE.progressUnit = unit;
+}
+
+/**
  * Returns the currently open minutes editor state.
  * @returns Minutes editor snapshot or `null`.
  */
@@ -181,5 +202,6 @@ export function resetTodayCarouselUiState(): void {
     UI_STATE.minutesEditor = null;
     UI_STATE.pinnedRowKeyByBookId = {};
     UI_STATE.progressDraftByRowKey = {};
+    UI_STATE.progressUnit = null;
     UI_STATE.selectedBookId = EMPTY_TEXT;
 }

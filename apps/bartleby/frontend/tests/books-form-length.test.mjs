@@ -39,3 +39,16 @@ test("deriveLengthAndProgress preserves explicit word totals", () => {
 
     assert.equal(PARSED.wordsTotal, 50000);
 });
+
+test("deriveLengthAndProgress keeps a percentage that falls between pages", () => {
+    const PARSED = deriveLengthAndProgress(
+        refs({
+            pagesReadInput: input("33"),
+            pagesTotalInput: input("100"),
+            progressInput: input("33.46"),
+        }),
+    );
+
+    assert.equal(PARSED.pagesRead, 33);
+    assert.equal(PARSED.progress, 33.46);
+});

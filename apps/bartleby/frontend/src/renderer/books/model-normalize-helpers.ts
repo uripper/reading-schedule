@@ -1,7 +1,7 @@
 import { uid } from "../dom.ts";
 import {
     pagesFromPercent,
-    percentFromPages,
+    percentMatchingPages,
     roundedProgressPercent,
 } from "./progress-rounding.ts";
 import { BOOK_STATUS_READ } from "./status_catalog.ts";
@@ -162,7 +162,11 @@ function normalizedProgress(
     if (!pageState.hasPagesTotal) {
         return roundedProgressPercent(progressRaw);
     }
-    return percentFromPages(pagesRead ?? 0, pageState.totalPages);
+    return percentMatchingPages(
+        pagesRead ?? 0,
+        pageState.totalPages,
+        progressRaw,
+    );
 }
 
 /**

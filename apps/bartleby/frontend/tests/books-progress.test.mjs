@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { normalizeBook } from "../dist/renderer/books/model-normalize.js";
+import { percentLabel } from "../dist/renderer/books/presenters.js";
 import { withUpdatedProgress } from "../dist/renderer/books/progress.js";
 import {
     BOOK_STATUS_IN_PROGRESS,
@@ -62,4 +64,43 @@ test("withUpdatedProgress promotes to-read when percent is set", () => {
     );
 
     assert.equal(UPDATED.status, BOOK_STATUS_IN_PROGRESS);
+});
+
+test("a percentage keeps two decimals for a book with pages, now and after reloading", () => {
+    const UPDATED = withUpdatedProgress(
+        book({ pages_read: 10, pages_total: 100, status: "in_progress" }),
+        { progressPercent: 33.456 },
+    );
+
+    for (const BOOK of [UPDATED, normalizeBook(UPDATED)]) {
+        assert.equal(BOOK.progress_percent, 33.46);
+        assert.equal(BOOK.pages_read, 33);
+    }
+});
+
+test("entering the page a percentage fell on recalculates the percentage", () => {
+    const UPDATED = withUpdatedProgress(
+        book({ pages_read: 33, pages_total: 100, progress_percent: 33.46 }),
+        { pagesRead: 33 },
+    );
+
+    assert.equal(UPDATED.progress_percent, 33);
+});
+
+test("a new page count recalculates the percentage from the page reached", () => {
+    const CHANGED = normalizeBook(
+        book({
+            pages_read: 33,
+            pages_total: 200,
+            progress_percent: 33.46,
+            status: "in_progress",
+        }),
+    );
+
+    assert.equal(CHANGED.progress_percent, 16.5);
+});
+
+test("a library card shows both decimals of a percentage", () => {
+    assert.equal(percentLabel(book({ progress_percent: 33.46 })), "33.46%");
+    assert.equal(percentLabel(book({ progress_percent: 40 })), "40.0%");
 });

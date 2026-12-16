@@ -2,10 +2,11 @@
  * Builds and validates the paired page and percentage progress drafts.
  */
 import {
-    boundedPercentDraftText,
-    MAX_PROGRESS_PERCENT,
-    roundedPercent,
-} from "./today-progress-percent.ts";
+    pagesFromPercent,
+    percentFromPages,
+    roundedProgressPercent,
+} from "../../books/progress-rounding.ts";
+import { boundedPercentDraftText } from "./today-progress-percent.ts";
 
 const EMPTY_TEXT = "";
 const MIN_PROGRESS = 0;
@@ -62,7 +63,7 @@ function formattedPagesValue(pagesRead: number | null): string {
 }
 
 function formattedPercentValue(percent: number): string {
-    return String(roundedPercent(percent));
+    return String(roundedProgressPercent(percent));
 }
 
 /**
@@ -150,9 +151,7 @@ function derivedPagesPlaceholder(options: {
     if (PERCENT === null || options.pagesTotal === null) {
         return formattedPagesValue(options.currentPagesRead);
     }
-    return String(
-        roundedPages((PERCENT / MAX_PROGRESS_PERCENT) * options.pagesTotal),
-    );
+    return String(pagesFromPercent(PERCENT, options.pagesTotal));
 }
 
 /**
@@ -176,9 +175,7 @@ function derivedPercentPlaceholder(options: {
     ) {
         return formattedPercentValue(options.currentPercent);
     }
-    return formattedPercentValue(
-        (PAGES / options.pagesTotal) * MAX_PROGRESS_PERCENT,
-    );
+    return String(percentFromPages(PAGES, options.pagesTotal));
 }
 
 function pagesMaxText(pagesTotal: number | null): string {

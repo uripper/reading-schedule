@@ -4,11 +4,11 @@
  */
 
 const COMPLETE_PERCENT = 100;
-const PERCENT_SCALE = 10;
-const LARGEST_UNFINISHED_PERCENT = 99.9;
+const PERCENT_SCALE = 100;
+const LARGEST_UNFINISHED_PERCENT = 99.99;
 
 /**
- * Rounds a percentage to one decimal place.
+ * Rounds a percentage to two decimal places.
  * @param percent - Exact progress from 0 to 100.
  * @returns Rounded percentage; 100 only when the input is complete.
  */
@@ -49,4 +49,24 @@ export function pagesFromPercent(percent: number, pagesTotal: number): number {
         pagesTotal - 1,
         Math.round((percent / COMPLETE_PERCENT) * pagesTotal),
     );
+}
+
+/**
+ * Chooses the percentage that belongs with a saved page. A percentage entered
+ * by the reader can fall between whole pages, so it stands while it still
+ * leads to that page.
+ * @param pagesRead - Page reached.
+ * @param pagesTotal - Positive page count.
+ * @param percent - Percentage saved beside the page.
+ * @returns The saved percentage, or the page's own when the two disagree.
+ */
+export function percentMatchingPages(
+    pagesRead: number,
+    pagesTotal: number,
+    percent: number,
+): number {
+    if (pagesFromPercent(percent, pagesTotal) === pagesRead) {
+        return roundedProgressPercent(percent);
+    }
+    return percentFromPages(pagesRead, pagesTotal);
 }

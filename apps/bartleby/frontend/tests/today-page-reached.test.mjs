@@ -61,6 +61,11 @@ function complete(fields = {}, payload = {}) {
 
 const popup = (body) => body.querySelector(".action-confirm-dialog");
 const field = (body) => popup(body).querySelector("input");
+const unit = (body) => popup(body).querySelector("select");
+const choose = (body, value) => {
+    unit(body).value = value;
+    unit(body).dispatch("change");
+};
 const save = (body) => popup(body).querySelector(".action-confirm-accept");
 const skip = (body) => popup(body).querySelector(".action-confirm-cancel");
 
@@ -70,7 +75,7 @@ test("completing a session opens a popup with the page field focused", (context)
 
     assert.equal(
         popup(BODY).querySelector(".dialog-title").textContent,
-        "What page did you reach?",
+        "How far did you get?",
     );
     assert.equal(field(BODY).focusCalls, 1);
     assert.equal(field(BODY).value, "");
@@ -155,6 +160,58 @@ test("a book without a page count asks for a percentage", async (context) => {
     await CLOSED();
 
     assert.equal(SAVED[0].progressPercent, 40.5);
+});
+
+test("choosing % reached records a percentage for a book with a page count", async (context) => {
+    const BODY = dom(context);
+    const { CLOSED, SAVED } = complete();
+    choose(BODY, "percent");
+    field(BODY).value = "33.335";
+    save(BODY).click();
+    await CLOSED();
+
+    assert.equal(SAVED[0].progressPercent, 33.34);
+    assert.equal(SAVED[0].pagesRead, undefined);
+});
+
+test("the popup starts on the page and offers the percentage in a dropdown", (context) => {
+    const BODY = dom(context);
+    complete();
+
+    assert.equal(unit(BODY).value, "pages");
+    assert.deepEqual(
+        unit(BODY).children.map((option) => option.textContent),
+        ["Page reached (of 300)", "% reached"],
+    );
+    assert.equal(field(BODY).getAttribute("aria-label"), "Page reached");
+    choose(BODY, "percent");
+    assert.equal(field(BODY).getAttribute("aria-label"), "% reached");
+});
+
+test("switching units keeps the number and clears the old problem", (context) => {
+    const BODY = dom(context);
+    complete();
+    field(BODY).value = "400";
+    save(BODY).click();
+    choose(BODY, "percent");
+
+    assert.equal(field(BODY).value, "400");
+    assert.equal(
+        popup(BODY).querySelector(".action-confirm-warning").hidden,
+        true,
+    );
+    save(BODY).click();
+    assert.equal(
+        popup(BODY).querySelector(".action-confirm-warning").textContent,
+        "% reached must be between 0 and 100.",
+    );
+});
+
+test("a book without a page count offers no unit to choose", (context) => {
+    const BODY = dom(context);
+    complete({ pages_total: null });
+
+    assert.equal(unit(BODY), null);
 });
 
 const QUIET = [

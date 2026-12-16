@@ -1,6 +1,6 @@
 /** Describes where a Today session is expected to leave the reader. */
-import { roundedPercent } from "./today-progress-percent.ts";
 import type { TodayCarouselActiveItem } from "./today_carousel_model.ts";
+import type { ProgressUnit } from "./today_carousel_state.ts";
 
 type SessionEstimate = Pick<
     TodayCarouselActiveItem,
@@ -14,8 +14,13 @@ type SessionEstimate = Pick<
 interface AfterSessionSummary {
     /** Distance covered, such as "+16 pages"; empty when there is none. */
     readonly gain: string;
-    /** Page reached, or percentage for a book without pages. */
+    /** Page or percentage reached. */
     readonly value: string;
+}
+
+/** Rounds an estimate to one decimal place; more would overstate it. */
+function roundedPercent(percent: number): number {
+    return Math.round(percent * 10) / 10;
 }
 
 function pagesGain(pages: number): string {
@@ -36,11 +41,12 @@ function percentGain(percent: number): string {
     return `+${ROUNDED}%`;
 }
 
-/** Summarizes the end of a session in pages, or in percent without pages. */
+/** Summarizes the end of a session in the chosen unit, or in percent without pages. */
 export function afterSessionSummary(
     estimate: SessionEstimate,
+    unit: ProgressUnit,
 ): AfterSessionSummary {
-    if (estimate.afterPagesRead === null) {
+    if (unit === "percent" || estimate.afterPagesRead === null) {
         return {
             gain: percentGain(estimate.afterPercent - estimate.progressPercent),
             value: `${roundedPercent(estimate.afterPercent)}%`,

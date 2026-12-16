@@ -294,7 +294,7 @@ try {
     Install-WorkspaceDependencies -Root $InstallPath
   }
   Invoke-TimedStep "Desktop dev server" {
-    Invoke-Pnpm @("run", "dev:desktop")
+    Invoke-Pnpm @("-C", "apps/bartleby", "run", "dev:desktop")
   }
 } finally {
   Pop-Location

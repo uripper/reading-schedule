@@ -76,7 +76,12 @@ export function syncProgressAndPages(
         progressInput.value = String(percentFromPages(PAGES_READ, TOTAL));
         return;
     }
-    const PROGRESS = Math.min(100, Math.max(0, Number(progressInput.value)));
-    progressInput.value = String(roundedProgressPercent(PROGRESS));
+    const PROGRESS = roundedProgressPercent(
+        Math.min(100, Math.max(0, Number(progressInput.value))),
+    );
+    // Left as typed when already in range, so "33.0" can become "33.05".
+    if (Number(progressInput.value) !== PROGRESS) {
+        progressInput.value = String(PROGRESS);
+    }
     pagesReadInput.value = String(pagesFromPercent(PROGRESS, TOTAL));
 }

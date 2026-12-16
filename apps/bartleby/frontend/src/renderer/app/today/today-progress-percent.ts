@@ -1,29 +1,18 @@
 /**
  * Validates and finalizes decimal percentage drafts for Today progress.
  */
+import { roundedProgressPercent } from "../../books/progress-rounding.ts";
 
 const DECIMAL_POINT = ".";
 const DECIMAL_COMMA = ",";
 const EMPTY_TEXT = "";
 const MIN_PROGRESS_PERCENT = 0;
-const PERCENT_PRECISION_FACTOR = 10;
 const VALID_DECIMAL_PATTERN = /^\d*(?:\.\d*)?$/u;
 export const MAX_PROGRESS_PERCENT = 100;
 
 /** Canonicalizes the supported locale decimal separator. */
 function canonicalPercentText(valueRaw: string): string {
     return valueRaw.trim().replaceAll(DECIMAL_COMMA, DECIMAL_POINT);
-}
-
-/**
- * Rounds a percentage to the single decimal place supported by Today.
- * @param value - Percentage to round.
- * @returns Percentage rounded to at most one decimal place.
- */
-export function roundedPercent(value: number): number {
-    return (
-        Math.round(value * PERCENT_PRECISION_FACTOR) / PERCENT_PRECISION_FACTOR
-    );
 }
 
 /** Removes every character that is not an ASCII digit. */
@@ -71,14 +60,14 @@ export function boundedPercentDraftText(valueRaw: string): string {
 /**
  * Finalizes a live percentage draft for display when editing ends.
  * @param valueRaw - Current input text.
- * @returns Empty text or a percentage rounded to one decimal place.
+ * @returns Empty text or a percentage rounded to two decimal places.
  */
 export function finalizedPercentDraftText(valueRaw: string): string {
     const BOUNDED = boundedPercentDraftText(valueRaw);
     if (BOUNDED === EMPTY_TEXT || BOUNDED === DECIMAL_POINT) {
         return EMPTY_TEXT;
     }
-    return String(roundedPercent(Number(BOUNDED)));
+    return String(roundedProgressPercent(Number(BOUNDED)));
 }
 
 /** Returns the validation error for committed percentage text. */
@@ -108,7 +97,7 @@ export function normalizedPercentValue(options: {
     if (VALUE_TEXT === EMPTY_TEXT) {
         return {
             error: EMPTY_TEXT,
-            value: roundedPercent(options.currentPercent),
+            value: roundedProgressPercent(options.currentPercent),
         };
     }
     const PARSED = Number(VALUE_TEXT);
@@ -116,5 +105,5 @@ export function normalizedPercentValue(options: {
     if (ERROR !== EMPTY_TEXT) {
         return { error: ERROR, value: MIN_PROGRESS_PERCENT };
     }
-    return { error: EMPTY_TEXT, value: roundedPercent(PARSED) };
+    return { error: EMPTY_TEXT, value: roundedProgressPercent(PARSED) };
 }

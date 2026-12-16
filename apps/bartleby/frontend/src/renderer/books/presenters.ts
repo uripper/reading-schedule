@@ -7,6 +7,10 @@ import { formatInt } from "./utils.ts";
 
 /** Separator between a main title and its subtitle: a colon or a spaced dash. */
 const SUBTITLE_SEPARATOR = /:|\s[-–—]\s/u;
+const PERCENT_FORMAT = new Intl.NumberFormat(undefined, {
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 1,
+});
 
 /**
  * Checks whether an optional numeric value is a positive finite number.
@@ -66,7 +70,7 @@ export function blockerMeta(
  * @returns Percent read.
  */
 export function percentLabel(book: Book): string {
-    return `${Number(book.progress_percent).toFixed(1)}%`;
+    return `${PERCENT_FORMAT.format(Number(book.progress_percent))}%`;
 }
 
 /**

@@ -150,13 +150,33 @@
                   <span class="today-unit">minutes</span>
                 </span>
               </label>
-              <label class="today-position" for="todayPagesInput">
-                <span>Page reached</span>
-                <span class="field-figure">
-                  <input id="todayPagesInput" type="number" min="0" step="1" />
+              <div class="today-position">
+                <select id="todayProgressUnit" class="select-plain" aria-label="Progress unit">
+                  <option value="pages">Page reached</option>
+                  <option value="percent">% reached</option>
+                </select>
+                <span id="todayPagesField" class="field-figure">
+                  <input id="todayPagesInput" type="number" min="0" step="1" aria-label="Page reached" />
                   <span class="today-total">of <span id="todayProgressPagesTotalText">--</span></span>
                 </span>
-              </label>
+                <span id="todayPercentField" class="field-figure" hidden>
+                  <input
+                    id="todayPercentInput"
+                    class="field-number"
+                    type="text"
+                    inputmode="decimal"
+                    pattern="[0-9]*([.,][0-9]*)?"
+                    aria-label="% reached"
+                    aria-describedby="todayPercentInputHint"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </span>
+                <span id="todayPercentInputHint" class="visually-hidden">
+                  Enter a percentage from 0 to 100. A decimal point or comma can
+                  be used.
+                </span>
+              </div>
               <div class="today-after">
                 <p>Estimated to reach</p>
                 <p class="field-figure">
@@ -177,25 +197,9 @@
                 <span id="todayRulerMark" class="ruler-mark" aria-hidden="true" hidden></span>
               </div>
               <div class="ruler-caption">
-                <label class="today-percent" for="todayPercentInput">
-                  <input
-                    id="todayPercentInput"
-                    class="field-inline"
-                    type="text"
-                    size="1"
-                    inputmode="decimal"
-                    pattern="[0-9]*([.,][0-9]*)?"
-                    aria-describedby="todayPercentInputHint"
-                    autocomplete="off"
-                    spellcheck="false"
-                  />% reached
-                </label>
+                <span id="todayRulerPercentText"></span>
                 <span id="todayRulerTotalText"></span>
               </div>
-              <span id="todayPercentInputHint" class="visually-hidden">
-                Enter a percentage from 0 to 100. A decimal point or comma can
-                be used.
-              </span>
             </div>
             <div
               class="today-actions"
@@ -724,7 +728,7 @@
                     type="number"
                     min="0"
                     max="100"
-                    step="0.1"
+                    step="0.01"
                     value="0"
                 /></label>
                 <div class="segmented" role="group" aria-label="Progress unit">

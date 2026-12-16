@@ -11,7 +11,10 @@ const INDEX_HTML = readFileSync(
 );
 
 function fakeInputElement() {
+    this.disabled = false;
+    this.hidden = false;
     this.max = "";
+    this.onchange = null;
     this.onblur = null;
     this.oninput = null;
     this.placeholder = "";
@@ -24,11 +27,17 @@ fakeInputElement.prototype.removeAttribute = function (name) {
     }
 };
 
-function fakeTodayInputsDocument(pagesInput, percentInput, ruler) {
+function fakeTodayInputsDocument(fixtures) {
     const ELEMENTS = {
-        todayPagesInput: pagesInput,
-        todayPercentInput: percentInput,
-        todayProgressIndicator: ruler,
+        todayAfterSessionGain: fixtures.gain,
+        todayAfterSessionValue: fixtures.estimate,
+        todayPagesField: fixtures.pagesField,
+        todayPagesInput: fixtures.pagesInput,
+        todayPercentField: fixtures.percentField,
+        todayPercentInput: fixtures.percentInput,
+        todayProgressIndicator: fixtures.ruler,
+        todayProgressUnit: fixtures.unit,
+        todayRulerPercentText: fixtures.caption,
     };
     return {
         getElementById(id) {
@@ -47,9 +56,15 @@ function restoreGlobalValue(key, value) {
 
 function progressInputFixtures() {
     return {
+        caption: new fakeInputElement(),
+        estimate: new fakeInputElement(),
+        gain: new fakeInputElement(),
+        pagesField: new fakeInputElement(),
         pagesInput: new fakeInputElement(),
+        percentField: new fakeInputElement(),
         percentInput: new fakeInputElement(),
         ruler: new fakeInputElement(),
+        unit: new fakeInputElement(),
     };
 }
 
@@ -60,16 +75,14 @@ function restoreTodayProgressGlobals(originalDocument, originalHtmlElement) {
 
 function installTodayProgressGlobals(fixtures) {
     globalThis.HTMLElement = fakeInputElement;
-    globalThis.document = fakeTodayInputsDocument(
-        fixtures.pagesInput,
-        fixtures.percentInput,
-        fixtures.ruler,
-    );
+    globalThis.document = fakeTodayInputsDocument(fixtures);
 }
 
 function bindTodayProgressFixtures(options) {
     resetTodayCarouselUiState();
     bindTodayProgressInputs({
+        afterPagesRead: options.pagesTotal && 130,
+        afterPercent: 39.6,
         pagesRead: 120,
         pagesTotal: options.pagesTotal,
         progressPercent: 36.6,
@@ -143,32 +156,102 @@ test("bindTodayProgressInputs preserves a trailing decimal and finalizes on blur
         percentInput.oninput();
         assert.equal(percentInput.value, "9.95");
         percentInput.onblur();
-        assert.equal(percentInput.value, "10");
+        assert.equal(percentInput.value, "9.95");
     });
+});
+
+test("typing in one progress field replaces what was typed in the other", () => {
+    bindTodayProgressInputFixtures(
+        { pagesTotal: 328 },
+        ({ pagesInput, percentInput }) => {
+            pagesInput.value = "164";
+            pagesInput.oninput();
+            percentInput.value = "25";
+            percentInput.oninput();
+            assert.equal(pagesInput.value, "");
+            assert.equal(pagesInput.placeholder, "82");
+
+            pagesInput.value = "164";
+            pagesInput.oninput();
+            assert.equal(percentInput.value, "");
+            percentInput.onblur();
+            assert.equal(pagesInput.value, "164");
+        },
+    );
 });
 
 test("the ruler follows progress as it is typed", () => {
     bindTodayProgressInputFixtures(
         { pagesTotal: 328 },
-        ({ pagesInput, ruler }) => {
+        ({ caption, pagesInput, ruler }) => {
             assert.equal(ruler.value, 36.6);
+            assert.equal(caption.textContent, "36.6% reached");
             pagesInput.value = "164";
             pagesInput.oninput();
             assert.equal(ruler.value, 50);
+            assert.equal(caption.textContent, "50% reached");
         },
     );
-});
-
-test("the percentage field is as wide as the digits it shows", () => {
-    bindTodayProgressInputFixtures({ pagesTotal: 328 }, ({ percentInput }) => {
-        assert.equal(percentInput.size, "36.6".length);
-        percentInput.value = "9";
-        percentInput.oninput();
-        assert.equal(percentInput.size, 1);
-    });
 });
 
 test("Today progress markup exposes decimal help", () => {
     assert.match(INDEX_HTML, /pattern="\[0-9\]\*\(\[\.,\]\[0-9\]\*\)\?"/u);
     assert.match(INDEX_HTML, /aria-describedby="todayPercentInputHint"/u);
+});
+
+test("choosing % reached swaps the page field for the percentage field", () => {
+    bindTodayProgressInputFixtures(
+        { pagesTotal: 328 },
+        ({ pagesField, percentField, unit }) => {
+            assert.equal(unit.value, "pages");
+            assert.equal(pagesField.hidden, false);
+            assert.equal(percentField.hidden, true);
+
+            unit.value = "percent";
+            unit.onchange();
+            assert.equal(pagesField.hidden, true);
+            assert.equal(percentField.hidden, false);
+        },
+    );
+});
+
+test("the chosen unit stays when Today is drawn again", () => {
+    bindTodayProgressInputFixtures(
+        { pagesTotal: 328 },
+        ({ percentField, unit }) => {
+            unit.value = "percent";
+            unit.onchange();
+            bindTodayProgressInputs({
+                afterPagesRead: 2,
+                afterPercent: 2,
+                pagesRead: 1,
+                pagesTotal: 100,
+                progressPercent: 1,
+                row: { rowKey: "row-2" },
+            });
+            assert.equal(unit.value, "percent");
+            assert.equal(percentField.hidden, false);
+        },
+    );
+});
+
+test("a book without a page count starts in percent", () => {
+    bindTodayProgressInputFixtures({ pagesTotal: null }, ({ unit }) => {
+        assert.equal(unit.value, "percent");
+    });
+});
+
+test("the session estimate follows the chosen unit", () => {
+    bindTodayProgressInputFixtures(
+        { pagesTotal: 328 },
+        ({ estimate, gain, unit }) => {
+            assert.equal(estimate.textContent, "130");
+            assert.equal(gain.textContent, "+10 pages");
+
+            unit.value = "percent";
+            unit.onchange();
+            assert.equal(estimate.textContent, "39.6%");
+            assert.equal(gain.textContent, "+3%");
+        },
+    );
 });

@@ -2,6 +2,7 @@
  * Binds Today progress inputs to row-local draft and visual state.
  */
 import { el } from "../../dom.ts";
+import { afterSessionSummary } from "./today-after-session.ts";
 import { finalizedPercentDraftText } from "./today-progress-percent.ts";
 import type { TodayCarouselActiveItem } from "./today_carousel_model.ts";
 import type { TodayProgressDraft } from "./today_carousel_progress.ts";
@@ -9,7 +10,13 @@ import {
     boundedTodayProgressDraft,
     buildTodayProgressInputViewModel,
 } from "./today_carousel_progress.ts";
-import { progressDraft, setProgressDraft } from "./today_carousel_state.ts";
+import type { ProgressUnit } from "./today_carousel_state.ts";
+import {
+    chooseProgressUnit,
+    chosenProgressUnit,
+    progressDraft,
+    setProgressDraft,
+} from "./today_carousel_state.ts";
 
 const EMPTY_TEXT = "";
 const RULER_ID = "todayProgressIndicator";
@@ -29,8 +36,16 @@ function liveDraft(): TodayProgressDraft {
     };
 }
 
-/** Fills the ruler to the percentage on screen, following edits as they are typed. */
+function rulerCaption(percentText: string): string {
+    if (percentText === EMPTY_TEXT) {
+        return EMPTY_TEXT;
+    }
+    return `${percentText}% reached`;
+}
+
+/** Fills and captions the ruler, following edits as they are typed. */
 function renderRuler(percentText: string): void {
+    el("todayRulerPercentText").textContent = rulerCaption(percentText);
     const RULER = document.getElementById(RULER_ID);
     if (RULER !== null) {
         (RULER as HTMLProgressElement).value =
@@ -38,12 +53,11 @@ function renderRuler(percentText: string): void {
     }
 }
 
-/** Sizes the inline percentage field to the digits it shows. */
+/** Shows the percentage in its field and on the ruler. */
 function renderPercent(valueText: string, hintText: string): void {
     const PERCENT_INPUT = el<HTMLInputElement>("todayPercentInput");
     PERCENT_INPUT.value = valueText;
     PERCENT_INPUT.placeholder = hintText;
-    PERCENT_INPUT.size = Math.max(1, (valueText || hintText).length);
     renderRuler(valueText || hintText);
 }
 
@@ -93,16 +107,65 @@ function finalizePercentDraft(active: TodayCarouselActiveItem): void {
     syncProgressDraft(active);
 }
 
+/** Empties the other field, so the unit typed last is the one saved. */
+function replaceOtherDraft(
+    otherInputId: string,
+    active: TodayCarouselActiveItem,
+): void {
+    el<HTMLInputElement>(otherInputId).value = EMPTY_TEXT;
+    syncProgressDraft(active);
+}
+
+/** Starts in percent only for a book whose page count is unknown. */
+function progressUnitFor(active: TodayCarouselActiveItem): ProgressUnit {
+    const CHOSEN = chosenProgressUnit();
+    if (CHOSEN !== null) {
+        return CHOSEN;
+    }
+    if (active.pagesTotal === null) {
+        return "percent";
+    }
+    return "pages";
+}
+
+/** Shows the field and the session estimate in one unit. */
+function showProgressUnit(
+    active: TodayCarouselActiveItem,
+    unit: ProgressUnit,
+): void {
+    const AFTER = afterSessionSummary(active, unit);
+    el("todayAfterSessionValue").textContent = AFTER.value;
+    el("todayAfterSessionGain").textContent = AFTER.gain;
+    el<HTMLSelectElement>("todayProgressUnit").value = unit;
+    el("todayPagesField").hidden = unit !== "pages";
+    el("todayPercentField").hidden = unit !== "percent";
+}
+
+/** Shows the field for the unit the reader picked. */
+function changeProgressUnit(active: TodayCarouselActiveItem): void {
+    if (el<HTMLSelectElement>("todayProgressUnit").value === "percent") {
+        chooseProgressUnit("percent");
+        showProgressUnit(active, "percent");
+        return;
+    }
+    chooseProgressUnit("pages");
+    showProgressUnit(active, "pages");
+}
+
 /** Binds page and percentage editing for the active Today session. */
 export function bindTodayProgressInputs(active: TodayCarouselActiveItem): void {
     const PAGES_INPUT = el<HTMLInputElement>("todayPagesInput");
     const PERCENT_INPUT = el<HTMLInputElement>("todayPercentInput");
     applyProgressInputViewModel(active);
+    showProgressUnit(active, progressUnitFor(active));
+    el<HTMLSelectElement>("todayProgressUnit").onchange = () => {
+        changeProgressUnit(active);
+    };
     PAGES_INPUT.oninput = () => {
-        syncProgressDraft(active);
+        replaceOtherDraft("todayPercentInput", active);
     };
     PERCENT_INPUT.oninput = () => {
-        syncProgressDraft(active);
+        replaceOtherDraft("todayPagesInput", active);
     };
     PERCENT_INPUT.onblur = () => {
         finalizePercentDraft(active);

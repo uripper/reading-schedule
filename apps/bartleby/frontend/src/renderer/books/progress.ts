@@ -8,6 +8,7 @@ import type {
 import {
     pagesFromPercent,
     percentFromPages,
+    percentMatchingPages,
     roundedProgressPercent,
 } from "./progress-rounding.ts";
 import {
@@ -39,7 +40,7 @@ function parseFiniteNumber(raw?: string | number): number | null {
 }
 
 /**
- * Applies pages-read update to a mutable book copy.
+ * Applies pages-read update, and the percent it implies, to a book copy.
  * @param book - Book copy being updated.
  * @param pagesUpdate - Parsed pages-read update value.
  * @param totals - Total-page context used for clamping.
@@ -60,8 +61,16 @@ function applyPagesUpdate(
             hasPagesUpdate: true,
         };
     }
+    const BOUNDED_PAGES = clamp(PAGES_READ, 0, totals.pagesTotal);
     return {
-        book: { ...book, pages_read: clamp(PAGES_READ, 0, totals.pagesTotal) },
+        book: {
+            ...book,
+            pages_read: BOUNDED_PAGES,
+            progress_percent: percentFromPages(
+                BOUNDED_PAGES,
+                totals.pagesTotal,
+            ),
+        },
         hasPagesUpdate: true,
     };
 }
@@ -94,7 +103,7 @@ function applyPercentUpdate(
 }
 
 /**
- * Recomputes progress percent from pages-read when total pages is known.
+ * Recomputes a progress percent that disagrees with pages-read.
  * @param book - Book copy being updated.
  * @param totals - Total-page context used for percent calculation.
  * @returns Updated book with recomputed progress percent.
@@ -107,7 +116,11 @@ function reconcilePercentFromPages(book: Book, totals: ProgressTotals): Book {
         return book;
     }
     const PAGES_READ = clamp(book.pages_read, 0, totals.pagesTotal);
-    const PROGRESS_PERCENT = percentFromPages(PAGES_READ, totals.pagesTotal);
+    const PROGRESS_PERCENT = percentMatchingPages(
+        PAGES_READ,
+        totals.pagesTotal,
+        finiteProgressPercent(book),
+    );
     return { ...book, progress_percent: PROGRESS_PERCENT };
 }
 
