@@ -1,5 +1,7 @@
 packages:
   - "apps/*"
+  - "apps/bartleby/*"
+  - "apps/oblomov/*"
   - "packages/*"
 
 catalog:

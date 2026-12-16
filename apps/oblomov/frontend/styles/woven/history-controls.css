@@ -1,0 +1,107 @@
+#history .stage .controls {
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    left: 8px;
+    display: flex;
+    width: auto;
+    gap: 3px;
+    padding: 3px;
+    background: var(--bg);
+}
+#history .stage .controls button {
+    min-width: 40px;
+    padding: 6px 9px;
+}
+#history .stage {
+    margin-top: 14px;
+}
+#history #date {
+    min-width: 115px;
+    flex: 1;
+}
+#history #zoomlevel {
+    top: auto;
+    bottom: 6px;
+    right: 8px;
+}
+#guideTitle[hidden] + .choices {
+    margin-top: 12px;
+}
+@media (max-width: 850px) {
+    #overview {
+        display: block;
+    }
+    #plans #stages button {
+        width: auto;
+        flex: 1;
+    }
+    #overview .planRow > div:first-child {
+        flex-basis: 100%;
+    }
+}
+@media (max-width: 440px) {
+    #history .stage .controls button {
+        min-width: 34px;
+        padding: 6px;
+    }
+    #history #now {
+        padding: 6px;
+    }
+    #plans #stages button {
+        min-width: 100px;
+    }
+}
+#planHeader {
+    margin: 18px 0 24px;
+}
+#planHeader h1 {
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+}
+#plans #choosePlan {
+    display: block;
+    max-width: min(100%, 75vw);
+    font: 600 34px/1.2 grenze;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--ink);
+    padding-left: 0;
+}
+#plans #choosePlan:hover {
+    border-color: var(--line);
+}
+#choosePlan option {
+    font: 17px ruda;
+    background: var(--panel);
+}
+#overview section {
+    min-width: 0;
+}
+#overview section:first-child:has(h2 + .line) .line {
+    margin-top: 4px;
+}
+#tinyForm h2:empty {
+    display: none;
+}
+#actions {
+    max-height: 90dvh;
+    overflow: auto;
+}
+#history .stage .controls {
+    max-width: calc(100% - 16px);
+}
+#reviewCard #guide {
+    border-top: 0;
+    padding-top: 0;
+}
+@media (max-width: 620px) {
+    #plans #choosePlan {
+        font-size: 29px;
+        max-width: 90vw;
+    }
+    #planHeader {
+        margin: 12px 0;
+    }
+}

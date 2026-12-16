@@ -1,0 +1,7 @@
+{
+    "$schema": "../gen/schemas/mobile-schema.json",
+    "identifier": "mobile-haptics",
+    "platforms": ["iOS", "android"],
+    "permissions": ["haptics:allow-vibrate"],
+    "windows": ["main"]
+}

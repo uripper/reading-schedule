@@ -1,0 +1,23 @@
+{
+    "bin": {
+        "build-tokens": "./scripts/build-tokens.mjs"
+    },
+    "description": "Dedalus design system: the token builder, element foundation, and shared components. Each app supplies its own palette and tokens.",
+    "exports": {
+        "./fonts/*": "./fonts/*",
+        "./icons/*": "./icons/*",
+        "./scripts/build-tokens.mjs": "./scripts/build-tokens.mjs",
+        "./scripts/contrast.mjs": "./scripts/contrast.mjs",
+        "./scripts/copy-to-dist.mjs": "./scripts/copy-to-dist.mjs",
+        "./styles/*": "./styles/*"
+    },
+    "license": "0BSD",
+    "name": "@dedalus/design-system",
+    "private": true,
+    "scripts": {
+        "lint": "pnpm --dir ../.. exec vp lint packages/design-system --format unix && pnpm --dir ../.. exec vp fmt packages/design-system --check",
+        "test": "node --test tests/*.test.mjs"
+    },
+    "type": "module",
+    "version": "0.1.0"
+}

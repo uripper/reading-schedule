@@ -1,0 +1,273 @@
+#listTitle {
+    margin: 0 0 14px;
+}
+#tools #search {
+    flex: 0 1 400px;
+}
+#tools #tinyLabel {
+    margin-left: auto;
+}
+#rows {
+    gap: 30px;
+}
+#rows .group {
+    border-top: 0;
+}
+#rows .groupHead,
+#rows .row.current {
+    background: var(--panel);
+}
+#rows .groupHead {
+    border-block: 1px solid var(--line);
+}
+#rows .fold {
+    font-size: 18px;
+    color: var(--ink);
+}
+#rows .name .title,
+.bookRow h3 {
+    font-size: 23px;
+}
+#rows .row,
+.bookRow {
+    border-color: #55475f;
+}
+#rows .row {
+    padding-block: 6px;
+}
+#rows .tick[aria-pressed="true"] {
+    background: none;
+}
+#rows .record,
+#rows .record em {
+    font-family: ruda;
+}
+#rows .record em {
+    color: var(--muted);
+}
+#rows .logged em {
+    color: #a4e4d1;
+}
+#suggestion {
+    font-family: ruda;
+}
+#manageHabits,
+#settings {
+    max-width: unset;
+}
+#settings {
+    max-width: 1150px;
+}
+#reviewCard,
+dialog,
+.quad,
+.pick {
+    background: var(--panel);
+}
+#reviewCard {
+    border: 1px solid var(--line);
+}
+.skipLink {
+    position: fixed;
+    left: 10px;
+    top: -200px;
+    padding: 10px;
+    background: var(--bg);
+    color: var(--ink);
+    z-index: 9;
+}
+.skipLink:focus {
+    top: 6px;
+}
+.simple #routine aside {
+    display: block;
+}
+.simple .weaving {
+    display: none;
+}
+.contrast {
+    --line: #ddd;
+    --ink: white;
+    --muted: white;
+    --panel: #171124;
+    --accent: #ffdc99;
+}
+@media (max-width: 1000px) {
+    header {
+        gap: 18px;
+    }
+    header nav {
+        gap: 15px;
+    }
+    #routine aside {
+        grid-template-columns: 46% 54%;
+    }
+    #rows {
+        gap: 15px;
+    }
+    #tools #search {
+        flex: 1;
+    }
+}
+@media (max-width: 860px) {
+    header {
+        gap: 0;
+        justify-content: space-between;
+        padding-top: 10px;
+        flex-wrap: wrap;
+    }
+    header nav {
+        order: 3;
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 0;
+    }
+    header nav button,
+    header nav button[aria-pressed="true"] {
+        min-height: 48px;
+        font-size: 16px;
+    }
+    #routine aside {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 20px;
+    }
+    #routine .weaving {
+        order: -1;
+        min-height: 0;
+        height: clamp(125px, 29vw, 230px);
+    }
+    #routine #ribbon {
+        object-position: center;
+    }
+    #metrics {
+        gap: 16px;
+    }
+    #metrics progress {
+        width: 70px;
+    }
+    .lead {
+        padding: 14px 18px;
+    }
+    #tools #search {
+        flex-basis: 54%;
+    }
+    #tools #tinyLabel {
+        margin: 0;
+    }
+    #routine #backList {
+        display: none;
+    }
+    #summary {
+        margin: 14px 0;
+    }
+    #rows .name .title {
+        font-size: 21px;
+    }
+}
+@media (max-width: 540px) {
+    header nav {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    header b {
+        font-size: 24px;
+    }
+    header b svg {
+        width: 28px;
+    }
+    #summary h1 {
+        font-size: 26px;
+    }
+    #metrics {
+        font-size: 14px;
+        gap: 10px;
+    }
+    #metrics strong {
+        font-size: 17px;
+    }
+    #metrics progress {
+        display: none;
+    }
+    #tools #search {
+        flex: 1 1 60%;
+    }
+    #tools #tinyLabel {
+        flex-basis: 100%;
+    }
+    #listTitle h2 {
+        font-size: 22px;
+    }
+    .lead button {
+        padding-inline: 9px;
+    }
+    #routine aside {
+        margin-bottom: 20px;
+    }
+    #listTitle button {
+        padding-inline: 9px;
+    }
+}
+@media (max-width: 480px) {
+    .lead .wrap {
+        gap: 6px;
+    }
+    .lead .wrap button {
+        padding-inline: 7px;
+        font-size: 16px;
+    }
+    .lead #focus h1 {
+        font-size: 29px;
+    }
+    .lead #focus p {
+        font-size: 17px;
+        margin-bottom: 6px;
+    }
+    .lead .habitHead {
+        min-height: 36px;
+    }
+    .lead #editHabit {
+        padding: 4px;
+    }
+    .lead {
+        padding: 8px 14px;
+    }
+    .lead #stretchPanel {
+        margin-top: 2px;
+    }
+    .lead .links {
+        margin-top: 2px;
+    }
+}
+.large header nav button {
+    font-size: 19px;
+}
+.large #rows .name .title {
+    font-size: 26px;
+}
+.large #rows .record button {
+    font-size: 18px;
+}
+.large #metrics {
+    font-size: 18px;
+}
+@media (max-width: 1100px) {
+    .large header nav {
+        order: 3;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+    }
+    .large header {
+        gap: 4px;
+    }
+    .large header nav button {
+        min-height: 46px;
+    }
+}
+@media (max-width: 475px) {
+    .large header nav {
+        grid-template-columns: 1fr 1fr;
+    }
+}

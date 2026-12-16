@@ -1,0 +1,14 @@
+{
+    "description": "Drives headless Chromium over the DevTools protocol, so an app's tests can measure its real layout.",
+    "exports": {
+        ".": {
+            "types": "./browser.d.mts",
+            "default": "./browser.mjs"
+        }
+    },
+    "license": "0BSD",
+    "name": "@dedalus/browser-testing",
+    "private": true,
+    "type": "module",
+    "version": "0.1.0"
+}

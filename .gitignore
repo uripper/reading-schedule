@@ -10,7 +10,7 @@ Thumbs.db
 !.env.example
 .envrc
 *.local
-apps/bartleby/.tauri/
+apps/*/desktop/.tauri/
 
 # Node / TypeScript
 node_modules/
@@ -28,20 +28,21 @@ coverage/
 
 # Project build outputs
 /dist/
-packages/frontend/styles/generated/
-apps/*/dist/
-apps/*/dist-tests/
-apps/*/src-tauri/gen/*
-!apps/bartleby/src-tauri/gen/android/
-apps/*/src-tauri/target/
+apps/*/frontend/styles/generated/
+apps/*/*/dist/
+apps/*/*/dist-tests/
+apps/*/*/src-tauri/gen/*
+!apps/*/desktop/src-tauri/gen/android/
+apps/*/*/src-tauri/target/
+apps/*/*/target/
 packages/*/dist/
 packages/*/target/
-apps/website/public/assets/
-apps/website/demo.html
-apps/web/index.html
-apps/web/public/_headers
-apps/web/public/assets/
-apps/website/src/demo/generated/
+apps/bartleby/website/public/assets/
+apps/bartleby/website/demo.html
+apps/bartleby/web/index.html
+apps/bartleby/web/public/_headers
+apps/bartleby/web/public/assets/
+apps/bartleby/website/src/demo/generated/
 services/*/dist/
 apps/client/.vite/
 /.scratch/
@@ -50,7 +51,7 @@ apps/client/.vite/
 *.log
 *.pid
 planner_state*.json
-Issues/.sync-cache.tsv
+apps/bartleby/issues/.sync-cache.tsv
 
 # Local tooling config
 .sourcery.yaml
@@ -72,7 +73,7 @@ reading-schedule-0.2.0.tgz
 
 *.tgz
 
-/Issues/Meta-Issues/*
+/apps/bartleby/issues/Meta-Issues/*
 .coverage
 planner_state.sqlite3
 __pycache__

@@ -1,0 +1,138 @@
+/*
+ * Lucide icons (ISC License, https://lucide.dev, license in icons/) applied as
+ * masks so every icon follows currentColor.
+ *
+ * Markup: <span class="icon icon-check" aria-hidden="true"></span>.
+ * Pseudo-elements: set `mask: var(--icon-<name>) center / contain no-repeat`
+ * with `background: currentcolor`.
+ */
+:root {
+    --icon-arrow-down: url("../icons/arrow-down.svg");
+    --icon-arrow-up: url("../icons/arrow-up.svg");
+    --icon-book-check: url("../icons/book-check.svg");
+    --icon-book-open: url("../icons/book-open.svg");
+    --icon-bookmark: url("../icons/bookmark.svg");
+    --icon-calendar-days: url("../icons/calendar-days.svg");
+    --icon-calendar-range: url("../icons/calendar-range.svg");
+    --icon-chart-column: url("../icons/chart-column.svg");
+    --icon-check: url("../icons/check.svg");
+    --icon-chevron-down: url("../icons/chevron-down.svg");
+    --icon-chevron-left: url("../icons/chevron-left.svg");
+    --icon-chevron-right: url("../icons/chevron-right.svg");
+    --icon-chevron-up: url("../icons/chevron-up.svg");
+    --icon-circle-alert: url("../icons/circle-alert.svg");
+    --icon-circle-check: url("../icons/circle-check.svg");
+    --icon-ellipsis: url("../icons/ellipsis.svg");
+    --icon-flag: url("../icons/flag.svg");
+    --icon-library: url("../icons/library.svg");
+    --icon-loader-circle: url("../icons/loader-circle.svg");
+    --icon-minus: url("../icons/minus.svg");
+    --icon-pencil: url("../icons/pencil.svg");
+    --icon-plus: url("../icons/plus.svg");
+    --icon-search: url("../icons/search.svg");
+    --icon-sliders-horizontal: url("../icons/sliders-horizontal.svg");
+    --icon-x: url("../icons/x.svg");
+    --icon-trash: url("../icons/trash-2.svg");
+}
+
+.icon {
+    display: inline-block;
+    flex: none;
+    width: var(--icon-size, 1.25em);
+    height: var(--icon-size, 1.25em);
+    vertical-align: middle;
+    background: currentcolor;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.icon-book-check {
+    --icon: var(--icon-book-check);
+}
+
+.icon-book-open {
+    --icon: var(--icon-book-open);
+}
+
+.icon-bookmark {
+    --icon: var(--icon-bookmark);
+}
+
+.icon-today {
+    --icon: var(--icon-calendar-range);
+}
+
+.icon-schedule {
+    --icon: var(--icon-calendar-days);
+}
+
+.icon-stats {
+    --icon: var(--icon-chart-column);
+}
+
+.icon-settings {
+    --icon: var(--icon-sliders-horizontal);
+}
+
+.icon-arrow-down {
+    --icon: var(--icon-arrow-down);
+}
+
+.icon-arrow-up {
+    --icon: var(--icon-arrow-up);
+}
+
+.icon-chevron-down {
+    --icon: var(--icon-chevron-down);
+}
+
+.icon-chevron-left {
+    --icon: var(--icon-chevron-left);
+}
+
+.icon-chevron-right {
+    --icon: var(--icon-chevron-right);
+}
+
+.icon-check {
+    --icon: var(--icon-check);
+}
+
+.icon-circle-check {
+    --icon: var(--icon-circle-check);
+}
+
+.icon-ellipsis {
+    --icon: var(--icon-ellipsis);
+}
+
+.icon-flag {
+    --icon: var(--icon-flag);
+}
+
+.icon-library {
+    --icon: var(--icon-library);
+}
+
+.icon-minus {
+    --icon: var(--icon-minus);
+}
+
+.icon-pencil {
+    --icon: var(--icon-pencil);
+}
+
+.icon-plus {
+    --icon: var(--icon-plus);
+}
+
+.icon-search {
+    --icon: var(--icon-search);
+}
+
+.icon-trash {
+    --icon: var(--icon-trash);
+}
+
+.icon-x {
+    --icon: var(--icon-x);
+}
