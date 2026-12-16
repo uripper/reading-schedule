@@ -1,0 +1,35 @@
+{
+    "dependencies": {
+        "@dedalus/design-system": "workspace:*",
+        "@oblomov/domain": "workspace:*",
+        "@supabase/supabase-js": "2.120.0",
+        "@tauri-apps/plugin-deep-link": "2.6.3",
+        "@tauri-apps/plugin-haptics": "^2.4.2",
+        "@tauri-apps/plugin-notification": "^2.8.1",
+        "@tauri-apps/plugin-opener": "2.7.3",
+        "canvas-confetti": "^1.9.4",
+        "pluralize": "8.0.0"
+    },
+    "devDependencies": {
+        "@dedalus/browser-testing": "workspace:*",
+        "@types/canvas-confetti": "^1.9.0",
+        "@types/pluralize": "0.0.33",
+        "happy-dom": "^21.0.4",
+        "typescript": "^5.9.3",
+        "vite-plus": "catalog:"
+    },
+    "license": "0BSD",
+    "name": "@oblomov/frontend",
+    "private": true,
+    "scripts": {
+        "build": "pnpm run build:tokens && vp build",
+        "build:tokens": "build-tokens tokens/dtcg.tokens.json styles/generated/tokens.css",
+        "dev": "pnpm run build:tokens && vp dev",
+        "lint": "pnpm --dir ../../.. exec vp lint apps/oblomov/frontend --format unix && pnpm --dir ../../.. exec vp fmt apps/oblomov/frontend --check",
+        "test": "pnpm run build:tokens && vp test run",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "test:layout": "pnpm run build && vp test run tests/layout"
+    },
+    "type": "module",
+    "version": "0.1.0"
+}

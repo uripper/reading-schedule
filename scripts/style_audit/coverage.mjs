@@ -6,7 +6,7 @@ import * as typeCoverageCore from "type-coverage-core";
 
 import { TYPE_COVERAGE_CHECKS } from "./config.mjs";
 
-const DESKTOP_FRONTEND_ROOT = path.join(process.cwd(), "packages", "frontend");
+const DESKTOP_FRONTEND_ROOT = path.join(process.cwd(), "apps", "bartleby", "frontend");
 const DESKTOP_FRONTEND_PACKAGE_JSON_PATH = path.join(
 	DESKTOP_FRONTEND_ROOT,
 	"package.json",
@@ -65,12 +65,12 @@ const readDesktopFrontendNodePaths = () => {
 	const script = packageJson.scripts?.test;
 
 	if (typeof script !== "string") {
-		throw new Error("packages/frontend/package.json is missing scripts.test");
+		throw new Error("apps/bartleby/frontend/package.json is missing scripts.test");
 	}
 
 	const testPaths = extractNodeTestPaths(script);
 	if (testPaths.length === 0) {
-		throw new Error("packages/frontend/package.json test script has no test files");
+		throw new Error("apps/bartleby/frontend/package.json test script has no test files");
 	}
 
 	return testPaths;

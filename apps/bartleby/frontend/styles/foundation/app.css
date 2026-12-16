@@ -1,0 +1,9 @@
+/* Bartleby's element-level choices on top of the shared foundation. */
+:root {
+    color-scheme: dark;
+}
+
+/* The page stays put behind an open book dialog. */
+body.book-dialog-open {
+    overflow: hidden;
+}

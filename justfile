@@ -1,81 +1,92 @@
 set shell := ["zsh", "-uc"]
 
+bartleby := "pnpm -C apps/bartleby run"
+oblomov := "pnpm -C apps/oblomov run"
+
 # Show available commands
 default:
   @just --list
 
-# Daily development
+# Bartleby: daily development
 dev:
-  pnpm run dev:desktop
+  {{bartleby}} dev:desktop
 
-desktop:
-  pnpm run dev:desktop
+web:
+  {{bartleby}} dev:web
+
+website:
+  {{bartleby}} dev:website
 
 windows:
-  pnpm run dev:windows
+  {{bartleby}} dev:windows
 
 windows-hot:
-  pnpm run dev:windows:hot
+  {{bartleby}} dev:windows:hot
 
-# Build
+# Bartleby: build
 build:
-  pnpm run build:contracts
-  pnpm run build:desktop
+  {{bartleby}} build:contracts
+  {{bartleby}} build:desktop
 
-build-contracts:
-  pnpm run build:contracts
+build-web:
+  {{bartleby}} build:web
 
-build-desktop:
-  pnpm run build:desktop
+build-website:
+  {{bartleby}} build:website
 
-# Lint / format
+dist:
+  {{bartleby}} dist:desktop
+
+# Bartleby: checks
 lint:
-  just lint-ts
-
-lint-ts:
-  pnpm run lint:desktop
+  {{bartleby}} lint:desktop
   pnpm run lint:packages
 
-fix:
-  just fix-ts
-
-fix-ts:
-  pnpm run format:typescript
-
-# Type checking
-check:
-  just typecheck
-
 typecheck:
-  just typecheck-ts
-
-typecheck-ts:
-  pnpm run typecheck:contracts
-  pnpm run typecheck:desktop
+  {{bartleby}} typecheck:contracts
+  {{bartleby}} typecheck:desktop
 
 typecov:
-  pnpm run typecov
+  {{bartleby}} typecov
 
 typecov-strict:
-  pnpm run typecov:strict
+  {{bartleby}} typecov:strict
 
-# Tests
 test:
-  just test-desktop
+  {{bartleby}} test:desktop
 
-test-desktop:
-  pnpm run test:desktop
-
-# Full validation
 verify:
   just lint
   just typecheck
   just test
 
+# Bartleby: maintenance
+sync:
+  {{bartleby}} issues:sync
+
+version VERSION:
+  {{bartleby}} version:set -- {{VERSION}}
+
+# Oblomov
+oblomov:
+  {{oblomov}} dev:frontend
+
+oblomov-desktop:
+  {{oblomov}} dev:desktop
+
+oblomov-test:
+  {{oblomov}} ci
+
+# Suite
+fix:
+  pnpm run format:typescript
+
 ci:
   pnpm run ci:local
 
-# Analysis / maintenance
+ci-extended:
+  pnpm run ci:local:extended
+
 audit:
   pnpm run styleaudit
 
@@ -85,15 +96,5 @@ knip:
 knip-strict:
   pnpm run knip:strict
 
-knip-debug:
-  pnpm run knip:debug
-
-# Sync issues between GitHub and local
-sync:
-  pnpm run issues:sync
-
 hooks:
   pnpm run hooks:install
-
-clean:
-  rm -rf dist coverage .pytest_cache .ruff_cache

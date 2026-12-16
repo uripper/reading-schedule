@@ -1,0 +1,19 @@
+{
+    "description": "Oblomov is a habit tracker built on Tiny Habits",
+    "license": "0BSD",
+    "name": "oblomov",
+    "private": true,
+    "scripts": {
+        "build:frontend": "pnpm -C frontend run build",
+        "ci": "pnpm run typecheck && pnpm run test",
+        "ci:builds": "pnpm run build:frontend && pnpm run lint:rust",
+        "dev:desktop": "pnpm -C desktop run dev",
+        "dev:frontend": "pnpm -C frontend run dev",
+        "dist:desktop": "pnpm -C desktop run dist",
+        "lint:rust": "pnpm -C desktop run lint",
+        "test": "pnpm -C domain run test && pnpm -C frontend run test",
+        "typecheck": "pnpm -C domain run typecheck && pnpm -C frontend run build:tokens && pnpm -C frontend run typecheck"
+    },
+    "type": "module",
+    "version": "0.1.0"
+}

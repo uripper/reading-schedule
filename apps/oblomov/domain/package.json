@@ -1,0 +1,19 @@
+{
+    "devDependencies": {
+        "typescript": "^5.9.3",
+        "vite-plus": "catalog:"
+    },
+    "exports": {
+        "./*": "./src/*.ts"
+    },
+    "license": "0BSD",
+    "name": "@oblomov/domain",
+    "private": true,
+    "scripts": {
+        "lint": "pnpm --dir ../../.. exec vp lint apps/oblomov/domain --format unix && pnpm --dir ../../.. exec vp fmt apps/oblomov/domain --check",
+        "test": "vp test run",
+        "typecheck": "tsc -p tsconfig.json --noEmit"
+    },
+    "type": "module",
+    "version": "0.1.0"
+}

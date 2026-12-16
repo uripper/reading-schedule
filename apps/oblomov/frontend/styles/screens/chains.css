@@ -1,0 +1,32 @@
+/* The chain editor's numbered steps. */
+/* On a phone a chain step's buttons drop under its name rather than squeeze it. */
+.chain-step {
+    flex-wrap: wrap;
+}
+
+/* A chain's steps, numbered in the order they're done. */
+.chain-step-list {
+    display: grid;
+    gap: var(--app-space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+.chain-step {
+    counter-increment: step;
+}
+
+.chain-step::before {
+    min-width: var(--app-space-6);
+    color: var(--app-text-muted);
+    content: counter(step) ".";
+}
+
+.chain-step-text {
+    display: grid;
+    flex: 1 1 14rem;
+    gap: var(--app-space-1);
+    min-width: 0;
+}
